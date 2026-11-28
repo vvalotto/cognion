@@ -3,10 +3,6 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Annotated
-
-from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperacionPort
 from src.identidad.entities.ports.notificador_port import NotificadorPort
@@ -18,6 +14,22 @@ from src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process impor
     EvaluacionConsultaPortInProcess,
 )
 from src.identidad.frameworks.adapters.materia_port_in_process import MateriaPortInProcess
+from src.identidad.frameworks.repositories.comision_query_repository import (
+    SQLAlchemyComisionQueryRepository,
+)
+from src.identidad.frameworks.repositories.comision_repository import (
+    SQLAlchemyComisionRepository,
+)
+from src.identidad.frameworks.repositories.cuenta_query_repository import (
+    SQLAlchemyCuentaQueryRepository,
+)
+from src.identidad.frameworks.repositories.invitacion_repository import (
+    SQLAlchemyInvitacionRepository,
+)
+from src.identidad.frameworks.repositories.token_recuperacion_password_repository import (
+    SQLAlchemyTokenRecuperacionPasswordRepository,
+)
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.identidad.frameworks.smtp.notificador_smtp import SmtpNotificador
 from src.identidad.interface_adapters.controllers.auth_controller import AuthController
@@ -44,22 +56,6 @@ from src.identidad.interface_adapters.controllers.recuperacion_password_controll
 )
 from src.identidad.interface_adapters.controllers.registro_controller import RegistroController
 from src.identidad.interface_adapters.controllers.usuarios_controller import UsuariosController
-from src.identidad.interface_adapters.gateways.comision_query_repository import (
-    SQLAlchemyComisionQueryRepository,
-)
-from src.identidad.interface_adapters.gateways.comision_repository import (
-    SQLAlchemyComisionRepository,
-)
-from src.identidad.interface_adapters.gateways.cuenta_query_repository import (
-    SQLAlchemyCuentaQueryRepository,
-)
-from src.identidad.interface_adapters.gateways.invitacion_repository import (
-    SQLAlchemyInvitacionRepository,
-)
-from src.identidad.interface_adapters.gateways.token_recuperacion_password_repository import (
-    SQLAlchemyTokenRecuperacionPasswordRepository,
-)
-from src.identidad.interface_adapters.gateways.usuario_repository import SQLAlchemyUsuarioRepository
 from src.identidad.use_cases.activar_comision import ActivarComisionUseCase
 from src.identidad.use_cases.activar_cuenta import ActivarCuentaUseCase
 from src.identidad.use_cases.asignar_docente_a_comision import AsignarDocenteAComisionUseCase
@@ -76,16 +72,24 @@ from src.identidad.use_cases.eliminar_cuenta import EliminarCuentaUseCase
 from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
 from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
 from src.identidad.use_cases.iniciar_sesion import IniciarSesionUseCase
+from src.identidad.use_cases.listar_comisiones_de_materia import ListarComisionesDeMateriaUseCase
 from src.identidad.use_cases.listar_cuentas import ListarCuentasUseCase
+from src.identidad.use_cases.listar_estudiantes_de_comision import (
+    ListarEstudiantesDeComisionUseCase,
+)
 from src.identidad.use_cases.listar_materias_del_estudiante import (
     ListarMateriasDelEstudianteUseCase,
 )
+from src.identidad.use_cases.obtener_comision import ObtenerComisionUseCase
 from src.identidad.use_cases.obtener_cuenta import ObtenerCuentaUseCase
 from src.identidad.use_cases.obtener_invitacion import ObtenerInvitacionUseCase
 from src.identidad.use_cases.obtener_ultima_invitacion_grupal import (
     ObtenerUltimaInvitacionGrupalUseCase,
 )
 from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseCase
+from src.identidad.use_cases.registrar_estudiante_con_materia import (
+    RegistrarEstudianteConMateriaUseCase,
+)
 from src.identidad.use_cases.resetear_password import ResetearPasswordUseCase
 from src.identidad.use_cases.revocar_invitacion_grupal import RevocarInvitacionGrupalUseCase
 from src.identidad.use_cases.solicitar_recuperacion_password import (
@@ -94,12 +98,10 @@ from src.identidad.use_cases.solicitar_recuperacion_password import (
 from src.settings import settings
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
-from src.shared.frameworks.db import get_session
+from src.shared.frameworks.db import SessionDep
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
-
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
 def get_password_hasher() -> PasswordHasherPort:
@@ -134,7 +136,11 @@ def get_comisiones_query_controller(session: SessionDep) -> ComisionesQueryContr
     comision_query = SQLAlchemyComisionQueryRepository(session)
     materia_port = MateriaPortInProcess(session)
     comision_repo = SQLAlchemyComisionRepository(session)
-    return ComisionesQueryController(comision_query, materia_port, comision_repo)
+    return ComisionesQueryController(
+        ListarComisionesDeMateriaUseCase(comision_query, materia_port),
+        ListarEstudiantesDeComisionUseCase(comision_repo, comision_query),
+        ObtenerComisionUseCase(comision_repo),
+    )
 
 
 def get_notificador() -> NotificadorPort:
@@ -173,9 +179,11 @@ def get_registro_controller(session: SessionDep) -> RegistroController:
     hasher = get_password_hasher()
     materia_port = MateriaPortInProcess(session)
     return RegistroController(
-        RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher),
-        comision_repo,
-        materia_port,
+        RegistrarEstudianteConMateriaUseCase(
+            RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher),
+            comision_repo,
+            materia_port,
+        )
     )
 
 

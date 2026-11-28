@@ -1,7 +1,7 @@
 import uuid
 
 from src.banco_preguntas.entities.materia import Materia
-from src.banco_preguntas.interface_adapters.gateways.materia_repository import (
+from src.banco_preguntas.frameworks.repositories.materia_repository import (
     SQLAlchemyMateriaRepository,
 )
 from src.identidad.frameworks.adapters.materia_port_in_process import MateriaPortInProcess
@@ -12,6 +12,7 @@ class TestMateriaPortInProcessIntegration:
         materia_repo = SQLAlchemyMateriaRepository(session)
         materia = Materia.crear(f"Ingeniería de Software {uuid.uuid4()}")
         await materia_repo.guardar(materia)
+        await session.commit()
 
         puerto = MateriaPortInProcess(session)
         resultado = await puerto.obtener(materia.id)

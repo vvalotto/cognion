@@ -25,13 +25,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
     ComisionConsultaPortInProcess,
 )
-from src.banco_preguntas.interface_adapters.gateways.banco_repository import (
+from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
 )
-from src.banco_preguntas.interface_adapters.gateways.materia_repository import (
+from src.banco_preguntas.frameworks.repositories.materia_repository import (
     SQLAlchemyMateriaRepository,
 )
-from src.banco_preguntas.interface_adapters.gateways.pregunta_repository import (
+from src.banco_preguntas.frameworks.repositories.pregunta_repository import (
     SQLAlchemyPreguntaRepository,
 )
 from src.banco_preguntas.interface_adapters.importadores.json_importador import leer_json
@@ -51,7 +51,7 @@ from src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso import (
     CargarPreguntaVerdaderoFalsoUseCase,
 )
 from src.banco_preguntas.use_cases.crear_materia import CrearMateriaUseCase
-from src.shared.frameworks.db import SessionLocal
+from src.shared.frameworks.db import unidad_de_trabajo
 
 SALIDA_OK = 0
 SALIDA_ERROR = 1
@@ -154,7 +154,7 @@ async def ejecutar(
 
 async def _main(argumentos: Sequence[str]) -> int:  # pragma: no cover - cableado real
     """Arma las dependencias reales y ejecuta el comando."""
-    async with SessionLocal() as session:
+    async with unidad_de_trabajo() as session:
         materias = SQLAlchemyMateriaRepository(session)
         bancos = SQLAlchemyBancoRepository(session)
         preguntas = SQLAlchemyPreguntaRepository(session)

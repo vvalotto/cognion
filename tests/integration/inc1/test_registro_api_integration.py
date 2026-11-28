@@ -5,20 +5,20 @@ from httpx import ASGITransport, AsyncClient
 
 from src.app import app
 from src.banco_preguntas.entities.materia import Materia
-from src.banco_preguntas.interface_adapters.gateways.materia_repository import (
+from src.banco_preguntas.frameworks.repositories.materia_repository import (
     SQLAlchemyMateriaRepository,
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.db.models import InvitacionModel
-from src.identidad.interface_adapters.gateways.comision_repository import (
+from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
-from src.identidad.interface_adapters.gateways.invitacion_repository import (
+from src.identidad.frameworks.repositories.invitacion_repository import (
     SQLAlchemyInvitacionRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 _NOMBRE_MATERIA = "IS-2026-C1"
@@ -33,15 +33,20 @@ async def _crear_invitacion_vigente(session) -> tuple[Invitacion, str]:
     sufijo = uuid.uuid4()
     materia = Materia.crear(f"{_NOMBRE_MATERIA} {sufijo}")
     await materia_repo.guardar(materia)
+    await session.commit()
     admin = Usuario.crear("Vic", f"vic.{sufijo}@fiuner.edu.ar", "hash", TipoPerfil.ADMINISTRADOR)
     await usuario_repo.guardar(admin)
+    await session.commit()
     docente = Usuario.crear("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
     await usuario_repo.guardar(docente)
+    await session.commit()
     comision = Comision.crear(materia.id, "lu 10-12", admin.id)
     await comision_repo.guardar(comision)
+    await session.commit()
 
     invitacion = Invitacion.crear(comision.id, docente.id)
     await invitacion_repo.guardar(invitacion)
+    await session.commit()
     return invitacion, materia.nombre
 
 

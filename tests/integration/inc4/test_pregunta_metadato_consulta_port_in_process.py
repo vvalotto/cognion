@@ -19,13 +19,13 @@ from src.banco_preguntas.entities.materia import Materia
 from src.banco_preguntas.entities.metadatos_pregunta import MetadatosPregunta
 from src.banco_preguntas.entities.opcion import Opcion
 from src.banco_preguntas.entities.pregunta_plantilla import PreguntaPlantillaOpcionMultiple
-from src.banco_preguntas.interface_adapters.gateways.banco_repository import (
+from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
 )
-from src.banco_preguntas.interface_adapters.gateways.materia_repository import (
+from src.banco_preguntas.frameworks.repositories.materia_repository import (
     SQLAlchemyMateriaRepository,
 )
-from src.banco_preguntas.interface_adapters.gateways.pregunta_repository import (
+from src.banco_preguntas.frameworks.repositories.pregunta_repository import (
     SQLAlchemyPreguntaRepository,
 )
 
@@ -51,8 +51,10 @@ async def _banco_persistido(session) -> Banco:
     banco_repo = SQLAlchemyBancoRepository(session)
     materia = Materia.crear(f"Ingeniería de Software {uuid.uuid4()}")
     await materia_repo.guardar(materia)
+    await session.commit()
     banco = Banco.crear(materia.id)
     await banco_repo.guardar(banco)
+    await session.commit()
     return banco
 
 
@@ -72,6 +74,7 @@ async def _pregunta_persistida(
         opciones=[Opcion(texto="A", es_correcta=True), Opcion(texto="B", es_correcta=False)],
     )
     await pregunta_repo.guardar(pregunta)
+    await session.commit()
     return pregunta
 
 
@@ -116,6 +119,7 @@ class TestPreguntaMetadatoConsultaPortInProcess:
         pregunta_repo = SQLAlchemyPreguntaRepository(session)
         pregunta.eliminar()
         await pregunta_repo.actualizar(pregunta)
+        await session.commit()
 
         adapter = PreguntaMetadatoConsultaPortInProcess(session)
         resultado = await adapter.obtener_metadatos([pregunta.id])

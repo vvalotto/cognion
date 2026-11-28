@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Annotated
-
-from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
     ComisionConsultaPortInProcess,
+)
+from src.banco_preguntas.frameworks.repositories.banco_repository import (
+    SQLAlchemyBancoRepository,
+)
+from src.banco_preguntas.frameworks.repositories.materia_repository import (
+    SQLAlchemyMateriaRepository,
+)
+from src.banco_preguntas.frameworks.repositories.pregunta_repository import (
+    SQLAlchemyPreguntaRepository,
 )
 from src.banco_preguntas.interface_adapters.controllers.bancos_controller import (
     BancosController,
@@ -19,14 +23,8 @@ from src.banco_preguntas.interface_adapters.controllers.materias_controller impo
 from src.banco_preguntas.interface_adapters.controllers.preguntas_controller import (
     PreguntasController,
 )
-from src.banco_preguntas.interface_adapters.gateways.banco_repository import (
-    SQLAlchemyBancoRepository,
-)
-from src.banco_preguntas.interface_adapters.gateways.materia_repository import (
-    SQLAlchemyMateriaRepository,
-)
-from src.banco_preguntas.interface_adapters.gateways.pregunta_repository import (
-    SQLAlchemyPreguntaRepository,
+from src.banco_preguntas.interface_adapters.controllers.preguntas_edicion_controller import (
+    PreguntasEdicionController,
 )
 from src.banco_preguntas.use_cases.activar_materia import ActivarMateriaUseCase
 from src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple import (
@@ -47,12 +45,10 @@ from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
 )
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
-from src.shared.frameworks.db import get_session
+from src.shared.frameworks.db import SessionDep
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
-
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
 def get_materias_controller(session: SessionDep) -> MateriasController:
@@ -75,10 +71,19 @@ def get_preguntas_controller(session: SessionDep) -> PreguntasController:
     banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
     comision_consulta = ComisionConsultaPortInProcess(session)
-    verificador_autorizacion = VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
     return PreguntasController(
         CargarPreguntaOpcionMultipleUseCase(banco_repo, pregunta_repo, comision_consulta),
         CargarPreguntaVerdaderoFalsoUseCase(banco_repo, pregunta_repo, comision_consulta),
+    )
+
+
+def get_preguntas_edicion_controller(session: SessionDep) -> PreguntasEdicionController:
+    """Arma el `PreguntasEdicionController` (edición y baja) con sus dependencias concretas."""
+    banco_repo = SQLAlchemyBancoRepository(session)
+    pregunta_repo = SQLAlchemyPreguntaRepository(session)
+    comision_consulta = ComisionConsultaPortInProcess(session)
+    verificador_autorizacion = VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
+    return PreguntasEdicionController(
         EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion),
         EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta),
     )

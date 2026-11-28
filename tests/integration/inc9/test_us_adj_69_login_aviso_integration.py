@@ -11,8 +11,8 @@ from httpx import ASGITransport, AsyncClient, Response
 
 from src.app import app
 from src.identidad.entities.usuario import Usuario
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
-from src.identidad.interface_adapters.gateways.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 PASSWORD = "Docente#2026"
@@ -30,6 +30,7 @@ async def _crear(session, tipo: TipoPerfil = TipoPerfil.DOCENTE) -> str:
     email = f"persona.{uuid.uuid4()}@fiuner.edu.ar"
     usuario = Usuario.crear("Persona", email, BcryptPasswordHasher().hash(PASSWORD), tipo)
     await SQLAlchemyUsuarioRepository(session).guardar(usuario)
+    await session.commit()
     return email
 
 

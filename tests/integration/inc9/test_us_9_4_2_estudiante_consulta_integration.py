@@ -15,10 +15,10 @@ from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_pr
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
-from src.identidad.interface_adapters.gateways.comision_repository import (
+from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import (
+from src.identidad.frameworks.repositories.usuario_repository import (
     SQLAlchemyUsuarioRepository,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
@@ -28,10 +28,13 @@ async def _estudiante(session, nombre: str, email: str) -> tuple[Usuario, Comisi
     usuarios = SQLAlchemyUsuarioRepository(session)
     admin = Usuario.crear("Vic", f"adm.{email}", "hash", TipoPerfil.ADMINISTRADOR)
     await usuarios.guardar(admin)
+    await session.commit()
     comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
     await SQLAlchemyComisionRepository(session).guardar(comision)
+    await session.commit()
     estudiante = Usuario.crear_estudiante(nombre, email, "hash", comision.id)
     await usuarios.guardar(estudiante)
+    await session.commit()
     return estudiante, comision
 
 

@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
-from src.actividad_evaluativa.frameworks.adapters.participantes_sesion_query_repository import (
+from src.actividad_evaluativa.frameworks.repositories.participantes_sesion_query_repository import (
     SQLAlchemyParticipantesSesionQueryRepository,
 )
 from src.app import app
@@ -22,6 +22,7 @@ from tests.integration.inc6._helpers import (
     correr,
     crear_estudiante,
     headers_de,
+    headers_docente_de_sesion,
     iniciar_sesion,
     iniciar_y_finalizar,
     preparar_sesion,
@@ -119,7 +120,9 @@ class TestUnirseAPIIntegration:
                 headers=headers_de(uuid.uuid4(), TipoPerfil.ESTUDIANTE),
             )
 
-        assert response.status_code == 404
+        # US-12.1.2: sin comisión en Identidad no pertenece a la de la sesión, así que ahora
+        # lo frena la autorización por comisión (403) antes de buscarlo como participante.
+        assert response.status_code == 403
 
     async def test_rechazo_por_rol_docente(self):
         sesion_id, _ = await preparar_sesion()
@@ -173,7 +176,7 @@ class TestBroadcastAlDocente:
     def test_el_docente_conectado_recibe_la_lista_actualizada(self) -> None:
         sesion_id, comision_id = correr(preparar_sesion())
         _, headers = correr(crear_estudiante(comision_id))
-        token = headers_de(uuid.uuid4(), TipoPerfil.DOCENTE)["Authorization"].split()[1]
+        token = correr(headers_docente_de_sesion(sesion_id))["Authorization"].split()[1]
 
         with TestClient(app) as client:
             with client.websocket_connect(

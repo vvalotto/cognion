@@ -23,10 +23,10 @@ from src.actividad_evaluativa.frameworks.dependencies import (
 from src.app import app
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
-from src.identidad.interface_adapters.gateways.comision_repository import (
+from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
 from tests.integration.conftest import _id_desde_headers, asignar_docente_a_materia
@@ -144,17 +144,21 @@ async def _crear_comision_con_estudiantes(
         "Admin", f"admin.{uuid.uuid4()}@fiuner.edu.ar", "hash", TipoPerfil.ADMINISTRADOR
     )
     await usuario_repo.guardar(admin)
+    await session.commit()
     comision = Comision.crear(materia_id, "lu 10-12", admin.id)
     await comision_repo.guardar(comision)
+    await session.commit()
     if docente_id is not None:
         comision.asignar_docente(docente_id)
         await comision_repo.actualizar(comision)
+        await session.commit()
 
     emails = []
     for i in range(cantidad):
         email = f"estudiante{i}.{uuid.uuid4()}@fiuner.edu.ar"
         estudiante = Usuario.crear_estudiante(f"Estudiante {i}", email, "hash", comision.id)
         await usuario_repo.guardar(estudiante)
+        await session.commit()
         emails.append(email)
 
     return comision.id, emails

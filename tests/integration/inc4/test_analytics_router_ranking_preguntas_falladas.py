@@ -27,24 +27,24 @@ from src.banco_preguntas.entities.materia import Materia
 from src.banco_preguntas.entities.metadatos_pregunta import MetadatosPregunta
 from src.banco_preguntas.entities.opcion import Opcion
 from src.banco_preguntas.entities.pregunta_plantilla import PreguntaPlantillaOpcionMultiple
-from src.banco_preguntas.interface_adapters.gateways.banco_repository import (
+from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
 )
-from src.banco_preguntas.interface_adapters.gateways.materia_repository import (
+from src.banco_preguntas.frameworks.repositories.materia_repository import (
     SQLAlchemyMateriaRepository,
 )
-from src.banco_preguntas.interface_adapters.gateways.pregunta_repository import (
+from src.banco_preguntas.frameworks.repositories.pregunta_repository import (
     SQLAlchemyPreguntaRepository,
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
-from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
-from src.identidad.interface_adapters.gateways.comision_repository import (
+from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import (
+from src.identidad.frameworks.repositories.usuario_repository import (
     SQLAlchemyUsuarioRepository,
 )
+from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from tests.integration.conftest import (
@@ -84,6 +84,7 @@ async def _pregunta_persistida(session, banco_id, unidad_tematica: str, tema: st
         opciones=[Opcion(texto="A", es_correcta=True), Opcion(texto="B", es_correcta=False)],
     )
     await pregunta_repo.guardar(pregunta)
+    await session.commit()
     return pregunta.id
 
 
@@ -96,13 +97,16 @@ async def _comision_con_estudiante(session, materia_id) -> tuple[uuid.UUID, Usua
         "Admin", f"admin.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), TipoPerfil.ADMINISTRADOR
     )
     await usuario_repo.guardar(admin)
+    await session.commit()
     comision = Comision.crear(materia_id, "lu 10-12", admin.id)
     await comision_repo.guardar(comision)
+    await session.commit()
 
     estudiante = Usuario.crear_estudiante(
         "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
     await usuario_repo.guardar(estudiante)
+    await session.commit()
     return comision.id, estudiante
 
 
@@ -178,8 +182,10 @@ class TestAnalyticsRouterRankingPreguntasFalladas:
         banco_repo = SQLAlchemyBancoRepository(session)
         materia = Materia.crear(f"Ingeniería de Software {uuid.uuid4()}")
         await materia_repo.guardar(materia)
+        await session.commit()
         banco = Banco.crear(materia.id)
         await banco_repo.guardar(banco)
+        await session.commit()
 
         pregunta_baja = await _pregunta_persistida(session, banco.id, "Unidad 1", "T1")
         pregunta_alta = await _pregunta_persistida(session, banco.id, "Unidad 1", "T2")
@@ -217,8 +223,10 @@ class TestAnalyticsRouterRankingPreguntasFalladas:
         banco_repo = SQLAlchemyBancoRepository(session)
         materia = Materia.crear(f"Ingeniería de Software {uuid.uuid4()}")
         await materia_repo.guardar(materia)
+        await session.commit()
         banco = Banco.crear(materia.id)
         await banco_repo.guardar(banco)
+        await session.commit()
         pregunta_id = await _pregunta_persistida(session, banco.id, "Unidad 1", "T1")
 
         comision_1_id, estudiante_1 = await _comision_con_estudiante(session, materia.id)
@@ -268,6 +276,7 @@ class TestAnalyticsRouterRankingPreguntasFalladas:
         materia_repo = SQLAlchemyMateriaRepository(session)
         materia = Materia.crear(f"Ingeniería de Software {uuid.uuid4()}")
         await materia_repo.guardar(materia)
+        await session.commit()
         otra_materia_id = uuid4()
         comision_de_otra_materia, _ = await _comision_con_estudiante(session, otra_materia_id)
 

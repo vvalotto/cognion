@@ -5,13 +5,13 @@ from httpx import ASGITransport, AsyncClient
 from src.app import app
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
-from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
-from src.identidad.interface_adapters.gateways.comision_repository import (
+from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import (
+from src.identidad.frameworks.repositories.usuario_repository import (
     SQLAlchemyUsuarioRepository,
 )
+from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 
@@ -226,8 +226,10 @@ class TestObtenerCuentaAPIIntegration:
             TipoPerfil.ADMINISTRADOR,
         )
         await usuario_repo.guardar(admin)
+        await session.commit()
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
+        await session.commit()
         estudiante = Usuario.crear_estudiante(
             "Estudiante Detalle",
             f"estudiante.detalle.{uuid.uuid4()}@fiuner.edu.ar",
@@ -235,6 +237,7 @@ class TestObtenerCuentaAPIIntegration:
             comision.id,
         )
         await usuario_repo.guardar(estudiante)
+        await session.commit()
 
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -275,6 +278,7 @@ class TestResetearPasswordAPIIntegration:
         usuario.bloqueada = True
         usuario.intentos_fallidos_login = 3
         await usuario_repo.guardar(usuario)
+        await session.commit()
 
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -296,6 +300,7 @@ class TestResetearPasswordAPIIntegration:
             "Login Reseteo", email, hasher.hash("claveVieja1"), TipoPerfil.DOCENTE
         )
         await usuario_repo.guardar(usuario)
+        await session.commit()
 
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:

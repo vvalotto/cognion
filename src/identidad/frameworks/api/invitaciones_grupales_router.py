@@ -4,14 +4,8 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Response, status
 
-from src.identidad.entities.errors import (
-    ComisionNoAutorizada,
-    ComisionNoExiste,
-    DuracionInvitacionInvalida,
-    InvitacionInvalida,
-)
 from src.identidad.frameworks.api.schemas import (
     GenerarInvitacionGrupalRequest,
     InvitacionGrupalEstadoResponse,
@@ -24,6 +18,10 @@ from src.identidad.frameworks.dependencies import (
 )
 from src.identidad.interface_adapters.controllers.invitaciones_grupales_controller import (
     InvitacionesGrupalesController,
+)
+from src.identidad.interface_adapters.presenters.identidad_presenter import (
+    InvitacionGrupalEstadoSalida,
+    InvitacionGrupalSalida,
 )
 from src.shared.entities.jwt import JWTPayload
 
@@ -42,30 +40,13 @@ async def generar_invitacion_grupal(
     body: GenerarInvitacionGrupalRequest,
     usuario: JWTPayload = Depends(get_current_user),
     controller: InvitacionesGrupalesController = Depends(get_invitaciones_grupales_controller),
-) -> InvitacionGrupalResponse:
+) -> InvitacionGrupalSalida:
     """Genera el link grupal de la comisión y desactiva el grupal vigente anterior.
 
     Responde 403 si el Docente no está asignado, 404 si la comisión no existe y 422 si
     `duracion_minutos` no es 15, 60 ni 1440.
     """
-    try:
-        invitacion, _evento = await controller.generar(
-            comision_id, usuario.usuario_id, body.duracion_minutos
-        )
-    except ComisionNoAutorizada as exc:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
-    except ComisionNoExiste as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except DuracionInvitacionInvalida as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
-        ) from exc
-    return InvitacionGrupalResponse(
-        id=invitacion.id,
-        comision_id=invitacion.comision_id,
-        expira_en=invitacion.expira_en,
-        token=invitacion.token,
-    )
+    return await controller.generar(comision_id, usuario.usuario_id, body.duracion_minutos)
 
 
 @router.get(
@@ -76,24 +57,9 @@ async def obtener_ultima_invitacion_grupal(
     comision_id: UUID,
     usuario: JWTPayload = Depends(get_current_user),
     controller: InvitacionesGrupalesController = Depends(get_invitaciones_grupales_controller),
-) -> InvitacionGrupalEstadoResponse | None:
+) -> InvitacionGrupalEstadoSalida | None:
     """Devuelve el estado del último link grupal, o `null` si la comisión nunca generó uno."""
-    try:
-        estado = await controller.obtener_ultima(comision_id, usuario.usuario_id)
-    except ComisionNoAutorizada as exc:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
-    except ComisionNoExiste as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    if estado is None:
-        return None
-    return InvitacionGrupalEstadoResponse(
-        id=estado.id,
-        estado=estado.estado.value,
-        token=estado.token,
-        generada_en=estado.generada_en,
-        expira_en=estado.expira_en,
-        usos=estado.usos,
-    )
+    return await controller.obtener_ultima(comision_id, usuario.usuario_id)
 
 
 @router.post(
@@ -107,10 +73,5 @@ async def revocar_invitacion_grupal(
     controller: InvitacionesGrupalesController = Depends(get_invitaciones_grupales_controller),
 ) -> Response:
     """Desactiva el link grupal; idempotente. 403 si el Docente no está asignado, 404 si no hay."""
-    try:
-        await controller.revocar(comision_id, invitacion_id, usuario.usuario_id)
-    except ComisionNoAutorizada as exc:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
-    except (ComisionNoExiste, InvitacionInvalida) as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    await controller.revocar(comision_id, invitacion_id, usuario.usuario_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -8,29 +8,20 @@ patrón que `src/banco_preguntas/frameworks/dependencies.py`.
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Annotated
+from uuid import UUID
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.actividad_evaluativa.entities.errors import ComisionNoAutorizada, SesionNoExiste
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
-from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
-from src.actividad_evaluativa.frameworks.adapters.actividad_query_repository import (
-    SQLAlchemyActividadQueryRepository,
-)
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
     ComisionConsultaPortInProcess,
 )
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
     EstudianteConsultaPortInProcess,
-)
-from src.actividad_evaluativa.frameworks.adapters.evaluacion_activa_query_repository import (
-    SQLAlchemyEvaluacionActivaQueryRepository,
-)
-from src.actividad_evaluativa.frameworks.adapters.evaluacion_estudiante_query_repository import (
-    SQLAlchemyEvaluacionEstudianteQueryRepository,
 )
 from src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_process import (
     MateriaConsultaPortInProcess,
@@ -38,21 +29,30 @@ from src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_proce
 from src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process import (
     NotificacionPortInProcess,
 )
-from src.actividad_evaluativa.frameworks.adapters.participantes_sesion_query_repository import (
-    SQLAlchemyParticipantesSesionQueryRepository,
-)
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
     PreguntaConsultaPortInProcess,
 )
-from src.actividad_evaluativa.frameworks.adapters.proyecciones_en_vivo_repository import (
+from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
+    SQLAlchemyEventStore,
+)
+from src.actividad_evaluativa.frameworks.repositories.actividad_query_repository import (
+    SQLAlchemyActividadQueryRepository,
+)
+from src.actividad_evaluativa.frameworks.repositories.evaluacion_activa_query_repository import (
+    SQLAlchemyEvaluacionActivaQueryRepository,
+)
+from src.actividad_evaluativa.frameworks.repositories.evaluacion_estudiante_query_repository import (
+    SQLAlchemyEvaluacionEstudianteQueryRepository,
+)
+from src.actividad_evaluativa.frameworks.repositories.participantes_sesion_query_repository import (
+    SQLAlchemyParticipantesSesionQueryRepository,
+)
+from src.actividad_evaluativa.frameworks.repositories.proyecciones_en_vivo_repository import (
     SQLAlchemyProyeccionesEnVivo,
     SQLAlchemyProyeccionesEnVivoQuery,
 )
-from src.actividad_evaluativa.frameworks.adapters.sesiones_en_vivo_query_repository import (
+from src.actividad_evaluativa.frameworks.repositories.sesiones_en_vivo_query_repository import (
     SQLAlchemySesionesEnVivoQueryRepository,
-)
-from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
-    SQLAlchemyEventStore,
 )
 from src.actividad_evaluativa.frameworks.websockets.connection_manager import ConnectionManager
 from src.actividad_evaluativa.frameworks.websockets.websocket_canal_tiempo_real import (
@@ -67,11 +67,17 @@ from src.actividad_evaluativa.interface_adapters.controllers.actividades_estudia
 from src.actividad_evaluativa.interface_adapters.controllers.actividades_query_controller import (
     ActividadesQueryController,
 )
+from src.actividad_evaluativa.interface_adapters.controllers.canal_en_vivo_controller import (
+    CanalEnVivoController,
+)
 from src.actividad_evaluativa.interface_adapters.controllers.conduccion_en_vivo_controller import (
     ConduccionEnVivoController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_controller import (
     EvaluacionesController,
+)
+from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_estado_controller import (
+    EvaluacionesEstadoController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (
     ParticipacionesEnVivoController,
@@ -87,6 +93,12 @@ from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_li
 )
 from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (
     SesionesEnVivoQueryController,
+)
+from src.actividad_evaluativa.use_cases.autorizar_acceso_sesion_en_vivo import (
+    AutorizarAccesoSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.autorizar_conexion_canal import (
+    AutorizarConexionCanalUseCase,
 )
 from src.actividad_evaluativa.use_cases.avanzar_siguiente_pregunta import (
     AvanzarSiguientePreguntaUseCase,
@@ -147,14 +159,13 @@ from src.actividad_evaluativa.use_cases.verificar_vencimientos import (
     VerificarVencimientosUseCase,
 )
 from src.settings import settings
+from src.shared.entities.jwt import JWTPayload
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
-from src.shared.frameworks.db import get_session
+from src.shared.frameworks.db import SessionDep, SessionLocal
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
-
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
 def get_event_store(session: SessionDep) -> EventStorePort:
@@ -241,20 +252,20 @@ def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
     return EvaluacionesController(
         IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store),
         RegistrarRespuestaUseCase(pregunta_consulta, event_store),
-        SuspenderEvaluacionUseCase(event_store),
-        ReanudarEvaluacionUseCase(event_store),
-        FinalizarEvaluacionUseCase(event_store),
+        pregunta_consulta,
     )
 
 
-def get_pregunta_consulta_port(session: SessionDep) -> PreguntaConsultaPort:
-    """Provee `PreguntaConsultaPort` como dependencia FastAPI propia del router (`US-3.4.6`).
-
-    No se agrega como 6° dependencia de `EvaluacionesController` (que ya inyecta 5 Use Cases)
-    para no repetir el patrón de CRITICAL de CBO ya visto en incrementos anteriores — el
-    router la usa directamente para enriquecer `EvaluacionResponse`.
-    """
-    return PreguntaConsultaPortInProcess(session)
+def get_evaluaciones_estado_controller(session: SessionDep) -> EvaluacionesEstadoController:
+    """Arma el `EvaluacionesEstadoController` (suspender, reanudar, finalizar) con sus dependencias."""
+    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    event_store = SQLAlchemyEventStore(session)
+    return EvaluacionesEstadoController(
+        SuspenderEvaluacionUseCase(event_store),
+        ReanudarEvaluacionUseCase(event_store),
+        FinalizarEvaluacionUseCase(event_store),
+        pregunta_consulta,
+    )
 
 
 def get_revision_controller(session: SessionDep) -> RevisionController:
@@ -305,6 +316,53 @@ def get_canal_tiempo_real() -> CanalTiempoRealPort:
 def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
     """Provee `ComisionConsultaPort` (Actividad Evaluativa → Identidad, `US-6.1.1`)."""
     return ComisionConsultaPortInProcess(session)
+
+
+def armar_autorizar_acceso_sesion(session: AsyncSession) -> AutorizarAccesoSesionEnVivoUseCase:
+    """Arma el caso de uso con la regla de pertenencia a la comisión de la sesión (`US-12.1.2`)."""
+    return AutorizarAccesoSesionEnVivoUseCase(
+        SQLAlchemyEventStore(session),
+        ComisionConsultaPortInProcess(session),
+        EstudianteConsultaPortInProcess(session),
+    )
+
+
+def armar_canal_en_vivo_controller(session: AsyncSession) -> CanalEnVivoController:
+    """Arma el `CanalEnVivoController` (`US-12.1.1`)."""
+    return CanalEnVivoController(
+        AutorizarConexionCanalUseCase(armar_autorizar_acceso_sesion(session))
+    )
+
+
+async def puede_conectar_al_canal(sesion_id: UUID, usuario_id: UUID, rol: TipoPerfil) -> bool:
+    """Decide si el usuario puede abrir el canal, con una sesión de base que dura solo la consulta.
+
+    No es una dependencia de FastAPI a propósito: una dependencia con `yield` viviría tanto como
+    la conexión WebSocket y cada alumno conectado retendría una conexión de base toda la clase.
+    """
+    async with SessionLocal() as session:
+        controller = armar_canal_en_vivo_controller(session)
+        return await controller.puede_conectar(sesion_id, usuario_id, rol)
+
+
+async def autorizar_acceso_sesion(
+    sesion_id: UUID,
+    session: SessionDep,
+    usuario: JWTPayload = Depends(get_current_user),
+) -> None:
+    """Dependency HTTP: exige que el usuario pertenezca a la comisión de la sesión (`US-12.1.2`).
+
+    404 si la sesión no existe y 403 si el usuario no pertenece a su comisión. Va después de la
+    dependency de rol, que decide quién puede llamar al endpoint.
+    """
+    try:
+        await armar_autorizar_acceso_sesion(session).execute(
+            sesion_id, usuario.usuario_id, usuario.rol
+        )
+    except SesionNoExiste as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ComisionNoAutorizada as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoController:

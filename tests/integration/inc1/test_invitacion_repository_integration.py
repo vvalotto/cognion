@@ -5,13 +5,13 @@ from src.identidad.entities.comision import Comision
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.db.models import InvitacionModel
-from src.identidad.interface_adapters.gateways.comision_repository import (
+from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
-from src.identidad.interface_adapters.gateways.invitacion_repository import (
+from src.identidad.frameworks.repositories.invitacion_repository import (
     SQLAlchemyInvitacionRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 
@@ -25,13 +25,17 @@ async def _crear_invitacion(session) -> tuple[Invitacion, Comision]:
         "Vic", f"vic.{uuid.uuid4()}@fiuner.edu.ar", "hash", TipoPerfil.ADMINISTRADOR
     )
     await usuario_repo.guardar(admin)
+    await session.commit()
     docente = Usuario.crear("Ana", f"ana.{uuid.uuid4()}@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
     await usuario_repo.guardar(docente)
+    await session.commit()
     comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
     await comision_repo.guardar(comision)
+    await session.commit()
 
     invitacion = Invitacion.crear(comision.id, docente.id)
     await invitacion_repo.guardar(invitacion)
+    await session.commit()
     return invitacion, comision
 
 
@@ -67,6 +71,7 @@ class TestSQLAlchemyInvitacionRepositoryIntegration:
         invitacion.aceptar(ahora)
 
         await invitacion_repo.actualizar(invitacion)
+        await session.commit()
 
         modelo = await session.get(InvitacionModel, invitacion.id)
         assert modelo.usada_en == ahora

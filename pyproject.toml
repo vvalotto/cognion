@@ -1,8 +1,8 @@
 [project]
 name = "cognion"
-version = "1.0.0"
+version = "1.0.1"
 description = "Plataforma de cuestionarios para facultades de ingeniería"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
@@ -52,7 +52,7 @@ build-backend = "hatchling.build"
 
 [tool.black]
 line-length = 100
-target-version = ["py311"]
+target-version = ["py312"]
 
 [tool.isort]
 profile = "black"
@@ -60,7 +60,7 @@ line_length = 100
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "D"]
@@ -77,7 +77,7 @@ convention = "pep257"
 "**/__init__.py" = ["D104", "D100"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 ignore_missing_imports = true
 plugins = ["pydantic.mypy"]
@@ -170,11 +170,11 @@ python_functions = ["test_*"]
 
 [tool.coverage.run]
 source = ["src"]
-omit = ["tests/*", "src/*/frameworks/*"]
+omit = ["tests/*"]
 
 [tool.coverage.report]
 show_missing = true
-fail_under = 0
+fail_under = 90  # total medido 92,8 %; ver los dos umbrales por capa en ci.yml y scripts/calidad.sh (VT-01)
 
 # ---------------------------------------------------------------------------
 # Quality agents (software_limpio)
@@ -190,7 +190,11 @@ check_complexity = true
 max_cyclomatic_complexity = 10
 
 [tool.designreviewer]
-max_cbo = 10
+# `US-12.2.6` (`IQ-01`): 12 = el CBO máximo medido (`CrearActividadPeriodoAbiertoUseCase`) tras revertir los atajos que
+# escondían acoplamiento (funciones sueltas «para no sumar CBO» y tipos `object`). Con 10 el diseño se deformaba para
+# esquivar la métrica. CBOAnalyzer cuenta también las excepciones propias y los tipos del mismo contexto. Subirlo exige
+# actualizar `MAX_CBO_DECLARADO` en `tests/unit/inc12/test_umbral_de_cbo.py`.
+max_cbo = 12
 max_wmc = 25
 max_god_object_lines = 300
 max_god_object_methods = 15
@@ -234,13 +238,6 @@ layers = [
     "(use_cases)",
     "(entities)",
 ]
-# Excepción documentada (decisión de Víctor, 2026-11-08): los repositorios SQLAlchemy viven en
-# `interface_adapters/gateways/` pero sus modelos ORM viven en `frameworks/db/models.py`. Es la
-# convención del proyecto desde el Incremento 1 (9 archivos: identidad y banco_preguntas); la regla
-# escrita se corrigió en `CLAUDE.md`. Cualquier otro import hacia una capa externa sigue prohibido.
-ignore_imports = [
-    "src.*.interface_adapters.gateways.** -> src.*.frameworks.db.models",
-]
 
 [[tool.importlinter.contracts]]
 name = "Aislamiento entre BC: solo frameworks/adapters puede importar de otro BC (ADR-006)"
@@ -254,6 +251,97 @@ modules = [
 ]
 ignore_imports = [
     "src.*.frameworks.adapters.** -> src.**",
+]
+
+[[tool.importlinter.contracts]]
+name = "ADR-030: los repositorios de Identidad no importan de otro contexto"
+type = "forbidden"
+source_modules = ["src.identidad.frameworks.repositories"]
+forbidden_modules = [
+    "src.actividad_evaluativa",
+    "src.banco_preguntas",
+    "src.notificaciones",
+    "src.analytics",
+]
+
+[[tool.importlinter.contracts]]
+name = "ADR-030: los repositorios de Banco de Preguntas no importan de otro contexto"
+type = "forbidden"
+source_modules = ["src.banco_preguntas.frameworks.repositories"]
+forbidden_modules = [
+    "src.identidad",
+    "src.actividad_evaluativa",
+    "src.notificaciones",
+    "src.analytics",
+]
+
+[[tool.importlinter.contracts]]
+name = "ADR-030: los repositorios de Actividad Evaluativa no importan de otro contexto"
+type = "forbidden"
+source_modules = ["src.actividad_evaluativa.frameworks.repositories"]
+forbidden_modules = [
+    "src.identidad",
+    "src.banco_preguntas",
+    "src.notificaciones",
+    "src.analytics",
+]
+
+# `ADR-029`: un router no traduce a mano los errores de dominio; los deja subir al manejador único de
+# `shared/frameworks/api/errores.py`. Solo conservan el import los routers cuya respuesta depende del
+# endpoint (6 casos de Identidad) y el canal WebSocket, que traduce los errores de JWT por su cuenta.
+[[tool.importlinter.contracts]]
+name = "ADR-029: los routers no importan los errores de dominio para traducirlos"
+type = "forbidden"
+source_modules = [
+    "src.identidad.frameworks.api",
+    "src.actividad_evaluativa.frameworks.api",
+    "src.banco_preguntas.frameworks.api",
+    "src.analytics.frameworks.api",
+]
+forbidden_modules = [
+    "src.identidad.entities.errors",
+    "src.actividad_evaluativa.entities.errors",
+    "src.banco_preguntas.entities.errors",
+    "src.analytics.entities.errors",
+    "src.shared.entities.errors",
+]
+allow_indirect_imports = true
+ignore_imports = [
+    "src.identidad.frameworks.api.autoregistro_router -> src.identidad.entities.errors",
+    "src.identidad.frameworks.api.comisiones_router -> src.identidad.entities.errors",
+    "src.identidad.frameworks.api.perfil_router -> src.identidad.entities.errors",
+    "src.identidad.frameworks.api.registro_router -> src.identidad.entities.errors",
+    "src.identidad.frameworks.api.errores_invitacion -> src.identidad.entities.errors",
+    "src.actividad_evaluativa.frameworks.api.sesiones_en_vivo_router -> src.shared.entities.errors",
+]
+
+# `ADR-031`: la capa de frameworks recibe tipos de salida de los controllers, no entidades ni puertos del dominio.
+# Los errores de dominio los guarda el contrato de `ADR-029` (por eso se ignoran acá); quedan permitidos la plomería de
+# autenticación de `shared` (`jwt`, `tipo_perfil`) y tres enums que son el vocabulario de entrada de la API.
+[[tool.importlinter.contracts]]
+name = "ADR-031: los routers no importan entidades ni puertos del dominio"
+type = "forbidden"
+source_modules = [
+    "src.identidad.frameworks.api",
+    "src.actividad_evaluativa.frameworks.api",
+    "src.banco_preguntas.frameworks.api",
+    "src.analytics.frameworks.api",
+]
+forbidden_modules = [
+    "src.identidad.entities",
+    "src.actividad_evaluativa.entities",
+    "src.banco_preguntas.entities",
+    "src.analytics.entities",
+    "src.shared.entities",
+]
+allow_indirect_imports = true
+ignore_imports = [
+    "src.*.frameworks.api.** -> src.*.entities.errors",
+    "src.*.frameworks.api.** -> src.shared.entities.jwt",
+    "src.*.frameworks.api.** -> src.shared.entities.tipo_perfil",
+    "src.banco_preguntas.frameworks.api.schemas -> src.banco_preguntas.entities.dificultad",
+    "src.banco_preguntas.frameworks.api.schemas -> src.banco_preguntas.entities.importancia",
+    "src.actividad_evaluativa.frameworks.api.sesiones_en_vivo_router -> src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
 ]
 
 [[tool.importlinter.contracts]]

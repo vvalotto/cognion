@@ -10,8 +10,9 @@ from sqlalchemy import text
 
 from src.app import app
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
+from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
-from src.shared.frameworks.db import SessionLocal
+from src.shared.frameworks.db import unidad_de_trabajo
 from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/inc1/US-1.1.4-autenticacion-jwt.feature")
@@ -23,7 +24,7 @@ def run_async(coro):
 
 
 async def _limpiar_tablas_identidad() -> None:
-    async with SessionLocal() as session:
+    async with unidad_de_trabajo() as session:
         await session.execute(text("DELETE FROM invitacion"))
         await session.execute(text("DELETE FROM comision_docentes"))
         await session.execute(text("DELETE FROM estudiante"))
@@ -86,15 +87,15 @@ async def _crear_estudiante_directo(email: str, password: str) -> None:
 
     from src.identidad.entities.comision import Comision
     from src.identidad.entities.usuario import Usuario
-    from src.identidad.interface_adapters.gateways.comision_repository import (
+    from src.identidad.frameworks.repositories.comision_repository import (
         SQLAlchemyComisionRepository,
     )
-    from src.identidad.interface_adapters.gateways.usuario_repository import (
+    from src.identidad.frameworks.repositories.usuario_repository import (
         SQLAlchemyUsuarioRepository,
     )
 
     hasher = BcryptPasswordHasher()
-    async with SessionLocal() as session:
+    async with unidad_de_trabajo() as session:
         usuario_repo = SQLAlchemyUsuarioRepository(session)
         comision_repo = SQLAlchemyComisionRepository(session)
         admin = Usuario.crear(
@@ -168,11 +169,14 @@ def valida_jwt_con_rol(context, rol):
     assert context["response"].json()["rol"] == rol
 
 
-@then("el JWT expira 60 minutos después de la emisión")
-def valida_expiracion_60_minutos(context):
+@then("el JWT expira según el vencimiento configurado")
+def valida_expiracion_configurada(context):
     expira_en = datetime.fromisoformat(context["response"].json()["expira_en"])
     delta_minutos = (expira_en - context["antes_de_login"]).total_seconds() / 60
-    assert 59.0 <= delta_minutos <= 61.0
+    esperado = (
+        settings.access_token_expire_minutes
+    )  # 480 por defecto; el `.env` local puede cambiarlo
+    assert esperado - 1.0 <= delta_minutos <= esperado + 1.0
 
 
 @then("se emite el evento SesionIniciada")

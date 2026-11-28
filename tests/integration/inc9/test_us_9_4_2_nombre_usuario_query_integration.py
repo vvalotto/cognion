@@ -5,10 +5,10 @@ from __future__ import annotations
 import uuid
 
 from src.identidad.entities.usuario import Usuario
-from src.identidad.interface_adapters.gateways.nombre_usuario_query_repository import (
+from src.identidad.frameworks.repositories.nombre_usuario_query_repository import (
     SQLAlchemyNombreUsuarioQueryRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import (
+from src.identidad.frameworks.repositories.usuario_repository import (
     SQLAlchemyUsuarioRepository,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
@@ -24,6 +24,7 @@ class TestObtenerNombres:
         admin = Usuario.crear("Adm", "adm.942@fiuner.edu.ar", "hash", TipoPerfil.ADMINISTRADOR)
         await usuarios.guardar(docente)
         await usuarios.guardar(admin)
+        await session.commit()
 
         resultado = await SQLAlchemyNombreUsuarioQueryRepository(session).obtener_nombres(
             [docente.id, admin.id, uuid.uuid4()]

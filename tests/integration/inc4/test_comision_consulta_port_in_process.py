@@ -12,13 +12,13 @@ from src.analytics.frameworks.adapters.comision_consulta_port_in_process import 
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
-from src.identidad.interface_adapters.gateways.comision_query_repository import (
+from src.identidad.frameworks.repositories.comision_query_repository import (
     SQLAlchemyComisionQueryRepository,
 )
-from src.identidad.interface_adapters.gateways.comision_repository import (
+from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
-from src.identidad.interface_adapters.gateways.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 
@@ -30,9 +30,11 @@ class TestComisionConsultaPortInProcess:
             "Vic", f"vic.{uuid.uuid4()}@fiuner.edu.ar", "hash", TipoPerfil.ADMINISTRADOR
         )
         await usuario_repo.guardar(admin)
+        await session.commit()
         materia_id = uuid.uuid4()
         comision = Comision.crear(materia_id, "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
+        await session.commit()
 
         identidad_query = SQLAlchemyComisionQueryRepository(session)
         esperado = await identidad_query.listar_comisiones_por_materia(materia_id)
@@ -49,12 +51,15 @@ class TestComisionConsultaPortInProcess:
             "Vic", f"vic.{uuid.uuid4()}@fiuner.edu.ar", "hash", TipoPerfil.ADMINISTRADOR
         )
         await usuario_repo.guardar(admin)
+        await session.commit()
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
+        await session.commit()
         estudiante = Usuario.crear_estudiante(
             "Ana Pérez", f"ana.{uuid.uuid4()}@fiuner.edu.ar", "hash", comision.id
         )
         await usuario_repo.guardar(estudiante)
+        await session.commit()
 
         identidad_query = SQLAlchemyComisionQueryRepository(session)
         esperado = await identidad_query.listar_estudiantes(comision.id)

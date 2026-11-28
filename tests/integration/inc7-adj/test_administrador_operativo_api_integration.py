@@ -7,8 +7,8 @@ from httpx import ASGITransport, AsyncClient
 
 from src.app import app
 from src.identidad.entities.usuario import Usuario
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
-from src.identidad.interface_adapters.gateways.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 PASSWORD = "Admin#2026-ok"
@@ -20,10 +20,12 @@ async def _crear(session, perfil: TipoPerfil, **campos: object) -> Usuario:
     )
     repo = SQLAlchemyUsuarioRepository(session)
     await repo.guardar(usuario)
+    await session.commit()
     if campos:
         for campo, valor in campos.items():
             setattr(usuario, campo, valor)
         await repo.actualizar(usuario)
+        await session.commit()
     return usuario
 
 
