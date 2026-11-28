@@ -132,6 +132,18 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 
 **Paso 1, confirmar:** `AQ-01`, con un spike. En una rama descartable se agrega un tercer tipo de pregunta y se cuentan archivos tocados por contexto y horas. El resultado fija el alcance de `DM-05`.
 
+**Resultado del paso 1 (2026-11-28), aprobado por Víctor ese día, junto con el alcance de `DM-05`.** Los hallazgos se verificaron en el código de la `v1.0.1`; `AQ-01` se ejecutó con un spike ([`inc12-spike-aq01.md`](inc12-spike-aq01.md)). Ninguno se descartó.
+
+| Hallazgo | Resultado | Qué cambia en el alcance |
+|---|---|---|
+| `DM-01` | Ajustado | 18 casos de uso arman lo que se persiste y los 4 agregados lo leen por clave. Los 18 eventos **ya son clases tipadas**: falta que se serialicen y que el agregado los emita. `eventos.py` importa los agregados, así que `US-12.3.2` tiene que resolver ese ciclo |
+| `DM-01` (guarda) | Ajustado | Fuera de `entities/` también leen payloads los repositorios de consulta (16 líneas) y Analytics (17, `AC-03`). La guarda los declara como excepciones pendientes de la Iteración 4 |
+| `DM-02` | Confirmado | La tabla `events` no tiene versión. Ya hay eventos guardados (95 en la base de desarrollo; la instalación local tiene 0) |
+| `DM-03` | Confirmado | Son 4 agregados, no 3 |
+| `DM-05`, `AQ-01` | Confirmado | Un tipo nuevo toca 21 archivos de backend, **5 de Actividad Evaluativa**: el escenario no se cumple. Objetivo de `US-12.3.3`: repetir el spike con 0 archivos de Actividad Evaluativa |
+| `DM-06` | Confirmado | Actividad Evaluativa toma la hora en línea (5 en `entities/`, 10 en `use_cases/`) y cada evento lleva dos marcas de tiempo |
+| `DM-07` | Confirmado | `ADR-002` no dice quién arma los eventos ni cómo se versionan, y nombra rutas que no existen (`src/sesiones/`) |
+
 **Paso 2, ADR:** actualizar `ADR-002` con lo que se decide sobre event sourcing (`DM-07`): hasta dónde llega, quién arma los eventos y cómo se versionan. Va primero porque ordena las tres historias.
 
 **Paso 3, guardas:**
@@ -273,13 +285,13 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `AC-02` | Media | | 4 | Pendiente | |
 | `AC-03` | Alta | I | 4 | Pendiente | |
 | `AC-04` | Media | I | 4 | Pendiente | |
-| `DM-01` | Alta | | 3 | Pendiente | |
-| `DM-02` | Alta | | 3 | Pendiente | |
-| `DM-03` | Media | | 3 | Pendiente | |
+| `DM-01` | Alta | | 3 | Confirmado | Ajustado en el paso 1 |
+| `DM-02` | Alta | | 3 | Confirmado |  |
+| `DM-03` | Media | | 3 | Confirmado |  |
 | `DM-04` | Media | | 2 | Limitación conocida | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#668](https://github.com/vvalotto/cognion/issues/668). `ADR-028`: queda como limitación conocida (hoy ningún caso de uso escribe dos streams) |
-| `DM-05` | Alta | | 3 | Pendiente | |
-| `DM-06` | Media | | 3 | Pendiente | |
-| `DM-07` | Media | | 3 | Pendiente | |
+| `DM-05` | Alta | | 3 | Confirmado | [Spike](inc12-spike-aq01.md) |
+| `DM-06` | Media | | 3 | Confirmado |  |
+| `DM-07` | Media | | 3 | Confirmado |  |
 | `IM-01` | Media | | 2 | Cerrado | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#671](https://github.com/vvalotto/cognion/issues/671). Decidido en [`ADR-031`](../../adr/ADR-031-controllers-que-presentan.md) (2026-11-25): los controllers presentan (devuelven tipos de salida propios) y los 8 métodos con lógica pasan a casos de uso | Implementado en `US-12.2.4` (2026-11-27): 29 controllers presentan, routers sin entidades ni puertos (contrato ADR-031)
 | `IM-02` | Alta | | 2 | Cerrado | Issues [#666](https://github.com/vvalotto/cognion/issues/666), [#667](https://github.com/vvalotto/cognion/issues/667), [#669](https://github.com/vvalotto/cognion/issues/669). Guarda en lugar (Issue #666): 136 `raise HTTPException` en 19 routers, el número solo puede bajar; los baja `US-12.2.2`. Decidido en [`ADR-029`](../../adr/ADR-029-errores-de-dominio-con-categoria.md) (2026-11-25): base `ErrorDeDominio` con 5 categorías y un manejador en `app.py`; `except` local para los 2 casos 404/422 según el endpoint | Implementado en `US-12.2.2` (2026-11-26): 136 → 6 `raise HTTPException`, 78 clases con categoría
 | `IM-03` | Alta | I | 2 | Cerrado | Reproducido con la base real: materia sin banco y token de recuperación reutilizable tras un fallo. Son 5 casos de uso con dos escrituras seguidas, no 8 (ver el resultado del paso 1). Issues [#666](https://github.com/vvalotto/cognion/issues/666), [#667](https://github.com/vvalotto/cognion/issues/667), [#668](https://github.com/vvalotto/cognion/issues/668). Guarda en lugar (Issue #666): los 21 `commit()` están declarados y no pueden crecer; los vacía `US-12.2.1`. Decidido en [`ADR-028`](../../adr/ADR-028-unidad-de-trabajo-por-request.md) (2026-11-25): unidad de trabajo por request para Identidad y Banco, con `scope="function"`; el event store conserva su commit |. **Cerrado por `US-12.2.1` (Issue #668):** repositorios con `flush()`, `unidad_de_trabajo()` confirma ante éxito o error controlado y revierte ante error no controlado (enmienda 2026-11-26)
@@ -287,7 +299,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `IM-05` | Media | | 2 | Cerrado | Issues [#672](https://github.com/vvalotto/cognion/issues/672) | Implementado en `US-12.2.5` (2026-11-27): bloqueo consultivo de PostgreSQL por corrida, advertencia y guarda de un solo proceso
 | `IM-06` | Media | I | 2 | Cerrado | Costo medido en local: ~11 ms por operación con `NullPool` contra ~0,9 ms con pool; el costo en el servidor sin medir. Issues [#672](https://github.com/vvalotto/cognion/issues/672) | Implementado en `US-12.2.5` (2026-11-27): pool en ejecución y `NullPool` en tests; medición local en `docs/reports/inc12/US-12.2.5-report.md`
 | `IM-07` | Baja | | 4 | Pendiente | |
-| `AQ-01` | Alta | I | 3 | Pendiente | |
+| `AQ-01` | Alta | I | 3 | Confirmado | [Spike](inc12-spike-aq01.md) |
 | `AQ-02` | Media | | T | Pendiente | |
 | `AQ-03` | Media | | 4 | Pendiente | |
 | `AQ-04` | Media | I | 1 | Cerrado | Issue [#649](https://github.com/vvalotto/cognion/issues/649). **Confirmado en navegador el 2026-11-17**: sin tocar nada, la sala de espera recibe 401 al vencer el token y la app manda a `/login` sin aviso. Decisión de Víctor (2026-11-18): 8 horas por defecto. `US-12.1.3` (PR de código y `ADR-013` enmendado), Issue [#658](https://github.com/vvalotto/cognion/issues/658) |
