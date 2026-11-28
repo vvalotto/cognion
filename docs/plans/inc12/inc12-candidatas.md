@@ -132,7 +132,7 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 
 **Paso 1, confirmar:** `AQ-01`, con un spike. En una rama descartable se agrega un tercer tipo de pregunta y se cuentan archivos tocados por contexto y horas. El resultado fija el alcance de `DM-05`.
 
-**Resultado del paso 1 (2026-11-28), pendiente de aprobación de Víctor.** Los hallazgos se verificaron en el código de la `v1.0.1`; `AQ-01` se ejecutó con un spike ([`inc12-spike-aq01.md`](inc12-spike-aq01.md)). Ninguno se descartó.
+**Resultado del paso 1 (2026-11-28), aprobado por Víctor ese día, junto con el alcance de `DM-05`.** Los hallazgos se verificaron en el código de la `v1.0.1`; `AQ-01` se ejecutó con un spike ([`inc12-spike-aq01.md`](inc12-spike-aq01.md)). Ninguno se descartó.
 
 | Hallazgo | Resultado | Qué cambia en el alcance |
 |---|---|---|
