@@ -47,6 +47,9 @@ class EventoModel(Base):
     event_type: Mapped[str] = mapped_column(String(100), nullable=False)
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    schema_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    """Versión de la forma de `payload` (`ADR-002`). El valor por defecto vive en la base para
+    que una escritura que no la mencione siga siendo válida."""
 
 
 class RankingPorSesionModel(Base):

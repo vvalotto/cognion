@@ -5,7 +5,7 @@ La regla se escribe antes que el código que la cumple:
 - **El formato de un evento se conoce en un solo módulo** (`entities/eventos*.py`). Hoy lo incumplen los casos de uso (arman
   lo que se persiste) y los agregados (lo leen por clave): las listas de abajo son exactas, no pueden crecer y `US-12.3.2`
   las vacía. Las consultas y Analytics también leen por clave; son excepciones que resuelve la Iteración 4 (`AC-03`).
-- **Cada evento persistido lleva la versión de su esquema.** No admite lista: es un `xfail` estricto hasta `US-12.3.1`.
+- **Cada evento persistido lleva la versión de su esquema** (`US-12.3.1`). No admite excepciones.
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import pytest
 
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel
@@ -177,9 +176,6 @@ class TestGuardaDeLosAgregadosYElAlmacen:
         assert not importa_el_registro_del_almacen("from a.b import EventStorePort\n")
 
 
-@pytest.mark.xfail(
-    strict=True, reason="DM-02: pendiente de US-12.3.1; al cumplirse, quitar la marca"
-)
 def test_cada_evento_persistido_lleva_la_version_de_su_esquema() -> None:
     """`ADR-002`: columna `schema_version` obligatoria, visible al leer el stream."""
     columna = EventoModel.__table__.columns.get("schema_version")
