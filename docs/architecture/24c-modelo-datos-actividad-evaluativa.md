@@ -24,6 +24,7 @@ Use Case (`ADR-009`).
 | `event_type` | Tipo de evento (`ActividadEvaluativaCreada`, `EvaluacionIniciada`, etc.) |
 | `payload` | JSONB con los datos del evento |
 | `occurred_at` | Timestamp de ocurrencia |
+| `schema_version` | Versión de la forma del `payload` (`ADR-002`, `US-12.3.1`). Obligatoria; vale 1 por defecto, la versión de todas las formas actuales |
 
 **Constraint clave:** `UNIQUE (aggregate_type, aggregate_id, sequence_number)`
 (`uq_events_stream_sequence`). Sostiene dos cosas a la vez:
@@ -99,6 +100,7 @@ erDiagram
         string event_type
         jsonb payload
         datetime occurred_at
+        int schema_version
     }
 ```
 

@@ -9,6 +9,10 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Changed
+- **Cada evento guardado lleva la versión de su esquema** (`US-12.3.1`, hallazgo `DM-02`): columna `events.schema_version`. **Hay una migración**; los eventos
+  existentes quedan en la versión 1 sin que se reescriban sus datos. La versión anterior de la aplicación puede seguir escribiendo sobre la base migrada.
+
 ## [1.0.1] - 2026-11-28
 
 Versión de calidad de diseño (Incremento 12, Iteraciones 1 y 2, `BL-018`). **No agrega funcionalidad**: corrige tres comportamientos de seguridad y

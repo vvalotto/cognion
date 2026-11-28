@@ -61,6 +61,7 @@ class SQLAlchemyEventStore(EventStorePort):
                     event_type=evento.event_type,
                     payload=evento.payload,
                     occurred_at=ahora,
+                    schema_version=evento.schema_version,
                 )
             )
         try:
@@ -87,6 +88,7 @@ class SQLAlchemyEventStore(EventStorePort):
                 event_type=modelo.event_type,
                 payload=modelo.payload,
                 occurred_at=modelo.occurred_at,
+                schema_version=modelo.schema_version,
             )
             for modelo in resultado.scalars()
         ]
