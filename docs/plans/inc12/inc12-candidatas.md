@@ -159,11 +159,11 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 
 | Historia | Título | Hallazgos |
 |---|---|---|
-| `US-12.3.1` | Cada evento lleva la versión de su esquema | `DM-02` |
-| `US-12.3.2` | Los eventos son tipos; el agregado los emite y los aplica, con reloj inyectado | `DM-01`, `DM-03`, `DM-06` |
-| `US-12.3.3` | El tipo de pregunta se resuelve en Banco de Preguntas | `DM-05` (alcance según el spike) |
+| [`US-12.3.1`](../../specs/inc12/US-12.3.1.md) ([#697](https://github.com/vvalotto/cognion/issues/697)) | Cada evento lleva la versión de su esquema | `DM-02` |
+| [`US-12.3.2`](../../specs/inc12/US-12.3.2.md) ([#698](https://github.com/vvalotto/cognion/issues/698)) | Los eventos son tipos; el agregado los emite y los aplica, con reloj inyectado | `DM-01`, `DM-03`, `DM-06` |
+| [`US-12.3.3`](../../specs/inc12/US-12.3.3.md) ([#699](https://github.com/vvalotto/cognion/issues/699)) | El tipo de pregunta se resuelve en Banco de Preguntas | `DM-05` (alcance según el spike) |
 
-`US-12.3.1` va primero: es barata hoy y cara cuando haya datos reales acumulados. Requiere decidir qué versión reciben los eventos ya guardados.
+`US-12.3.1` va primero: es barata hoy y cara cuando haya datos reales acumulados. Los eventos ya guardados reciben la versión 1 (`ADR-002`, enmienda del 2026-11-28).
 
 **Criterio de salida:**
 
