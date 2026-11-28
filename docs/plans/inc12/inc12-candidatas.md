@@ -153,6 +153,8 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 | `DM-02` | Test que falla si un evento se persiste sin versión de esquema |
 | `DM-01`, `DM-03` | Test que falla si un payload se arma o se lee fuera del módulo de eventos del agregado |
 
+**Guardas escritas (2026-11-28):** `tests/unit/inc12/test_guardas_de_eventos.py`. Pendiente de `US-12.3.2`: 18 casos de uso que arman lo que se persiste, 41 lecturas por clave en los 4 agregados y sus 4 imports de `EventoAlmacenado`. Pendiente de la Iteración 4 (`AC-03`): 28 lecturas en consultas y Analytics (contadas por análisis sintáctico; el paso 1 había contado líneas). La versión de esquema es un `xfail` estricto hasta `US-12.3.1`. Se comprobó que fallan sembrando violaciones en el código.
+
 **Paso 4, historias:**
 
 | Historia | Título | Hallazgos |
@@ -291,7 +293,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `DM-04` | Media | | 2 | Limitación conocida | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#668](https://github.com/vvalotto/cognion/issues/668). `ADR-028`: queda como limitación conocida (hoy ningún caso de uso escribe dos streams) |
 | `DM-05` | Alta | | 3 | Confirmado | [Spike](inc12-spike-aq01.md) |
 | `DM-06` | Media | | 3 | Confirmado |  |
-| `DM-07` | Media | | 3 | Confirmado |  |
+| `DM-07` | Media | | 3 | Cerrado | `ADR-002`, enmienda del 2026-11-28 (PR [#695](https://github.com/vvalotto/cognion/pull/695)) |
 | `IM-01` | Media | | 2 | Cerrado | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#671](https://github.com/vvalotto/cognion/issues/671). Decidido en [`ADR-031`](../../adr/ADR-031-controllers-que-presentan.md) (2026-11-25): los controllers presentan (devuelven tipos de salida propios) y los 8 métodos con lógica pasan a casos de uso | Implementado en `US-12.2.4` (2026-11-27): 29 controllers presentan, routers sin entidades ni puertos (contrato ADR-031)
 | `IM-02` | Alta | | 2 | Cerrado | Issues [#666](https://github.com/vvalotto/cognion/issues/666), [#667](https://github.com/vvalotto/cognion/issues/667), [#669](https://github.com/vvalotto/cognion/issues/669). Guarda en lugar (Issue #666): 136 `raise HTTPException` en 19 routers, el número solo puede bajar; los baja `US-12.2.2`. Decidido en [`ADR-029`](../../adr/ADR-029-errores-de-dominio-con-categoria.md) (2026-11-25): base `ErrorDeDominio` con 5 categorías y un manejador en `app.py`; `except` local para los 2 casos 404/422 según el endpoint | Implementado en `US-12.2.2` (2026-11-26): 136 → 6 `raise HTTPException`, 78 clases con categoría
 | `IM-03` | Alta | I | 2 | Cerrado | Reproducido con la base real: materia sin banco y token de recuperación reutilizable tras un fallo. Son 5 casos de uso con dos escrituras seguidas, no 8 (ver el resultado del paso 1). Issues [#666](https://github.com/vvalotto/cognion/issues/666), [#667](https://github.com/vvalotto/cognion/issues/667), [#668](https://github.com/vvalotto/cognion/issues/668). Guarda en lugar (Issue #666): los 21 `commit()` están declarados y no pueden crecer; los vacía `US-12.2.1`. Decidido en [`ADR-028`](../../adr/ADR-028-unidad-de-trabajo-por-request.md) (2026-11-25): unidad de trabajo por request para Identidad y Banco, con `scope="function"`; el event store conserva su commit |. **Cerrado por `US-12.2.1` (Issue #668):** repositorios con `flush()`, `unidad_de_trabajo()` confirma ante éxito o error controlado y revierte ante error no controlado (enmienda 2026-11-26)
