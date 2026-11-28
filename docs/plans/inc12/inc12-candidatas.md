@@ -153,7 +153,7 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 | `DM-02` | Test que falla si un evento se persiste sin versión de esquema |
 | `DM-01`, `DM-03` | Test que falla si un payload se arma o se lee fuera del módulo de eventos del agregado |
 
-**Guardas escritas (2026-11-28):** `tests/unit/inc12/test_guardas_de_eventos.py`. Pendiente de `US-12.3.2`: 18 casos de uso que arman lo que se persiste, 41 lecturas por clave en los 4 agregados y sus 4 imports de `EventoAlmacenado`. Pendiente de la Iteración 4 (`AC-03`): 28 lecturas en consultas y Analytics (contadas por análisis sintáctico; el paso 1 había contado líneas). La versión de esquema es un `xfail` estricto hasta `US-12.3.1`. Se comprobó que fallan sembrando violaciones en el código.
+**Guardas escritas (2026-11-28):** `tests/unit/inc12/test_guardas_de_eventos.py`. Pendiente de `US-12.3.2`: 18 casos de uso que arman lo que se persiste, 41 lecturas por clave en los 4 agregados y sus 4 imports de `EventoAlmacenado`. Pendiente de la Iteración 4 (`AC-03`): 28 lecturas en consultas y Analytics (contadas por análisis sintáctico; el paso 1 había contado líneas). La versión de esquema se cumple desde `US-12.3.1` (era un `xfail` estricto). Se comprobó que fallan sembrando violaciones en el código.
 
 **Paso 4, historias:**
 
@@ -288,7 +288,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `AC-03` | Alta | I | 4 | Pendiente | |
 | `AC-04` | Media | I | 4 | Pendiente | |
 | `DM-01` | Alta | | 3 | Confirmado | Ajustado en el paso 1 |
-| `DM-02` | Alta | | 3 | Confirmado |  |
+| `DM-02` | Alta | | 3 | Cerrado | `US-12.3.1` ([#697](https://github.com/vvalotto/cognion/issues/697)): columna `events.schema_version` |
 | `DM-03` | Media | | 3 | Confirmado |  |
 | `DM-04` | Media | | 2 | Limitación conocida | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#668](https://github.com/vvalotto/cognion/issues/668). `ADR-028`: queda como limitación conocida (hoy ningún caso de uso escribe dos streams) |
 | `DM-05` | Alta | | 3 | Confirmado | [Spike](inc12-spike-aq01.md) |
