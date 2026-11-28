@@ -288,7 +288,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `AC-03` | Alta | I | 4 | Pendiente | |
 | `AC-04` | Media | I | 4 | Pendiente | |
 | `DM-01` | Alta | | 3 | Confirmado | Ajustado en el paso 1 |
-| `DM-02` | Alta | | 3 | Cerrado | `US-12.3.1` ([#697](https://github.com/vvalotto/cognion/issues/697)): columna `events.schema_version` |
+| `DM-02` | Alta | | 3 | Cerrado | `US-12.3.1` ([#697](https://github.com/vvalotto/cognion/issues/697)), PR [#701](https://github.com/vvalotto/cognion/pull/701): columna `events.schema_version` |
 | `DM-03` | Media | | 3 | Confirmado |  |
 | `DM-04` | Media | | 2 | Limitación conocida | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#668](https://github.com/vvalotto/cognion/issues/668). `ADR-028`: queda como limitación conocida (hoy ningún caso de uso escribe dos streams) |
 | `DM-05` | Alta | | 3 | Confirmado | [Spike](inc12-spike-aq01.md) |
