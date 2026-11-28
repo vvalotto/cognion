@@ -177,7 +177,9 @@ class TestGuardaDeLosAgregadosYElAlmacen:
         assert not importa_el_registro_del_almacen("from a.b import EventStorePort\n")
 
 
-@pytest.mark.xfail(strict=True, reason="DM-02: pendiente de US-12.3.1; al cumplirse, quitar la marca")
+@pytest.mark.xfail(
+    strict=True, reason="DM-02: pendiente de US-12.3.1; al cumplirse, quitar la marca"
+)
 def test_cada_evento_persistido_lleva_la_version_de_su_esquema() -> None:
     """`ADR-002`: columna `schema_version` obligatoria, visible al leer el stream."""
     columna = EventoModel.__table__.columns.get("schema_version")
