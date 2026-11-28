@@ -51,7 +51,7 @@ consecuencia directa del mismo stream de eventos, sin duplicar lógica de persis
 
 ## Enmienda 2026-11-28 — hasta dónde llega el patrón, quién arma los eventos y cómo se versionan
 
-**Estado:** Propuesta (pendiente de aprobación de Víctor)
+**Estado:** Aceptada (aprobada por Víctor el 2026-11-28)
 **Origen:** hallazgos `DM-01`, `DM-02`, `DM-03`, `DM-06` y `DM-07` de la revisión de diseño, confirmados en el paso 1 de la Iteración 3 del Incremento 12. Lo implementan `US-12.3.1` y `US-12.3.2`.
 
 La decisión original (event sourcing en el contexto Core) se mantiene. No decía quién arma los eventos ni cómo se versionan. El contexto hoy es `src/actividad_evaluativa/` (las rutas `src/sesiones/` de arriba son anteriores a `ADR-015`).
@@ -62,7 +62,7 @@ La decisión original (event sourcing en el contexto Core) se mantiene. No decí
 - La tabla `events` no tiene versión de esquema, y ya hay lecturas defensivas por eventos anteriores a un campo.
 - Cada hecho lleva dos marcas de tiempo: `ocurrido_en` (en el payload, reconstruye estado del dominio) y `occurred_at` (columna, la usan las consultas y Analytics), tomada aparte por el event store.
 
-### Decisión propuesta
+### Decisión
 
 **1. Se completa el patrón (no se degrada a "registro de eventos").** El agregado decide, **emite** el evento y se lo **aplica a sí mismo** con la misma función que usa al reconstruir. El caso de uso no arma eventos: recibe los que el agregado emitió y los persiste.
 
@@ -80,7 +80,7 @@ La decisión original (event sourcing en el contexto Core) se mantiene. No decí
 
 | Opción | Qué es | Por qué sí o no |
 |---|---|---|
-| **A. Completar el patrón** (propuesta) | Puntos 1 a 4 | Cierra `DM-01`, `DM-02`, `DM-03` y `DM-07`: la reconstrucción y el cambio de estado pasan por el mismo código. Es el cambio más grande (toca 4 agregados y 18 casos de uso) |
+| **A. Completar el patrón** (elegida) | Puntos 1 a 4 | Cierra `DM-01`, `DM-02`, `DM-03` y `DM-07`: la reconstrucción y el cambio de estado pasan por el mismo código. Es el cambio más grande (toca 4 agregados y 18 casos de uso) |
 | B. Tipar solo la serialización | Los eventos se serializan y leen en `entities/`, pero el agregado sigue mutando por un lado y el caso de uso emitiendo por otro | Menos trabajo, pero nada garantiza que reproducir los eventos dé el estado que produjo la mutación: queda el defecto central de `DM-01` |
 | C. Declararlo "registro de eventos con reconstrucción" | Solo documentar y agregar la versión | Barato. Acepta los límites; contradice la trazabilidad que justificó la decisión original y complica `RF-18` |
 
