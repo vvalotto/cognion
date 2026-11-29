@@ -78,7 +78,10 @@ async def _periodo_abierto(client: AsyncClient, materia_id: str, comision_id: st
     )
     ruta = f"/actividades/{actividad['id']}"
     nueva = (apertura + timedelta(days=9)).isoformat()
-    for sufijo, cuerpo in (("periodo", {"nueva_fecha_cierre": nueva}), ("titulo", {"nuevo_titulo": "Otro"})):
+    for sufijo, cuerpo in (
+        ("periodo", {"nueva_fecha_cierre": nueva}),
+        ("titulo", {"nuevo_titulo": "Otro"}),
+    ):
         respuesta = await client.patch(f"{ruta}/{sufijo}", json=cuerpo, headers=docente)
         assert respuesta.status_code == 200, respuesta.text
     evaluacion = await _post(client, "/evaluaciones", estudiante, {"actividad_id": actividad["id"]})
@@ -164,5 +167,7 @@ async def test_las_formas_persistidas_de_los_18_eventos_no_cambian() -> None:
 
     assert len(actuales) == 18, sorted(actuales)
     if not GOLDEN.exists():
-        GOLDEN.write_text(json.dumps(actuales, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        GOLDEN.write_text(
+            json.dumps(actuales, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
     assert actuales == json.loads(GOLDEN.read_text(encoding="utf-8"))
