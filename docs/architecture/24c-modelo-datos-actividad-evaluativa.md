@@ -8,7 +8,9 @@ A diferencia de Identidad y Banco de Preguntas, este BC no persiste el estado fi
 aggregates (`ActividadEvaluativaPeriodoAbierto`, `Evaluacion`) como filas — persiste **la
 secuencia de eventos de dominio que los produjo**. El estado se reconstruye en memoria
 haciendo replay del stream completo (`Evaluacion.reconstruir()`,
-`ActividadEvaluativaPeriodoAbierto.reconstruir()`), no se lee directo de una tabla.
+`ActividadEvaluativaPeriodoAbierto.reconstruir()`), no se lee directo de una tabla. Las filas
+se traducen a eventos tipados en `entities/eventos_registro.py`; la lectura es estricta: salvo los
+campos agregados con el tiempo, un payload incompleto es un error (`US-12.3.2`).
 
 Es el primer BC del sistema con Event Sourcing (`ADR-002`) y el primero con Unit of Work por
 Use Case (`ADR-009`).

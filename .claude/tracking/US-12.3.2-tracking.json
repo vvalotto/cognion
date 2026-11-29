@@ -1,0 +1,247 @@
+{
+  "metadata": {
+    "us_id": "US-12.3.2",
+    "us_title": "Los eventos son tipos que el agregado emite y aplica, con reloj inyectado",
+    "us_points": 8,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-11-29T13:17:49.590282+00:00",
+    "completed_at": "2026-11-29T19:15:30.341314+00:00",
+    "total_elapsed_seconds": 21460,
+    "effective_seconds": 21460,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-11-29T13:17:49.862661+00:00",
+      "completed_at": "2026-11-29T13:18:46.066029+00:00",
+      "elapsed_seconds": 56,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Generación del Plan de Implementación",
+      "started_at": "2026-11-29T13:18:52.621185+00:00",
+      "completed_at": "2026-11-29T13:20:47.793590+00:00",
+      "elapsed_seconds": 115,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación Guiada por Tareas",
+      "started_at": "2026-11-29T13:21:27.584379+00:00",
+      "completed_at": "2026-11-29T14:37:26.610239+00:00",
+      "elapsed_seconds": 4559,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "T1",
+          "task_name": "Test de caracterización de las formas persistidas",
+          "task_type": "test",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-11-29T13:21:28.369434+00:00",
+          "completed_at": "2026-11-29T13:22:35.300305+00:00",
+          "elapsed_seconds": 66,
+          "actual_minutes": 1.1,
+          "variance_minutes": -28.9,
+          "file_created": "tests/integration/inc12/test_formas_persistidas_de_eventos_integration.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T2",
+          "task_name": "Puerto Reloj e implementación",
+          "task_type": "port",
+          "estimated_minutes": 10.0,
+          "started_at": "2026-11-29T13:44:01.102060+00:00",
+          "completed_at": "2026-11-29T13:44:20.161807+00:00",
+          "elapsed_seconds": 19,
+          "actual_minutes": 0.32,
+          "variance_minutes": -9.68,
+          "file_created": "src/shared/entities/ports/reloj.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T3",
+          "task_name": "PreguntaAsignada, serialización de eventos y registro",
+          "task_type": "entity",
+          "estimated_minutes": 45.0,
+          "started_at": "2026-11-29T13:44:20.426314+00:00",
+          "completed_at": "2026-11-29T13:49:40.499665+00:00",
+          "elapsed_seconds": 320,
+          "actual_minutes": 5.33,
+          "variance_minutes": -39.67,
+          "file_created": "src/actividad_evaluativa/entities/eventos_registro.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T4",
+          "task_name": "ActividadEvaluativaPeriodoAbierto emite y aplica",
+          "task_type": "entity",
+          "estimated_minutes": 45.0,
+          "started_at": "2026-11-29T13:49:40.731075+00:00",
+          "completed_at": "2026-11-29T13:55:51.086279+00:00",
+          "elapsed_seconds": 370,
+          "actual_minutes": 6.17,
+          "variance_minutes": -38.83,
+          "file_created": "src/actividad_evaluativa/entities/actividad_evaluativa_periodo_abierto.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T5",
+          "task_name": "Evaluacion emite y aplica",
+          "task_type": "entity",
+          "estimated_minutes": 45.0,
+          "started_at": "2026-11-29T13:55:51.361493+00:00",
+          "completed_at": "2026-11-29T14:01:08.611878+00:00",
+          "elapsed_seconds": 317,
+          "actual_minutes": 5.28,
+          "variance_minutes": -39.72,
+          "file_created": "src/actividad_evaluativa/entities/evaluacion.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T6",
+          "task_name": "Sesion en vivo emite y aplica, con la conduccion separada",
+          "task_type": "entity",
+          "estimated_minutes": 60.0,
+          "started_at": "2026-11-29T14:01:08.758265+00:00",
+          "completed_at": "2026-11-29T14:19:12.438401+00:00",
+          "elapsed_seconds": 1083,
+          "actual_minutes": 18.05,
+          "variance_minutes": -41.95,
+          "file_created": "src/actividad_evaluativa/entities/conduccion_de_pregunta.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T7",
+          "task_name": "ParticipacionEnVivo emite y aplica",
+          "task_type": "entity",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-11-29T14:19:12.752732+00:00",
+          "completed_at": "2026-11-29T14:37:25.239496+00:00",
+          "elapsed_seconds": 1092,
+          "actual_minutes": 18.2,
+          "variance_minutes": -11.8,
+          "file_created": "src/actividad_evaluativa/entities/participacion_en_vivo.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T8",
+          "task_name": "Event store y composicion",
+          "task_type": "integration",
+          "estimated_minutes": 5.0,
+          "started_at": "2026-11-29T14:37:25.430442+00:00",
+          "completed_at": "2026-11-29T14:37:25.634147+00:00",
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -5.0,
+          "file_created": "hecha junto con T3 a T7",
+          "status": "completed"
+        },
+        {
+          "task_id": "T9",
+          "task_name": "Consultas y Analytics",
+          "task_type": "integration",
+          "estimated_minutes": 5.0,
+          "started_at": "2026-11-29T14:37:25.827688+00:00",
+          "completed_at": "2026-11-29T14:37:26.023261+00:00",
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -5.0,
+          "file_created": "hecha junto con T3 a T7",
+          "status": "completed"
+        },
+        {
+          "task_id": "T10",
+          "task_name": "Guardas",
+          "task_type": "integration",
+          "estimated_minutes": 5.0,
+          "started_at": "2026-11-29T14:37:26.220182+00:00",
+          "completed_at": "2026-11-29T14:37:26.415506+00:00",
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -5.0,
+          "file_created": "hecha junto con T3 a T7",
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests Unitarios",
+      "started_at": "2026-11-29T14:37:48.697377+00:00",
+      "completed_at": "2026-11-29T14:40:28.873881+00:00",
+      "elapsed_seconds": 160,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Tests de Integración",
+      "started_at": "2026-11-29T14:40:38.331587+00:00",
+      "completed_at": "2026-11-29T15:30:35.681737+00:00",
+      "elapsed_seconds": 2997,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality Gates",
+      "started_at": "2026-11-29T15:30:35.828910+00:00",
+      "completed_at": "2026-11-29T15:44:37.944373+00:00",
+      "elapsed_seconds": 842,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Actualización de Documentación",
+      "started_at": "2026-11-29T15:44:38.136223+00:00",
+      "completed_at": "2026-11-29T19:14:03.419222+00:00",
+      "elapsed_seconds": 12565,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte Final",
+      "started_at": "2026-11-29T19:14:06.332344+00:00",
+      "completed_at": "2026-11-29T19:15:30.192645+00:00",
+      "elapsed_seconds": 83,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 10,
+    "completed_tasks": 10,
+    "total_phases": 8,
+    "estimated_total_minutes": 280.0,
+    "actual_total_minutes": 54.45,
+    "variance_minutes": -225.55,
+    "variance_percent": -80.55
+  }
+}

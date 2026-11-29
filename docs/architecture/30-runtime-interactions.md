@@ -19,6 +19,7 @@ Casos de uso de `src/identidad/use_cases/` y `src/actividad_evaluativa/use_cases
 
 ## Reglas comunes de los flujos de Actividad Evaluativa
 
+0. **El agregado emite; el caso de uso persiste.** El caso de uso toma la hora una vez (puerto `Reloj`), se la pasa a la operación del agregado y guarda el evento que ésta devuelve; el event store usa ese mismo instante en `occurred_at` (`US-12.3.2`).
 1. **Se guarda el evento y recién después se publica.** El caso de uso persiste el evento (y, en el modo en vivo, los read models) en la misma transacción y después avisa por el canal o por Notificaciones. Si el aviso falla, no se revierte lo guardado: el canal y el correo son *best-effort*.
 2. **Concurrencia optimista.** La tabla `events` tiene la restricción única `uq_events_stream_sequence` sobre `(aggregate_type, aggregate_id, sequence_number)`. Dos comandos simultáneos sobre el mismo agregado: gana uno y el otro recibe `ConcurrenciaOptimistaError`, que el caso de uso traduce a un error de dominio (por ejemplo, `OpcionesYaMostradas`, `PreguntaActualNoCerrada`, `SesionYaFinalizada`).
 3. **Autorización por comisión.** Los comandos del docente exigen que esté asignado a la comisión de la sesión o de la actividad (`ComisionNoAutorizada`, 403); el administrador no tiene chequeo.
