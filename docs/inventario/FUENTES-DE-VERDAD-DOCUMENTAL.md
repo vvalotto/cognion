@@ -2,7 +2,7 @@
 
 > Estado documental: vigente
 > Fuente de verdad para: jerarquía documental y autoridad por tema
-> Última actualización: 2026-09-07 (rev. /docs-audit)
+> Última actualización: 2026-11-29 (rev. /docs-audit)
 
 ## 1. Propósito
 
@@ -35,6 +35,7 @@ duplicarla en detalle. Orden general de precedencia (ya declarado en `CLAUDE.md`
 | Propósito del ensayo IEDD | `docs/iedd/04-Hipotesis_Ensayo_IA_Ingenieria_Human_In_The_Loop.md` | `CLAUDE.md`, `docs/aprendizajes/HITO-*.md` | La explicación completa vive en `iedd/`, no en el README. |
 | Estado operativo actual | `CLAUDE.md` | `README.md`, `docs/traceability/matrix.md`, `.cm/baselines/` | `CLAUDE.md` resume y enlaza evidencia — no la reproduce. |
 | Estado validado por baseline | `.cm/baselines/` | `CLAUDE.md`, `README.md` | Las baselines mandan sobre cierres formales de incremento. |
+| Historial detallado de incrementos, US y UAT | `docs/historial/ESTADO-HISTORICO.md` | `CLAUDE.md`, `.cm/baselines/`, `docs/reports/` | Memoria histórica del estado que antes vivía en `CLAUDE.md`; ante diferencia mandan las baselines. |
 | Workflow vigente de desarrollo | `docs/plans/WORKFLOW-DESARROLLO.md` | `CLAUDE.md`, `docs/plans/PLAN-CM.md` | Si hay diferencia entre `CLAUDE.md` y el workflow, manda el workflow. |
 | Política de gestión de configuración | `docs/plans/PLAN-CM.md` | `docs/plans/WORKFLOW-DESARROLLO.md` | El workflow ejecuta la política; no la redefine. |
 | Plan de incrementos | `docs/rf/PLAN_v1.md` | `docs/traceability/matrix.md` | Documento histórico de elicitación — no se reescribe retroactivamente; los ajustes de proceso viven en `WORKFLOW-DESARROLLO.md`. |
