@@ -213,7 +213,3 @@ class PreguntaPlantillaOpcionMultiple:
             raise PreguntaYaEliminada(self.id)
 
         self.activa = False
-
-
-PreguntaPlantilla = PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso
-"""Cualquier pregunta del banco, para quien no necesita saber de qué tipo es (`US-12.3.3`)."""

@@ -28,7 +28,6 @@ from src.actividad_evaluativa.entities.puntaje_en_vivo import (
     NivelPregunta,
 )
 from src.banco_preguntas.entities.errors import FormaDeRespuestaInvalida
-from src.banco_preguntas.entities.pregunta_plantilla import PreguntaPlantilla
 from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
 )
@@ -78,9 +77,14 @@ class PreguntaConsultaPortInProcess(PreguntaConsultaPort):
         """Pide a la regla de la pregunta vigente que valide `contenido` y lo corrija.
 
         El adaptador no sabe de qué tipo es la pregunta (`US-12.3.3`); traduce el error de forma
-        de Banco al de este contexto.
+        de Banco al de este contexto. Que la pregunta no exista es defensivo (INV-AE-07 garantiza
+        que existía al samplearse): se relanza como `PreguntaNoAsignada` en vez de un error nuevo
+        para algo que no debería ocurrir, igual que en los demás métodos.
         """
-        regla = (await self._obtener(pregunta_id)).regla
+        pregunta = await self._pregunta_repositorio.obtener_por_id(pregunta_id)
+        if pregunta is None:
+            raise PreguntaNoAsignada(None, pregunta_id)
+        regla = pregunta.regla
         try:
             regla.validar(contenido)
         except FormaDeRespuestaInvalida as exc:
@@ -89,7 +93,9 @@ class PreguntaConsultaPortInProcess(PreguntaConsultaPort):
 
     async def obtener_detalle_correccion(self, pregunta_id: UUID) -> DetalleCorreccionPregunta:
         """Arma `DetalleCorreccionPregunta` con el texto, la respuesta correcta y las opciones."""
-        pregunta = await self._obtener(pregunta_id)
+        pregunta = await self._pregunta_repositorio.obtener_por_id(pregunta_id)
+        if pregunta is None:
+            raise PreguntaNoAsignada(None, pregunta_id)
         return DetalleCorreccionPregunta(
             texto=pregunta.texto,
             contenido_correcto=pregunta.regla.contenido_correcto(),
@@ -98,7 +104,9 @@ class PreguntaConsultaPortInProcess(PreguntaConsultaPort):
 
     async def obtener_contenido(self, pregunta_id: UUID) -> ContenidoPregunta:
         """Arma `ContenidoPregunta` con el texto, las opciones y el tipo, sin la correcta."""
-        pregunta = await self._obtener(pregunta_id)
+        pregunta = await self._pregunta_repositorio.obtener_por_id(pregunta_id)
+        if pregunta is None:
+            raise PreguntaNoAsignada(None, pregunta_id)
         return ContenidoPregunta(
             texto=pregunta.texto,
             opciones=pregunta.regla.textos_de_opciones(),
@@ -111,19 +119,10 @@ class PreguntaConsultaPortInProcess(PreguntaConsultaPort):
         Los enums de Banco comparten el valor textual (`"bajo"`/`"medio"`/`"alto"`) con
         `NivelPregunta`.
         """
-        pregunta = await self._obtener(pregunta_id)
+        pregunta = await self._pregunta_repositorio.obtener_por_id(pregunta_id)
+        if pregunta is None:
+            raise PreguntaNoAsignada(None, pregunta_id)
         return NivelesDePregunta(
             dificultad=NivelPregunta(pregunta.dificultad.value),
             importancia=NivelPregunta(pregunta.importancia.value),
         )
-
-    async def _obtener(self, pregunta_id: UUID) -> PreguntaPlantilla:
-        """La pregunta vigente.
-
-        Que no exista es defensivo (INV-AE-07 garantiza que existía al samplearse): se relanza como
-        `PreguntaNoAsignada` en vez de un error nuevo para algo que no debería ocurrir.
-        """
-        pregunta = await self._pregunta_repositorio.obtener_por_id(pregunta_id)
-        if pregunta is None:
-            raise PreguntaNoAsignada(None, pregunta_id)
-        return pregunta

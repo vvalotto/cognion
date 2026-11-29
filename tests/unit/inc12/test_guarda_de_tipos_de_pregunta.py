@@ -20,8 +20,7 @@ def depende_del_tipo(codigo: str) -> bool:
     """¿Importa una plantilla concreta o usa como texto una clave del contenido?"""
     for nodo in ast.walk(ast.parse(codigo)):
         if isinstance(nodo, ast.ImportFrom) and any(
-            alias.name.startswith("PreguntaPlantilla") and alias.name != "PreguntaPlantilla"
-            for alias in nodo.names
+            alias.name.startswith("PreguntaPlantilla") for alias in nodo.names
         ):
             return True
         if isinstance(nodo, ast.Constant) and nodo.value in CLAVES_DE_RESPUESTA:
@@ -33,7 +32,6 @@ def test_la_guarda_detecta_las_dos_formas_de_depender() -> None:
     assert depende_del_tipo("from x import PreguntaPlantillaOpcionMultiple")
     assert depende_del_tipo('contenido.get("valor")')
     assert depende_del_tipo('"opcion_indice" in contenido')
-    assert not depende_del_tipo("from x import PreguntaPlantilla")
     assert not depende_del_tipo('"""Menciona opcion_indice y valor en prosa."""')
 
 
