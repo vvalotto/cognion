@@ -14,10 +14,10 @@ from src.actividad_evaluativa.entities.errors import (
 from src.actividad_evaluativa.entities.evaluacion import (
     EstadoEvaluacion,
     Evaluacion,
-    PreguntaAsignada,
     Respuesta,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
 
 class TestIdPara:

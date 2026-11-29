@@ -21,8 +21,8 @@ from src.actividad_evaluativa.entities.errors import (
     TiempoAgotado,
     TiempoLimiteInvalido,
 )
-from src.actividad_evaluativa.entities.evaluacion import PreguntaAsignada
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
 
 class EstadoSesionEnVivo(StrEnum):

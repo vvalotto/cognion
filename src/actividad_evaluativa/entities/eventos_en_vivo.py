@@ -4,17 +4,23 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
-    ActividadEvaluativaEnVivo,
+from src.actividad_evaluativa.entities.eventos_base import (
+    preguntas_a_payload,
+    preguntas_desde_payload,
 )
-from src.actividad_evaluativa.entities.evaluacion import PreguntaAsignada
-from src.actividad_evaluativa.entities.participacion_en_vivo import (
-    ParticipacionEnVivo,
-    RespuestaEnVivo,
-)
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
+
+if TYPE_CHECKING:
+    from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
+        ActividadEvaluativaEnVivo,
+    )
+    from src.actividad_evaluativa.entities.participacion_en_vivo import (
+        ParticipacionEnVivo,
+        RespuestaEnVivo,
+    )
 
 
 def _ahora() -> datetime:
@@ -52,6 +58,38 @@ class SesionEnVivoCreada:
             tema=sesion.tema,
         )
 
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "comision_id": str(self.comision_id),
+            "materia_id": str(self.materia_id),
+            "preguntas": preguntas_a_payload(self.preguntas),
+            "tiempo_limite_por_pregunta_segundos": self.tiempo_limite_por_pregunta_segundos,
+            "unidad_tematica": self.unidad_tematica,
+            "tema": self.tema,
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> SesionEnVivoCreada:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            comision_id=UUID(payload["comision_id"]),
+            materia_id=UUID(payload["materia_id"]),
+            preguntas=preguntas_desde_payload(payload["preguntas"]),
+            tiempo_limite_por_pregunta_segundos=int(payload["tiempo_limite_por_pregunta_segundos"]),
+            unidad_tematica=payload.get("unidad_tematica") or None,
+            tema=payload.get("tema") or None,
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
+        )
+
 
 @dataclass(frozen=True)
 class EstudianteUnido:
@@ -68,6 +106,28 @@ class EstudianteUnido:
             sesion_id=participacion.sesion_id,
             estudiante_id=participacion.estudiante_id,
             unido_en=participacion.unido_en,
+        )
+
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.unido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "estudiante_id": str(self.estudiante_id),
+            "unido_en": self.unido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> EstudianteUnido:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            estudiante_id=UUID(payload["estudiante_id"]),
+            unido_en=datetime.fromisoformat(payload["unido_en"]),
         )
 
 
@@ -100,6 +160,36 @@ class SesionEnVivoIniciada:
             tipo=tipo,
         )
 
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida: la pregunta tal como se presentó, sin opciones (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "pregunta_actual_indice": self.pregunta_actual_indice,
+            "pregunta": {
+                "pregunta_id": str(self.pregunta_id),
+                "enunciado": self.enunciado,
+                "tipo": self.tipo,
+            },
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> SesionEnVivoIniciada:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            pregunta_actual_indice=payload.get("pregunta_actual_indice", 0),
+            pregunta_id=UUID(payload["pregunta"]["pregunta_id"]),
+            enunciado=payload["pregunta"]["enunciado"],
+            tipo=payload["pregunta"]["tipo"],
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
+        )
+
 
 @dataclass(frozen=True)
 class SiguientePreguntaPresentada:
@@ -127,6 +217,36 @@ class SiguientePreguntaPresentada:
             pregunta_id=pregunta.pregunta_id,
             enunciado=enunciado,
             tipo=tipo,
+        )
+
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida: la pregunta tal como se presentó, sin opciones (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "pregunta_actual_indice": self.pregunta_actual_indice,
+            "pregunta": {
+                "pregunta_id": str(self.pregunta_id),
+                "enunciado": self.enunciado,
+                "tipo": self.tipo,
+            },
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> SiguientePreguntaPresentada:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            pregunta_actual_indice=payload["pregunta_actual_indice"],
+            pregunta_id=UUID(payload["pregunta"]["pregunta_id"]),
+            enunciado=payload["pregunta"]["enunciado"],
+            tipo=payload["pregunta"]["tipo"],
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
         )
 
 
@@ -160,6 +280,32 @@ class OpcionesEnVivoMostradas:
             ocurrido_en=ocurrido_en,
         )
 
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "pregunta_actual_indice": self.pregunta_actual_indice,
+            "pregunta_id": str(self.pregunta_id),
+            "opciones": self.opciones,
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> OpcionesEnVivoMostradas:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            pregunta_actual_indice=payload["pregunta_actual_indice"],
+            pregunta_id=UUID(payload["pregunta_id"]),
+            opciones=payload["opciones"],
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
+        )
+
 
 @dataclass(frozen=True)
 class PreguntaEnVivoCerrada:
@@ -185,6 +331,30 @@ class PreguntaEnVivoCerrada:
             ocurrido_en=ocurrido_en,
         )
 
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "pregunta_actual_indice": self.pregunta_actual_indice,
+            "pregunta_id": str(self.pregunta_id),
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> PreguntaEnVivoCerrada:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            pregunta_actual_indice=payload["pregunta_actual_indice"],
+            pregunta_id=UUID(payload["pregunta_id"]),
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
+        )
+
 
 @dataclass(frozen=True)
 class SesionEnVivoFinalizada:
@@ -203,6 +373,26 @@ class SesionEnVivoFinalizada:
         """Construye el evento a partir de la sesión finalizada."""
         return cls(sesion_id=sesion.id, ocurrido_en=ocurrido_en)
 
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> SesionEnVivoFinalizada:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
+        )
+
 
 @dataclass(frozen=True)
 class SesionEnVivoCancelada:
@@ -217,6 +407,26 @@ class SesionEnVivoCancelada:
     ) -> SesionEnVivoCancelada:
         """Construye el evento a partir de la sesión cancelada."""
         return cls(sesion_id=sesion.id, ocurrido_en=ocurrido_en)
+
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> SesionEnVivoCancelada:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
+        )
 
 
 @dataclass(frozen=True)
@@ -245,4 +455,36 @@ class RespuestaEnVivoRegistrada:
             es_correcta=respuesta.es_correcta,
             tiempo_respuesta_segundos=respuesta.tiempo_respuesta_segundos,
             puntaje=respuesta.puntaje,
+        )
+
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "sesion_id": str(self.sesion_id),
+            "estudiante_id": str(self.estudiante_id),
+            "pregunta_id": str(self.pregunta_id),
+            "contenido": self.contenido,
+            "es_correcta": self.es_correcta,
+            "tiempo_respuesta_segundos": self.tiempo_respuesta_segundos,
+            "puntaje": self.puntaje,
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: dict[str, Any]) -> RespuestaEnVivoRegistrada:
+        """Inverso de `a_payload`."""
+        return cls(
+            sesion_id=UUID(payload["sesion_id"]),
+            estudiante_id=UUID(payload["estudiante_id"]),
+            pregunta_id=UUID(payload["pregunta_id"]),
+            contenido=payload["contenido"],
+            es_correcta=payload["es_correcta"],
+            tiempo_respuesta_segundos=payload["tiempo_respuesta_segundos"],
+            puntaje=payload["puntaje"],
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
         )

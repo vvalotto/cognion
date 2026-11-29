@@ -9,7 +9,6 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
     EstadoSesionEnVivo,
 )
-from src.actividad_evaluativa.entities.evaluacion import PreguntaAsignada
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.actividad_query_port import ActividadResumen
 from src.actividad_evaluativa.entities.ports.participantes_sesion_query_port import (
@@ -20,6 +19,7 @@ from src.actividad_evaluativa.entities.ports.proyecciones_en_vivo_port import (
     ParticipanteEnRanking,
 )
 from src.actividad_evaluativa.entities.ports.sesiones_en_vivo_query_port import SesionEnVivoResumen
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.actividad_evaluativa.entities.revision_evaluacion import (
     DetallePreguntaRevision,
     RevisionEvaluacion,

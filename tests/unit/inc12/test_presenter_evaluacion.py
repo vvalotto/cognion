@@ -2,8 +2,12 @@
 
 from uuid import uuid4
 
-from src.actividad_evaluativa.entities.evaluacion import Evaluacion, PreguntaAsignada, Respuesta
+from src.actividad_evaluativa.entities.evaluacion import (
+    Evaluacion,
+    Respuesta,
+)
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import ContenidoPregunta
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.actividad_evaluativa.interface_adapters.controllers._contenido_de_evaluacion import (
     contenidos_de,
 )

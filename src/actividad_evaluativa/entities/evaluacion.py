@@ -17,6 +17,7 @@ from src.actividad_evaluativa.entities.errors import (
     PreguntaNoAsignada,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
 _NAMESPACE_EVALUACION = UUID("a3f1c2d4-6b8e-4a1f-9c3d-2e5f7a8b9c0d")
 
@@ -31,14 +32,6 @@ class EstadoEvaluacion(StrEnum):
     EN_CURSO = "EnCurso"
     SUSPENDIDA = "Suspendida"
     FINALIZADA = "Finalizada"
-
-
-@dataclass(frozen=True)
-class PreguntaAsignada:
-    """Una pregunta fijada al set de un estudiante — sin identidad propia (Value Object)."""
-
-    pregunta_id: UUID
-    orden: int
 
 
 @dataclass(frozen=True)

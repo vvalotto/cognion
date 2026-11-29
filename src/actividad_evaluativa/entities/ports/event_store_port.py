@@ -24,6 +24,8 @@ class EventoParaAlmacenar:
     payload: dict[str, Any]
     schema_version: int = VERSION_INICIAL
     """Versión de la forma de `payload`; se guarda junto al evento."""
+    ocurrido_en: datetime | None = None
+    """Instante del hecho; el event store lo guarda en `occurred_at` (si falta, usa el actual)."""
 
 
 @dataclass(frozen=True)

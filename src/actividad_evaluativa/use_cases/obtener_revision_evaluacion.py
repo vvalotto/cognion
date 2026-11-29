@@ -8,10 +8,10 @@ from src.actividad_evaluativa.entities.errors import EvaluacionNoExiste, Evaluac
 from src.actividad_evaluativa.entities.evaluacion import (
     EstadoEvaluacion,
     Evaluacion,
-    PreguntaAsignada,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.actividad_evaluativa.entities.revision_evaluacion import (
     DetallePreguntaRevision,
     RevisionEvaluacion,

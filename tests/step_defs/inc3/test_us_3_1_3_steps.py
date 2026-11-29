@@ -162,9 +162,7 @@ def actividad_con_apertura_futura(context):
     materia_id, headers = run_async(_crear_materia_con_preguntas(20))
     apertura = datetime.now(UTC) + timedelta(days=1)
     cierre = apertura + timedelta(days=7)
-    context["actividad_id"] = run_async(
-        _crear_actividad(materia_id, 10, apertura, cierre, headers)
-    )
+    context["actividad_id"] = run_async(_crear_actividad(materia_id, 10, apertura, cierre, headers))
 
 
 @given("una ActividadEvaluativaPeriodoAbierto con fecha_cierre pasada")
@@ -172,9 +170,7 @@ def actividad_con_cierre_pasado(context):
     materia_id, headers = run_async(_crear_materia_con_preguntas(20))
     cierre = datetime.now(UTC) - timedelta(days=1)
     apertura = cierre - timedelta(days=7)
-    context["actividad_id"] = run_async(
-        _crear_actividad(materia_id, 10, apertura, cierre, headers)
-    )
+    context["actividad_id"] = run_async(_crear_actividad(materia_id, 10, apertura, cierre, headers))
 
 
 @given("un Estudiante autenticado sin Evaluacion previa para esa actividad")

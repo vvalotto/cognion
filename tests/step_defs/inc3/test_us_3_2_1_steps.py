@@ -17,8 +17,8 @@ from src.actividad_evaluativa.entities.errors import (
 from src.actividad_evaluativa.entities.evaluacion import (
     EstadoEvaluacion,
     Evaluacion,
-    PreguntaAsignada,
 )
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.app import app
 from src.shared.frameworks.db import SessionLocal
 from tests.step_defs.inc3._auth_headers import (

@@ -20,7 +20,6 @@ from src.actividad_evaluativa.entities.errors import (
     SesionNoExiste,
     TiempoAgotado,
 )
-from src.actividad_evaluativa.entities.evaluacion import PreguntaAsignada
 from src.actividad_evaluativa.entities.eventos_en_vivo import RespuestaEnVivoRegistrada
 from src.actividad_evaluativa.entities.participacion_en_vivo import (
     ParticipacionEnVivo,
@@ -31,6 +30,7 @@ from src.actividad_evaluativa.entities.ports.event_store_port import (
     EventoParaAlmacenar,
 )
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import ContenidoPregunta
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.actividad_evaluativa.entities.puntaje_en_vivo import NivelesDePregunta, NivelPregunta
 from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (
     ParticipacionesEnVivoController,

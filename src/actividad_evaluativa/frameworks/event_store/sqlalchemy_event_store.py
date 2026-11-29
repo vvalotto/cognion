@@ -60,7 +60,7 @@ class SQLAlchemyEventStore(EventStorePort):
                     sequence_number=expected_sequence_number + indice,
                     event_type=evento.event_type,
                     payload=evento.payload,
-                    occurred_at=ahora,
+                    occurred_at=evento.ocurrido_en or ahora,
                     schema_version=evento.schema_version,
                 )
             )
