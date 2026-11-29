@@ -289,12 +289,12 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `AC-02` | Media | | 4 | Pendiente | |
 | `AC-03` | Alta | I | 4 | Pendiente | |
 | `AC-04` | Media | I | 4 | Pendiente | |
-| `DM-01` | Alta | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)): el agregado emite y aplica; Consultas y Analytics siguen leyendo por clave (`AC-03`) |
+| `DM-01` | Alta | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)), PR [#702](https://github.com/vvalotto/cognion/pull/702): el agregado emite y aplica; Consultas y Analytics siguen leyendo por clave (`AC-03`) |
 | `DM-02` | Alta | | 3 | Cerrado | `US-12.3.1` ([#697](https://github.com/vvalotto/cognion/issues/697)), PR [#701](https://github.com/vvalotto/cognion/pull/701): columna `events.schema_version` |
-| `DM-03` | Media | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)): `reconstruir` recibe eventos tipados |
+| `DM-03` | Media | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)), PR [#702](https://github.com/vvalotto/cognion/pull/702): `reconstruir` recibe eventos tipados |
 | `DM-04` | Media | | 2 | Limitación conocida | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#668](https://github.com/vvalotto/cognion/issues/668). `ADR-028`: queda como limitación conocida (hoy ningún caso de uso escribe dos streams) |
 | `DM-05` | Alta | | 3 | Confirmado | [Spike](inc12-spike-aq01.md) |
-| `DM-06` | Media | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)): puerto `Reloj`, un instante por hecho |
+| `DM-06` | Media | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)), PR [#702](https://github.com/vvalotto/cognion/pull/702): puerto `Reloj`, un instante por hecho |
 | `DM-07` | Media | | 3 | Cerrado | `ADR-002`, enmienda del 2026-11-28 (PR [#695](https://github.com/vvalotto/cognion/pull/695)) |
 | `IM-01` | Media | | 2 | Cerrado | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#671](https://github.com/vvalotto/cognion/issues/671). Decidido en [`ADR-031`](../../adr/ADR-031-controllers-que-presentan.md) (2026-11-25): los controllers presentan (devuelven tipos de salida propios) y los 8 métodos con lógica pasan a casos de uso | Implementado en `US-12.2.4` (2026-11-27): 29 controllers presentan, routers sin entidades ni puertos (contrato ADR-031)
 | `IM-02` | Alta | | 2 | Cerrado | Issues [#666](https://github.com/vvalotto/cognion/issues/666), [#667](https://github.com/vvalotto/cognion/issues/667), [#669](https://github.com/vvalotto/cognion/issues/669). Guarda en lugar (Issue #666): 136 `raise HTTPException` en 19 routers, el número solo puede bajar; los baja `US-12.2.2`. Decidido en [`ADR-029`](../../adr/ADR-029-errores-de-dominio-con-categoria.md) (2026-11-25): base `ErrorDeDominio` con 5 categorías y un manejador en `app.py`; `except` local para los 2 casos 404/422 según el endpoint | Implementado en `US-12.2.2` (2026-11-26): 136 → 6 `raise HTTPException`, 78 clases con categoría
