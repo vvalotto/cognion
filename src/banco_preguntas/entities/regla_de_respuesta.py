@@ -1,8 +1,9 @@
 """Cómo se responde cada tipo de pregunta (`US-12.3.3`, `DM-05`).
 
-Todo lo que depende del tipo está aquí: su nombre, la forma que acepta una respuesta, su corrección, la
-respuesta correcta, los textos de las opciones y la clave con la que se cuenta en el histograma. Cada
-plantilla da acceso a la suya en `regla`; quien la usa no pregunta de qué tipo es la pregunta.
+Todo lo que depende del tipo está aquí: su nombre, la forma que acepta una respuesta, su
+corrección, la respuesta correcta, los textos de las opciones y la clave con la que se cuenta en el
+histograma. Cada plantilla da acceso a la suya en `regla`; quien la usa no pregunta de qué tipo es
+la pregunta.
 """
 
 from __future__ import annotations

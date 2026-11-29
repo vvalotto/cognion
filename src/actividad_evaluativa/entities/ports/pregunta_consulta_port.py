@@ -31,7 +31,7 @@ class ContenidoPregunta:
 
 @dataclass(frozen=True)
 class Correccion:
-    """Resultado de corregir una respuesta: acierto y clave con la que se cuenta en el histograma."""
+    """Resultado de corregir una respuesta: acierto y clave con la que cuenta en el histograma."""
 
     es_correcta: bool
     clave_de_histograma: str
