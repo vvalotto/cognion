@@ -53,7 +53,9 @@ def _cerrar_y_recibir(sesion_id: str) -> dict[str, Any]:
     token = docente["Authorization"].split()[1]
     with TestClient(app) as client:
         with client.websocket_connect(f"/sesiones-en-vivo/{sesion_id}/canal?token={token}") as ws:
-            respuesta = client.post(f"/sesiones-en-vivo/{sesion_id}/cerrar-pregunta", headers=docente)
+            respuesta = client.post(
+                f"/sesiones-en-vivo/{sesion_id}/cerrar-pregunta", headers=docente
+            )
             assert respuesta.status_code == 200, respuesta.text
             return ws.receive_json()
 
