@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID
 
+from src.actividad_evaluativa.entities.errors import RespuestaConFormaInvalida
 from src.actividad_evaluativa.entities.errors import ConcurrenciaOptimistaError
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
@@ -115,6 +116,7 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
         self.conteos_por_unidad_tema: dict[tuple[UUID, str, str], int] = {}
         self.ids_activas_por_unidad_tema: dict[tuple[UUID, str, str], list[UUID]] = {}
         self.correcciones: dict[UUID, bool] = {}
+        self.formas_invalidas: set[UUID] = set()
         self.detalles: dict[UUID, DetalleCorreccionPregunta] = {}
         self.contenidos: dict[UUID, ContenidoPregunta] = {}
         self.niveles: dict[UUID, NivelesDePregunta] = {}
@@ -142,7 +144,9 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
         return list(self.ids_activas.get(materia_id, []))
 
     async def corregir(self, pregunta_id: UUID, contenido: dict) -> Correccion:
-        """Corrección precargada (o `False`) y la clave de histograma de la respuesta."""
+        """Corrección precargada (o `False`) y la clave; rechaza las de `formas_invalidas`."""
+        if pregunta_id in self.formas_invalidas:
+            raise RespuestaConFormaInvalida("forma inválida")
         if "opcion_indice" in contenido:
             clave = str(contenido["opcion_indice"])
         else:

@@ -15,6 +15,7 @@ from src.actividad_evaluativa.entities.errors import (
     ParticipacionNoExiste,
     PreguntaNoActual,
     PreguntaYaCerrada,
+    RespuestaConFormaInvalida,
     RespuestaYaRegistrada,
     SesionNoEnCurso,
     SesionNoExiste,
@@ -350,6 +351,21 @@ class TestResponderUseCase:
                 },
             )
         ]
+
+    async def test_una_forma_invalida_no_cambia_el_histograma_ni_el_puntaje(self):
+        use_case, store, canal, proy, consulta, sesion, est = await _escenario()
+        pregunta_id = sesion.preguntas[0].pregunta_id
+        consulta.formas_invalidas.add(pregunta_id)
+
+        with pytest.raises(RespuestaConFormaInvalida):
+            await use_case.execute(sesion.id, est, pregunta_id, {"opcion_indice": 0})
+
+        eventos = await store.load(
+            AGGREGATE_TYPE_PARTICIPACION, ParticipacionEnVivo.id_para(sesion.id, est)
+        )
+        assert [e.event_type for e in eventos] == ["EstudianteUnido"]
+        assert not proy.conteos and not proy.puntajes.get((sesion.id, est))
+        assert canal.publicados == []
 
     async def test_respuesta_incorrecta_puntua_cero(self):
         use_case, _, _, proy, _, sesion, est = await _escenario()

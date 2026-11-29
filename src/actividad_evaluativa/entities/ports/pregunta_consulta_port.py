@@ -96,7 +96,7 @@ class PreguntaConsultaPort(ABC):
         """Devuelve el texto y la respuesta correcta vigente de `pregunta_id` (RF-13).
 
         Usado por `ObtenerRevisionEvaluacion` (`US-3.2.3`) — a diferencia de
-        `evaluar_correccion`, que solo informa `bool`, la revisión necesita mostrarle al
+        `corregir`, que solo informa `bool`, la revisión necesita mostrarle al
         estudiante cuál era la respuesta correcta cuando falló o no respondió. `opciones`
         permite además resolver el texto de la respuesta propia del estudiante (`US-3.4.7`).
         """
