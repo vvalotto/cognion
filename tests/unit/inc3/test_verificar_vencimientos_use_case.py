@@ -16,6 +16,7 @@ from src.actividad_evaluativa.use_cases.verificar_vencimientos import (
     AGGREGATE_TYPE_ACTIVIDAD,
     VerificarVencimientosUseCase,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import FakeEventStore
 
 UMBRAL_INACTIVIDAD = timedelta(minutes=15)
@@ -84,9 +85,10 @@ def _use_case(
     return VerificarVencimientosUseCase(
         FakeEvaluacionActivaQueryPort(resumen),
         event_store,
-        SuspenderEvaluacionUseCase(event_store),
-        FinalizarEvaluacionUseCase(event_store),
+        SuspenderEvaluacionUseCase(event_store, RelojDePrueba()),
+        FinalizarEvaluacionUseCase(event_store, RelojDePrueba()),
         UMBRAL_INACTIVIDAD,
+        RelojDePrueba(),
     )
 
 

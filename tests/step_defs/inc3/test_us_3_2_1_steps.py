@@ -17,8 +17,9 @@ from src.actividad_evaluativa.entities.errors import (
 from src.actividad_evaluativa.entities.evaluacion import (
     EstadoEvaluacion,
     Evaluacion,
-    PreguntaAsignada,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.app import app
 from src.shared.frameworks.db import SessionLocal
 from tests.step_defs.inc3._auth_headers import (
@@ -221,8 +222,11 @@ def ya_existe_respuesta_previa(context):
 @given("una Evaluacion en estado Suspendida")
 def evaluacion_en_estado_suspendida(context):
     pregunta_id = uuid.uuid4()
-    evaluacion = Evaluacion.crear(
-        uuid.uuid4(), uuid.uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+    evaluacion, _ = Evaluacion.crear(
+        uuid.uuid4(),
+        uuid.uuid4(),
+        [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+        ahora=datetime.now(UTC),
     )
     evaluacion.estado = EstadoEvaluacion.SUSPENDIDA
     context["evaluacion_dominio"] = evaluacion
@@ -232,8 +236,11 @@ def evaluacion_en_estado_suspendida(context):
 @given("una Evaluacion en estado Finalizada")
 def evaluacion_en_estado_finalizada(context):
     pregunta_id = uuid.uuid4()
-    evaluacion = Evaluacion.crear(
-        uuid.uuid4(), uuid.uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+    evaluacion, _ = Evaluacion.crear(
+        uuid.uuid4(),
+        uuid.uuid4(),
+        [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+        ahora=datetime.now(UTC),
     )
     evaluacion.estado = EstadoEvaluacion.FINALIZADA
     context["evaluacion_dominio"] = evaluacion
@@ -430,7 +437,7 @@ def valida_reconstruccion_por_replay(context):
         async with SessionLocal() as session:
             store = SQLAlchemyEventStore(session)
             eventos = await store.load("Evaluacion", uuid.UUID(context["evaluacion"]["id"]))
-            return Evaluacion.reconstruir(eventos)
+            return Evaluacion.reconstruir(historia(eventos))
 
     evaluacion = run_async(_reconstruir())
     assert len(evaluacion.respuestas) == 1

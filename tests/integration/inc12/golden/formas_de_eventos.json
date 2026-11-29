@@ -1,0 +1,61 @@
+{
+ "ActividadEvaluativaCerrada": [
+  "{\"actividad_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\"}"
+ ],
+ "ActividadEvaluativaCreada": [
+  "{\"actividad_id\": \"<uuid>\", \"cantidad_intentos_permitidos\": 2, \"cantidad_preguntas\": 1, \"comisiones_ids\": [\"<uuid>\"], \"fecha_apertura\": \"<instante>\", \"fecha_cierre\": \"<instante>\", \"materia_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\", \"tema\": null, \"titulo\": \"Parcial\", \"unidad_tematica\": null}"
+ ],
+ "EstudianteUnido": [
+  "{\"estudiante_id\": \"<uuid>\", \"sesion_id\": \"<uuid>\", \"unido_en\": \"<instante>\"}"
+ ],
+ "EvaluacionFinalizada": [
+  "{\"actor\": \"estudiante\", \"evaluacion_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\"}"
+ ],
+ "EvaluacionIniciada": [
+  "{\"actividad_id\": \"<uuid>\", \"estudiante_id\": \"<uuid>\", \"evaluacion_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\", \"preguntas_asignadas\": [{\"orden\": 0, \"pregunta_id\": \"<uuid>\"}]}"
+ ],
+ "EvaluacionReanudada": [
+  "{\"evaluacion_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\"}"
+ ],
+ "EvaluacionSuspendida": [
+  "{\"actor\": \"estudiante\", \"evaluacion_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\"}"
+ ],
+ "OpcionesEnVivoMostradas": [
+  "{\"ocurrido_en\": \"<instante>\", \"opciones\": [\"A\", \"B\", \"C\", \"D\"], \"pregunta_actual_indice\": 0, \"pregunta_id\": \"<uuid>\", \"sesion_id\": \"<uuid>\"}",
+  "{\"ocurrido_en\": \"<instante>\", \"opciones\": null, \"pregunta_actual_indice\": 0, \"pregunta_id\": \"<uuid>\", \"sesion_id\": \"<uuid>\"}"
+ ],
+ "PeriodoDisponibilidadModificado": [
+  "{\"actividad_id\": \"<uuid>\", \"nueva_fecha_cierre\": \"<instante>\", \"ocurrido_en\": \"<instante>\"}"
+ ],
+ "PreguntaEnVivoCerrada": [
+  "{\"ocurrido_en\": \"<instante>\", \"pregunta_actual_indice\": 0, \"pregunta_id\": \"<uuid>\", \"sesion_id\": \"<uuid>\"}"
+ ],
+ "RespuestaEnVivoRegistrada": [
+  "{\"contenido\": {\"opcion_indice\": 1}, \"es_correcta\": true, \"estudiante_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\", \"pregunta_id\": \"<uuid>\", \"puntaje\": \"<int>\", \"sesion_id\": \"<uuid>\", \"tiempo_respuesta_segundos\": \"<float>\"}",
+  "{\"contenido\": {\"valor\": true}, \"es_correcta\": true, \"estudiante_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\", \"pregunta_id\": \"<uuid>\", \"puntaje\": \"<int>\", \"sesion_id\": \"<uuid>\", \"tiempo_respuesta_segundos\": \"<float>\"}"
+ ],
+ "RespuestaRegistrada": [
+  "{\"contenido\": {\"opcion_indice\": 1}, \"es_correcta\": true, \"evaluacion_id\": \"<uuid>\", \"numero_intento\": 1, \"ocurrido_en\": \"<instante>\", \"pregunta_id\": \"<uuid>\", \"respuesta_id\": \"<uuid>\"}"
+ ],
+ "SesionEnVivoCancelada": [
+  "{\"ocurrido_en\": \"<instante>\", \"sesion_id\": \"<uuid>\"}"
+ ],
+ "SesionEnVivoCreada": [
+  "{\"comision_id\": \"<uuid>\", \"materia_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\", \"preguntas\": [{\"orden\": 0, \"pregunta_id\": \"<uuid>\"}, {\"orden\": 1, \"pregunta_id\": \"<uuid>\"}], \"sesion_id\": \"<uuid>\", \"tema\": null, \"tiempo_limite_por_pregunta_segundos\": 30, \"unidad_tematica\": null}",
+  "{\"comision_id\": \"<uuid>\", \"materia_id\": \"<uuid>\", \"ocurrido_en\": \"<instante>\", \"preguntas\": [{\"orden\": 0, \"pregunta_id\": \"<uuid>\"}], \"sesion_id\": \"<uuid>\", \"tema\": \"Tema\", \"tiempo_limite_por_pregunta_segundos\": 30, \"unidad_tematica\": \"Unidad 1\"}"
+ ],
+ "SesionEnVivoFinalizada": [
+  "{\"ocurrido_en\": \"<instante>\", \"sesion_id\": \"<uuid>\"}"
+ ],
+ "SesionEnVivoIniciada": [
+  "{\"ocurrido_en\": \"<instante>\", \"pregunta\": {\"enunciado\": \"<enunciado>\", \"pregunta_id\": \"<uuid>\", \"tipo\": \"opcion_multiple\"}, \"pregunta_actual_indice\": 0, \"sesion_id\": \"<uuid>\"}",
+  "{\"ocurrido_en\": \"<instante>\", \"pregunta\": {\"enunciado\": \"<enunciado>\", \"pregunta_id\": \"<uuid>\", \"tipo\": \"verdadero_falso\"}, \"pregunta_actual_indice\": 0, \"sesion_id\": \"<uuid>\"}"
+ ],
+ "SiguientePreguntaPresentada": [
+  "{\"ocurrido_en\": \"<instante>\", \"pregunta\": {\"enunciado\": \"<enunciado>\", \"pregunta_id\": \"<uuid>\", \"tipo\": \"opcion_multiple\"}, \"pregunta_actual_indice\": 1, \"sesion_id\": \"<uuid>\"}",
+  "{\"ocurrido_en\": \"<instante>\", \"pregunta\": {\"enunciado\": \"<enunciado>\", \"pregunta_id\": \"<uuid>\", \"tipo\": \"verdadero_falso\"}, \"pregunta_actual_indice\": 1, \"sesion_id\": \"<uuid>\"}"
+ ],
+ "TituloActividadModificado": [
+  "{\"actividad_id\": \"<uuid>\", \"nuevo_titulo\": \"Otro\", \"ocurrido_en\": \"<instante>\"}"
+ ]
+}

@@ -11,6 +11,7 @@ from uuid import uuid4
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel, RankingPorSesionModel
 from src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process import (
@@ -19,6 +20,7 @@ from src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in
     _SesionFinalizada,
     _streams_de_estudiante,
 )
+from tests._eventos import completo
 
 
 def _evento(
@@ -29,8 +31,9 @@ def _evento(
         aggregate_id=aggregate_id,
         sequence_number=sequence_number,
         event_type=event_type,
-        payload=payload,
+        payload=completo(payload),
         occurred_at=occurred_at or datetime(2026, 1, 1, tzinfo=UTC),
+        schema_version=1,
     )
 
 
@@ -54,6 +57,7 @@ def _respuesta_en_vivo(
         uuid4(),
         "RespuestaEnVivoRegistrada",
         {
+            "estudiante_id": str(uuid4()),
             "pregunta_id": str(pregunta_id),
             "contenido": {"opcion_indice": 0},
             "es_correcta": es_correcta,
@@ -72,16 +76,19 @@ def _sesion(comision_id, materia_id, cantidad_preguntas: int = 5) -> ActividadEv
         "materia_id": str(materia_id),
         "preguntas": preguntas,
         "tiempo_limite_por_pregunta_segundos": 20,
+        "ocurrido_en": datetime(2026, 1, 1, tzinfo=UTC).isoformat(),
     }
     return ActividadEvaluativaEnVivo.reconstruir(
-        [
-            EventoAlmacenado(
-                sequence_number=1,
-                event_type="SesionEnVivoCreada",
-                payload=payload,
-                occurred_at=datetime(2026, 1, 1, tzinfo=UTC),
-            )
-        ]
+        historia(
+            [
+                EventoAlmacenado(
+                    sequence_number=1,
+                    event_type="SesionEnVivoCreada",
+                    payload=payload,
+                    occurred_at=datetime(2026, 1, 1, tzinfo=UTC),
+                )
+            ]
+        )
     )
 
 

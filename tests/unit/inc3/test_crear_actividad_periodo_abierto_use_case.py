@@ -18,6 +18,7 @@ from src.actividad_evaluativa.use_cases.crear_actividad_periodo_abierto import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeComisionConsultaPort,
     FakeEventStore,
@@ -45,6 +46,7 @@ def _use_case(
         event_store,
         notificacion or FakeNotificacionPort(),
         VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+        RelojDePrueba(),
     )
 
 

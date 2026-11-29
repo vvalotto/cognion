@@ -18,20 +18,6 @@ def tipo_de_pregunta(contenido: ContenidoPregunta) -> str:
     return "verdadero_falso" if contenido.opciones is None else "opcion_multiple"
 
 
-def payload_pregunta_presentada(evento: EventoPreguntaPresentada) -> dict[str, Any]:
-    """Arma el payload persistido de la pregunta tal como se presentó (sin opciones)."""
-    return {
-        "sesion_id": str(evento.sesion_id),
-        "pregunta_actual_indice": evento.pregunta_actual_indice,
-        "pregunta": {
-            "pregunta_id": str(evento.pregunta_id),
-            "enunciado": evento.enunciado,
-            "tipo": evento.tipo,
-        },
-        "ocurrido_en": evento.ocurrido_en.isoformat(),
-    }
-
-
 def mensaje_pregunta_presentada(evento: EventoPreguntaPresentada) -> dict[str, Any]:
     """Arma el mensaje de broadcast: solo el enunciado de la pregunta actual, sin opciones (§16)."""
     return {

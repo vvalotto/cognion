@@ -13,13 +13,13 @@ from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
 from src.app import app
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
+from tests._eventos import evento_completo
 from tests.integration.inc6._helpers import (
     correr,
     crear_estudiante,
@@ -179,7 +179,7 @@ class TestResponderAPIIntegration:
                 "ActividadEvaluativaEnVivo",
                 uuid.UUID(sesion_id),
                 len(eventos),
-                [EventoParaAlmacenar("PreguntaEnVivoCerrada", {"sesion_id": sesion_id})],
+                [evento_completo("PreguntaEnVivoCerrada", {"sesion_id": sesion_id})],
             )
 
         async with _cliente() as client:

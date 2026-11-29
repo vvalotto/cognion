@@ -22,6 +22,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
     EstadoSesionEnVivo,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel, RankingPorSesionModel
@@ -122,7 +123,7 @@ async def _sesiones_finalizadas(
     for aggregate_id, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
         modelos_stream = list(grupo_iter)
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            [_a_evento_almacenado(modelo) for modelo in modelos_stream]
+            historia([_a_evento_almacenado(modelo) for modelo in modelos_stream])
         )
         if sesion.estado != EstadoSesionEnVivo.FINALIZADA:
             continue
@@ -197,7 +198,7 @@ def _resumen_de_participacion(
     `UnirseASesionEnVivoUseCase` la inicializa al unirse, `US-6.2.3`).
     """
     participacion = ParticipacionEnVivo.reconstruir(
-        [_a_evento_almacenado(modelo) for modelo in eventos]
+        historia([_a_evento_almacenado(modelo) for modelo in eventos])
     )
     posicion = next(
         (
@@ -235,4 +236,5 @@ def _a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
         event_type=evento.event_type,
         payload=evento.payload,
         occurred_at=evento.occurred_at,
+        schema_version=evento.schema_version,
     )

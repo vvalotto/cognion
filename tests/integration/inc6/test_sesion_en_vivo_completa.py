@@ -16,11 +16,9 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
 from src.app import app
-from src.shared.entities.tipo_perfil import TipoPerfil
 from tests.integration.inc6._helpers import (
     correr,
     crear_estudiantes,
-    headers_de,
     headers_docente_de_comision,
     headers_docente_de_sesion,
     iniciar_sesion,

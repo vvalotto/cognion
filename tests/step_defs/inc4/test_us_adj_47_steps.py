@@ -13,7 +13,6 @@ from httpx import ASGITransport, AsyncClient
 from pytest_bdd import given, scenarios, then, when
 from sqlalchemy import text
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
@@ -30,6 +29,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
 
 scenarios("../../features/inc5-adj/US-ADJ-47-completitud-por-actividad.feature")
@@ -106,7 +106,7 @@ async def _iniciar_evaluacion(
     store: SQLAlchemyEventStore, actividad_id, estudiante_id
 ) -> uuid.UUID:
     """Payload completo de `EvaluacionIniciada` — `listar_estados_de_actividad` (`US-ADJ-47`)
-    reconstruye la entidad completa con `Evaluacion.reconstruir()`.
+    reconstruye la entidad completa con `Evaluacion.reconstruir(historia())`.
     """
     evaluacion_id = uuid4()
     await store.append(
@@ -114,7 +114,7 @@ async def _iniciar_evaluacion(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "EvaluacionIniciada",
                 {
                     "evaluacion_id": str(evaluacion_id),
@@ -134,7 +134,7 @@ async def _suspender(store: SQLAlchemyEventStore, evaluacion_id) -> None:
         AGGREGATE_TYPE_EVALUACION,
         evaluacion_id,
         1,
-        [EventoParaAlmacenar("EvaluacionSuspendida", {"actor": "estudiante"})],
+        [evento_completo("EvaluacionSuspendida", {"actor": "estudiante"})],
     )
 
 
@@ -143,7 +143,7 @@ async def _finalizar(store: SQLAlchemyEventStore, evaluacion_id) -> None:
         AGGREGATE_TYPE_EVALUACION,
         evaluacion_id,
         1,
-        [EventoParaAlmacenar("EvaluacionFinalizada", {"actor": "estudiante"})],
+        [evento_completo("EvaluacionFinalizada", {"actor": "estudiante"})],
     )
 
 
@@ -151,7 +151,7 @@ async def _actividad_creada(
     store: SQLAlchemyEventStore, actividad_id, materia_id, comisiones_ids: frozenset | None = None
 ) -> None:
     """Payload completo — `obtener_actividad_resumen` (`US-ADJ-47`) reconstruye la entidad
-    completa con `ActividadEvaluativaPeriodoAbierto.reconstruir()`.
+    completa con `ActividadEvaluativaPeriodoAbierto.reconstruir(historia())`.
     """
     ahora = datetime.now(UTC)
     await store.append(
@@ -159,7 +159,7 @@ async def _actividad_creada(
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "ActividadEvaluativaCreada",
                 {
                     "actividad_id": str(actividad_id),

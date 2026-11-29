@@ -16,15 +16,24 @@ from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import Conte
 from src.actividad_evaluativa.interface_adapters.controllers.conduccion_en_vivo_controller import (
     ConduccionEnVivoController,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
-from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import IniciarSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
+    IniciarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
-    AGGREGATE_TYPE_SESION,
     MostrarOpcionesEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
+    AGGREGATE_TYPE_SESION,
+    SesionesEnVivo,
 )
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -52,20 +61,21 @@ async def _escenario(opciones: list[str] | None = None, iniciada: bool = True):
         )
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 3, 45)
     canal = FakeCanalTiempoReal()
     if iniciada:
         await IniciarSesionEnVivoUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             pregunta_consulta,
             canal,
             FakeParticipantesAlMenosUno(),
             VerificarAutorizacionComisionService(comision_consulta),
+            RelojDePrueba(),
         ).execute(sesion.id)
         canal.publicados.clear()
     use_case = MostrarOpcionesEnVivoUseCase(
-        event_store, pregunta_consulta, canal, comision_consulta
+        SesionesEnVivo(event_store), pregunta_consulta, canal, comision_consulta, RelojDePrueba()
     )
     return use_case, event_store, canal, sesion, pregunta_consulta
 
@@ -135,7 +145,8 @@ class TestRechazos:
             2,
             [
                 EventoParaAlmacenar(
-                    event_type="SesionEnVivoFinalizada", payload={"sesion_id": str(sesion.id)}
+                    event_type="SesionEnVivoFinalizada",
+                    payload=completo({"sesion_id": str(sesion.id)}),
                 )
             ],
         )

@@ -17,7 +17,7 @@ from src.banco_preguntas.frameworks.repositories.materia_repository import (
 )
 from src.identidad.frameworks.db.models import ComisionModel
 from src.shared.frameworks.db import unidad_de_trabajo
-from tests.step_defs.inc1._auth_headers import admin_headers, docente_headers
+from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/inc2/US-2.1.2-comision-materia-port.feature")
 

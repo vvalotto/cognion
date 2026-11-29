@@ -14,6 +14,7 @@ from sqlalchemy import text
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
@@ -78,7 +79,7 @@ async def _reconstruir(sesion_id: str) -> tuple[ActividadEvaluativaEnVivo, list]
         eventos = await SQLAlchemyEventStore(session).load(
             "ActividadEvaluativaEnVivo", uuid.UUID(sesion_id)
         )
-    return ActividadEvaluativaEnVivo.reconstruir(eventos), eventos
+    return ActividadEvaluativaEnVivo.reconstruir(historia(eventos)), eventos
 
 
 async def _mostrar_y_cerrar(sesion_id: str) -> None:

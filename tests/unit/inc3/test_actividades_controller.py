@@ -19,6 +19,7 @@ from src.actividad_evaluativa.use_cases.modificar_titulo_actividad import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeComisionConsultaPort,
     FakeEventStore,
@@ -43,19 +44,24 @@ def _controller(event_store: FakeEventStore | None = None) -> ActividadesControl
             event_store,
             FakeNotificacionPort(),
             VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+            RelojDePrueba(),
         ),
         ModificarPeriodoDisponibilidadUseCase(
-            event_store, FakeEvaluacionActivaQueryPort(), FakeComisionConsultaPort()
+            event_store,
+            FakeEvaluacionActivaQueryPort(),
+            FakeComisionConsultaPort(),
+            RelojDePrueba(),
         ),
         CerrarActividadUseCase(
             event_store,
             FakeEvaluacionActivaQueryPort(),
-            FinalizarEvaluacionUseCase(event_store),
+            FinalizarEvaluacionUseCase(event_store, RelojDePrueba()),
             materia_consulta,
             FakeNotificacionPort(),
             VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+            RelojDePrueba(),
         ),
-        ModificarTituloActividadUseCase(event_store, FakeComisionConsultaPort()),
+        ModificarTituloActividadUseCase(event_store, FakeComisionConsultaPort(), RelojDePrueba()),
     )
 
 
@@ -74,19 +80,26 @@ class TestActividadesController:
                 event_store,
                 FakeNotificacionPort(),
                 VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+                RelojDePrueba(),
             ),
             ModificarPeriodoDisponibilidadUseCase(
-                event_store, FakeEvaluacionActivaQueryPort(), FakeComisionConsultaPort()
+                event_store,
+                FakeEvaluacionActivaQueryPort(),
+                FakeComisionConsultaPort(),
+                RelojDePrueba(),
             ),
             CerrarActividadUseCase(
                 event_store,
                 FakeEvaluacionActivaQueryPort(),
-                FinalizarEvaluacionUseCase(event_store),
+                FinalizarEvaluacionUseCase(event_store, RelojDePrueba()),
                 materia_consulta,
                 FakeNotificacionPort(),
                 VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+                RelojDePrueba(),
             ),
-            ModificarTituloActividadUseCase(event_store, FakeComisionConsultaPort()),
+            ModificarTituloActividadUseCase(
+                event_store, FakeComisionConsultaPort(), RelojDePrueba()
+            ),
         )
         apertura = datetime.now(UTC)
         cierre = apertura + timedelta(days=7)

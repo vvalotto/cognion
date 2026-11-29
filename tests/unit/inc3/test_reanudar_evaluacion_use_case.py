@@ -16,6 +16,7 @@ from src.actividad_evaluativa.use_cases.reanudar_evaluacion import (
     ReanudarEvaluacionUseCase,
 )
 from src.actividad_evaluativa.use_cases.suspender_evaluacion import SuspenderEvaluacionUseCase
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import FakeEventStore
 
 
@@ -65,7 +66,9 @@ async def _evaluacion_suspendida(event_store, actividad_id):
             )
         ],
     )
-    await SuspenderEvaluacionUseCase(event_store).execute(evaluacion_id, estudiante_id)
+    await SuspenderEvaluacionUseCase(event_store, RelojDePrueba()).execute(
+        evaluacion_id, estudiante_id
+    )
     return evaluacion_id, estudiante_id
 
 
@@ -74,7 +77,7 @@ class TestReanudarEvaluacionUseCase:
         event_store = FakeEventStore()
         actividad_id = await _actividad_vigente(event_store)
         evaluacion_id, estudiante_id = await _evaluacion_suspendida(event_store, actividad_id)
-        use_case = ReanudarEvaluacionUseCase(event_store)
+        use_case = ReanudarEvaluacionUseCase(event_store, RelojDePrueba())
 
         evaluacion = await use_case.execute(evaluacion_id, estudiante_id)
 
@@ -84,7 +87,7 @@ class TestReanudarEvaluacionUseCase:
 
     async def test_rechaza_evaluacion_inexistente(self):
         event_store = FakeEventStore()
-        use_case = ReanudarEvaluacionUseCase(event_store)
+        use_case = ReanudarEvaluacionUseCase(event_store, RelojDePrueba())
 
         with pytest.raises(EvaluacionNoExiste):
             await use_case.execute(uuid4(), uuid4())
@@ -93,7 +96,7 @@ class TestReanudarEvaluacionUseCase:
         event_store = FakeEventStore()
         actividad_id = await _actividad_vigente(event_store)
         evaluacion_id, _estudiante_id = await _evaluacion_suspendida(event_store, actividad_id)
-        use_case = ReanudarEvaluacionUseCase(event_store)
+        use_case = ReanudarEvaluacionUseCase(event_store, RelojDePrueba())
 
         with pytest.raises(EvaluacionNoExiste):
             await use_case.execute(evaluacion_id, uuid4())
@@ -120,7 +123,7 @@ class TestReanudarEvaluacionUseCase:
                 )
             ],
         )
-        use_case = ReanudarEvaluacionUseCase(event_store)
+        use_case = ReanudarEvaluacionUseCase(event_store, RelojDePrueba())
 
         with pytest.raises(EvaluacionNoSuspendida):
             await use_case.execute(evaluacion_id, estudiante_id)
@@ -131,7 +134,7 @@ class TestReanudarEvaluacionUseCase:
         cierre = datetime.now(UTC) - timedelta(days=1)
         actividad_id = await _actividad_vigente(event_store, apertura=apertura, cierre=cierre)
         evaluacion_id, estudiante_id = await _evaluacion_suspendida(event_store, actividad_id)
-        use_case = ReanudarEvaluacionUseCase(event_store)
+        use_case = ReanudarEvaluacionUseCase(event_store, RelojDePrueba())
 
         with pytest.raises(FueraDePeriodo):
             await use_case.execute(evaluacion_id, estudiante_id)

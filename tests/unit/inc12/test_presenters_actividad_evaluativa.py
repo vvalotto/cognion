@@ -9,7 +9,6 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
     EstadoSesionEnVivo,
 )
-from src.actividad_evaluativa.entities.evaluacion import PreguntaAsignada
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.actividad_query_port import ActividadResumen
 from src.actividad_evaluativa.entities.ports.participantes_sesion_query_port import (
@@ -20,6 +19,7 @@ from src.actividad_evaluativa.entities.ports.proyecciones_en_vivo_port import (
     ParticipanteEnRanking,
 )
 from src.actividad_evaluativa.entities.ports.sesiones_en_vivo_query_port import SesionEnVivoResumen
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.actividad_evaluativa.entities.revision_evaluacion import (
     DetallePreguntaRevision,
     RevisionEvaluacion,
@@ -126,7 +126,9 @@ def test_presenta_la_revision_con_su_detalle() -> None:
 
 def _sesion() -> ActividadEvaluativaEnVivo:
     preguntas = [PreguntaAsignada(pregunta_id=uuid4(), orden=i) for i in range(3)]
-    return ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), preguntas, 30, "U1", "Capas")
+    return ActividadEvaluativaEnVivo.crear(
+        uuid4(), uuid4(), preguntas, 30, "U1", "Capas", ahora=datetime.now(UTC)
+    )[0]
 
 
 def test_presenta_una_sesion_en_espera_sin_pregunta_actual() -> None:
@@ -199,7 +201,7 @@ def test_el_estado_sin_pregunta_ni_resultado_los_deja_en_none() -> None:
 def test_presenta_participacion_participantes_ranking_y_listado() -> None:
     sesion_id, estudiante_id = uuid4(), uuid4()
     participacion = ParticipacionEnVivo(
-        id=uuid4(), sesion_id=sesion_id, estudiante_id=estudiante_id
+        id=uuid4(), sesion_id=sesion_id, estudiante_id=estudiante_id, unido_en=datetime.now(UTC)
     )
     resumen = SesionEnVivoResumen(
         id=sesion_id,

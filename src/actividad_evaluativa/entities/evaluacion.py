@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import StrEnum
 from typing import Any
-from uuid import UUID, uuid5
+from uuid import UUID, uuid4, uuid5
 
 from src.actividad_evaluativa.entities.errors import (
     EvaluacionNoSuspendida,
@@ -16,7 +16,19 @@ from src.actividad_evaluativa.entities.errors import (
     IntentosAgotados,
     PreguntaNoAsignada,
 )
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
+from src.actividad_evaluativa.entities.eventos import (
+    EvaluacionFinalizada as EvaluacionFinalizadaEvento,
+)
+from src.actividad_evaluativa.entities.eventos import (
+    EvaluacionIniciada,
+    EvaluacionReanudada,
+    RespuestaRegistrada,
+)
+from src.actividad_evaluativa.entities.eventos import (
+    EvaluacionSuspendida as EvaluacionSuspendidaEvento,
+)
+from src.actividad_evaluativa.entities.eventos_base import EventoDeDominio
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
 _NAMESPACE_EVALUACION = UUID("a3f1c2d4-6b8e-4a1f-9c3d-2e5f7a8b9c0d")
 
@@ -34,14 +46,6 @@ class EstadoEvaluacion(StrEnum):
 
 
 @dataclass(frozen=True)
-class PreguntaAsignada:
-    """Una pregunta fijada al set de un estudiante — sin identidad propia (Value Object)."""
-
-    pregunta_id: UUID
-    orden: int
-
-
-@dataclass(frozen=True)
 class Respuesta:
     """Una confirmación del estudiante para una pregunta — Entity, `id` propio (INV-AE-09).
 
@@ -54,7 +58,7 @@ class Respuesta:
     numero_intento: int
     contenido: dict[str, Any]
     es_correcta: bool
-    confirmada_en: datetime = field(default_factory=lambda: datetime.now(UTC))
+    confirmada_en: datetime
 
 
 @dataclass
@@ -71,8 +75,8 @@ class Evaluacion:
     actividad_id: UUID
     estudiante_id: UUID
     preguntas_asignadas: list[PreguntaAsignada]
+    iniciada_en: datetime
     estado: EstadoEvaluacion = field(default=EstadoEvaluacion.EN_CURSO)
-    iniciada_en: datetime = field(default_factory=lambda: datetime.now(UTC))
     respuestas: list[Respuesta] = field(default_factory=list)
 
     @staticmethod
@@ -102,46 +106,81 @@ class Evaluacion:
         actividad_id: UUID,
         estudiante_id: UUID,
         preguntas_asignadas: list[PreguntaAsignada],
-    ) -> Evaluacion:
-        """Crea la `Evaluacion` con el set de preguntas ya fijado (INV-AE-05).
+        ahora: datetime,
+    ) -> tuple[Evaluacion, EvaluacionIniciada]:
+        """Crea la `Evaluacion` con el set de preguntas ya fijado (INV-AE-05) y emite su evento.
 
         Sin validación propia — INV-AE-05/06 y `FueraDePeriodo` son responsabilidad del Use
         Case, que necesita el event store y la `ActividadEvaluativaPeriodoAbierto` cargada.
         """
-        return Evaluacion(
-            id=Evaluacion.id_para(actividad_id, estudiante_id),
+        evento = EvaluacionIniciada(
+            evaluacion_id=Evaluacion.id_para(actividad_id, estudiante_id),
             actividad_id=actividad_id,
             estudiante_id=estudiante_id,
             preguntas_asignadas=preguntas_asignadas,
-            estado=EstadoEvaluacion.EN_CURSO,
+            ocurrido_en=ahora,
         )
+        return _desde_inicio(evento), evento
 
     @staticmethod
-    def reconstruir(eventos: list[EventoAlmacenado]) -> Evaluacion:
+    def reconstruir(eventos: list[EventoDeDominio]) -> Evaluacion:
         """Reconstruye la `Evaluacion` reproduciendo su stream completo (replay, `ADR-002`).
 
-        El primer evento es siempre `EvaluacionIniciada` (arma los campos base). Los eventos
-        siguientes se aplican según su `event_type` — `RespuestaRegistrada` (`US-3.2.1`) se
-        acumula en `respuestas`, `EvaluacionSuspendida`/`EvaluacionReanudada` (`US-3.2.2`)
-        mutan `estado` — el stream nunca reordena ni reemplaza eventos existentes.
+        El primer evento es siempre `EvaluacionIniciada`; los siguientes se aplican con la misma
+        función que usa cada operación al emitirlos — el stream nunca reordena ni reemplaza
+        eventos existentes.
         """
         primero = eventos[0]
-        payload = primero.payload
-        preguntas_asignadas = [
-            PreguntaAsignada(pregunta_id=UUID(p["pregunta_id"]), orden=p["orden"])
-            for p in payload["preguntas_asignadas"]
-        ]
-        evaluacion = Evaluacion(
-            id=UUID(payload["evaluacion_id"]),
-            actividad_id=UUID(payload["actividad_id"]),
-            estudiante_id=UUID(payload["estudiante_id"]),
-            preguntas_asignadas=preguntas_asignadas,
-            estado=EstadoEvaluacion.EN_CURSO,
-            iniciada_en=datetime.fromisoformat(payload["ocurrido_en"]),
-        )
+        assert isinstance(primero, EvaluacionIniciada)
+        evaluacion = _desde_inicio(primero)
         for evento in eventos[1:]:
             _aplicar_evento(evaluacion, evento)
         return evaluacion
+
+    def registrar_respuesta(
+        self,
+        pregunta_id: UUID,
+        cantidad_intentos_permitidos: int,
+        contenido: dict[str, Any],
+        es_correcta: bool,
+        ahora: datetime,
+    ) -> RespuestaRegistrada:
+        """Agrega una `Respuesta` (INV-AE-07/08/09/12) y devuelve el evento emitido."""
+        numero_intento = self.validar_para_registrar_respuesta(
+            pregunta_id, cantidad_intentos_permitidos
+        )
+        evento = RespuestaRegistrada(
+            respuesta_id=uuid4(),
+            evaluacion_id=self.id,
+            pregunta_id=pregunta_id,
+            numero_intento=numero_intento,
+            contenido=contenido,
+            es_correcta=es_correcta,
+            ocurrido_en=ahora,
+        )
+        _aplicar_evento(self, evento)
+        return evento
+
+    def suspender(self, actor: str, ahora: datetime) -> EvaluacionSuspendidaEvento:
+        """Pausa la evaluación (INV-AE-12) y devuelve el evento emitido."""
+        self.validar_para_suspender()
+        evento = EvaluacionSuspendidaEvento(evaluacion_id=self.id, actor=actor, ocurrido_en=ahora)
+        _aplicar_evento(self, evento)
+        return evento
+
+    def reanudar(self, ahora: datetime) -> EvaluacionReanudada:
+        """Retoma la evaluación (INV-AE-11) y devuelve el evento emitido."""
+        self.validar_para_reanudar()
+        evento = EvaluacionReanudada(evaluacion_id=self.id, ocurrido_en=ahora)
+        _aplicar_evento(self, evento)
+        return evento
+
+    def finalizar(self, actor: str, ahora: datetime) -> EvaluacionFinalizadaEvento:
+        """Cierra la evaluación y devuelve el evento emitido."""
+        self.validar_para_finalizar()
+        evento = EvaluacionFinalizadaEvento(evaluacion_id=self.id, actor=actor, ocurrido_en=ahora)
+        _aplicar_evento(self, evento)
+        return evento
 
     def contar_respuestas_de(self, pregunta_id: UUID) -> int:
         """Cuenta las `Respuesta` ya registradas para `pregunta_id` — sostiene INV-AE-08."""
@@ -152,9 +191,8 @@ class Evaluacion:
     ) -> int:
         """Valida INV-AE-07/08/12 y devuelve el `numero_intento` de la nueva `Respuesta`.
 
-        El llamador (Use Case) es quien conoce `es_correcta` (consulta a Banco de Preguntas) y
-        arma la `Respuesta` en sí, recién después de persistir `RespuestaRegistrada` en el
-        event store (INV-AE-09); este método no muta `self.respuestas`.
+        El Use Case lo llama antes de consultar la corrección a Banco de Preguntas; la
+        respuesta la agrega `registrar_respuesta`. No muta `self.respuestas`.
         """
         return _validar_para_registrar_respuesta(self, pregunta_id, cantidad_intentos_permitidos)
 
@@ -214,29 +252,35 @@ def _validar_para_finalizar(evaluacion: Evaluacion) -> None:
         raise EvaluacionYaFinalizada(evaluacion.id)
 
 
-def _aplicar_evento(evaluacion: Evaluacion, evento: EventoAlmacenado) -> None:
-    """Aplica un evento del stream posterior a `EvaluacionIniciada`, según su `event_type`.
+def _desde_inicio(evento: EvaluacionIniciada) -> Evaluacion:
+    """Estado inicial que fija el primer evento del stream."""
+    return Evaluacion(
+        id=evento.evaluacion_id,
+        actividad_id=evento.actividad_id,
+        estudiante_id=evento.estudiante_id,
+        preguntas_asignadas=evento.preguntas_asignadas,
+        iniciada_en=evento.ocurrido_en,
+    )
 
-    Extraído a función de módulo para que `reconstruir` no acumule un `if/elif` por tipo de
-    evento dentro del propio método (baja la complejidad ciclomática de `reconstruir`).
-    """
-    if evento.event_type == "RespuestaRegistrada":
-        payload = evento.payload
+
+def _aplicar_evento(evaluacion: Evaluacion, evento: EventoDeDominio) -> None:
+    """Cambia el estado según el evento: la usan las operaciones al emitir y `reconstruir`."""
+    if isinstance(evento, RespuestaRegistrada):
         evaluacion.respuestas.append(
             Respuesta(
-                id=UUID(payload["respuesta_id"]),
-                pregunta_id=UUID(payload["pregunta_id"]),
-                numero_intento=payload["numero_intento"],
-                contenido=payload["contenido"],
-                es_correcta=payload["es_correcta"],
-                confirmada_en=datetime.fromisoformat(payload["ocurrido_en"]),
+                id=evento.respuesta_id,
+                pregunta_id=evento.pregunta_id,
+                numero_intento=evento.numero_intento,
+                contenido=evento.contenido,
+                es_correcta=evento.es_correcta,
+                confirmada_en=evento.ocurrido_en,
             )
         )
-    elif evento.event_type == "EvaluacionSuspendida":
+    elif isinstance(evento, EvaluacionSuspendidaEvento):
         evaluacion.estado = EstadoEvaluacion.SUSPENDIDA
-    elif evento.event_type == "EvaluacionReanudada":
+    elif isinstance(evento, EvaluacionReanudada):
         evaluacion.estado = EstadoEvaluacion.EN_CURSO
-    elif evento.event_type == "EvaluacionFinalizada":
+    elif isinstance(evento, EvaluacionFinalizadaEvento):
         evaluacion.estado = EstadoEvaluacion.FINALIZADA
 
 

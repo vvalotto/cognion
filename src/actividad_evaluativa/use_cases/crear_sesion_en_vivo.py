@@ -14,15 +14,10 @@ from src.actividad_evaluativa.entities.errors import (
     PreguntasInsuficientes,
 )
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoCreada
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
-
-AGGREGATE_TYPE = "ActividadEvaluativaEnVivo"
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
+from src.shared.entities.ports.reloj import Reloj
 
 
 class CrearSesionEnVivoUseCase:
@@ -32,12 +27,14 @@ class CrearSesionEnVivoUseCase:
         self,
         comision_consulta: ComisionConsultaPort,
         pregunta_consulta: PreguntaConsultaPort,
-        event_store: EventStorePort,
+        sesiones: SesionesEnVivo,
+        reloj: Reloj,
     ) -> None:
-        """Recibe los puertos de consulta a Identidad/Banco de Preguntas y el event store."""
+        """Recibe las consultas a Identidad y a Banco de Preguntas y el acceso a las sesiones."""
         self._comision_consulta = comision_consulta
         self._pregunta_consulta = pregunta_consulta
-        self._event_store = event_store
+        self._sesiones = sesiones
+        self._reloj = reloj
 
     async def execute(
         self,
@@ -75,33 +72,16 @@ class CrearSesionEnVivoUseCase:
             raise PreguntasInsuficientes(cantidad_preguntas, len(ids_disponibles))
 
         muestra = random.sample(ids_disponibles, k=cantidad_preguntas)
-        sesion = ActividadEvaluativaEnVivo.crear(
+        sesion, evento = ActividadEvaluativaEnVivo.crear(
             comision_id=comision_id,
             materia_id=materia_id,
             preguntas=Evaluacion.armar_preguntas_asignadas(muestra),
             tiempo_limite_por_pregunta_segundos=tiempo_limite_por_pregunta_segundos,
             unidad_tematica=unidad_tematica,
             tema=tema,
+            ahora=self._reloj.ahora(),
         )
 
-        evento = SesionEnVivoCreada.desde_sesion(sesion)
-        payload = {
-            "sesion_id": str(evento.sesion_id),
-            "comision_id": str(evento.comision_id),
-            "materia_id": str(evento.materia_id),
-            "preguntas": [
-                {"pregunta_id": str(p.pregunta_id), "orden": p.orden} for p in evento.preguntas
-            ],
-            "tiempo_limite_por_pregunta_segundos": evento.tiempo_limite_por_pregunta_segundos,
-            "unidad_tematica": evento.unidad_tematica,
-            "tema": evento.tema,
-            "ocurrido_en": evento.ocurrido_en.isoformat(),
-        }
-        await self._event_store.append(
-            AGGREGATE_TYPE,
-            sesion.id,
-            0,
-            [EventoParaAlmacenar(event_type="SesionEnVivoCreada", payload=payload)],
-        )
+        await self._sesiones.guardar(sesion.id, 0, evento)
 
         return sesion

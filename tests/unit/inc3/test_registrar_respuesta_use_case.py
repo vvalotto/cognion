@@ -17,6 +17,7 @@ from src.actividad_evaluativa.use_cases.iniciar_evaluacion import (
     IniciarEvaluacionUseCase,
 )
 from src.actividad_evaluativa.use_cases.registrar_respuesta import RegistrarRespuestaUseCase
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -64,9 +65,11 @@ class TestRegistrarRespuestaUseCase:
         estudiante_consulta = FakeEstudianteConsultaPort()
         estudiante_id = uuid4()
         estudiante_consulta.estudiantes.add(estudiante_id)
-        iniciar = IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store)
+        iniciar = IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        )
         evaluacion, _ = await iniciar.execute(actividad_id, estudiante_id)
-        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
 
         respuesta = await use_case.execute(
             evaluacion.id, estudiante_id, pregunta_id, {"opcion_indice": 0}
@@ -89,9 +92,11 @@ class TestRegistrarRespuestaUseCase:
         estudiante_consulta = FakeEstudianteConsultaPort()
         estudiante_id = uuid4()
         estudiante_consulta.estudiantes.add(estudiante_id)
-        iniciar = IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store)
+        iniciar = IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        )
         evaluacion, _ = await iniciar.execute(actividad_id, estudiante_id)
-        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
         await use_case.execute(evaluacion.id, estudiante_id, pregunta_id, {"opcion_indice": 0})
 
         segunda = await use_case.execute(
@@ -112,9 +117,11 @@ class TestRegistrarRespuestaUseCase:
         estudiante_consulta = FakeEstudianteConsultaPort()
         estudiante_id = uuid4()
         estudiante_consulta.estudiantes.add(estudiante_id)
-        iniciar = IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store)
+        iniciar = IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        )
         evaluacion, _ = await iniciar.execute(actividad_id, estudiante_id)
-        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
         await use_case.execute(evaluacion.id, estudiante_id, pregunta_id, {"opcion_indice": 0})
 
         with pytest.raises(IntentosAgotados):
@@ -130,9 +137,11 @@ class TestRegistrarRespuestaUseCase:
         estudiante_consulta = FakeEstudianteConsultaPort()
         estudiante_id = uuid4()
         estudiante_consulta.estudiantes.add(estudiante_id)
-        iniciar = IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store)
+        iniciar = IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        )
         evaluacion, _ = await iniciar.execute(actividad_id, estudiante_id)
-        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
 
         with pytest.raises(PreguntaNoAsignada):
             await use_case.execute(evaluacion.id, estudiante_id, uuid4(), {"opcion_indice": 0})
@@ -140,7 +149,7 @@ class TestRegistrarRespuestaUseCase:
     async def test_rechaza_evaluacion_inexistente(self):
         event_store = FakeEventStore()
         pregunta_consulta = FakePreguntaConsultaPort()
-        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
 
         with pytest.raises(EvaluacionNoExiste):
             await use_case.execute(uuid4(), uuid4(), uuid4(), {"opcion_indice": 0})
@@ -155,9 +164,11 @@ class TestRegistrarRespuestaUseCase:
         estudiante_consulta = FakeEstudianteConsultaPort()
         estudiante_id = uuid4()
         estudiante_consulta.estudiantes.add(estudiante_id)
-        iniciar = IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store)
+        iniciar = IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        )
         evaluacion, _ = await iniciar.execute(actividad_id, estudiante_id)
-        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
 
         with pytest.raises(EvaluacionNoExiste):
             await use_case.execute(evaluacion.id, uuid4(), pregunta_id, {"opcion_indice": 0})
@@ -199,7 +210,7 @@ class TestRegistrarRespuestaUseCase:
                 )
             ],
         )
-        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
 
         with pytest.raises(FueraDePeriodo):
             await use_case.execute(evaluacion_id, estudiante_id, pregunta_id, {"opcion_indice": 0})

@@ -96,6 +96,7 @@ La imagen Docker usa `/api/health` como `healthcheck`. Con `ADR-010` como decisi
 - **Excepción: Actividad Evaluativa.** El event store conserva su `commit()` en `append`, porque el canal en vivo publica justo después de persistir; el evento y los read models se confirman juntos ahí. Un caso de uso que necesite escribir en dos streams a la vez no podría hacerlo de forma atómica (`DM-04`, limitación conocida; hoy ninguno lo necesita).
 - **Un error controlado levantado entre dos escrituras dejaría media operación.** Hoy solo hay tres casos de uso que escriben y después levantan un error, y es intencional (`iniciar_sesion`, `cambiar_password` y `rechazar_si_bloqueada`); una guarda los fija.
 - Fechas y horas se guardan con zona horaria (`DateTime(timezone=True)`, UTC) y el frontend las convierte a la hora local.
+- En Actividad Evaluativa la hora de un hecho llega por el puerto `Reloj` (`shared/entities/ports/reloj.py`, `RelojDelSistema` en `shared/frameworks/`): las entidades no leen el reloj del sistema y los tests pueden fijarla (`US-12.3.2`).
 
 ## 7. Interfaz y accesibilidad
 

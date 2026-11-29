@@ -11,6 +11,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
 from src.actividad_evaluativa.entities.errors import SesionNoExiste
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
@@ -107,7 +108,7 @@ async def _avance_del_estudiante(
     eventos = await event_store.load(AGGREGATE_TYPE_PARTICIPACION, participacion_id)
     if not eventos:
         return False, 0
-    participacion = ParticipacionEnVivo.reconstruir(eventos)
+    participacion = ParticipacionEnVivo.reconstruir(historia(eventos))
     actual = (
         sesion.pregunta_actual().pregunta_id if sesion.pregunta_actual_indice is not None else None
     )
@@ -175,7 +176,7 @@ class ObtenerEstadoSesionUseCase:
         if not eventos:
             raise SesionNoExiste(sesion_id)
 
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
         pregunta = await _pregunta_actual(sesion, self._pregunta_consulta)
         total_participantes = len(await self._participantes.listar(sesion_id))
         cantidad_respuestas = await _cantidad_respuestas(sesion, self._proyecciones)

@@ -9,6 +9,7 @@ from src.actividad_evaluativa.use_cases.finalizar_evaluacion import (
     AGGREGATE_TYPE_EVALUACION,
     FinalizarEvaluacionUseCase,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import FakeEventStore
 
 
@@ -39,7 +40,7 @@ class TestFinalizarEvaluacionUseCase:
     async def test_finaliza_una_evaluacion_en_curso(self):
         event_store = FakeEventStore()
         evaluacion_id, estudiante_id = await _evaluacion_en_curso(event_store)
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
 
         evaluacion = await use_case.execute(evaluacion_id, estudiante_id)
 
@@ -67,7 +68,7 @@ class TestFinalizarEvaluacionUseCase:
                 )
             ],
         )
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
 
         evaluacion = await use_case.execute(evaluacion_id, estudiante_id)
 
@@ -75,7 +76,7 @@ class TestFinalizarEvaluacionUseCase:
 
     async def test_rechaza_evaluacion_inexistente(self):
         event_store = FakeEventStore()
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
 
         with pytest.raises(EvaluacionNoExiste):
             await use_case.execute(uuid4(), uuid4())
@@ -83,7 +84,7 @@ class TestFinalizarEvaluacionUseCase:
     async def test_rechaza_evaluacion_de_otro_estudiante(self):
         event_store = FakeEventStore()
         evaluacion_id, _estudiante_id = await _evaluacion_en_curso(event_store)
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
 
         with pytest.raises(EvaluacionNoExiste):
             await use_case.execute(evaluacion_id, uuid4())
@@ -91,7 +92,7 @@ class TestFinalizarEvaluacionUseCase:
     async def test_rechaza_evaluacion_ya_finalizada(self):
         event_store = FakeEventStore()
         evaluacion_id, estudiante_id = await _evaluacion_en_curso(event_store)
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
         await use_case.execute(evaluacion_id, estudiante_id)
 
         with pytest.raises(EvaluacionYaFinalizada):
@@ -118,7 +119,7 @@ class TestFinalizarEvaluacionUseCase:
                 )
             ],
         )
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
 
         evaluacion = await use_case.execute(evaluacion_id, estudiante_id)
 
@@ -128,7 +129,7 @@ class TestFinalizarEvaluacionUseCase:
         """US-3.2.4: la Policy invoca sin `estudiante_id`, sin chequeo de pertenencia."""
         event_store = FakeEventStore()
         evaluacion_id, _estudiante_id = await _evaluacion_en_curso(event_store)
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
 
         evaluacion = await use_case.execute(evaluacion_id, actor="sistema")
 
@@ -140,7 +141,7 @@ class TestFinalizarEvaluacionUseCase:
         """US-3.2.4: idempotencia — no propaga `EvaluacionYaFinalizada`, no reemite el evento."""
         event_store = FakeEventStore()
         evaluacion_id, estudiante_id = await _evaluacion_en_curso(event_store)
-        use_case = FinalizarEvaluacionUseCase(event_store)
+        use_case = FinalizarEvaluacionUseCase(event_store, RelojDePrueba())
         await use_case.execute(evaluacion_id, estudiante_id)
 
         resultado = await use_case.execute(evaluacion_id, actor="sistema")

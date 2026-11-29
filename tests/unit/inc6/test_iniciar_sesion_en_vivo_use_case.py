@@ -24,15 +24,22 @@ from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_co
 from src.actividad_evaluativa.use_cases.cancelar_sesion_en_vivo import (
     CancelarSesionEnVivoUseCase,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
-    AGGREGATE_TYPE_SESION,
     IniciarSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
+    AGGREGATE_TYPE_SESION,
+    SesionesEnVivo,
 )
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import UnirseASesionEnVivoUseCase
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -80,17 +87,18 @@ async def _escenario(opciones: list[str] | None = None, con_participante: bool =
         )
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 3, 30)
     if con_participante:
         await _unir(event_store, sesion.id)
     canal = FakeCanalTiempoReal()
     use_case = IniciarSesionEnVivoUseCase(
-        event_store,
+        SesionesEnVivo(event_store),
         pregunta_consulta,
         canal,
         FakeParticipantesSesionQueryPort(event_store),
         VerificarAutorizacionComisionService(comision_consulta),
+        RelojDePrueba(),
     )
     return use_case, event_store, canal, sesion, pregunta_consulta
 
@@ -162,7 +170,7 @@ class TestRechazos:
             AGGREGATE_TYPE_SESION,
             sesion.id,
             1,
-            [EventoParaAlmacenar(event_type="SesionEnVivoIniciada", payload={})],
+            [EventoParaAlmacenar(event_type="SesionEnVivoIniciada", payload=completo())],
         )
 
         with pytest.raises(SesionYaIniciada):
@@ -174,7 +182,7 @@ class TestRechazos:
             AGGREGATE_TYPE_SESION,
             sesion.id,
             1,
-            [EventoParaAlmacenar(event_type="SesionEnVivoCancelada", payload={})],
+            [EventoParaAlmacenar(event_type="SesionEnVivoCancelada", payload=completo())],
         )
 
         with pytest.raises(SesionYaCancelada):
@@ -207,7 +215,11 @@ class TestRechazos:
                 AGGREGATE_TYPE_SESION,
                 sesion.id,
                 secuencia,
-                [EventoParaAlmacenar(event_type=tipo, payload={"sesion_id": str(sesion.id)})],
+                [
+                    EventoParaAlmacenar(
+                        event_type=tipo, payload=completo({"sesion_id": str(sesion.id)})
+                    )
+                ],
             )
 
         with pytest.raises(SesionYaIniciada):
@@ -235,16 +247,25 @@ class TestRechazos:
 class TestSesionesEnVivoControllerIniciar:
     async def test_iniciar_delega_en_el_use_case(self):
         use_case, event_store, _, sesion, pregunta_consulta = await _escenario()
-        crear = CrearSesionEnVivoUseCase(FakeComisionConsultaPort(), pregunta_consulta, event_store)
+        crear = CrearSesionEnVivoUseCase(
+            FakeComisionConsultaPort(),
+            pregunta_consulta,
+            SesionesEnVivo(event_store),
+            RelojDePrueba(),
+        )
         unirse = UnirseASesionEnVivoUseCase(
             FakeEstudianteConsultaPort(),
             event_store,
             FakeParticipantesSesionQueryPort(event_store),
             FakeCanalTiempoReal(),
             FakeProyeccionesEnVivo(),
+            RelojDePrueba(),
         )
         cancelar = CancelarSesionEnVivoUseCase(
-            event_store, FakeCanalTiempoReal(), FakeComisionConsultaPort()
+            SesionesEnVivo(event_store),
+            FakeCanalTiempoReal(),
+            FakeComisionConsultaPort(),
+            RelojDePrueba(),
         )
         controller = SesionesEnVivoController(crear, unirse, use_case, cancelar)
 

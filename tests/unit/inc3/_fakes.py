@@ -246,7 +246,8 @@ class FakeEventStore(EventStorePort):
                     sequence_number=len(stream) + 1,
                     event_type=evento.event_type,
                     payload=evento.payload,
-                    occurred_at=datetime.now(UTC),
+                    occurred_at=evento.ocurrido_en or datetime.now(UTC),
+                    schema_version=evento.schema_version,
                 )
             )
 

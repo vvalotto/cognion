@@ -15,7 +15,7 @@ from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
-from tests.step_defs.inc1._auth_headers import admin_headers, docente_headers
+from tests.step_defs.inc1._auth_headers import admin_headers
 
 
 def _headers_docente(docente_id: str) -> dict[str, str]:

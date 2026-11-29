@@ -16,10 +16,17 @@ from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_co
     SesionesEnVivoController,
 )
 from src.actividad_evaluativa.use_cases.cancelar_sesion_en_vivo import (
-    AGGREGATE_TYPE_SESION,
     CancelarSesionEnVivoUseCase,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
+    AGGREGATE_TYPE_SESION,
+    SesionesEnVivo,
+)
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import FakeEventStore, FakePreguntaConsultaPort
 from tests.unit.inc6._fakes import FakeCanalTiempoReal, FakeComisionConsultaPort
 
@@ -33,11 +40,13 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(3)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 3, 30)
     canal = FakeCanalTiempoReal()
     return (
-        CancelarSesionEnVivoUseCase(event_store, canal, comision_consulta),
+        CancelarSesionEnVivoUseCase(
+            SesionesEnVivo(event_store), canal, comision_consulta, RelojDePrueba()
+        ),
         event_store,
         canal,
         sesion,
@@ -50,7 +59,7 @@ async def _sembrar(event_store: FakeEventStore, sesion_id, tipo: str, secuencia:
         AGGREGATE_TYPE_SESION,
         sesion_id,
         secuencia,
-        [EventoParaAlmacenar(event_type=tipo, payload={"sesion_id": str(sesion_id)})],
+        [EventoParaAlmacenar(event_type=tipo, payload=completo({"sesion_id": str(sesion_id)}))],
     )
 
 
