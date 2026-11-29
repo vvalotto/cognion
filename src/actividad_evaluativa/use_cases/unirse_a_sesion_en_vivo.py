@@ -14,6 +14,7 @@ from src.actividad_evaluativa.entities.errors import (
     SesionNoExiste,
 )
 from src.actividad_evaluativa.entities.eventos_en_vivo import EstudianteUnido
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
@@ -90,7 +91,7 @@ class UnirseASesionEnVivoUseCase:
         eventos_sesion = await self._event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
         if not eventos_sesion:
             raise SesionNoExiste(sesion_id)
-        ActividadEvaluativaEnVivo.reconstruir(eventos_sesion).validar_para_unirse()
+        ActividadEvaluativaEnVivo.reconstruir(historia(eventos_sesion)).validar_para_unirse()
 
         participacion = await self._unir_o_reutilizar(sesion_id, estudiante_id)
 

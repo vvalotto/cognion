@@ -126,7 +126,9 @@ def test_presenta_la_revision_con_su_detalle() -> None:
 
 def _sesion() -> ActividadEvaluativaEnVivo:
     preguntas = [PreguntaAsignada(pregunta_id=uuid4(), orden=i) for i in range(3)]
-    return ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), preguntas, 30, "U1", "Capas")
+    return ActividadEvaluativaEnVivo.crear(
+        uuid4(), uuid4(), preguntas, 30, "U1", "Capas", ahora=datetime.now(UTC)
+    )[0]
 
 
 def test_presenta_una_sesion_en_espera_sin_pregunta_actual() -> None:

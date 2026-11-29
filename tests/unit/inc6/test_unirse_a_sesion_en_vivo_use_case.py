@@ -1,6 +1,5 @@
 """Tests unitarios de `UnirseASesionEnVivoUseCase` y de su método en el controller (US-6.1.3)."""
 
-from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -31,6 +30,8 @@ from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -54,7 +55,7 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(10)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
     ).execute(comision_id, 5, 30)
 
     estudiantes = FakeEstudianteConsultaPort()
@@ -81,7 +82,7 @@ async def _sembrar_evento_de_sesion(event_store, sesion_id, tipo: str, secuencia
         [
             EventoParaAlmacenar(
                 event_type=tipo,
-                payload={"sesion_id": str(sesion_id), "ocurrido_en": datetime.now(UTC).isoformat()},
+                payload=completo({"sesion_id": str(sesion_id)}),
             )
         ],
     )
@@ -253,9 +254,10 @@ class TestSesionesEnVivoControllerUnirse:
             FakeCanalTiempoReal(),
             FakeParticipantesAlMenosUno(),
             VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+            RelojDePrueba(),
         )
         cancelar = CancelarSesionEnVivoUseCase(
-            FakeEventStore(), FakeCanalTiempoReal(), FakeComisionConsultaPort()
+            FakeEventStore(), FakeCanalTiempoReal(), FakeComisionConsultaPort(), RelojDePrueba()
         )
         controller = SesionesEnVivoController(_crear_sesion_stub(), use_case, iniciar, cancelar)
 
@@ -268,7 +270,7 @@ class TestSesionesEnVivoControllerUnirse:
 def _crear_sesion_stub() -> CrearSesionEnVivoUseCase:
     """El controller exige ambos use cases; este test solo ejercita `unirse`."""
     return CrearSesionEnVivoUseCase(
-        FakeComisionConsultaPort(), FakePreguntaConsultaPort(), FakeEventStore()
+        FakeComisionConsultaPort(), FakePreguntaConsultaPort(), FakeEventStore(), RelojDePrueba()
     )
 
 

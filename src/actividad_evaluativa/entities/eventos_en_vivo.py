@@ -14,9 +14,6 @@ from src.actividad_evaluativa.entities.eventos_base import (
 from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
 if TYPE_CHECKING:
-    from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
-        ActividadEvaluativaEnVivo,
-    )
     from src.actividad_evaluativa.entities.participacion_en_vivo import (
         ParticipacionEnVivo,
         RespuestaEnVivo,
@@ -40,23 +37,6 @@ class SesionEnVivoCreada:
     unidad_tematica: str | None = None
     tema: str | None = None
     ocurrido_en: datetime = field(default_factory=_ahora)
-
-    @classmethod
-    def desde_sesion(cls, sesion: ActividadEvaluativaEnVivo) -> SesionEnVivoCreada:
-        """Construye el evento a partir de una sesión recién creada.
-
-        El evento es quien conoce sus campos: el caso de uso (`CrearSesionEnVivoUseCase`) solo delega,
-        igual que `ActividadEvaluativaCreada.desde_actividad`.
-        """
-        return cls(
-            sesion_id=sesion.id,
-            comision_id=sesion.comision_id,
-            materia_id=sesion.materia_id,
-            preguntas=sesion.preguntas,
-            tiempo_limite_por_pregunta_segundos=sesion.tiempo_limite_por_pregunta_segundos,
-            unidad_tematica=sesion.unidad_tematica,
-            tema=sesion.tema,
-        )
 
     @property
     def instante(self) -> datetime:
@@ -146,20 +126,6 @@ class SesionEnVivoIniciada:
     tipo: str
     ocurrido_en: datetime = field(default_factory=_ahora)
 
-    @classmethod
-    def desde_sesion(
-        cls, sesion: ActividadEvaluativaEnVivo, enunciado: str, tipo: str
-    ) -> SesionEnVivoIniciada:
-        """Construye el evento a partir de una sesión recién iniciada y el enunciado presentado."""
-        pregunta = sesion.pregunta_actual()  # levanta si la sesión no fue iniciada
-        return cls(
-            sesion_id=sesion.id,
-            pregunta_actual_indice=sesion.pregunta_actual_indice or 0,
-            pregunta_id=pregunta.pregunta_id,
-            enunciado=enunciado,
-            tipo=tipo,
-        )
-
     @property
     def instante(self) -> datetime:
         """Momento en que ocurrió el hecho."""
@@ -205,20 +171,6 @@ class SiguientePreguntaPresentada:
     tipo: str
     ocurrido_en: datetime = field(default_factory=_ahora)
 
-    @classmethod
-    def desde_sesion(
-        cls, sesion: ActividadEvaluativaEnVivo, enunciado: str, tipo: str
-    ) -> SiguientePreguntaPresentada:
-        """Construye el evento a partir de una sesión ya avanzada y el enunciado presentado."""
-        pregunta = sesion.pregunta_actual()
-        return cls(
-            sesion_id=sesion.id,
-            pregunta_actual_indice=sesion.pregunta_actual_indice or 0,
-            pregunta_id=pregunta.pregunta_id,
-            enunciado=enunciado,
-            tipo=tipo,
-        )
-
     @property
     def instante(self) -> datetime:
         """Momento en que ocurrió el hecho."""
@@ -263,23 +215,6 @@ class OpcionesEnVivoMostradas:
     opciones: list[str] | None
     ocurrido_en: datetime = field(default_factory=_ahora)
 
-    @classmethod
-    def desde_sesion(
-        cls,
-        sesion: ActividadEvaluativaEnVivo,
-        opciones: list[str] | None,
-        ocurrido_en: datetime,
-    ) -> OpcionesEnVivoMostradas:
-        """Construye el evento a partir de la sesión y las opciones de la pregunta actual."""
-        pregunta = sesion.pregunta_actual()
-        return cls(
-            sesion_id=sesion.id,
-            pregunta_actual_indice=sesion.pregunta_actual_indice or 0,
-            pregunta_id=pregunta.pregunta_id,
-            opciones=opciones,
-            ocurrido_en=ocurrido_en,
-        )
-
     @property
     def instante(self) -> datetime:
         """Momento en que ocurrió el hecho."""
@@ -319,18 +254,6 @@ class PreguntaEnVivoCerrada:
     pregunta_id: UUID
     ocurrido_en: datetime = field(default_factory=_ahora)
 
-    @classmethod
-    def desde_sesion(
-        cls, sesion: ActividadEvaluativaEnVivo, ocurrido_en: datetime
-    ) -> PreguntaEnVivoCerrada:
-        """Construye el evento a partir de la sesión y su pregunta actual."""
-        return cls(
-            sesion_id=sesion.id,
-            pregunta_actual_indice=sesion.pregunta_actual_indice or 0,
-            pregunta_id=sesion.pregunta_actual().pregunta_id,
-            ocurrido_en=ocurrido_en,
-        )
-
     @property
     def instante(self) -> datetime:
         """Momento en que ocurrió el hecho."""
@@ -366,13 +289,6 @@ class SesionEnVivoFinalizada:
     sesion_id: UUID
     ocurrido_en: datetime = field(default_factory=_ahora)
 
-    @classmethod
-    def desde_sesion(
-        cls, sesion: ActividadEvaluativaEnVivo, ocurrido_en: datetime
-    ) -> SesionEnVivoFinalizada:
-        """Construye el evento a partir de la sesión finalizada."""
-        return cls(sesion_id=sesion.id, ocurrido_en=ocurrido_en)
-
     @property
     def instante(self) -> datetime:
         """Momento en que ocurrió el hecho."""
@@ -400,13 +316,6 @@ class SesionEnVivoCancelada:
 
     sesion_id: UUID
     ocurrido_en: datetime = field(default_factory=_ahora)
-
-    @classmethod
-    def desde_sesion(
-        cls, sesion: ActividadEvaluativaEnVivo, ocurrido_en: datetime
-    ) -> SesionEnVivoCancelada:
-        """Construye el evento a partir de la sesión cancelada."""
-        return cls(sesion_id=sesion.id, ocurrido_en=ocurrido_en)
 
     @property
     def instante(self) -> datetime:

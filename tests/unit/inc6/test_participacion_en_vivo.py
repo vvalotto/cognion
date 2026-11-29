@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import SesionNoExiste, SesionYaFinalizada
 from src.actividad_evaluativa.entities.eventos_en_vivo import EstudianteUnido
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
@@ -113,14 +114,13 @@ class TestSesionEnVivoIniciada:
             ActividadEvaluativaEnVivo,
         )
         from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-        from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoIniciada
 
         preguntas = Evaluacion.armar_preguntas_asignadas([uuid4(), uuid4()])
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), preguntas, 30)
-        sesion.iniciar()
-
-        evento = SesionEnVivoIniciada.desde_sesion(
-            sesion, "¿Qué es un aggregate?", "opcion_multiple"
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), preguntas, 30, ahora=datetime.now(UTC)
+        )
+        evento = ConduccionDePregunta(sesion).iniciar(
+            "¿Qué es un aggregate?", "opcion_multiple", datetime.now(UTC)
         )
 
         assert evento.sesion_id == sesion.id
@@ -128,18 +128,3 @@ class TestSesionEnVivoIniciada:
         assert evento.pregunta_id == preguntas[0].pregunta_id
         assert evento.enunciado == "¿Qué es un aggregate?"
         assert evento.tipo == "opcion_multiple"
-
-    def test_desde_sesion_sin_iniciar_levanta(self):
-        import pytest
-
-        from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
-            ActividadEvaluativaEnVivo,
-        )
-        from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-        from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoIniciada
-
-        preguntas = Evaluacion.armar_preguntas_asignadas([uuid4()])
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), preguntas, 30)
-
-        with pytest.raises(ValueError):
-            SesionEnVivoIniciada.desde_sesion(sesion, "x", "verdadero_falso")

@@ -9,6 +9,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
 from src.actividad_evaluativa.entities.errors import ComisionNoAutorizada, SesionNoExiste
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
@@ -51,7 +52,7 @@ class ListarParticipantesUseCase:
         if not eventos:
             raise SesionNoExiste(sesion_id)
         if docente_id is not None:
-            sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+            sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
             if not await self._comision_consulta.esta_asignado_a_comision(
                 docente_id, sesion.comision_id
             ):

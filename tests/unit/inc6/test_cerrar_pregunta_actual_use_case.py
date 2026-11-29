@@ -31,6 +31,8 @@ from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -65,7 +67,7 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
         )
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
     ).execute(comision_id, 3, 45)
     canal = FakeCanalTiempoReal()
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
@@ -76,10 +78,11 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
             canal,
             FakeParticipantesAlMenosUno(),
             autorizacion,
+            RelojDePrueba(),
         ).execute(sesion.id)
     if iniciada and opciones_mostradas:
         await MostrarOpcionesEnVivoUseCase(
-            event_store, pregunta_consulta, canal, comision_consulta
+            event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
         ).execute(sesion.id)
     canal.publicados.clear()
     proyecciones = FakeProyeccionesEnVivo()
@@ -91,6 +94,7 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
         canal,
         estudiante_consulta,
         autorizacion,
+        RelojDePrueba(),
     )
     return use_case, event_store, canal, sesion, proyecciones, estudiante_consulta
 
@@ -251,7 +255,8 @@ class TestRechazos:
             3,
             [
                 EventoParaAlmacenar(
-                    event_type="SesionEnVivoFinalizada", payload={"sesion_id": str(sesion.id)}
+                    event_type="SesionEnVivoFinalizada",
+                    payload=completo({"sesion_id": str(sesion.id)}),
                 )
             ],
         )

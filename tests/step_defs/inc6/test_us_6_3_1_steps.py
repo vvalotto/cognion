@@ -37,6 +37,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 )
 from src.app import app
 from src.shared.frameworks.db import SessionLocal
+from tests._reloj import RelojDePrueba
 from tests.integration.inc6._helpers import (
     cerrar_pregunta_actual,
     crear_estudiante,
@@ -311,6 +312,7 @@ def se_mide_el_cierre(context, veces):
                 WebSocketCanalTiempoReal(get_connection_manager()),
                 EstudianteConsultaPortInProcess(session),
                 VerificarAutorizacionComisionService(ComisionConsultaPortInProcess(session)),
+                RelojDePrueba(),
             )
             inicio = time.perf_counter()
             await use_case.execute(uuid.UUID(context["sesion_id"]))

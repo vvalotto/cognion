@@ -39,6 +39,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -69,7 +70,7 @@ class _Escenario:
         self.pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(5)]
         self.event_store = FakeEventStore()
         self.sesion = await CrearSesionEnVivoUseCase(
-            self.comision_consulta, self.pregunta_consulta, self.event_store
+            self.comision_consulta, self.pregunta_consulta, self.event_store, RelojDePrueba()
         ).execute(comision_id, 3, 45)
         for i, asignada in enumerate(self.sesion.preguntas):
             self.pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
@@ -91,6 +92,7 @@ class _Escenario:
                 self.canal,
                 FakeParticipantesAlMenosUno(),
                 self.autorizacion,
+                RelojDePrueba(),
             ).execute(self.sesion.id)
         self.estado = ObtenerEstadoSesionUseCase(
             self.event_store,
@@ -122,7 +124,11 @@ class _Escenario:
 
     async def mostrar(self) -> None:
         await MostrarOpcionesEnVivoUseCase(
-            self.event_store, self.pregunta_consulta, self.canal, self.comision_consulta
+            self.event_store,
+            self.pregunta_consulta,
+            self.canal,
+            self.comision_consulta,
+            RelojDePrueba(),
         ).execute(self.sesion.id)
 
     async def cerrar(self) -> None:
@@ -133,11 +139,17 @@ class _Escenario:
             self.canal,
             self.estudiantes,
             self.autorizacion,
+            RelojDePrueba(),
         ).execute(self.sesion.id)
 
     async def finalizar(self) -> None:
         await FinalizarSesionEnVivoUseCase(
-            self.event_store, self.proyecciones, self.canal, self.estudiantes, self.autorizacion
+            self.event_store,
+            self.proyecciones,
+            self.canal,
+            self.estudiantes,
+            self.autorizacion,
+            RelojDePrueba(),
         ).execute(self.sesion.id)
 
     async def registrar_respuesta(self, estudiante_id, pregunta_id, puntaje: int) -> None:

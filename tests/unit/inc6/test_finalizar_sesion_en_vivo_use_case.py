@@ -14,6 +14,7 @@ from src.actividad_evaluativa.entities.errors import (
     SesionNoExiste,
     SesionYaFinalizada,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import (
     ContenidoPregunta,
     DetalleCorreccionPregunta,
@@ -34,6 +35,7 @@ from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -58,7 +60,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(preguntas)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
     ).execute(comision_id, preguntas, 45)
     for i, asignada in enumerate(sesion.preguntas):
         pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
@@ -77,9 +79,10 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             canal,
             FakeParticipantesAlMenosUno(),
             autorizacion,
+            RelojDePrueba(),
         ).execute(sesion.id)
         await MostrarOpcionesEnVivoUseCase(
-            event_store, pregunta_consulta, canal, comision_consulta
+            event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
         ).execute(sesion.id)
     estudiante_consulta = FakeEstudianteConsultaPort()
     if iniciada and cerrada:
@@ -90,10 +93,11 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             canal,
             estudiante_consulta,
             autorizacion,
+            RelojDePrueba(),
         ).execute(sesion.id)
     canal.publicados.clear()
     use_case = FinalizarSesionEnVivoUseCase(
-        event_store, proyecciones, canal, estudiante_consulta, autorizacion
+        event_store, proyecciones, canal, estudiante_consulta, autorizacion, RelojDePrueba()
     )
     return use_case, event_store, canal, sesion, proyecciones, estudiante_consulta
 
@@ -181,7 +185,7 @@ class TestFinalizar:
 
         eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)
 
-        assert ActividadEvaluativaEnVivo.reconstruir(eventos).estado == (
+        assert ActividadEvaluativaEnVivo.reconstruir(historia(eventos)).estado == (
             EstadoSesionEnVivo.FINALIZADA
         )
 

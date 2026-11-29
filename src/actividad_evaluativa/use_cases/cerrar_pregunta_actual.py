@@ -3,27 +3,25 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
+from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import (
     ConcurrenciaOptimistaError,
     PreguntaYaCerrada,
     SesionNoExiste,
 )
 from src.actividad_evaluativa.entities.eventos_en_vivo import PreguntaEnVivoCerrada
+from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
 )
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
+from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import (
     DetalleCorreccionPregunta,
     PreguntaConsultaPort,
@@ -37,18 +35,9 @@ from src.actividad_evaluativa.use_cases._resolucion_nombres import resolver_nomb
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
-
-
-def _payload(evento: PreguntaEnVivoCerrada) -> dict[str, Any]:
-    """Arma el payload persistido de `PreguntaEnVivoCerrada` (sin ranking ni histograma)."""
-    return {
-        "sesion_id": str(evento.sesion_id),
-        "pregunta_actual_indice": evento.pregunta_actual_indice,
-        "pregunta_id": str(evento.pregunta_id),
-        "ocurrido_en": evento.ocurrido_en.isoformat(),
-    }
 
 
 def _mensaje_cierre(
@@ -90,6 +79,7 @@ class CerrarPreguntaActualUseCase:
         canal: CanalTiempoRealPort,
         estudiante_consulta: EstudianteConsultaPort,
         autorizacion: VerificarAutorizacionComisionService,
+        reloj: Reloj,
     ) -> None:
         """Recibe el event store, las proyecciones, las consultas de Banco/Identidad, el canal.
 
@@ -101,6 +91,7 @@ class CerrarPreguntaActualUseCase:
         self._canal = canal
         self._estudiante_consulta = estudiante_consulta
         self._autorizacion = autorizacion
+        self._reloj = reloj
 
     async def execute(
         self, sesion_id: UUID, docente_id: UUID | None = None
@@ -118,13 +109,12 @@ class CerrarPreguntaActualUseCase:
         if not eventos:
             raise SesionNoExiste(sesion_id)
 
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
         await self._autorizacion.verificar_comision(docente_id, sesion.comision_id)
 
-        sesion.cerrar_pregunta()
-        evento = PreguntaEnVivoCerrada.desde_sesion(sesion, datetime.now(UTC))
+        evento = ConduccionDePregunta(sesion).cerrar_pregunta(self._reloj.ahora())
 
-        await self._persistir_cierre(sesion_id, len(eventos), _payload(evento))
+        await self._persistir_cierre(len(eventos), evento)
 
         detalle = await self._pregunta_consulta.obtener_detalle_correccion(evento.pregunta_id)
         distribucion = await self._proyecciones.distribucion(sesion_id, evento.pregunta_id)
@@ -138,16 +128,11 @@ class CerrarPreguntaActualUseCase:
         )
         return sesion
 
-    async def _persistir_cierre(
-        self, sesion_id: UUID, version: int, payload: dict[str, Any]
-    ) -> None:
+    async def _persistir_cierre(self, version: int, evento: PreguntaEnVivoCerrada) -> None:
         """Guarda el evento `PreguntaEnVivoCerrada`, traduciendo la carrera optimista."""
         try:
             await self._event_store.append(
-                AGGREGATE_TYPE_SESION,
-                sesion_id,
-                version,
-                [EventoParaAlmacenar(event_type="PreguntaEnVivoCerrada", payload=payload)],
+                AGGREGATE_TYPE_SESION, evento.sesion_id, version, [para_almacenar(evento)]
             )
         except ConcurrenciaOptimistaError as exc:
-            raise PreguntaYaCerrada(sesion_id) from exc
+            raise PreguntaYaCerrada(evento.sesion_id) from exc

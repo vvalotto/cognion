@@ -59,6 +59,7 @@ from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import CerrarPreg
 from src.app import app
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
+from tests._reloj import RelojDePrueba
 from tests.integration.inc6._helpers import (
     crear_estudiantes,
     headers_de,
@@ -138,6 +139,7 @@ async def _cierre_use_case(sesion_id: str) -> float:
             PreguntaConsultaPortInProcess(session),
             WebSocketCanalTiempoReal(get_connection_manager()),
             EstudianteConsultaPortInProcess(session),
+            RelojDePrueba(),
         )
         inicio = time.perf_counter()
         await use_case.execute(uuid.UUID(sesion_id))

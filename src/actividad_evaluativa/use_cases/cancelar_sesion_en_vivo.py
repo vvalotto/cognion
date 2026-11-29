@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
@@ -13,13 +12,11 @@ from src.actividad_evaluativa.entities.errors import (
     ConcurrenciaOptimistaError,
     SesionNoExiste,
 )
-from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoCancelada
+from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
+from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
 
@@ -32,11 +29,13 @@ class CancelarSesionEnVivoUseCase:
         event_store: EventStorePort,
         canal: CanalTiempoRealPort,
         comision_consulta: ComisionConsultaPort,
+        reloj: Reloj,
     ) -> None:
         """Recibe el event store, el canal en vivo y el puerto de Comisión."""
         self._event_store = event_store
         self._canal = canal
         self._comision_consulta = comision_consulta
+        self._reloj = reloj
 
     async def execute(
         self, sesion_id: UUID, docente_id: UUID | None = None
@@ -66,26 +65,14 @@ class CancelarSesionEnVivoUseCase:
         if not eventos:
             raise SesionNoExiste(sesion_id)
 
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
         if docente_id is not None and not await self._comision_consulta.esta_asignado_a_comision(
             docente_id, sesion.comision_id
         ):
             raise ComisionNoAutorizada(sesion.comision_id)
 
-        sesion.cancelar()
-        evento = SesionEnVivoCancelada.desde_sesion(sesion, datetime.now(UTC))
+        evento = sesion.cancelar(self._reloj.ahora())
         await self._event_store.append(
-            AGGREGATE_TYPE_SESION,
-            sesion_id,
-            len(eventos),
-            [
-                EventoParaAlmacenar(
-                    event_type="SesionEnVivoCancelada",
-                    payload={
-                        "sesion_id": str(evento.sesion_id),
-                        "ocurrido_en": evento.ocurrido_en.isoformat(),
-                    },
-                )
-            ],
+            AGGREGATE_TYPE_SESION, sesion_id, len(eventos), [para_almacenar(evento)]
         )
         return sesion

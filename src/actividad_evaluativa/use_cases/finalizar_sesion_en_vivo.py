@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -15,15 +14,12 @@ from src.actividad_evaluativa.entities.errors import (
     SesionNoExiste,
     SesionYaFinalizada,
 )
-from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoFinalizada
+from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
 )
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
+from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.proyecciones_en_vivo_port import (
     ParticipanteEnRanking,
     ProyeccionesEnVivoQueryPort,
@@ -32,16 +28,9 @@ from src.actividad_evaluativa.use_cases._resolucion_nombres import resolver_nomb
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
-
-
-def _payload(evento: SesionEnVivoFinalizada) -> dict[str, Any]:
-    """Arma el payload persistido de `SesionEnVivoFinalizada` (sin ranking)."""
-    return {
-        "sesion_id": str(evento.sesion_id),
-        "ocurrido_en": evento.ocurrido_en.isoformat(),
-    }
 
 
 def _mensaje_final(ranking: list[ParticipanteEnRanking]) -> dict[str, Any]:
@@ -70,6 +59,7 @@ class FinalizarSesionEnVivoUseCase:
         canal: CanalTiempoRealPort,
         estudiante_consulta: EstudianteConsultaPort,
         autorizacion: VerificarAutorizacionComisionService,
+        reloj: Reloj,
     ) -> None:
         """Recibe el event store, las proyecciones, el canal y las consultas de Identidad.
 
@@ -80,6 +70,7 @@ class FinalizarSesionEnVivoUseCase:
         self._canal = canal
         self._estudiante_consulta = estudiante_consulta
         self._autorizacion = autorizacion
+        self._reloj = reloj
 
     async def execute(
         self, sesion_id: UUID, docente_id: UUID | None = None
@@ -96,22 +87,14 @@ class FinalizarSesionEnVivoUseCase:
         if not eventos:
             raise SesionNoExiste(sesion_id)
 
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
         await self._autorizacion.verificar_comision(docente_id, sesion.comision_id)
 
-        sesion.finalizar()
-        evento = SesionEnVivoFinalizada.desde_sesion(sesion, datetime.now(UTC))
+        evento = sesion.finalizar(self._reloj.ahora())
 
         try:
             await self._event_store.append(
-                AGGREGATE_TYPE_SESION,
-                sesion_id,
-                len(eventos),
-                [
-                    EventoParaAlmacenar(
-                        event_type="SesionEnVivoFinalizada", payload=_payload(evento)
-                    )
-                ],
+                AGGREGATE_TYPE_SESION, sesion_id, len(eventos), [para_almacenar(evento)]
             )
         except ConcurrenciaOptimistaError as exc:
             raise SesionYaFinalizada(sesion_id) from exc

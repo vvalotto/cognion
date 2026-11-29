@@ -17,6 +17,7 @@ from src.actividad_evaluativa.entities.errors import (
     SesionNoExiste,
 )
 from src.actividad_evaluativa.entities.eventos_en_vivo import RespuestaEnVivoRegistrada
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.event_store_port import (
@@ -190,7 +191,7 @@ class ResponderPreguntaEnVivoUseCase:
         if not eventos:
             raise ParticipacionNoExiste(sesion_id, estudiante_id)
         return (
-            ActividadEvaluativaEnVivo.reconstruir(eventos_sesion),
+            ActividadEvaluativaEnVivo.reconstruir(historia(eventos_sesion)),
             ParticipacionEnVivo.reconstruir(eventos),
             len(eventos),
         )

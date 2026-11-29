@@ -21,6 +21,7 @@ from src.actividad_evaluativa.entities.errors import (
     TiempoAgotado,
 )
 from src.actividad_evaluativa.entities.eventos_en_vivo import RespuestaEnVivoRegistrada
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import (
     ParticipacionEnVivo,
     RespuestaEnVivo,
@@ -51,6 +52,8 @@ from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import UnirseASe
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -153,12 +156,15 @@ class TestReconstruirPreguntaCerrada:
                     {"pregunta_id": str(p.pregunta_id), "orden": p.orden} for p in sesion.preguntas
                 ],
                 "tiempo_limite_por_pregunta_segundos": LIMITE,
+                "ocurrido_en": ahora.isoformat(),
             },
             ahora,
         )
-        cerrada = EventoAlmacenado(2, "PreguntaEnVivoCerrada", {}, ahora)
+        cerrada = EventoAlmacenado(2, "PreguntaEnVivoCerrada", completo(), ahora)
 
-        assert ActividadEvaluativaEnVivo.reconstruir([creada, cerrada]).pregunta_actual_cerrada
+        assert ActividadEvaluativaEnVivo.reconstruir(
+            historia([creada, cerrada])
+        ).pregunta_actual_cerrada
 
 
 class TestParticipacionResponder:
@@ -266,7 +272,7 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     estudiantes.estudiantes.add(estudiante_id)
 
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
     ).execute(comision_id, 3, LIMITE)
     await IniciarSesionEnVivoUseCase(
         event_store,
@@ -274,6 +280,7 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
         canal,
         FakeParticipantesAlMenosUno(),
         VerificarAutorizacionComisionService(comision_consulta),
+        RelojDePrueba(),
     ).execute(sesion.id)
     pregunta_actual = sesion.preguntas[0].pregunta_id
     if mostrar is not None:

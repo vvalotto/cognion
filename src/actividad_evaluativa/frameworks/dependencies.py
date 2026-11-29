@@ -384,6 +384,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
             comision_consulta,
             PreguntaConsultaPortInProcess(session),
             event_store,
+            RelojDelSistema(),
         ),
         UnirseASesionEnVivoUseCase(
             EstudianteConsultaPortInProcess(session),
@@ -398,8 +399,11 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
             get_canal_tiempo_real(),
             SQLAlchemyParticipantesSesionQueryRepository(session),
             VerificarAutorizacionComisionService(comision_consulta),
+            RelojDelSistema(),
         ),
-        CancelarSesionEnVivoUseCase(event_store, get_canal_tiempo_real(), comision_consulta),
+        CancelarSesionEnVivoUseCase(
+            event_store, get_canal_tiempo_real(), comision_consulta, RelojDelSistema()
+        ),
     )
 
 
@@ -414,6 +418,7 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
             PreguntaConsultaPortInProcess(session),
             get_canal_tiempo_real(),
             comision_consulta,
+            RelojDelSistema(),
         ),
         CerrarPreguntaActualUseCase(
             event_store,
@@ -422,12 +427,14 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
             get_canal_tiempo_real(),
             EstudianteConsultaPortInProcess(session),
             autorizacion,
+            RelojDelSistema(),
         ),
         AvanzarSiguientePreguntaUseCase(
             event_store,
             PreguntaConsultaPortInProcess(session),
             get_canal_tiempo_real(),
             comision_consulta,
+            RelojDelSistema(),
         ),
         FinalizarSesionEnVivoUseCase(
             event_store,
@@ -435,6 +442,7 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
             get_canal_tiempo_real(),
             EstudianteConsultaPortInProcess(session),
             autorizacion,
+            RelojDelSistema(),
         ),
     )
 

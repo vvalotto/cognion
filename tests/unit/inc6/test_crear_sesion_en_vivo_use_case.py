@@ -29,6 +29,7 @@ from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -50,7 +51,9 @@ def _escenario(cantidad_ids: int = 20):
     pregunta_consulta = FakePreguntaConsultaPort()
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(cantidad_ids)]
     event_store = FakeEventStore()
-    use_case = CrearSesionEnVivoUseCase(comision_consulta, pregunta_consulta, event_store)
+    use_case = CrearSesionEnVivoUseCase(
+        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
+    )
     return use_case, event_store, pregunta_consulta, comision_id, materia_id
 
 
@@ -150,9 +153,10 @@ class TestSesionesEnVivoController:
             FakeCanalTiempoReal(),
             FakeParticipantesAlMenosUno(),
             VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+            RelojDePrueba(),
         )
         cancelar = CancelarSesionEnVivoUseCase(
-            FakeEventStore(), FakeCanalTiempoReal(), FakeComisionConsultaPort()
+            FakeEventStore(), FakeCanalTiempoReal(), FakeComisionConsultaPort(), RelojDePrueba()
         )
         controller = SesionesEnVivoController(use_case, unirse, iniciar, cancelar)
 

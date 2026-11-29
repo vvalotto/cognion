@@ -14,6 +14,7 @@ from src.actividad_evaluativa.entities.errors import (
     SesionNoEnCurso,
     SesionNoExiste,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import (
     ContenidoPregunta,
@@ -35,6 +36,8 @@ from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -60,7 +63,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     pregunta_consulta.ids_activas[materia_id] = ids
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
     ).execute(comision_id, preguntas, 45)
     # `crear` baraja las preguntas: el contenido se asigna según el orden real de la sesión.
     for i, asignada in enumerate(sesion.preguntas):
@@ -81,9 +84,10 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             canal,
             FakeParticipantesAlMenosUno(),
             autorizacion,
+            RelojDePrueba(),
         ).execute(sesion.id)
         await MostrarOpcionesEnVivoUseCase(
-            event_store, pregunta_consulta, canal, comision_consulta
+            event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
         ).execute(sesion.id)
     if iniciada and cerrada:
         await CerrarPreguntaActualUseCase(
@@ -93,10 +97,11 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             canal,
             FakeEstudianteConsultaPort(),
             autorizacion,
+            RelojDePrueba(),
         ).execute(sesion.id)
     canal.publicados.clear()
     use_case = AvanzarSiguientePreguntaUseCase(
-        event_store, pregunta_consulta, canal, comision_consulta
+        event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
     )
     return use_case, event_store, canal, sesion
 
@@ -144,7 +149,7 @@ class TestAvanzar:
         await use_case.execute(sesion.id)
 
         eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)
-        reconstruida = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        reconstruida = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
 
         assert reconstruida.pregunta_actual_indice == 1
         assert reconstruida.pregunta_actual_cerrada is False
@@ -199,7 +204,8 @@ class TestRechazos:
             4,
             [
                 EventoParaAlmacenar(
-                    event_type="SesionEnVivoFinalizada", payload={"sesion_id": str(sesion.id)}
+                    event_type="SesionEnVivoFinalizada",
+                    payload=completo({"sesion_id": str(sesion.id)}),
                 )
             ],
         )
@@ -229,7 +235,7 @@ async def _mostrar_y_cerrar(event_store, canal, sesion_id):
     """Muestra las opciones y cierra la pregunta actual (para llegar a la última, cerrada)."""
     pregunta_consulta = FakePreguntaConsultaPort()
     eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
-    sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+    sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
     pregunta_consulta.contenidos[sesion.pregunta_actual().pregunta_id] = ContenidoPregunta(
         texto="x", opciones=OPCIONES
     )
@@ -238,7 +244,7 @@ async def _mostrar_y_cerrar(event_store, canal, sesion_id):
     )
     comision_consulta = FakeComisionConsultaPort()
     await MostrarOpcionesEnVivoUseCase(
-        event_store, pregunta_consulta, canal, comision_consulta
+        event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
     ).execute(sesion_id)
     await CerrarPreguntaActualUseCase(
         event_store,
@@ -247,6 +253,7 @@ async def _mostrar_y_cerrar(event_store, canal, sesion_id):
         canal,
         FakeEstudianteConsultaPort(),
         VerificarAutorizacionComisionService(comision_consulta),
+        RelojDePrueba(),
     ).execute(sesion_id)
 
 
