@@ -2,7 +2,7 @@
 
 > Estado documental: vigente
 > Fuente de verdad para: navegación documental y jerarquía de lectura
-> Última actualización: 2026-08-31 (rev. /docs-audit — redefinición de US-ADJ)
+> Última actualización: 2026-11-29 (rev. /docs-audit — historial y notas desactualizadas)
 
 ## 1. Propósito
 
@@ -46,6 +46,7 @@ Código y tests › baselines (`.cm/baselines/`) › ADRs (`docs/adr/`) › matr
 |---|---|---|
 | Presentación breve | `README.md` | Entrada rápida, sin detalle completo. |
 | Estado operativo actual | `CLAUDE.md` | Memoria operativa para desarrollo asistido por IA. |
+| Historial de incrementos | `docs/historial/ESTADO-HISTORICO.md` | Detalle de incrementos, US y UAT ya cerrados; ante diferencia mandan las baselines. |
 | Visión del producto | `docs/requirements/vision.md` | Problema, usuarios, alcance, criterios de éxito. |
 | Workflow de desarrollo | `docs/plans/WORKFLOW-DESARROLLO.md` | Procedimiento vigente para US, incrementos, Iteración 0 — Modelado. |
 | Procedimiento de UAT | `docs/plans/PROCEDIMIENTO-UAT.md` | Gate obligatorio antes de merge a main. |
@@ -78,7 +79,7 @@ Código y tests › baselines (`.cm/baselines/`) › ADRs (`docs/adr/`) › matr
 |---|---|
 | `docs/rf/RF_v1.md` | Elicitación funcional inicial. Fuente base para la matriz de trazabilidad. |
 | `docs/rf/RNF_v1.md` | Atributos de calidad y escenarios validados. |
-| `docs/rf/ARQ_v1.md` | Arquitectura de referencia inicial (histórica, no se modifica). La arquitectura vigente está en `docs/architecture/` (contexto, contenedores, componentes por BC, mapa de contexto, datos, runtime, transversal, desarrollo, despliegue y trazabilidad de RNF; índice en su `README.md`). Los ADR (`001` a `027`) viven en `docs/adr/`. |
+| `docs/rf/ARQ_v1.md` | Arquitectura de referencia inicial (histórica, no se modifica). La arquitectura vigente está en `docs/architecture/` (contexto, contenedores, componentes por BC, mapa de contexto, datos, runtime, transversal, desarrollo, despliegue y trazabilidad de RNF; índice en su `README.md`). Los ADR (`001` a `031`) viven en `docs/adr/`. |
 | `docs/rf/PLAN_v1.md` | Plan de 7 incrementos. Ajustes de *proceso* (ej. Iteración 0 — Modelado) se documentan en `WORKFLOW-DESARROLLO.md`; el plan mismo no se reescribe salvo agregar la estructura de iteraciones. |
 
 ---
@@ -87,10 +88,10 @@ Código y tests › baselines (`.cm/baselines/`) › ADRs (`docs/adr/`) › matr
 
 | Documento / carpeta | Tipo de evidencia |
 |---|---|
-| `.cm/baselines/` | Cierre formal de baselines (aún no existe — se abre con BL-000 al iniciar el Incremento 0). |
+| `.cm/baselines/` | Cierre formal de baselines. |
 | `docs/aprendizajes/HITO-*.md` | Aprendizajes y decisiones emergentes del ensayo IEDD. |
 | `quality/reports/` | Reportes de CodeGuard, DesignReviewer y ArchitectAnalyst. |
-| `docs/reports/` | Reportes de cierre de `/implement-us` por US (aún no existe — se crea con la primera US). |
+| `docs/reports/` | Reportes de cierre de `/implement-us` por US. |
 | `tests/` | Evidencia ejecutable de validación técnica. |
 
 ---
