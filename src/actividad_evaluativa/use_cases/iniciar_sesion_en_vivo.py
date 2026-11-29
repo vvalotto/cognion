@@ -21,7 +21,6 @@ from src.actividad_evaluativa.entities.ports.participantes_sesion_query_port imp
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
 from src.actividad_evaluativa.use_cases.pregunta_presentada import (
     mensaje_pregunta_presentada,
-    tipo_de_pregunta,
 )
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
@@ -82,9 +81,7 @@ class IniciarSesionEnVivoUseCase:
         contenido = await self._pregunta_consulta.obtener_contenido(
             conduccion.pregunta_a_presentar_al_iniciar().pregunta_id
         )
-        evento = conduccion.iniciar(
-            contenido.texto, tipo_de_pregunta(contenido), self._reloj.ahora()
-        )
+        evento = conduccion.iniciar(contenido.texto, contenido.tipo, self._reloj.ahora())
 
         await self._persistir_inicio(version, evento)
 

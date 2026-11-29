@@ -49,7 +49,6 @@ from src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo import (
     AGGREGATE_TYPE_SESION,
     ResponderPreguntaEnVivoUseCase,
     ResultadoRespuestaEnVivo,
-    _opcion_de,
 )
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import UnirseASesionEnVivoUseCase
@@ -255,15 +254,6 @@ class TestParticipacionResponder:
         assert participacion.puntaje_acumulado == 900
 
 
-class TestOpcionDe:
-    def test_opcion_multiple_usa_el_indice(self):
-        assert _opcion_de({"opcion_indice": 2}) == "2"
-
-    def test_verdadero_falso(self):
-        assert _opcion_de({"valor": True}) == "verdadero"
-        assert _opcion_de({"valor": False}) == "falso"
-
-
 async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     """Crea, inicia y (según `mostrar`) muestra las opciones de una sesión; une a un Estudiante.
 
@@ -276,7 +266,9 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     ids = [uuid4() for _ in range(6)]
     pregunta_consulta.ids_activas[materia_id] = ids
     for i, pregunta_id in enumerate(ids):
-        pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(f"P{i}", ["A", "B"])
+        pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
+            f"P{i}", ["A", "B"], tipo="opcion_multiple"
+        )
     event_store = FakeEventStore()
     canal = FakeCanalTiempoReal()
     proyecciones = FakeProyeccionesEnVivo()

@@ -85,7 +85,7 @@ class _Escenario:
         ).execute(comision_id, 3, 45)
         for i, asignada in enumerate(self.sesion.preguntas):
             self.pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
-                texto=f"Enunciado {i}", opciones=OPCIONES
+                texto=f"Enunciado {i}", opciones=OPCIONES, tipo="opcion_multiple"
             )
             self.pregunta_consulta.detalles[asignada.pregunta_id] = DetalleCorreccionPregunta(
                 texto=f"Detalle {i}", contenido_correcto={"opcion_indice": 2}, opciones=OPCIONES
@@ -238,7 +238,9 @@ class TestObtenerEstado:
     async def test_verdadero_falso_no_tiene_opciones(self):
         e = await _escenario(iniciada=True)
         actual = e.sesion.preguntas[0].pregunta_id
-        e.pregunta_consulta.contenidos[actual] = ContenidoPregunta(texto="VF", opciones=None)
+        e.pregunta_consulta.contenidos[actual] = ContenidoPregunta(
+            texto="VF", opciones=None, tipo="verdadero_falso"
+        )
         e.sesion = (await e.estado.execute(e.sesion.id)).sesion
         await e.mostrar()
 

@@ -57,7 +57,9 @@ async def _escenario(opciones: list[str] | None = None, iniciada: bool = True):
     pregunta_consulta.ids_activas[materia_id] = ids
     for i, pregunta_id in enumerate(ids):
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto=f"Enunciado {i}", opciones=opciones
+            texto=f"Enunciado {i}",
+            opciones=opciones,
+            tipo="opcion_multiple" if opciones else "verdadero_falso",
         )
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(

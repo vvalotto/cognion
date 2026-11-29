@@ -18,7 +18,6 @@ from src.actividad_evaluativa.entities.ports.comision_consulta_port import Comis
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
 from src.actividad_evaluativa.use_cases.pregunta_presentada import (
     mensaje_pregunta_presentada,
-    tipo_de_pregunta,
 )
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.ports.reloj import Reloj
@@ -66,9 +65,7 @@ class AvanzarSiguientePreguntaUseCase:
         contenido = await self._pregunta_consulta.obtener_contenido(
             conduccion.siguiente_pregunta().pregunta_id
         )
-        evento = conduccion.avanzar(
-            contenido.texto, tipo_de_pregunta(contenido), self._reloj.ahora()
-        )
+        evento = conduccion.avanzar(contenido.texto, contenido.tipo, self._reloj.ahora())
 
         try:
             await self._sesiones.guardar(sesion_id, version, evento)

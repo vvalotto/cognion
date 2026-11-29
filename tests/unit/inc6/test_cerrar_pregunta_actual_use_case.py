@@ -65,7 +65,7 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
     pregunta_consulta.ids_activas[materia_id] = ids
     for i, pregunta_id in enumerate(ids):
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto=f"Enunciado {i}", opciones=OPCIONES
+            texto=f"Enunciado {i}", opciones=OPCIONES, tipo="opcion_multiple"
         )
         pregunta_consulta.detalles[pregunta_id] = DetalleCorreccionPregunta(
             texto=f"Detalle {pregunta_id}",

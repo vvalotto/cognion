@@ -41,13 +41,6 @@ class ResultadoRespuestaEnVivo:
     puntaje_acumulado: int
 
 
-def _opcion_de(contenido: dict[str, Any]) -> str:
-    """Clave de la opción para el histograma: índice (opción múltiple) o verdadero/falso."""
-    if "opcion_indice" in contenido:
-        return str(contenido["opcion_indice"])
-    return "verdadero" if contenido.get("valor") else "falso"
-
-
 def _mensaje_conteo(pregunta_actual_indice: int | None, cantidad: int) -> dict[str, Any]:
     """Arma el broadcast del total de respuestas — sin desglose por opción (§16)."""
     return {
@@ -63,18 +56,18 @@ async def _corregir(
     pregunta_id: UUID,
     contenido: dict[str, Any],
     tiempo: float,
-) -> tuple[bool, int]:
-    """Corrige la respuesta contra Banco de Preguntas y calcula su puntaje (RF-10)."""
-    es_correcta = await pregunta_consulta.evaluar_correccion(pregunta_id, contenido)
+) -> tuple[bool, str, int]:
+    """Corrige contra Banco de Preguntas: acierto, clave del histograma y puntaje (RF-10)."""
+    correccion = await pregunta_consulta.corregir(pregunta_id, contenido)
     niveles = await pregunta_consulta.obtener_niveles(pregunta_id)
     puntaje = calcular_puntaje(
-        es_correcta,
+        correccion.es_correcta,
         tiempo,
         sesion.tiempo_limite_por_pregunta_segundos,
         niveles.dificultad,
         niveles.importancia,
     )
-    return es_correcta, puntaje
+    return correccion.es_correcta, correccion.clave_de_histograma, puntaje
 
 
 async def _persistir(
@@ -83,6 +76,7 @@ async def _persistir(
     participacion: ParticipacionEnVivo,
     largo_stream: int,
     evento: RespuestaEnVivoRegistrada,
+    opcion: str,
 ) -> None:
     """Escribe la proyección (sin commit) y el evento; el `append` confirma ambos juntos.
 
@@ -93,7 +87,7 @@ async def _persistir(
         evento.sesion_id,
         evento.estudiante_id,
         evento.pregunta_id,
-        _opcion_de(evento.contenido),
+        opcion,
         evento.puntaje,
     )
     try:
@@ -139,7 +133,8 @@ class ResponderPreguntaEnVivoUseCase:
 
         Levanta `SesionNoExiste`, `ParticipacionNoExiste` y los rechazos de
         `validar_para_responder` (`SesionNoEnCurso`, `PreguntaNoActual`, `PreguntaYaCerrada`,
-        `OpcionesNoMostradasTodavia`, `TiempoAgotado`) y `RespuestaYaRegistrada` (INV-AEV-07,
+        `OpcionesNoMostradasTodavia`, `TiempoAgotado`), `RespuestaConFormaInvalida` (se revisa
+        después del estado de la sesión) y `RespuestaYaRegistrada` (INV-AEV-07,
         incluido el doble envío concurrente, que resuelve el chequeo optimista del stream).
         Proyecciones y evento se confirman juntos; el broadcast va después y es best-effort.
         """
@@ -148,14 +143,16 @@ class ResponderPreguntaEnVivoUseCase:
         tiempo = sesion.validar_para_responder(pregunta_id, ahora)
         participacion.validar_para_responder(pregunta_id)
 
-        es_correcta, puntaje = await _corregir(
+        es_correcta, opcion, puntaje = await _corregir(
             self._pregunta_consulta, sesion, pregunta_id, contenido, tiempo
         )
         evento = participacion.responder(
             pregunta_id, contenido, es_correcta, tiempo, puntaje, ahora
         )
 
-        await _persistir(self._event_store, self._proyecciones, participacion, largo_stream, evento)
+        await _persistir(
+            self._event_store, self._proyecciones, participacion, largo_stream, evento, opcion
+        )
         cantidad = await self._proyecciones_query.cantidad_respuestas(sesion_id, pregunta_id)
         await self._canal.publicar(
             sesion_id, _mensaje_conteo(sesion.pregunta_actual_indice, cantidad)

@@ -35,7 +35,9 @@ class TestPresentarEvaluacion:
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=pregunta_id, orden=0)])
         pregunta_consulta = FakePreguntaConsultaPort()
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto="¿Cuál es un principio SOLID?", opciones=["Responsabilidad única", "Otra"]
+            texto="¿Cuál es un principio SOLID?",
+            opciones=["Responsabilidad única", "Otra"],
+            tipo="opcion_multiple",
         )
 
         response = await _a_response(evaluacion, pregunta_consulta)
@@ -51,7 +53,9 @@ class TestPresentarEvaluacion:
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=pregunta_id, orden=0)])
         pregunta_consulta = FakePreguntaConsultaPort()
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto="Python es un lenguaje tipado dinámicamente.", opciones=None
+            texto="Python es un lenguaje tipado dinámicamente.",
+            opciones=None,
+            tipo="verdadero_falso",
         )
 
         response = await _a_response(evaluacion, pregunta_consulta)
@@ -64,7 +68,7 @@ class TestPresentarEvaluacion:
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=pregunta_id, orden=0)])
         pregunta_consulta = FakePreguntaConsultaPort()
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto="Enunciado", opciones=["Opción A", "Opción B"]
+            texto="Enunciado", opciones=["Opción A", "Opción B"], tipo="opcion_multiple"
         )
 
         response = await _a_response(evaluacion, pregunta_consulta)

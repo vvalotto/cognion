@@ -79,7 +79,9 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
         # La segunda es Verdadero/Falso: cubre la derivación del tipo.
         opciones = None if i == 1 else OPCIONES
         pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
-            texto=f"Enunciado {i}", opciones=opciones
+            texto=f"Enunciado {i}",
+            opciones=opciones,
+            tipo="opcion_multiple" if opciones else "verdadero_falso",
         )
         pregunta_consulta.detalles[asignada.pregunta_id] = DetalleCorreccionPregunta(
             texto=f"Detalle {i}", contenido_correcto={"opcion_indice": 2}, opciones=opciones
@@ -250,7 +252,7 @@ async def _mostrar_y_cerrar(event_store, canal, sesion_id):
     eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
     sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
     pregunta_consulta.contenidos[sesion.pregunta_actual().pregunta_id] = ContenidoPregunta(
-        texto="x", opciones=OPCIONES
+        texto="x", opciones=OPCIONES, tipo="opcion_multiple"
     )
     pregunta_consulta.detalles[sesion.pregunta_actual().pregunta_id] = DetalleCorreccionPregunta(
         texto="x", contenido_correcto={"opcion_indice": 0}, opciones=OPCIONES

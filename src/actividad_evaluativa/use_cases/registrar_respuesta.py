@@ -45,7 +45,8 @@ class RegistrarRespuestaUseCase:
         Levanta `EvaluacionNoExiste` si `evaluacion_id` no tiene stream o no pertenece al
         estudiante autenticado, `FueraDePeriodo` si la actividad ya no está vigente,
         `PreguntaNoAsignada`/`IntentosAgotados`/`EvaluacionSuspendida`/`EvaluacionYaFinalizada`
-        según INV-AE-07/08/12 (`Evaluacion.registrar_respuesta`).
+        según INV-AE-07/08/12 (`Evaluacion.registrar_respuesta`), y `RespuestaConFormaInvalida` si la
+        forma de `contenido` no es la de la pregunta (no se registra ni consume un intento).
         """
         eventos_evaluacion = await self._event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         if not eventos_evaluacion:
@@ -68,9 +69,9 @@ class RegistrarRespuestaUseCase:
             raise FueraDePeriodo(evaluacion.actividad_id, ahora)
 
         evaluacion.validar_para_registrar_respuesta(pregunta_id, cantidad_intentos_permitidos)
-        es_correcta = await self._pregunta_consulta.evaluar_correccion(pregunta_id, contenido)
+        correccion = await self._pregunta_consulta.corregir(pregunta_id, contenido)
         evento = evaluacion.registrar_respuesta(
-            pregunta_id, cantidad_intentos_permitidos, contenido, es_correcta, ahora
+            pregunta_id, cantidad_intentos_permitidos, contenido, correccion.es_correcta, ahora
         )
         await self._event_store.append(
             AGGREGATE_TYPE_EVALUACION,

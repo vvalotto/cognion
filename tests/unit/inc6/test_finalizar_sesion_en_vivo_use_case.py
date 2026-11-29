@@ -73,7 +73,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     ).execute(comision_id, preguntas, 45)
     for i, asignada in enumerate(sesion.preguntas):
         pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
-            texto=f"Enunciado {i}", opciones=OPCIONES
+            texto=f"Enunciado {i}", opciones=OPCIONES, tipo="opcion_multiple"
         )
         pregunta_consulta.detalles[asignada.pregunta_id] = DetalleCorreccionPregunta(
             texto=f"Detalle {i}", contenido_correcto={"opcion_indice": 2}, opciones=OPCIONES

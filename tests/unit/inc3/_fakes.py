@@ -22,6 +22,7 @@ from src.actividad_evaluativa.entities.ports.materia_consulta_port import (
 from src.actividad_evaluativa.entities.ports.notificacion_port import NotificacionPort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import (
     ContenidoPregunta,
+    Correccion,
     DetalleCorreccionPregunta,
     PreguntaConsultaPort,
 )
@@ -140,9 +141,13 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
             return list(self.ids_activas_por_tema.get((materia_id, tema), []))
         return list(self.ids_activas.get(materia_id, []))
 
-    async def evaluar_correccion(self, pregunta_id: UUID, contenido: dict) -> bool:
-        """Devuelve la corrección precargada para la pregunta, o `False` si no se precargó."""
-        return self.correcciones.get(pregunta_id, False)
+    async def corregir(self, pregunta_id: UUID, contenido: dict) -> Correccion:
+        """Corrección precargada (o `False`) y la clave de histograma de la respuesta."""
+        if "opcion_indice" in contenido:
+            clave = str(contenido["opcion_indice"])
+        else:
+            clave = "verdadero" if contenido.get("valor") else "falso"
+        return Correccion(self.correcciones.get(pregunta_id, False), clave)
 
     async def obtener_detalle_correccion(self, pregunta_id: UUID) -> DetalleCorreccionPregunta:
         """Devuelve el detalle precargado para la pregunta, o uno vacío si no se precargó."""
@@ -153,7 +158,9 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
 
     async def obtener_contenido(self, pregunta_id: UUID) -> ContenidoPregunta:
         """Devuelve el contenido precargado para la pregunta, o uno vacío si no se precargó."""
-        return self.contenidos.get(pregunta_id, ContenidoPregunta(texto="", opciones=None))
+        return self.contenidos.get(
+            pregunta_id, ContenidoPregunta(texto="", opciones=None, tipo="verdadero_falso")
+        )
 
     async def obtener_niveles(self, pregunta_id: UUID) -> NivelesDePregunta:
         """Devuelve los niveles precargados, o `BAJO`/`BAJO` si no se precargó nada."""
