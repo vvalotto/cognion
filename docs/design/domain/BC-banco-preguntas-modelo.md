@@ -141,6 +141,11 @@ Dos tipos concretos, sin estructura uniforme forzada entre ambos (RF-05 exige po
 nuevos tipos a futuro — se resuelve agregando un nuevo tipo concreto, no generalizando la
 estructura de datos existente).
 
+Desde `US-12.3.3`, cada tipo tiene además una **regla de respuesta** (value object, accesible en
+`regla`): su nombre, la forma que acepta una respuesta, la corrección, la respuesta correcta, los
+textos de las opciones y la clave del histograma. Una respuesta con otra forma se rechaza; un
+índice de opción mayor que la cantidad de opciones se acepta como incorrecto.
+
 #### `PreguntaPlantillaOpcionMultiple`
 
 | Atributo | Tipo | Notas |

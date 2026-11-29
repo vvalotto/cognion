@@ -62,6 +62,7 @@ flowchart TB
 | Capa | Elemento | Responsabilidad | Archivo |
 |---|---|---|---|
 | entities | `Materia`, `Banco`, `PreguntaPlantillaVerdaderoFalso`, `PreguntaPlantillaOpcionMultiple`, `Opcion`, `Dificultad`, `Importancia`, `MetadatosPregunta` | Reglas del banco; un banco por materia | `entities/` |
+| entities | `ReglaVerdaderoFalso`, `ReglaOpcionMultiple` | Todo lo que depende del tipo: nombre, forma de la respuesta, corrección, respuesta correcta, textos de las opciones y clave del histograma. Cada plantilla da acceso a la suya en `regla` (`US-12.3.3`) | `entities/regla_de_respuesta.py` |
 | entities | Eventos de dominio (`MateriaCreada`, `BancoCreado`, `PreguntaCargada`, `PreguntaEditada`, `PreguntaEliminada`) | Registro de lo ocurrido | `entities/eventos.py` |
 | entities/ports | `MateriaRepositoryPort`, `BancoRepositoryPort`, `PreguntaRepositoryPort`, `ComisionConsultaPort` | Contratos hacia persistencia y hacia Identidad | `entities/ports/` |
 | use_cases | `crear_materia`, `editar_materia`, `eliminar_materia`, `activar_materia`, `listar_materias`, `obtener_materia` | Ciclo de vida de la materia | `use_cases/` |
