@@ -9,6 +9,7 @@ from src.actividad_evaluativa.entities.evaluacion import (
     EstadoEvaluacion,
     Evaluacion,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
 from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
@@ -54,7 +55,7 @@ class ObtenerRevisionEvaluacionUseCase:
         if not eventos:
             raise EvaluacionNoExiste(evaluacion_id)
 
-        evaluacion = Evaluacion.reconstruir(eventos)
+        evaluacion = Evaluacion.reconstruir(historia(eventos))
         if verificar_propietario and evaluacion.estudiante_id != usuario_id:
             raise EvaluacionNoExiste(evaluacion_id)
 

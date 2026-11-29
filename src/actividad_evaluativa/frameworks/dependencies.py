@@ -198,7 +198,7 @@ def get_actividades_controller(session: SessionDep) -> ActividadesController:
         CerrarActividadUseCase(
             event_store,
             evaluacion_activa_query,
-            FinalizarEvaluacionUseCase(event_store),
+            FinalizarEvaluacionUseCase(event_store, RelojDelSistema()),
             materia_consulta,
             notificacion,
             autorizacion,
@@ -257,8 +257,10 @@ def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
     pregunta_consulta = PreguntaConsultaPortInProcess(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesController(
-        IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store),
-        RegistrarRespuestaUseCase(pregunta_consulta, event_store),
+        IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDelSistema()
+        ),
+        RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDelSistema()),
         pregunta_consulta,
     )
 
@@ -268,9 +270,9 @@ def get_evaluaciones_estado_controller(session: SessionDep) -> EvaluacionesEstad
     pregunta_consulta = PreguntaConsultaPortInProcess(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesEstadoController(
-        SuspenderEvaluacionUseCase(event_store),
-        ReanudarEvaluacionUseCase(event_store),
-        FinalizarEvaluacionUseCase(event_store),
+        SuspenderEvaluacionUseCase(event_store, RelojDelSistema()),
+        ReanudarEvaluacionUseCase(event_store, RelojDelSistema()),
+        FinalizarEvaluacionUseCase(event_store, RelojDelSistema()),
         pregunta_consulta,
     )
 
@@ -297,9 +299,10 @@ def build_verificar_vencimientos_use_case(session: AsyncSession) -> VerificarVen
     return VerificarVencimientosUseCase(
         evaluacion_activa_query,
         event_store,
-        SuspenderEvaluacionUseCase(event_store),
-        FinalizarEvaluacionUseCase(event_store),
+        SuspenderEvaluacionUseCase(event_store, RelojDelSistema()),
+        FinalizarEvaluacionUseCase(event_store, RelojDelSistema()),
         umbral_inactividad,
+        RelojDelSistema(),
     )
 
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -14,12 +14,7 @@ from src.actividad_evaluativa.entities.eventos_base import (
 from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
 
-def _ahora() -> datetime:
-    """Devuelve el instante actual en UTC."""
-    return datetime.now(UTC)
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActividadEvaluativaCreada:
     """Se dio de alta una `ActividadEvaluativaPeriodoAbierto` nueva — primer evento de su stream."""
 
@@ -39,7 +34,7 @@ class ActividadEvaluativaCreada:
     tema: str | None = None
     """`None` = cualquier tema del banco de la Materia (ver
     `ActividadEvaluativaPeriodoAbierto.tema`)."""
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -80,7 +75,7 @@ class ActividadEvaluativaCreada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PeriodoDisponibilidadModificado:
     """Se modificó `fecha_cierre` de una actividad vigente (RF-11b, `US-3.3.1`).
 
@@ -90,7 +85,7 @@ class PeriodoDisponibilidadModificado:
 
     actividad_id: UUID
     nueva_fecha_cierre: datetime
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -115,7 +110,7 @@ class PeriodoDisponibilidadModificado:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TituloActividadModificado:
     """Se editó `titulo` de una actividad (`US-ADJ-10`).
 
@@ -126,7 +121,7 @@ class TituloActividadModificado:
 
     actividad_id: UUID
     nuevo_titulo: str
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -151,7 +146,7 @@ class TituloActividadModificado:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActividadEvaluativaCerrada:
     """Se cerró manualmente una actividad — terminal (INV-AE-04b, `US-3.3.2`).
 
@@ -161,7 +156,7 @@ class ActividadEvaluativaCerrada:
     """
 
     actividad_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -184,7 +179,7 @@ class ActividadEvaluativaCerrada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EvaluacionIniciada:
     """Se fijó el set de preguntas de un Estudiante — primer evento del stream de `Evaluacion`.
 
@@ -197,7 +192,7 @@ class EvaluacionIniciada:
     actividad_id: UUID
     estudiante_id: UUID
     preguntas_asignadas: list[PreguntaAsignada]
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -226,7 +221,7 @@ class EvaluacionIniciada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RespuestaRegistrada:
     """Se confirmó una `Respuesta` — evento repetible del stream de `Evaluacion` (INV-AE-09).
 
@@ -239,7 +234,7 @@ class RespuestaRegistrada:
     numero_intento: int
     contenido: dict[str, Any]
     es_correcta: bool
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -272,7 +267,7 @@ class RespuestaRegistrada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EvaluacionSuspendida:
     """Se pausó una `Evaluacion` `EnCurso` — mismo hecho de dominio sin importar el actor.
 
@@ -283,7 +278,7 @@ class EvaluacionSuspendida:
 
     evaluacion_id: UUID
     actor: str
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -308,12 +303,12 @@ class EvaluacionSuspendida:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EvaluacionReanudada:
     """Se retomó una `Evaluacion` `Suspendida` — vuelve a `EnCurso`, mismo set y `respuestas`."""
 
     evaluacion_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -336,7 +331,7 @@ class EvaluacionReanudada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EvaluacionFinalizada:
     """Se cerró una `Evaluacion` `EnCurso`/`Suspendida` — mismo hecho de dominio sin actor fijo.
 
@@ -347,7 +342,7 @@ class EvaluacionFinalizada:
 
     evaluacion_id: UUID
     actor: str
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:

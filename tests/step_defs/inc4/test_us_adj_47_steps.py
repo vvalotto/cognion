@@ -106,7 +106,7 @@ async def _iniciar_evaluacion(
     store: SQLAlchemyEventStore, actividad_id, estudiante_id
 ) -> uuid.UUID:
     """Payload completo de `EvaluacionIniciada` — `listar_estados_de_actividad` (`US-ADJ-47`)
-    reconstruye la entidad completa con `Evaluacion.reconstruir()`.
+    reconstruye la entidad completa con `Evaluacion.reconstruir(historia())`.
     """
     evaluacion_id = uuid4()
     await store.append(

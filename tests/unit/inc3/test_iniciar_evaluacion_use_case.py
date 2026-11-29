@@ -19,6 +19,7 @@ from src.actividad_evaluativa.use_cases.iniciar_evaluacion import (
     AGGREGATE_TYPE_EVALUACION,
     IniciarEvaluacionUseCase,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -31,7 +32,9 @@ def _use_case(
     pregunta_consulta: FakePreguntaConsultaPort,
     event_store: FakeEventStore,
 ) -> IniciarEvaluacionUseCase:
-    return IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store)
+    return IniciarEvaluacionUseCase(
+        estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+    )
 
 
 async def _actividad_vigente(

@@ -8,7 +8,7 @@ cada `Evaluacion` que `EvaluacionActivaQueryPort` reporta como no finalizada.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
@@ -23,6 +23,7 @@ from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.use_cases.finalizar_evaluacion import FinalizarEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.suspender_evaluacion import SuspenderEvaluacionUseCase
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
 
@@ -45,6 +46,7 @@ class VerificarVencimientosUseCase:
         suspender_evaluacion: SuspenderEvaluacionUseCase,
         finalizar_evaluacion: FinalizarEvaluacionUseCase,
         umbral_inactividad: timedelta,
+        reloj: Reloj,
     ) -> None:
         """Recibe el read model, el event store (para `fecha_cierre`) y los Use Case."""
         self._evaluacion_activa_query = evaluacion_activa_query
@@ -52,6 +54,7 @@ class VerificarVencimientosUseCase:
         self._suspender_evaluacion = suspender_evaluacion
         self._finalizar_evaluacion = finalizar_evaluacion
         self._umbral_inactividad = umbral_inactividad
+        self._reloj = reloj
 
     async def execute(self) -> ResumenVerificacion:
         """Corre las Reglas 1 y 2 sobre toda `Evaluacion` no `Finalizada` en esta pasada.
@@ -61,7 +64,7 @@ class VerificarVencimientosUseCase:
         lo capturan como no-op cuando `actor="sistema"` (INV-AE-11/12).
         """
         resumen = await self._evaluacion_activa_query.listar_no_finalizadas()
-        ahora = datetime.now(UTC)
+        ahora = self._reloj.ahora()
         cache_fecha_cierre: dict[UUID, datetime] = {}
 
         suspendidas = await self._aplicar_regla_inactividad(resumen, ahora)

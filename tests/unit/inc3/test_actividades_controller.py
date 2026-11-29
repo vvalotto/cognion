@@ -55,7 +55,7 @@ def _controller(event_store: FakeEventStore | None = None) -> ActividadesControl
         CerrarActividadUseCase(
             event_store,
             FakeEvaluacionActivaQueryPort(),
-            FinalizarEvaluacionUseCase(event_store),
+            FinalizarEvaluacionUseCase(event_store, RelojDePrueba()),
             materia_consulta,
             FakeNotificacionPort(),
             VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
@@ -91,7 +91,7 @@ class TestActividadesController:
             CerrarActividadUseCase(
                 event_store,
                 FakeEvaluacionActivaQueryPort(),
-                FinalizarEvaluacionUseCase(event_store),
+                FinalizarEvaluacionUseCase(event_store, RelojDePrueba()),
                 materia_consulta,
                 FakeNotificacionPort(),
                 VerificarAutorizacionComisionService(FakeComisionConsultaPort()),

@@ -15,6 +15,7 @@ from src.actividad_evaluativa.use_cases.iniciar_evaluacion import IniciarEvaluac
 from src.actividad_evaluativa.use_cases.reanudar_evaluacion import ReanudarEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.registrar_respuesta import RegistrarRespuestaUseCase
 from src.actividad_evaluativa.use_cases.suspender_evaluacion import SuspenderEvaluacionUseCase
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -24,17 +25,19 @@ from tests.unit.inc3._fakes import (
 
 def _controller(estudiante_consulta, pregunta_consulta, event_store):
     return EvaluacionesController(
-        IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store),
-        RegistrarRespuestaUseCase(pregunta_consulta, event_store),
+        IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        ),
+        RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba()),
         pregunta_consulta,
     )
 
 
 def _estado_controller(pregunta_consulta, event_store):
     return EvaluacionesEstadoController(
-        SuspenderEvaluacionUseCase(event_store),
-        ReanudarEvaluacionUseCase(event_store),
-        FinalizarEvaluacionUseCase(event_store),
+        SuspenderEvaluacionUseCase(event_store, RelojDePrueba()),
+        ReanudarEvaluacionUseCase(event_store, RelojDePrueba()),
+        FinalizarEvaluacionUseCase(event_store, RelojDePrueba()),
         pregunta_consulta,
     )
 

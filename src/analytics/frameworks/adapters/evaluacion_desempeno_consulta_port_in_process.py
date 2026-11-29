@@ -173,7 +173,9 @@ def _estados_por_estudiante(
             continue
         if primero.payload["estudiante_id"] not in estudiante_ids_str:
             continue
-        evaluacion = Evaluacion.reconstruir([_a_evento_almacenado(evento) for evento in eventos])
+        evaluacion = Evaluacion.reconstruir(
+            historia([_a_evento_almacenado(evento) for evento in eventos])
+        )
         resultado[evaluacion.estudiante_id] = _ESTADO_A_TEXTO[evaluacion.estado]
     return resultado
 

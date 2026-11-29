@@ -30,6 +30,7 @@ def _evento(
         event_type=event_type,
         payload=payload,
         occurred_at=occurred_at or datetime(2026, 1, 1, tzinfo=UTC),
+        schema_version=1,
     )
 
 
@@ -244,13 +245,15 @@ class TestEstadosPorEstudiante:
     def test_estado_finalizada(self):
         actividad_id, estudiante_id = uuid4(), uuid4()
         eventos_siguientes = [
-            EventoModel(
-                aggregate_type="Evaluacion",
-                aggregate_id=uuid4(),
-                sequence_number=2,
-                event_type="EvaluacionFinalizada",
-                payload={"actor": "estudiante"},
-                occurred_at=datetime(2026, 1, 2, tzinfo=UTC),
+            _evento(
+                uuid4(),
+                "EvaluacionFinalizada",
+                {
+                    "evaluacion_id": str(uuid4()),
+                    "actor": "estudiante",
+                    "ocurrido_en": datetime(2026, 1, 2, tzinfo=UTC).isoformat(),
+                },
+                2,
             )
         ]
         streams = [_stream_evaluacion(actividad_id, estudiante_id, eventos_siguientes)]

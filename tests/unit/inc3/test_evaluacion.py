@@ -16,6 +16,7 @@ from src.actividad_evaluativa.entities.evaluacion import (
     Evaluacion,
     Respuesta,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
@@ -51,7 +52,9 @@ class TestCrear:
         actividad_id, estudiante_id = uuid4(), uuid4()
         preguntas = [PreguntaAsignada(pregunta_id=uuid4(), orden=0)]
 
-        evaluacion = Evaluacion.crear(actividad_id, estudiante_id, preguntas)
+        evaluacion, _ = Evaluacion.crear(
+            actividad_id, estudiante_id, preguntas, ahora=datetime.now(UTC)
+        )
 
         assert evaluacion.id == Evaluacion.id_para(actividad_id, estudiante_id)
         assert evaluacion.actividad_id == actividad_id
@@ -78,7 +81,7 @@ class TestReconstruir:
             occurred_at=ocurrido_en,
         )
 
-        evaluacion = Evaluacion.reconstruir([evento])
+        evaluacion = Evaluacion.reconstruir(historia([evento]))
 
         assert evaluacion.id == evaluacion_id
         assert evaluacion.actividad_id == actividad_id
@@ -122,7 +125,7 @@ class TestReconstruir:
             occurred_at=ocurrido_en,
         )
 
-        evaluacion = Evaluacion.reconstruir([evento_inicio, evento_respuesta])
+        evaluacion = Evaluacion.reconstruir(historia([evento_inicio, evento_respuesta]))
 
         assert len(evaluacion.respuestas) == 1
         respuesta = evaluacion.respuestas[0]
@@ -159,7 +162,7 @@ class TestReconstruir:
             occurred_at=ocurrido_en,
         )
 
-        evaluacion = Evaluacion.reconstruir([evento_inicio, evento_suspendida])
+        evaluacion = Evaluacion.reconstruir(historia([evento_inicio, evento_suspendida]))
         assert evaluacion.estado == EstadoEvaluacion.SUSPENDIDA
 
         evento_reanudada = EventoAlmacenado(
@@ -169,7 +172,9 @@ class TestReconstruir:
             occurred_at=ocurrido_en,
         )
 
-        evaluacion = Evaluacion.reconstruir([evento_inicio, evento_suspendida, evento_reanudada])
+        evaluacion = Evaluacion.reconstruir(
+            historia([evento_inicio, evento_suspendida, evento_reanudada])
+        )
         assert evaluacion.estado == EstadoEvaluacion.EN_CURSO
 
     def test_reconstruye_aplicando_finalizacion(self):
@@ -199,7 +204,7 @@ class TestReconstruir:
             occurred_at=ocurrido_en,
         )
 
-        evaluacion = Evaluacion.reconstruir([evento_inicio, evento_finalizada])
+        evaluacion = Evaluacion.reconstruir(historia([evento_inicio, evento_finalizada]))
 
         assert evaluacion.estado == EstadoEvaluacion.FINALIZADA
 
@@ -207,8 +212,11 @@ class TestReconstruir:
 class TestContarRespuestasDe:
     def test_cuenta_solo_las_respuestas_de_la_pregunta_pedida(self):
         pregunta_id, otra_pregunta_id = uuid4(), uuid4()
-        evaluacion = Evaluacion.crear(
-            uuid4(), uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+        evaluacion, _ = Evaluacion.crear(
+            uuid4(),
+            uuid4(),
+            [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+            ahora=datetime.now(UTC),
         )
         evaluacion.respuestas.append(
             Respuesta(
@@ -217,6 +225,7 @@ class TestContarRespuestasDe:
                 numero_intento=1,
                 contenido={},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
         evaluacion.respuestas.append(
@@ -226,6 +235,7 @@ class TestContarRespuestasDe:
                 numero_intento=1,
                 contenido={},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -236,8 +246,11 @@ class TestContarRespuestasDe:
 
 class TestValidarParaRegistrarRespuesta:
     def _evaluacion(self, pregunta_id, estado=EstadoEvaluacion.EN_CURSO):
-        evaluacion = Evaluacion.crear(
-            uuid4(), uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+        evaluacion, _ = Evaluacion.crear(
+            uuid4(),
+            uuid4(),
+            [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+            ahora=datetime.now(UTC),
         )
         evaluacion.estado = estado
         return evaluacion
@@ -262,6 +275,7 @@ class TestValidarParaRegistrarRespuesta:
                 numero_intento=1,
                 contenido={},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -287,6 +301,7 @@ class TestValidarParaRegistrarRespuesta:
                 numero_intento=1,
                 contenido={},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -309,8 +324,8 @@ class TestValidarParaRegistrarRespuesta:
 
 
 def _evaluacion_con_estado(estado):
-    evaluacion = Evaluacion.crear(
-        uuid4(), uuid4(), [PreguntaAsignada(pregunta_id=uuid4(), orden=0)]
+    evaluacion, _ = Evaluacion.crear(
+        uuid4(), uuid4(), [PreguntaAsignada(pregunta_id=uuid4(), orden=0)], ahora=datetime.now(UTC)
     )
     evaluacion.estado = estado
     return evaluacion
@@ -381,8 +396,11 @@ class TestRespuestaVigenteDe:
 
     def test_devuelve_la_unica_respuesta_si_hubo_un_solo_intento(self):
         pregunta_id = uuid4()
-        evaluacion = Evaluacion.crear(
-            uuid4(), uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+        evaluacion, _ = Evaluacion.crear(
+            uuid4(),
+            uuid4(),
+            [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+            ahora=datetime.now(UTC),
         )
         respuesta = Respuesta(
             id=uuid4(),
@@ -390,6 +408,7 @@ class TestRespuestaVigenteDe:
             numero_intento=1,
             contenido={"opcion_indice": 0},
             es_correcta=True,
+            confirmada_en=datetime.now(UTC),
         )
         evaluacion.respuestas.append(respuesta)
 
@@ -397,8 +416,11 @@ class TestRespuestaVigenteDe:
 
     def test_devuelve_la_mas_reciente_ante_reintentos(self):
         pregunta_id = uuid4()
-        evaluacion = Evaluacion.crear(
-            uuid4(), uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+        evaluacion, _ = Evaluacion.crear(
+            uuid4(),
+            uuid4(),
+            [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+            ahora=datetime.now(UTC),
         )
         primera = Respuesta(
             id=uuid4(),
@@ -423,8 +445,11 @@ class TestRespuestaVigenteDe:
 
     def test_ignora_respuestas_de_otras_preguntas(self):
         pregunta_id, otra_pregunta_id = uuid4(), uuid4()
-        evaluacion = Evaluacion.crear(
-            uuid4(), uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+        evaluacion, _ = Evaluacion.crear(
+            uuid4(),
+            uuid4(),
+            [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+            ahora=datetime.now(UTC),
         )
         evaluacion.respuestas.append(
             Respuesta(
@@ -433,6 +458,7 @@ class TestRespuestaVigenteDe:
                 numero_intento=1,
                 contenido={},
                 es_correcta=True,
+                confirmada_en=datetime.now(UTC),
             )
         )
 

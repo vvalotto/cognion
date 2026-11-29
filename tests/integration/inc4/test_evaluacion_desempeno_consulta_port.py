@@ -161,7 +161,7 @@ async def _iniciar_evaluacion_completa(
     store: SQLAlchemyEventStore, evaluacion_id, actividad_id, estudiante_id
 ) -> int:
     """Payload completo de `EvaluacionIniciada` — `listar_estados_de_actividad` (`US-ADJ-47`)
-    reconstruye la entidad completa con `Evaluacion.reconstruir()`, a diferencia de
+    reconstruye la entidad completa con `Evaluacion.reconstruir(historia())`, a diferencia de
     `_iniciar_evaluacion` (suficiente para leer el payload crudo directamente).
     """
     await store.append(

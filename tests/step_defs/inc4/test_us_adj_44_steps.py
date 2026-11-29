@@ -240,7 +240,7 @@ async def _evaluacion_finalizada(
     """Arma una `Evaluacion` `Finalizada` con una única pregunta asignada y respondida.
 
     `preguntas_asignadas` es obligatorio en el payload real de `EvaluacionIniciada`
-    (`Evaluacion.reconstruir()`, a diferencia de la lectura cruda del adapter de Analytics, que
+    (`Evaluacion.reconstruir(historia())`, a diferencia de la lectura cruda del adapter de Analytics, que
     no lo necesita) — insumo del escenario de drill-down a `GET /evaluaciones/{id}/revision`.
     `pregunta_id` real (persistida) solo hace falta para ese escenario; el resto usa un id
     cualquiera, ya que Analytics no resuelve el detalle de la pregunta.

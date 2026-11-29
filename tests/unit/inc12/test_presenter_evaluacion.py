@@ -1,5 +1,6 @@
 """Tests unitarios de `presentar_evaluacion` — enriquecimiento con el contenido de las preguntas (`US-3.4.6`, `US-12.2.4`)."""
 
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from src.actividad_evaluativa.entities.evaluacion import (
@@ -19,7 +20,9 @@ from tests.unit.inc3._fakes import FakePreguntaConsultaPort
 
 def _evaluacion(preguntas_asignadas: list[PreguntaAsignada]) -> Evaluacion:
     actividad_id, estudiante_id = uuid4(), uuid4()
-    return Evaluacion.crear(actividad_id, estudiante_id, preguntas_asignadas)
+    return Evaluacion.crear(
+        actividad_id, estudiante_id, preguntas_asignadas, ahora=datetime.now(UTC)
+    )[0]
 
 
 async def _a_response(evaluacion: Evaluacion, pregunta_consulta: FakePreguntaConsultaPort):
@@ -91,6 +94,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=True,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -108,6 +112,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
         evaluacion.respuestas.append(
@@ -117,6 +122,7 @@ class TestPresentarEvaluacion:
                 numero_intento=2,
                 contenido={"opcion_indice": 1},
                 es_correcta=True,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -141,6 +147,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -161,6 +168,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
         evaluacion.respuestas.append(
@@ -170,6 +178,7 @@ class TestPresentarEvaluacion:
                 numero_intento=2,
                 contenido={"opcion_indice": 1},
                 es_correcta=True,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -185,6 +194,7 @@ class TestPresentarEvaluacion:
             numero_intento=1,
             contenido={"valor": True},
             es_correcta=True,
+            confirmada_en=datetime.now(UTC),
         )
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=respuesta.pregunta_id, orden=0)])
         evaluacion.respuestas.append(respuesta)
