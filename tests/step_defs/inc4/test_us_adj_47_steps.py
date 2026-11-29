@@ -151,7 +151,7 @@ async def _actividad_creada(
     store: SQLAlchemyEventStore, actividad_id, materia_id, comisiones_ids: frozenset | None = None
 ) -> None:
     """Payload completo — `obtener_actividad_resumen` (`US-ADJ-47`) reconstruye la entidad
-    completa con `ActividadEvaluativaPeriodoAbierto.reconstruir()`.
+    completa con `ActividadEvaluativaPeriodoAbierto.reconstruir(historia())`.
     """
     ahora = datetime.now(UTC)
     await store.append(

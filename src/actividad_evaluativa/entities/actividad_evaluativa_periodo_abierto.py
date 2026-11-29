@@ -12,7 +12,13 @@ from src.actividad_evaluativa.entities.errors import (
     NoSePuedeAcortarConEvaluacionesActivas,
     PeriodoInvalido,
 )
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
+from src.actividad_evaluativa.entities.eventos import (
+    ActividadEvaluativaCerrada,
+    ActividadEvaluativaCreada,
+    PeriodoDisponibilidadModificado,
+    TituloActividadModificado,
+)
+from src.actividad_evaluativa.entities.eventos_base import EventoDeDominio
 
 
 @dataclass
@@ -57,8 +63,10 @@ class ActividadEvaluativaPeriodoAbierto:
         comisiones_ids: frozenset[UUID] | None = None,
         unidad_tematica: str | None = None,
         tema: str | None = None,
-    ) -> ActividadEvaluativaPeriodoAbierto:
-        """Crea la actividad validando INV-AE-02/03.
+        *,
+        ahora: datetime,
+    ) -> tuple[ActividadEvaluativaPeriodoAbierto, ActividadEvaluativaCreada]:
+        """Crea la actividad validando INV-AE-02/03 y emite `ActividadEvaluativaCreada`.
 
         INV-AE-01 (preguntas suficientes en el banco de la materia, filtradas por
         `unidad_tematica`/`tema` si se eligieron) no se valida acá — requiere consultar a BC
@@ -70,8 +78,8 @@ class ActividadEvaluativaPeriodoAbierto:
         if cantidad_intentos_permitidos < 1:
             raise CantidadIntentosInvalida(cantidad_intentos_permitidos)
 
-        return ActividadEvaluativaPeriodoAbierto(
-            id=uuid4(),
+        evento = ActividadEvaluativaCreada(
+            actividad_id=uuid4(),
             materia_id=materia_id,
             fecha_apertura=fecha_apertura,
             fecha_cierre=fecha_cierre,
@@ -81,43 +89,54 @@ class ActividadEvaluativaPeriodoAbierto:
             comisiones_ids=comisiones_ids or frozenset(),
             unidad_tematica=unidad_tematica or None,
             tema=tema or None,
+            ocurrido_en=ahora,
         )
+        return _desde_creacion(evento), evento
 
     @staticmethod
-    def reconstruir(eventos: list[EventoAlmacenado]) -> ActividadEvaluativaPeriodoAbierto:
+    def reconstruir(eventos: list[EventoDeDominio]) -> ActividadEvaluativaPeriodoAbierto:
         """Reconstruye la actividad reproduciendo su stream completo (replay, `ADR-002`).
 
-        El primer evento es siempre `ActividadEvaluativaCreada` (arma los campos base). Los
-        eventos siguientes se aplican según su `event_type` — `PeriodoDisponibilidadModificado`
-        (`US-3.3.1`) es el primero que agrega un segundo evento posible a este stream, que hasta
-        acá siempre tenía un único evento.
+        El primer evento es siempre `ActividadEvaluativaCreada`; los siguientes se aplican con la
+        misma función que usa cada operación al emitirlos.
         """
         primero = eventos[0]
-        payload = primero.payload
-        actividad = ActividadEvaluativaPeriodoAbierto(
-            id=UUID(payload["actividad_id"]),
-            materia_id=UUID(payload["materia_id"]),
-            fecha_apertura=datetime.fromisoformat(payload["fecha_apertura"]),
-            fecha_cierre=datetime.fromisoformat(payload["fecha_cierre"]),
-            cantidad_preguntas=int(payload["cantidad_preguntas"]),
-            cantidad_intentos_permitidos=int(payload["cantidad_intentos_permitidos"]),
-            titulo=payload.get("titulo", ""),
-            comisiones_ids=frozenset(UUID(c) for c in payload.get("comisiones_ids", [])),
-            unidad_tematica=payload.get("unidad_tematica") or None,
-            tema=payload.get("tema") or None,
-        )
+        assert isinstance(primero, ActividadEvaluativaCreada)
+        actividad = _desde_creacion(primero)
         for evento in eventos[1:]:
             _aplicar_evento(actividad, evento)
         return actividad
 
+    def modificar_periodo(
+        self, nueva_fecha_cierre: datetime, hay_evaluaciones_activas: bool, ahora: datetime
+    ) -> PeriodoDisponibilidadModificado:
+        """Extiende o acorta `fecha_cierre` (INV-AE-02/04/04b) y devuelve el evento emitido."""
+        self.validar_para_modificar_periodo(nueva_fecha_cierre, hay_evaluaciones_activas)
+        evento = PeriodoDisponibilidadModificado(
+            actividad_id=self.id, nueva_fecha_cierre=nueva_fecha_cierre, ocurrido_en=ahora
+        )
+        _aplicar_evento(self, evento)
+        return evento
+
+    def modificar_titulo(self, nuevo_titulo: str, ahora: datetime) -> TituloActividadModificado:
+        """Edita `titulo`, sin invariantes, y devuelve el evento emitido."""
+        evento = TituloActividadModificado(
+            actividad_id=self.id, nuevo_titulo=nuevo_titulo, ocurrido_en=ahora
+        )
+        _aplicar_evento(self, evento)
+        return evento
+
+    def cerrar(self, ahora: datetime) -> ActividadEvaluativaCerrada:
+        """Cierra la actividad de forma terminal (INV-AE-04b) y devuelve el evento emitido."""
+        self.validar_para_cerrar()
+        evento = ActividadEvaluativaCerrada(actividad_id=self.id, ocurrido_en=ahora)
+        _aplicar_evento(self, evento)
+        return evento
+
     def validar_para_modificar_periodo(
         self, nueva_fecha_cierre: datetime, hay_evaluaciones_activas: bool
     ) -> None:
-        """Valida INV-AE-02/04/04b antes de emitir `PeriodoDisponibilidadModificado`.
-
-        No muta `self` — la mutación ocurre en el Use Case, después de persistir el evento
-        (mismo criterio que `Evaluacion.validar_para_suspender()`, `US-3.2.2`).
-        """
+        """Valida INV-AE-02/04/04b antes de emitir `PeriodoDisponibilidadModificado`, sin mutar."""
         if self.cerrada_manualmente:
             raise ActividadYaCerrada(self.id)
         if nueva_fecha_cierre <= self.fecha_apertura:
@@ -136,15 +155,27 @@ class ActividadEvaluativaPeriodoAbierto:
             raise ActividadYaCerrada(self.id)
 
 
-def _aplicar_evento(actividad: ActividadEvaluativaPeriodoAbierto, evento: EventoAlmacenado) -> None:
-    """Aplica un evento del stream posterior a `ActividadEvaluativaCreada`, según su `event_type`.
+def _desde_creacion(evento: ActividadEvaluativaCreada) -> ActividadEvaluativaPeriodoAbierto:
+    """Estado inicial que fija el primer evento del stream."""
+    return ActividadEvaluativaPeriodoAbierto(
+        id=evento.actividad_id,
+        materia_id=evento.materia_id,
+        fecha_apertura=evento.fecha_apertura,
+        fecha_cierre=evento.fecha_cierre,
+        cantidad_preguntas=evento.cantidad_preguntas,
+        cantidad_intentos_permitidos=evento.cantidad_intentos_permitidos,
+        titulo=evento.titulo,
+        comisiones_ids=evento.comisiones_ids,
+        unidad_tematica=evento.unidad_tematica,
+        tema=evento.tema,
+    )
 
-    Extraído a función de módulo por el mismo criterio ya aplicado en
-    `Evaluacion.reconstruir()`/`_aplicar_evento` (`US-3.2.2`).
-    """
-    if evento.event_type == "PeriodoDisponibilidadModificado":
-        actividad.fecha_cierre = datetime.fromisoformat(evento.payload["nueva_fecha_cierre"])
-    elif evento.event_type == "ActividadEvaluativaCerrada":
+
+def _aplicar_evento(actividad: ActividadEvaluativaPeriodoAbierto, evento: EventoDeDominio) -> None:
+    """Cambia el estado según el evento: la usan las operaciones al emitir y `reconstruir`."""
+    if isinstance(evento, PeriodoDisponibilidadModificado):
+        actividad.fecha_cierre = evento.nueva_fecha_cierre
+    elif isinstance(evento, ActividadEvaluativaCerrada):
         actividad.cerrada_manualmente = True
-    elif evento.event_type == "TituloActividadModificado":
-        actividad.titulo = evento.payload["nuevo_titulo"]
+    elif isinstance(evento, TituloActividadModificado):
+        actividad.titulo = evento.nuevo_titulo

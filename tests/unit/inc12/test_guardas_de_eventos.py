@@ -26,16 +26,12 @@ ARMAN_EVENTOS_PERSISTIDOS: dict[str, int] = {
     for nombre in (
         "avanzar_siguiente_pregunta",
         "cancelar_sesion_en_vivo",
-        "cerrar_actividad",
         "cerrar_pregunta_actual",
-        "crear_actividad_periodo_abierto",
         "crear_sesion_en_vivo",
         "finalizar_evaluacion",
         "finalizar_sesion_en_vivo",
         "iniciar_evaluacion",
         "iniciar_sesion_en_vivo",
-        "modificar_periodo_disponibilidad",
-        "modificar_titulo_actividad",
         "mostrar_opciones_en_vivo",
         "reanudar_evaluacion",
         "registrar_respuesta",
@@ -48,7 +44,6 @@ ARMAN_EVENTOS_PERSISTIDOS: dict[str, int] = {
 # --- DM-01 / DM-03: quién lee un payload por clave. Los agregados: pendiente de `US-12.3.2` ------------------------------
 LEEN_PAYLOAD_EN_AGREGADOS: dict[str, int] = {
     f"{AE}/entities/actividad_evaluativa_en_vivo.py": 10,
-    f"{AE}/entities/actividad_evaluativa_periodo_abierto.py": 12,
     f"{AE}/entities/evaluacion.py": 11,
     f"{AE}/entities/participacion_en_vivo.py": 8,
 }
@@ -68,7 +63,6 @@ PAYLOAD_QUE_NO_ES_DE_UN_EVENTO = ("src/shared/frameworks/security/jwt_pyjwt.py",
 # --- DM-03: agregados que dependen del registro del almacén. Pendiente: `US-12.3.2` -------------------------------------
 AGREGADOS_QUE_CONOCEN_EL_ALMACEN = [
     f"{AE}/entities/actividad_evaluativa_en_vivo.py",
-    f"{AE}/entities/actividad_evaluativa_periodo_abierto.py",
     f"{AE}/entities/evaluacion.py",
     f"{AE}/entities/participacion_en_vivo.py",
 ]

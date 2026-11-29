@@ -12,6 +12,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
 from src.actividad_evaluativa.entities.errors import EvaluacionNoExiste, FueraDePeriodo
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion, Respuesta
 from src.actividad_evaluativa.entities.eventos import RespuestaRegistrada
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import (
     EventoParaAlmacenar,
     EventStorePort,
@@ -59,7 +60,7 @@ class RegistrarRespuestaUseCase:
         eventos_actividad = await self._event_store.load(
             AGGREGATE_TYPE_ACTIVIDAD, evaluacion.actividad_id
         )
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(eventos_actividad)
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos_actividad))
         fecha_apertura = actividad.fecha_apertura
         fecha_cierre = actividad.fecha_cierre
         cantidad_intentos_permitidos = actividad.cantidad_intentos_permitidos

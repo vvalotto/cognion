@@ -8,12 +8,10 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
     ActividadEvaluativaPeriodoAbierto,
 )
 from src.actividad_evaluativa.entities.errors import ActividadNoExiste, MateriaNoAutorizada
-from src.actividad_evaluativa.entities.eventos import TituloActividadModificado
+from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
+from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE = "ActividadEvaluativaPeriodoAbierto"
 
@@ -25,11 +23,12 @@ class ModificarTituloActividadUseCase:
     """
 
     def __init__(
-        self, event_store: EventStorePort, comision_consulta: ComisionConsultaPort
+        self, event_store: EventStorePort, comision_consulta: ComisionConsultaPort, reloj: Reloj
     ) -> None:
         """Recibe el event store del BC y el puerto de Comisión."""
         self._event_store = event_store
         self._comision_consulta = comision_consulta
+        self._reloj = reloj
 
     async def execute(
         self, actividad_id: UUID, nuevo_titulo: str, docente_id: UUID | None = None
@@ -44,25 +43,15 @@ class ModificarTituloActividadUseCase:
         if not eventos:
             raise ActividadNoExiste(actividad_id)
 
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(eventos)
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
 
         if docente_id is not None and not await self._comision_consulta.esta_asignado_a_materia(
             docente_id, actividad.materia_id
         ):
             raise MateriaNoAutorizada(actividad.materia_id)
 
-        evento = TituloActividadModificado(actividad_id=actividad_id, nuevo_titulo=nuevo_titulo)
-        payload = {
-            "actividad_id": str(evento.actividad_id),
-            "nuevo_titulo": evento.nuevo_titulo,
-            "ocurrido_en": evento.ocurrido_en.isoformat(),
-        }
+        evento = actividad.modificar_titulo(nuevo_titulo, self._reloj.ahora())
         await self._event_store.append(
-            AGGREGATE_TYPE,
-            actividad_id,
-            len(eventos),
-            [EventoParaAlmacenar(event_type="TituloActividadModificado", payload=payload)],
+            AGGREGATE_TYPE, actividad_id, len(eventos), [para_almacenar(evento)]
         )
-
-        actividad.titulo = nuevo_titulo
         return actividad

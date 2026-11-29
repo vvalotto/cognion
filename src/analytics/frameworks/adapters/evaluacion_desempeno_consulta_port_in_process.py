@@ -25,6 +25,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
     ActividadEvaluativaPeriodoAbierto,
 )
 from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evaluacion
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
@@ -98,7 +99,8 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
         return [
             actividad.id
             for actividad in (
-                ActividadEvaluativaPeriodoAbierto.reconstruir(eventos) for eventos in streams
+                ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
+                for eventos in streams
             )
             if _actividad_abierta_y_visible(actividad, comision_id, ahora)
         ]
@@ -111,7 +113,8 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
         return {
             actividad.id: actividad.titulo
             for actividad in (
-                ActividadEvaluativaPeriodoAbierto.reconstruir(eventos) for eventos in streams
+                ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
+                for eventos in streams
             )
         }
 
@@ -120,7 +123,7 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
         streams = await _streams_de_actividades(self._session, {actividad_id})
         if not streams:
             return None
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(streams[0])
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(streams[0]))
         return ActividadResumen(
             materia_id=actividad.materia_id, comisiones_ids=actividad.comisiones_ids
         )
@@ -362,6 +365,7 @@ def _a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
         event_type=evento.event_type,
         payload=evento.payload,
         occurred_at=evento.occurred_at,
+        schema_version=evento.schema_version,
     )
 
 

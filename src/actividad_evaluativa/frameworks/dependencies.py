@@ -163,6 +163,7 @@ from src.shared.entities.jwt import JWTPayload
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionDep, SessionLocal
+from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
@@ -184,10 +185,15 @@ def get_actividades_controller(session: SessionDep) -> ActividadesController:
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     return ActividadesController(
         CrearActividadPeriodoAbiertoUseCase(
-            materia_consulta, pregunta_consulta, event_store, notificacion, autorizacion
+            materia_consulta,
+            pregunta_consulta,
+            event_store,
+            notificacion,
+            autorizacion,
+            RelojDelSistema(),
         ),
         ModificarPeriodoDisponibilidadUseCase(
-            event_store, evaluacion_activa_query, comision_consulta
+            event_store, evaluacion_activa_query, comision_consulta, RelojDelSistema()
         ),
         CerrarActividadUseCase(
             event_store,
@@ -196,8 +202,9 @@ def get_actividades_controller(session: SessionDep) -> ActividadesController:
             materia_consulta,
             notificacion,
             autorizacion,
+            RelojDelSistema(),
         ),
-        ModificarTituloActividadUseCase(event_store, comision_consulta),
+        ModificarTituloActividadUseCase(event_store, comision_consulta, RelojDelSistema()),
     )
 
 

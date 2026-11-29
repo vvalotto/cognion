@@ -12,6 +12,7 @@ from src.actividad_evaluativa.entities.errors import (
     NoSePuedeAcortarConEvaluacionesActivas,
     PeriodoInvalido,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 
 
@@ -26,12 +27,13 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
         materia_id = uuid4()
         apertura, cierre = _fechas()
 
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
             materia_id=materia_id,
             fecha_apertura=apertura,
             fecha_cierre=cierre,
             cantidad_preguntas=10,
             cantidad_intentos_permitidos=1,
+            ahora=datetime.now(UTC),
         )
 
         assert actividad.materia_id == materia_id
@@ -47,13 +49,14 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
         apertura, cierre = _fechas()
         comision_1, comision_2 = uuid4(), uuid4()
 
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
             materia_id=uuid4(),
             fecha_apertura=apertura,
             fecha_cierre=cierre,
             cantidad_preguntas=10,
             cantidad_intentos_permitidos=1,
             comisiones_ids=frozenset({comision_1, comision_2}),
+            ahora=datetime.now(UTC),
         )
 
         assert actividad.comisiones_ids == frozenset({comision_1, comision_2})
@@ -61,12 +64,13 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
     def test_crea_actividad_sin_tema_por_defecto(self):
         apertura, cierre = _fechas()
 
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
             materia_id=uuid4(),
             fecha_apertura=apertura,
             fecha_cierre=cierre,
             cantidad_preguntas=10,
             cantidad_intentos_permitidos=1,
+            ahora=datetime.now(UTC),
         )
 
         assert actividad.tema is None
@@ -74,13 +78,14 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
     def test_crea_actividad_restringida_a_un_tema(self):
         apertura, cierre = _fechas()
 
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
             materia_id=uuid4(),
             fecha_apertura=apertura,
             fecha_cierre=cierre,
             cantidad_preguntas=10,
             cantidad_intentos_permitidos=1,
             tema="Cohesión",
+            ahora=datetime.now(UTC),
         )
 
         assert actividad.tema == "Cohesión"
@@ -88,7 +93,7 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
     def test_crea_actividad_restringida_a_unidad_y_tema_combinados(self):
         apertura, cierre = _fechas()
 
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
             materia_id=uuid4(),
             fecha_apertura=apertura,
             fecha_cierre=cierre,
@@ -96,6 +101,7 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
             cantidad_intentos_permitidos=1,
             unidad_tematica="Principios de Diseño",
             tema="Cohesión",
+            ahora=datetime.now(UTC),
         )
 
         assert actividad.unidad_tematica == "Principios de Diseño"
@@ -104,8 +110,12 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
     def test_genera_id_distinto_por_actividad(self):
         apertura, cierre = _fechas()
 
-        actividad_1 = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
-        actividad_2 = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad_1, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
+        actividad_2, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         assert actividad_1.id != actividad_2.id
 
@@ -113,30 +123,40 @@ class TestActividadEvaluativaPeriodoAbiertoCrear:
         apertura, _ = _fechas()
 
         with pytest.raises(PeriodoInvalido):
-            ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, apertura, 10, 1)
+            ActividadEvaluativaPeriodoAbierto.crear(
+                uuid4(), apertura, apertura, 10, 1, ahora=datetime.now(UTC)
+            )[0]
 
     def test_rechaza_apertura_posterior_a_cierre(self):
         apertura, cierre = _fechas()
 
         with pytest.raises(PeriodoInvalido):
-            ActividadEvaluativaPeriodoAbierto.crear(uuid4(), cierre, apertura, 10, 1)
+            ActividadEvaluativaPeriodoAbierto.crear(
+                uuid4(), cierre, apertura, 10, 1, ahora=datetime.now(UTC)
+            )[0]
 
     def test_rechaza_cantidad_intentos_cero(self):
         apertura, cierre = _fechas()
 
         with pytest.raises(CantidadIntentosInvalida):
-            ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 0)
+            ActividadEvaluativaPeriodoAbierto.crear(
+                uuid4(), apertura, cierre, 10, 0, ahora=datetime.now(UTC)
+            )[0]
 
     def test_rechaza_cantidad_intentos_negativa(self):
         apertura, cierre = _fechas()
 
         with pytest.raises(CantidadIntentosInvalida):
-            ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, -1)
+            ActividadEvaluativaPeriodoAbierto.crear(
+                uuid4(), apertura, cierre, 10, -1, ahora=datetime.now(UTC)
+            )[0]
 
     def test_acepta_cantidad_intentos_mayor_a_uno(self):
         apertura, cierre = _fechas()
 
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 3)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 3, ahora=datetime.now(UTC)
+        )
 
         assert actividad.cantidad_intentos_permitidos == 3
 
@@ -189,9 +209,13 @@ def _evento_cerrada(actividad_id, sequence_number: int = 2) -> EventoAlmacenado:
 class TestActividadEvaluativaPeriodoAbiertoReconstruir:
     def test_reconstruye_desde_un_unico_evento(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
-        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir([_evento_creada(actividad)])
+        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir(
+            historia([_evento_creada(actividad)])
+        )
 
         assert reconstruida.id == actividad.id
         assert reconstruida.fecha_cierre == cierre
@@ -201,17 +225,19 @@ class TestActividadEvaluativaPeriodoAbiertoReconstruir:
 
     def test_reconstruye_tema_del_payload(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
-            uuid4(), apertura, cierre, 10, 1, tema="Acoplamiento"
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, tema="Acoplamiento", ahora=datetime.now(UTC)
         )
 
-        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir([_evento_creada(actividad)])
+        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir(
+            historia([_evento_creada(actividad)])
+        )
 
         assert reconstruida.tema == "Acoplamiento"
 
     def test_reconstruye_unidad_tematica_y_tema_combinados_del_payload(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
             uuid4(),
             apertura,
             cierre,
@@ -219,9 +245,12 @@ class TestActividadEvaluativaPeriodoAbiertoReconstruir:
             1,
             unidad_tematica="Principios de Diseño",
             tema="Cohesión",
+            ahora=datetime.now(UTC),
         )
 
-        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir([_evento_creada(actividad)])
+        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir(
+            historia([_evento_creada(actividad)])
+        )
 
         assert reconstruida.unidad_tematica == "Principios de Diseño"
         assert reconstruida.tema == "Cohesión"
@@ -229,21 +258,33 @@ class TestActividadEvaluativaPeriodoAbiertoReconstruir:
     def test_reconstruye_comisiones_ids_del_payload(self):
         apertura, cierre = _fechas()
         comision = uuid4()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
-            uuid4(), apertura, cierre, 10, 1, comisiones_ids=frozenset({comision})
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(),
+            apertura,
+            cierre,
+            10,
+            1,
+            comisiones_ids=frozenset({comision}),
+            ahora=datetime.now(UTC),
         )
 
-        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir([_evento_creada(actividad)])
+        reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir(
+            historia([_evento_creada(actividad)])
+        )
 
         assert reconstruida.comisiones_ids == frozenset({comision})
 
     def test_reconstruye_aplicando_periodo_disponibilidad_modificado(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
         nueva_fecha_cierre = cierre + timedelta(days=3)
 
         reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir(
-            [_evento_creada(actividad), _evento_modificado(actividad.id, nueva_fecha_cierre)]
+            historia(
+                [_evento_creada(actividad), _evento_modificado(actividad.id, nueva_fecha_cierre)]
+            )
         )
 
         assert reconstruida.fecha_cierre == nueva_fecha_cierre
@@ -251,10 +292,12 @@ class TestActividadEvaluativaPeriodoAbiertoReconstruir:
 
     def test_reconstruye_aplicando_actividad_evaluativa_cerrada(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         reconstruida = ActividadEvaluativaPeriodoAbierto.reconstruir(
-            [_evento_creada(actividad), _evento_cerrada(actividad.id)]
+            historia([_evento_creada(actividad), _evento_cerrada(actividad.id)])
         )
 
         assert reconstruida.cerrada_manualmente is True
@@ -264,7 +307,9 @@ class TestActividadEvaluativaPeriodoAbiertoReconstruir:
 class TestActividadEvaluativaPeriodoAbiertoValidarParaModificarPeriodo:
     def test_extender_siempre_se_permite_con_evaluaciones_activas(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         actividad.validar_para_modificar_periodo(
             cierre + timedelta(days=1), hay_evaluaciones_activas=True
@@ -272,7 +317,9 @@ class TestActividadEvaluativaPeriodoAbiertoValidarParaModificarPeriodo:
 
     def test_acortar_sin_evaluaciones_activas_se_permite(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         actividad.validar_para_modificar_periodo(
             cierre - timedelta(hours=1), hay_evaluaciones_activas=False
@@ -280,7 +327,9 @@ class TestActividadEvaluativaPeriodoAbiertoValidarParaModificarPeriodo:
 
     def test_acortar_con_evaluaciones_activas_se_rechaza(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         with pytest.raises(NoSePuedeAcortarConEvaluacionesActivas):
             actividad.validar_para_modificar_periodo(
@@ -289,7 +338,9 @@ class TestActividadEvaluativaPeriodoAbiertoValidarParaModificarPeriodo:
 
     def test_nueva_fecha_anterior_a_apertura_se_rechaza(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         with pytest.raises(PeriodoInvalido):
             actividad.validar_para_modificar_periodo(
@@ -298,7 +349,9 @@ class TestActividadEvaluativaPeriodoAbiertoValidarParaModificarPeriodo:
 
     def test_actividad_cerrada_manualmente_se_rechaza(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
         actividad.cerrada_manualmente = True
 
         with pytest.raises(ActividadYaCerrada):
@@ -310,13 +363,17 @@ class TestActividadEvaluativaPeriodoAbiertoValidarParaModificarPeriodo:
 class TestActividadEvaluativaPeriodoAbiertoValidarParaCerrar:
     def test_actividad_vigente_se_permite_cerrar(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         actividad.validar_para_cerrar()
 
     def test_actividad_ya_cerrada_se_rechaza(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
         actividad.cerrada_manualmente = True
 
         with pytest.raises(ActividadYaCerrada):
@@ -326,14 +383,16 @@ class TestActividadEvaluativaPeriodoAbiertoValidarParaCerrar:
 class TestActividadEvaluativaPeriodoAbiertoTitulo:
     def test_titulo_default_vacio(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(uuid4(), apertura, cierre, 10, 1)
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, ahora=datetime.now(UTC)
+        )
 
         assert actividad.titulo == ""
 
     def test_titulo_explicito(self):
         apertura, cierre = _fechas()
-        actividad = ActividadEvaluativaPeriodoAbierto.crear(
-            uuid4(), apertura, cierre, 10, 1, titulo="Parcial 1"
+        actividad, _ = ActividadEvaluativaPeriodoAbierto.crear(
+            uuid4(), apertura, cierre, 10, 1, titulo="Parcial 1", ahora=datetime.now(UTC)
         )
 
         assert actividad.titulo == "Parcial 1"
@@ -352,11 +411,12 @@ class TestActividadEvaluativaPeriodoAbiertoTitulo:
                 "fecha_cierre": cierre.isoformat(),
                 "cantidad_preguntas": 10,
                 "cantidad_intentos_permitidos": 1,
+                "ocurrido_en": apertura.isoformat(),
             },
             occurred_at=apertura,
         )
 
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir([evento])
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia([evento]))
 
         assert actividad.titulo == ""
 
@@ -375,10 +435,11 @@ class TestActividadEvaluativaPeriodoAbiertoTitulo:
                 "cantidad_preguntas": 10,
                 "cantidad_intentos_permitidos": 1,
                 "titulo": "Repaso Unidad 4",
+                "ocurrido_en": apertura.isoformat(),
             },
             occurred_at=apertura,
         )
 
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir([evento])
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia([evento]))
 
         assert actividad.titulo == "Repaso Unidad 4"

@@ -17,6 +17,7 @@ from src.actividad_evaluativa.entities.errors import (
 )
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
 from src.actividad_evaluativa.entities.eventos import EvaluacionIniciada
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
 )
@@ -62,7 +63,7 @@ class IniciarEvaluacionUseCase:
         if not eventos_actividad:
             raise ActividadNoExiste(actividad_id)
 
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(eventos_actividad)
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos_actividad))
         materia_id = actividad.materia_id
         fecha_apertura = actividad.fecha_apertura
         fecha_cierre = actividad.fecha_cierre

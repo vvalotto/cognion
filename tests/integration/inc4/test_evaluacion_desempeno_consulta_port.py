@@ -49,7 +49,7 @@ async def _crear_actividad_completa(
 
     A diferencia de `_crear_actividad` (solo `actividad_id`/`materia_id`, suficiente para
     `_materia_por_actividad`), `listar_actividades_abiertas` (`US-ADJ-44`) reconstruye la
-    entidad completa con `ActividadEvaluativaPeriodoAbierto.reconstruir()` — necesita todos los
+    entidad completa con `ActividadEvaluativaPeriodoAbierto.reconstruir(historia())` — necesita todos los
     campos obligatorios del evento real.
     """
     await store.append(

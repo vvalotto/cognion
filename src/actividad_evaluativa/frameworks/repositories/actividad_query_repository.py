@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
 )
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.actividad_query_port import (
     ActividadQueryPort,
     ActividadResumen,
@@ -67,7 +68,7 @@ class SQLAlchemyActividadQueryRepository(ActividadQueryPort):
         if not modelos:
             return None
         eventos = [_a_evento_almacenado(modelo) for modelo in modelos]
-        return ActividadEvaluativaPeriodoAbierto.reconstruir(eventos)
+        return ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
 
     async def _cargar_actividades_de_materia(
         self, materia_id: UUID
@@ -83,7 +84,7 @@ class SQLAlchemyActividadQueryRepository(ActividadQueryPort):
         actividades = []
         for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
             eventos = [_a_evento_almacenado(modelo) for modelo in grupo_iter]
-            actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(eventos)
+            actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
             if actividad.materia_id == materia_id:
                 actividades.append(actividad)
         return actividades
@@ -122,6 +123,7 @@ def _a_evento_almacenado(modelo: EventoModel) -> EventoAlmacenado:
         event_type=modelo.event_type,
         payload=modelo.payload,
         occurred_at=modelo.occurred_at,
+        schema_version=modelo.schema_version,
     )
 
 

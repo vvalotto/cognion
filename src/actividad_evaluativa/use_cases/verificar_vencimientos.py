@@ -15,6 +15,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
     ActividadEvaluativaPeriodoAbierto,
 )
 from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import (
     EvaluacionActivaQueryPort,
     EvaluacionActivaResumen,
@@ -115,6 +116,6 @@ class VerificarVencimientosUseCase:
         if actividad_id in cache_fecha_cierre:
             return cache_fecha_cierre[actividad_id]
         eventos = await self._event_store.load(AGGREGATE_TYPE_ACTIVIDAD, actividad_id)
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(eventos)
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
         cache_fecha_cierre[actividad_id] = actividad.fecha_cierre
         return actividad.fecha_cierre

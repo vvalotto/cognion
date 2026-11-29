@@ -7,7 +7,7 @@ seguridad) y se revierte ante uno no controlado (una falla técnica). Sin base d
 from __future__ import annotations
 
 import asyncio
-from typing import Annotated, get_args
+from typing import get_args
 
 import pytest
 from fastapi import Depends, FastAPI, HTTPException
