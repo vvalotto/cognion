@@ -24,14 +24,23 @@ from src.actividad_evaluativa.interface_adapters.controllers.conduccion_en_vivo_
     ConduccionEnVivoController,
 )
 from src.actividad_evaluativa.use_cases.avanzar_siguiente_pregunta import (
-    AGGREGATE_TYPE_SESION,
     AvanzarSiguientePreguntaUseCase,
 )
-from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import CerrarPreguntaActualUseCase
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
-from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import IniciarSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import (
+    CerrarPreguntaActualUseCase,
+)
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
+    IniciarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
     MostrarOpcionesEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
+    AGGREGATE_TYPE_SESION,
+    SesionesEnVivo,
 )
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
@@ -63,7 +72,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     pregunta_consulta.ids_activas[materia_id] = ids
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, preguntas, 45)
     # `crear` baraja las preguntas: el contenido se asigna según el orden real de la sesión.
     for i, asignada in enumerate(sesion.preguntas):
@@ -79,7 +88,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     if iniciada:
         await IniciarSesionEnVivoUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             pregunta_consulta,
             canal,
             FakeParticipantesAlMenosUno(),
@@ -87,11 +96,15 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             RelojDePrueba(),
         ).execute(sesion.id)
         await MostrarOpcionesEnVivoUseCase(
-            event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
+            SesionesEnVivo(event_store),
+            pregunta_consulta,
+            canal,
+            comision_consulta,
+            RelojDePrueba(),
         ).execute(sesion.id)
     if iniciada and cerrada:
         await CerrarPreguntaActualUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             FakeProyeccionesEnVivo(),
             pregunta_consulta,
             canal,
@@ -101,7 +114,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
         ).execute(sesion.id)
     canal.publicados.clear()
     use_case = AvanzarSiguientePreguntaUseCase(
-        event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
+        SesionesEnVivo(event_store), pregunta_consulta, canal, comision_consulta, RelojDePrueba()
     )
     return use_case, event_store, canal, sesion
 
@@ -244,10 +257,10 @@ async def _mostrar_y_cerrar(event_store, canal, sesion_id):
     )
     comision_consulta = FakeComisionConsultaPort()
     await MostrarOpcionesEnVivoUseCase(
-        event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
+        SesionesEnVivo(event_store), pregunta_consulta, canal, comision_consulta, RelojDePrueba()
     ).execute(sesion_id)
     await CerrarPreguntaActualUseCase(
-        event_store,
+        SesionesEnVivo(event_store),
         FakeProyeccionesEnVivo(),
         pregunta_consulta,
         canal,

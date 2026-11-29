@@ -20,13 +20,20 @@ from src.actividad_evaluativa.interface_adapters.controllers.conduccion_en_vivo_
     ConduccionEnVivoController,
 )
 from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import (
-    AGGREGATE_TYPE_SESION,
     CerrarPreguntaActualUseCase,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
-from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import IniciarSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
+    IniciarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
     MostrarOpcionesEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
+    AGGREGATE_TYPE_SESION,
+    SesionesEnVivo,
 )
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
@@ -67,13 +74,13 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
         )
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 3, 45)
     canal = FakeCanalTiempoReal()
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     if iniciada:
         await IniciarSesionEnVivoUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             pregunta_consulta,
             canal,
             FakeParticipantesAlMenosUno(),
@@ -82,13 +89,17 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
         ).execute(sesion.id)
     if iniciada and opciones_mostradas:
         await MostrarOpcionesEnVivoUseCase(
-            event_store, pregunta_consulta, canal, comision_consulta, RelojDePrueba()
+            SesionesEnVivo(event_store),
+            pregunta_consulta,
+            canal,
+            comision_consulta,
+            RelojDePrueba(),
         ).execute(sesion.id)
     canal.publicados.clear()
     proyecciones = FakeProyeccionesEnVivo()
     estudiante_consulta = FakeEstudianteConsultaPort()
     use_case = CerrarPreguntaActualUseCase(
-        event_store,
+        SesionesEnVivo(event_store),
         proyecciones,
         pregunta_consulta,
         canal,

@@ -55,7 +55,10 @@ from src.actividad_evaluativa.frameworks.repositories.proyecciones_en_vivo_repos
 from src.actividad_evaluativa.frameworks.websockets.websocket_canal_tiempo_real import (
     WebSocketCanalTiempoReal,
 )
-from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import CerrarPreguntaActualUseCase
+from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import (
+    CerrarPreguntaActualUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.app import app
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
@@ -134,7 +137,7 @@ async def _cierre_use_case(sesion_id: str) -> float:
     """Ejecuta `CerrarPreguntaActual` con dependencias reales y devuelve los ms del use case."""
     async with SessionLocal() as session:
         use_case = CerrarPreguntaActualUseCase(
-            SQLAlchemyEventStore(session),
+            SesionesEnVivo(SQLAlchemyEventStore(session)),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             PreguntaConsultaPortInProcess(session),
             WebSocketCanalTiempoReal(get_connection_manager()),

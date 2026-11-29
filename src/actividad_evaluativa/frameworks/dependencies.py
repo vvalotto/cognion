@@ -148,6 +148,7 @@ from src.actividad_evaluativa.use_cases.registrar_respuesta import RegistrarResp
 from src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo import (
     ResponderPreguntaEnVivoUseCase,
 )
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.suspender_evaluacion import SuspenderEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
     UnirseASesionEnVivoUseCase,
@@ -383,7 +384,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
         CrearSesionEnVivoUseCase(
             comision_consulta,
             PreguntaConsultaPortInProcess(session),
-            event_store,
+            SesionesEnVivo(event_store),
             RelojDelSistema(),
         ),
         UnirseASesionEnVivoUseCase(
@@ -394,7 +395,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
             SQLAlchemyProyeccionesEnVivo(session),
         ),
         IniciarSesionEnVivoUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             PreguntaConsultaPortInProcess(session),
             get_canal_tiempo_real(),
             SQLAlchemyParticipantesSesionQueryRepository(session),
@@ -402,7 +403,10 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
             RelojDelSistema(),
         ),
         CancelarSesionEnVivoUseCase(
-            event_store, get_canal_tiempo_real(), comision_consulta, RelojDelSistema()
+            SesionesEnVivo(event_store),
+            get_canal_tiempo_real(),
+            comision_consulta,
+            RelojDelSistema(),
         ),
     )
 
@@ -414,14 +418,14 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     return ConduccionEnVivoController(
         MostrarOpcionesEnVivoUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             PreguntaConsultaPortInProcess(session),
             get_canal_tiempo_real(),
             comision_consulta,
             RelojDelSistema(),
         ),
         CerrarPreguntaActualUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             PreguntaConsultaPortInProcess(session),
             get_canal_tiempo_real(),
@@ -430,14 +434,14 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
             RelojDelSistema(),
         ),
         AvanzarSiguientePreguntaUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             PreguntaConsultaPortInProcess(session),
             get_canal_tiempo_real(),
             comision_consulta,
             RelojDelSistema(),
         ),
         FinalizarSesionEnVivoUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             get_canal_tiempo_real(),
             EstudianteConsultaPortInProcess(session),

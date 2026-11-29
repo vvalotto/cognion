@@ -17,12 +17,15 @@ from src.actividad_evaluativa.use_cases.cancelar_sesion_en_vivo import (
     CancelarSesionEnVivoUseCase,
 )
 from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
-    AGGREGATE_TYPE,
     CrearSesionEnVivoUseCase,
 )
 from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
     IniciarSesionEnVivoUseCase,
 )
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
+    AGGREGATE_TYPE_SESION as AGGREGATE_TYPE,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
     UnirseASesionEnVivoUseCase,
 )
@@ -52,7 +55,7 @@ def _escenario(cantidad_ids: int = 20):
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(cantidad_ids)]
     event_store = FakeEventStore()
     use_case = CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     )
     return use_case, event_store, pregunta_consulta, comision_id, materia_id
 
@@ -148,7 +151,7 @@ class TestSesionesEnVivoController:
             FakeProyeccionesEnVivo(),
         )
         iniciar = IniciarSesionEnVivoUseCase(
-            FakeEventStore(),
+            SesionesEnVivo(FakeEventStore()),
             FakePreguntaConsultaPort(),
             FakeCanalTiempoReal(),
             FakeParticipantesAlMenosUno(),
@@ -156,7 +159,10 @@ class TestSesionesEnVivoController:
             RelojDePrueba(),
         )
         cancelar = CancelarSesionEnVivoUseCase(
-            FakeEventStore(), FakeCanalTiempoReal(), FakeComisionConsultaPort(), RelojDePrueba()
+            SesionesEnVivo(FakeEventStore()),
+            FakeCanalTiempoReal(),
+            FakeComisionConsultaPort(),
+            RelojDePrueba(),
         )
         controller = SesionesEnVivoController(use_case, unirse, iniciar, cancelar)
 

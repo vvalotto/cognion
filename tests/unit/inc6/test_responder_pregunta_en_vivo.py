@@ -39,8 +39,12 @@ from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_
 from src.actividad_evaluativa.interface_adapters.presenters.sesion_en_vivo_presenter import (
     RespuestaEnVivoSalida,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
-from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import IniciarSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
+    IniciarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo import (
     AGGREGATE_TYPE_PARTICIPACION,
     AGGREGATE_TYPE_SESION,
@@ -48,6 +52,7 @@ from src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo import (
     ResultadoRespuestaEnVivo,
     _opcion_de,
 )
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import UnirseASesionEnVivoUseCase
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
@@ -272,10 +277,10 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     estudiantes.estudiantes.add(estudiante_id)
 
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 3, LIMITE)
     await IniciarSesionEnVivoUseCase(
-        event_store,
+        SesionesEnVivo(event_store),
         pregunta_consulta,
         canal,
         FakeParticipantesAlMenosUno(),

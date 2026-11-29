@@ -31,7 +31,10 @@ from src.actividad_evaluativa.frameworks.repositories.proyecciones_en_vivo_repos
 from src.actividad_evaluativa.frameworks.websockets.websocket_canal_tiempo_real import (
     WebSocketCanalTiempoReal,
 )
-from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import CerrarPreguntaActualUseCase
+from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import (
+    CerrarPreguntaActualUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
@@ -306,7 +309,7 @@ def se_mide_el_cierre(context, veces):
     async def _medir() -> float:
         async with SessionLocal() as session:
             use_case = CerrarPreguntaActualUseCase(
-                SQLAlchemyEventStore(session),
+                SesionesEnVivo(SQLAlchemyEventStore(session)),
                 SQLAlchemyProyeccionesEnVivoQuery(session),
                 PreguntaConsultaPortInProcess(session),
                 WebSocketCanalTiempoReal(get_connection_manager()),

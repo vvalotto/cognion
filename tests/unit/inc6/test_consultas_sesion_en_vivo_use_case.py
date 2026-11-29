@@ -18,12 +18,18 @@ from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_li
 from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (
     SesionesEnVivoQueryController,
 )
-from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import CerrarPreguntaActualUseCase
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import (
+    CerrarPreguntaActualUseCase,
+)
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.finalizar_sesion_en_vivo import (
     FinalizarSesionEnVivoUseCase,
 )
-from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import IniciarSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
+    IniciarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.listar_participantes import ListarParticipantesUseCase
 from src.actividad_evaluativa.use_cases.listar_sesiones_en_vivo import ListarSesionesEnVivoUseCase
 from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
@@ -31,6 +37,7 @@ from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
 )
 from src.actividad_evaluativa.use_cases.obtener_estado_sesion import ObtenerEstadoSesionUseCase
 from src.actividad_evaluativa.use_cases.obtener_ranking import ObtenerRankingUseCase
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
     AGGREGATE_TYPE_PARTICIPACION,
     UnirseASesionEnVivoUseCase,
@@ -70,7 +77,10 @@ class _Escenario:
         self.pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(5)]
         self.event_store = FakeEventStore()
         self.sesion = await CrearSesionEnVivoUseCase(
-            self.comision_consulta, self.pregunta_consulta, self.event_store, RelojDePrueba()
+            self.comision_consulta,
+            self.pregunta_consulta,
+            SesionesEnVivo(self.event_store),
+            RelojDePrueba(),
         ).execute(comision_id, 3, 45)
         for i, asignada in enumerate(self.sesion.preguntas):
             self.pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
@@ -87,7 +97,7 @@ class _Escenario:
         self.materia_consulta = FakeMateriaConsultaPort()
         if iniciada:
             await IniciarSesionEnVivoUseCase(
-                self.event_store,
+                SesionesEnVivo(self.event_store),
                 self.pregunta_consulta,
                 self.canal,
                 FakeParticipantesAlMenosUno(),
@@ -124,7 +134,7 @@ class _Escenario:
 
     async def mostrar(self) -> None:
         await MostrarOpcionesEnVivoUseCase(
-            self.event_store,
+            SesionesEnVivo(self.event_store),
             self.pregunta_consulta,
             self.canal,
             self.comision_consulta,
@@ -133,7 +143,7 @@ class _Escenario:
 
     async def cerrar(self) -> None:
         await CerrarPreguntaActualUseCase(
-            self.event_store,
+            SesionesEnVivo(self.event_store),
             self.proyecciones,
             self.pregunta_consulta,
             self.canal,
@@ -144,7 +154,7 @@ class _Escenario:
 
     async def finalizar(self) -> None:
         await FinalizarSesionEnVivoUseCase(
-            self.event_store,
+            SesionesEnVivo(self.event_store),
             self.proyecciones,
             self.canal,
             self.estudiantes,

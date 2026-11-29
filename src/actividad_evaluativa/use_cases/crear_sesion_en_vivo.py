@@ -14,13 +14,10 @@ from src.actividad_evaluativa.entities.errors import (
     PreguntasInsuficientes,
 )
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-from src.actividad_evaluativa.entities.eventos_registro import para_almacenar
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.ports.reloj import Reloj
-
-AGGREGATE_TYPE = "ActividadEvaluativaEnVivo"
 
 
 class CrearSesionEnVivoUseCase:
@@ -30,13 +27,13 @@ class CrearSesionEnVivoUseCase:
         self,
         comision_consulta: ComisionConsultaPort,
         pregunta_consulta: PreguntaConsultaPort,
-        event_store: EventStorePort,
+        sesiones: SesionesEnVivo,
         reloj: Reloj,
     ) -> None:
-        """Recibe los puertos de consulta a Identidad/Banco de Preguntas y el event store."""
+        """Recibe los puertos de consulta a Identidad/Banco de Preguntas y el acceso a las sesiones."""
         self._comision_consulta = comision_consulta
         self._pregunta_consulta = pregunta_consulta
-        self._event_store = event_store
+        self._sesiones = sesiones
         self._reloj = reloj
 
     async def execute(
@@ -85,6 +82,6 @@ class CrearSesionEnVivoUseCase:
             ahora=self._reloj.ahora(),
         )
 
-        await self._event_store.append(AGGREGATE_TYPE, sesion.id, 0, [para_almacenar(evento)])
+        await self._sesiones.guardar(sesion.id, 0, evento)
 
         return sesion

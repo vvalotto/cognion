@@ -18,10 +18,13 @@ from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_co
 from src.actividad_evaluativa.use_cases.cancelar_sesion_en_vivo import (
     CancelarSesionEnVivoUseCase,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
     IniciarSesionEnVivoUseCase,
 )
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
     AGGREGATE_TYPE_PARTICIPACION,
     AGGREGATE_TYPE_SESION,
@@ -55,7 +58,7 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(10)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 5, 30)
 
     estudiantes = FakeEstudianteConsultaPort()
@@ -249,7 +252,7 @@ class TestSesionesEnVivoControllerUnirse:
         estudiante_id = uuid4()
         estudiantes.estudiantes.add(estudiante_id)
         iniciar = IniciarSesionEnVivoUseCase(
-            FakeEventStore(),
+            SesionesEnVivo(FakeEventStore()),
             FakePreguntaConsultaPort(),
             FakeCanalTiempoReal(),
             FakeParticipantesAlMenosUno(),
@@ -257,7 +260,10 @@ class TestSesionesEnVivoControllerUnirse:
             RelojDePrueba(),
         )
         cancelar = CancelarSesionEnVivoUseCase(
-            FakeEventStore(), FakeCanalTiempoReal(), FakeComisionConsultaPort(), RelojDePrueba()
+            SesionesEnVivo(FakeEventStore()),
+            FakeCanalTiempoReal(),
+            FakeComisionConsultaPort(),
+            RelojDePrueba(),
         )
         controller = SesionesEnVivoController(_crear_sesion_stub(), use_case, iniciar, cancelar)
 
@@ -270,7 +276,10 @@ class TestSesionesEnVivoControllerUnirse:
 def _crear_sesion_stub() -> CrearSesionEnVivoUseCase:
     """El controller exige ambos use cases; este test solo ejercita `unirse`."""
     return CrearSesionEnVivoUseCase(
-        FakeComisionConsultaPort(), FakePreguntaConsultaPort(), FakeEventStore(), RelojDePrueba()
+        FakeComisionConsultaPort(),
+        FakePreguntaConsultaPort(),
+        SesionesEnVivo(FakeEventStore()),
+        RelojDePrueba(),
     )
 
 
