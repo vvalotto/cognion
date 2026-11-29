@@ -108,7 +108,7 @@ async def _avance_del_estudiante(
     eventos = await event_store.load(AGGREGATE_TYPE_PARTICIPACION, participacion_id)
     if not eventos:
         return False, 0
-    participacion = ParticipacionEnVivo.reconstruir(eventos)
+    participacion = ParticipacionEnVivo.reconstruir(historia(eventos))
     actual = (
         sesion.pregunta_actual().pregunta_id if sesion.pregunta_actual_indice is not None else None
     )

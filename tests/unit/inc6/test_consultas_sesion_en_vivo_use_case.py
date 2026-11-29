@@ -46,6 +46,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
@@ -129,6 +130,7 @@ class _Escenario:
             self.participantes,
             self.canal,
             self.proyecciones,
+            RelojDePrueba(),
         ).execute(self.sesion.id, estudiante_id)
         return estudiante_id
 
@@ -175,13 +177,16 @@ class _Escenario:
             [
                 EventoParaAlmacenar(
                     event_type="RespuestaEnVivoRegistrada",
-                    payload={
-                        "pregunta_id": str(pregunta_id),
-                        "contenido": {"opcion_indice": 2},
-                        "es_correcta": True,
-                        "tiempo_respuesta_segundos": 3.0,
-                        "puntaje": puntaje,
-                    },
+                    payload=completo(
+                        {
+                            "estudiante_id": str(estudiante_id),
+                            "pregunta_id": str(pregunta_id),
+                            "contenido": {"opcion_indice": 2},
+                            "es_correcta": True,
+                            "tiempo_respuesta_segundos": 3.0,
+                            "puntaje": puntaje,
+                        }
+                    ),
                 )
             ],
         )

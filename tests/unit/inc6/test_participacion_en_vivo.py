@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import SesionNoExiste, SesionYaFinalizada
-from src.actividad_evaluativa.entities.eventos_en_vivo import EstudianteUnido
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 
@@ -35,7 +35,7 @@ class TestUnirse:
     def test_crea_participacion_sin_respuestas(self):
         sesion_id, estudiante_id = uuid4(), uuid4()
 
-        participacion = ParticipacionEnVivo.unirse(sesion_id, estudiante_id)
+        participacion, _ = ParticipacionEnVivo.unirse(sesion_id, estudiante_id, datetime.now(UTC))
 
         assert participacion.id == ParticipacionEnVivo.id_para(sesion_id, estudiante_id)
         assert participacion.sesion_id == sesion_id
@@ -59,7 +59,7 @@ class TestReconstruir:
             occurred_at=unido_en,
         )
 
-        participacion = ParticipacionEnVivo.reconstruir([evento])
+        participacion = ParticipacionEnVivo.reconstruir(historia([evento]))
 
         assert participacion.id == ParticipacionEnVivo.id_para(sesion_id, estudiante_id)
         assert participacion.sesion_id == sesion_id
@@ -68,14 +68,14 @@ class TestReconstruir:
 
 
 class TestEstudianteUnido:
-    def test_desde_participacion_copia_los_campos(self):
-        participacion = ParticipacionEnVivo.unirse(uuid4(), uuid4())
+    def test_unirse_emite_el_evento_con_los_campos(self):
+        sesion_id, estudiante_id, ahora = uuid4(), uuid4(), datetime.now(UTC)
 
-        evento = EstudianteUnido.desde_participacion(participacion)
+        participacion, evento = ParticipacionEnVivo.unirse(sesion_id, estudiante_id, ahora)
 
-        assert evento.sesion_id == participacion.sesion_id
-        assert evento.estudiante_id == participacion.estudiante_id
-        assert evento.unido_en == participacion.unido_en
+        assert evento.sesion_id == sesion_id
+        assert evento.estudiante_id == estudiante_id
+        assert evento.unido_en == ahora == participacion.unido_en
 
 
 class TestErrores:

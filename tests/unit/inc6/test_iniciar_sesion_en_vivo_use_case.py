@@ -259,6 +259,7 @@ class TestSesionesEnVivoControllerIniciar:
             FakeParticipantesSesionQueryPort(event_store),
             FakeCanalTiempoReal(),
             FakeProyeccionesEnVivo(),
+            RelojDePrueba(),
         )
         cancelar = CancelarSesionEnVivoUseCase(
             SesionesEnVivo(event_store),

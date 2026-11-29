@@ -1,5 +1,6 @@
 """Tests unitarios de `UnirseASesionEnVivoUseCase` y de su método en el controller (US-6.1.3)."""
 
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -70,6 +71,7 @@ async def _escenario():
         FakeParticipantesSesionQueryPort(event_store),
         canal,
         proyecciones,
+        RelojDePrueba(),
     )
     return use_case, event_store, estudiantes, canal, sesion
 
@@ -180,7 +182,7 @@ class TestIdempotencia:
         use_case, event_store, estudiantes, _, sesion = await _escenario()
         estudiante_id = uuid4()
         estudiantes.estudiantes.add(estudiante_id)
-        ganadora = ParticipacionEnVivo.unirse(sesion.id, estudiante_id)
+        ganadora, _ = ParticipacionEnVivo.unirse(sesion.id, estudiante_id, datetime.now(UTC))
 
         original_append = event_store.append
 

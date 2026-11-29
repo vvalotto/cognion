@@ -201,7 +201,7 @@ def test_el_estado_sin_pregunta_ni_resultado_los_deja_en_none() -> None:
 def test_presenta_participacion_participantes_ranking_y_listado() -> None:
     sesion_id, estudiante_id = uuid4(), uuid4()
     participacion = ParticipacionEnVivo(
-        id=uuid4(), sesion_id=sesion_id, estudiante_id=estudiante_id
+        id=uuid4(), sesion_id=sesion_id, estudiante_id=estudiante_id, unido_en=datetime.now(UTC)
     )
     resumen = SesionEnVivoResumen(
         id=sesion_id,

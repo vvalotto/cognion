@@ -393,6 +393,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
             SQLAlchemyParticipantesSesionQueryRepository(session),
             get_canal_tiempo_real(),
             SQLAlchemyProyeccionesEnVivo(session),
+            RelojDelSistema(),
         ),
         IniciarSesionEnVivoUseCase(
             SesionesEnVivo(event_store),
@@ -498,5 +499,6 @@ def get_participaciones_en_vivo_controller(session: SessionDep) -> Participacion
             SQLAlchemyProyeccionesEnVivo(session),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             get_canal_tiempo_real(),
+            RelojDelSistema(),
         )
     )

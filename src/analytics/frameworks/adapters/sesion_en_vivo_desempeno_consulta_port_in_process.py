@@ -198,7 +198,7 @@ def _resumen_de_participacion(
     `UnirseASesionEnVivoUseCase` la inicializa al unirse, `US-6.2.3`).
     """
     participacion = ParticipacionEnVivo.reconstruir(
-        [_a_evento_almacenado(modelo) for modelo in eventos]
+        historia([_a_evento_almacenado(modelo) for modelo in eventos])
     )
     posicion = next(
         (

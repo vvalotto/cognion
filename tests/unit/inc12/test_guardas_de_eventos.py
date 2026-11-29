@@ -2,9 +2,10 @@
 
 La regla se escribe antes que el código que la cumple:
 
-- **El formato de un evento se conoce en un solo módulo** (`entities/eventos*.py`). Hoy lo incumplen los casos de uso (arman
-  lo que se persiste) y los agregados (lo leen por clave): las listas de abajo son exactas, no pueden crecer y `US-12.3.2`
-  las vacía. Las consultas y Analytics también leen por clave; son excepciones que resuelve la Iteración 4 (`AC-03`).
+- **El formato de un evento se conoce en un solo módulo** (`entities/eventos*.py`). Los casos de uso y los agregados ya lo
+  cumplen (`US-12.3.2`); las listas vacías no pueden crecer. Las consultas y Analytics todavía leen por clave: son
+  excepciones que resuelve la Iteración 4 (`AC-03`).
+- **Los eventos no importan a los agregados, y quien emite no lee el reloj del sistema** (`US-12.3.2`).
 - **Cada evento persistido lleva la versión de su esquema** (`US-12.3.1`). No admite excepciones.
 """
 
@@ -20,19 +21,11 @@ RAIZ = Path(__file__).resolve().parents[3]
 SRC = RAIZ / "src"
 AE = "src/actividad_evaluativa"
 
-# --- DM-01: quién arma lo que se persiste (llamadas a `EventoParaAlmacenar(...)`). Pendiente: `US-12.3.2` ----------------
-ARMAN_EVENTOS_PERSISTIDOS: dict[str, int] = {
-    f"{AE}/use_cases/{nombre}.py": 1
-    for nombre in (
-        "responder_pregunta_en_vivo",
-        "unirse_a_sesion_en_vivo",
-    )
-}
+# --- DM-01: quién arma lo que se persiste (llamadas a `EventoParaAlmacenar(...)`): nadie fuera del módulo de eventos -----
+ARMAN_EVENTOS_PERSISTIDOS: dict[str, int] = {}
 
-# --- DM-01 / DM-03: quién lee un payload por clave. Los agregados: pendiente de `US-12.3.2` ------------------------------
-LEEN_PAYLOAD_EN_AGREGADOS: dict[str, int] = {
-    f"{AE}/entities/participacion_en_vivo.py": 8,
-}
+# --- DM-01 / DM-03: quién lee un payload por clave. Los agregados: ninguno (`US-12.3.2`) --------------------------------
+LEEN_PAYLOAD_EN_AGREGADOS: dict[str, int] = {}
 # Consultas y Analytics: pendiente de la Iteración 4 (`AC-03`).
 LEEN_PAYLOAD_FUERA_DEL_DOMINIO: dict[str, int] = {
     f"{AE}/frameworks/repositories/actividad_query_repository.py": 1,
@@ -46,10 +39,8 @@ LEEN_PAYLOAD_FUERA_DEL_DOMINIO: dict[str, int] = {
 # No son eventos: el `payload` de un JWT.
 PAYLOAD_QUE_NO_ES_DE_UN_EVENTO = ("src/shared/frameworks/security/jwt_pyjwt.py",)
 
-# --- DM-03: agregados que dependen del registro del almacén. Pendiente: `US-12.3.2` -------------------------------------
-AGREGADOS_QUE_CONOCEN_EL_ALMACEN = [
-    f"{AE}/entities/participacion_en_vivo.py",
-]
+# --- DM-03: agregados que dependen del registro del almacén: ninguno (`US-12.3.2`) -------------------------------------
+AGREGADOS_QUE_CONOCEN_EL_ALMACEN: list[str] = []
 
 
 def _es_modulo_de_eventos(ruta: Path) -> bool:
@@ -158,3 +149,38 @@ def test_cada_evento_persistido_lleva_la_version_de_su_esquema() -> None:
     columna = EventoModel.__table__.columns.get("schema_version")
     assert columna is not None and not columna.nullable
     assert "schema_version" in EventoAlmacenado.__dataclass_fields__
+
+
+class TestGuardaDeLosEventosYElReloj:
+    """`US-12.3.2`: los eventos no conocen a los agregados y la hora de un hecho llega por parámetro."""
+
+    def test_los_modulos_de_eventos_no_importan_agregados(self) -> None:
+        agregados = (
+            "actividad_evaluativa_periodo_abierto",
+            "actividad_evaluativa_en_vivo",
+            "conduccion_de_pregunta",
+            "participacion_en_vivo",
+            "entities.evaluacion",
+        )
+        infractores = [
+            ruta.name
+            for ruta in sorted((SRC / "actividad_evaluativa/entities").glob("eventos*.py"))
+            for nodo in ast.walk(ast.parse(ruta.read_text(encoding="utf-8")))
+            if isinstance(nodo, ast.ImportFrom) and (nodo.module or "").endswith(agregados)
+        ]
+        assert infractores == []
+
+    def test_ni_las_entidades_ni_quien_emite_leen_el_reloj_del_sistema(self) -> None:
+        base = SRC / "actividad_evaluativa"
+        emisores = [
+            ruta
+            for ruta in sorted((base / "use_cases").glob("*.py"))
+            if "reloj: Reloj" in ruta.read_text(encoding="utf-8")
+        ]
+        assert len(emisores) >= 18
+        infractores = [
+            ruta.name
+            for ruta in [*sorted((base / "entities").rglob("*.py")), *emisores]
+            if "datetime.now(" in ruta.read_text(encoding="utf-8")
+        ]
+        assert infractores == []

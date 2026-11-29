@@ -25,7 +25,9 @@ from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
     AGGREGATE_TYPE_SESION as AGGREGATE_TYPE,
 )
-from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
+    SesionesEnVivo,
+)
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
     UnirseASesionEnVivoUseCase,
 )
@@ -149,6 +151,7 @@ class TestSesionesEnVivoController:
             FakeParticipantesSesionQueryPort(FakeEventStore()),
             FakeCanalTiempoReal(),
             FakeProyeccionesEnVivo(),
+            RelojDePrueba(),
         )
         iniciar = IniciarSesionEnVivoUseCase(
             SesionesEnVivo(FakeEventStore()),

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.eventos_base import (
@@ -13,19 +13,8 @@ from src.actividad_evaluativa.entities.eventos_base import (
 )
 from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
-if TYPE_CHECKING:
-    from src.actividad_evaluativa.entities.participacion_en_vivo import (
-        ParticipacionEnVivo,
-        RespuestaEnVivo,
-    )
 
-
-def _ahora() -> datetime:
-    """Devuelve el instante actual en UTC."""
-    return datetime.now(UTC)
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SesionEnVivoCreada:
     """Se dio de alta una `ActividadEvaluativaEnVivo` — primer evento de su stream."""
 
@@ -36,7 +25,7 @@ class SesionEnVivoCreada:
     tiempo_limite_por_pregunta_segundos: int
     unidad_tematica: str | None = None
     tema: str | None = None
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -71,22 +60,13 @@ class SesionEnVivoCreada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EstudianteUnido:
     """Un Estudiante se unió a una sesión en vivo — primer evento de su `ParticipacionEnVivo`."""
 
     sesion_id: UUID
     estudiante_id: UUID
-    unido_en: datetime = field(default_factory=_ahora)
-
-    @classmethod
-    def desde_participacion(cls, participacion: ParticipacionEnVivo) -> EstudianteUnido:
-        """Construye el evento a partir de una `ParticipacionEnVivo` recién creada."""
-        return cls(
-            sesion_id=participacion.sesion_id,
-            estudiante_id=participacion.estudiante_id,
-            unido_en=participacion.unido_en,
-        )
+    unido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -111,7 +91,7 @@ class EstudianteUnido:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SesionEnVivoIniciada:
     """El Docente inició la sesión — se presenta el enunciado de la primera pregunta.
 
@@ -124,7 +104,7 @@ class SesionEnVivoIniciada:
     pregunta_id: UUID
     enunciado: str
     tipo: str
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -157,7 +137,7 @@ class SesionEnVivoIniciada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiguientePreguntaPresentada:
     """El Docente avanzó — se presenta el enunciado de la siguiente pregunta (`US-6.2.6`).
 
@@ -169,7 +149,7 @@ class SiguientePreguntaPresentada:
     pregunta_id: UUID
     enunciado: str
     tipo: str
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -202,7 +182,7 @@ class SiguientePreguntaPresentada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OpcionesEnVivoMostradas:
     """El Docente reveló las opciones de la pregunta actual — arranca el temporizador.
 
@@ -213,7 +193,7 @@ class OpcionesEnVivoMostradas:
     pregunta_actual_indice: int
     pregunta_id: UUID
     opciones: list[str] | None
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -242,7 +222,7 @@ class OpcionesEnVivoMostradas:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PreguntaEnVivoCerrada:
     """El Docente cerró la pregunta actual (`US-6.2.5`).
 
@@ -252,7 +232,7 @@ class PreguntaEnVivoCerrada:
     sesion_id: UUID
     pregunta_actual_indice: int
     pregunta_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -279,7 +259,7 @@ class PreguntaEnVivoCerrada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SesionEnVivoFinalizada:
     """El Docente dio por terminada la sesión (`US-6.2.7`).
 
@@ -287,7 +267,7 @@ class SesionEnVivoFinalizada:
     """
 
     sesion_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -310,12 +290,12 @@ class SesionEnVivoFinalizada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SesionEnVivoCancelada:
     """El Docente descartó una sesión que nunca se inició (`US-ADJ-58`, INV-AEV-10)."""
 
     sesion_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
@@ -338,7 +318,7 @@ class SesionEnVivoCancelada:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RespuestaEnVivoRegistrada:
     """Un Estudiante respondió la pregunta actual — evento repetible de su `ParticipacionEnVivo`."""
 
@@ -349,22 +329,7 @@ class RespuestaEnVivoRegistrada:
     es_correcta: bool
     tiempo_respuesta_segundos: float
     puntaje: int
-    ocurrido_en: datetime = field(default_factory=_ahora)
-
-    @classmethod
-    def desde_respuesta(
-        cls, participacion: ParticipacionEnVivo, respuesta: RespuestaEnVivo
-    ) -> RespuestaEnVivoRegistrada:
-        """Construye el evento a partir de la participación y la respuesta recién registrada."""
-        return cls(
-            sesion_id=participacion.sesion_id,
-            estudiante_id=participacion.estudiante_id,
-            pregunta_id=respuesta.pregunta_id,
-            contenido=respuesta.contenido,
-            es_correcta=respuesta.es_correcta,
-            tiempo_respuesta_segundos=respuesta.tiempo_respuesta_segundos,
-            puntaje=respuesta.puntaje,
-        )
+    ocurrido_en: datetime
 
     @property
     def instante(self) -> datetime:
