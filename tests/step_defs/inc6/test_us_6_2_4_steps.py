@@ -11,13 +11,13 @@ from httpx import ASGITransport, AsyncClient
 from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import text
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
 from src.app import app
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
+from tests._eventos import evento_completo
 from tests.integration.inc6._helpers import (
     crear_estudiante,
     headers_de,
@@ -183,7 +183,7 @@ def pregunta_cerrada(context):
                 "ActividadEvaluativaEnVivo",
                 uuid.UUID(context["sesion_id"]),
                 len(eventos),
-                [EventoParaAlmacenar("PreguntaEnVivoCerrada", {"sesion_id": context["sesion_id"]})],
+                [evento_completo("PreguntaEnVivoCerrada", {"sesion_id": context["sesion_id"]})],
             )
 
     run_async(_cerrar())

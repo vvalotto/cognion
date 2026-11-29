@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
@@ -20,6 +19,7 @@ from src.actividad_evaluativa.frameworks.repositories.proyecciones_en_vivo_repos
 from src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process import (
     SesionEnVivoDesempenoConsultaPortInProcess,
 )
+from tests._eventos import evento_completo
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
 AGGREGATE_TYPE_PARTICIPACION = "ParticipacionEnVivo"
@@ -34,7 +34,7 @@ async def _crear_sesion(
         sesion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="SesionEnVivoCreada",
                 payload={
                     "sesion_id": str(sesion_id),
@@ -56,7 +56,7 @@ async def _finalizar_sesion(store: SQLAlchemyEventStore, sesion_id, expected_seq
         sesion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="SesionEnVivoFinalizada",
                 payload={"sesion_id": str(sesion_id)},
             )
@@ -71,7 +71,7 @@ async def _cancelar_sesion(store: SQLAlchemyEventStore, sesion_id, expected_seq:
         sesion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="SesionEnVivoCancelada",
                 payload={"sesion_id": str(sesion_id)},
             )
@@ -87,7 +87,7 @@ async def _unir_estudiante(
         participacion_id or uuid4(),
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EstudianteUnido",
                 payload={
                     "sesion_id": str(sesion_id),
@@ -113,7 +113,7 @@ async def _responder(
         participacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="RespuestaEnVivoRegistrada",
                 payload={
                     "pregunta_id": str(pregunta_id),

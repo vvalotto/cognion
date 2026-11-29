@@ -15,7 +15,6 @@ from httpx import ASGITransport, AsyncClient
 from pytest_bdd import given, scenarios, then, when
 from sqlalchemy import text
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
@@ -35,6 +34,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
 
 scenarios("../../features/inc6-adj/US-ADJ-56-desempeno-sesiones-en-vivo.feature")
@@ -107,7 +107,7 @@ async def _crear_sesion(store: SQLAlchemyEventStore, sesion_id, comision_id, mat
         sesion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "SesionEnVivoCreada",
                 {
                     "sesion_id": str(sesion_id),
@@ -128,7 +128,7 @@ async def _finalizar_sesion(store: SQLAlchemyEventStore, sesion_id, expected_seq
         AGGREGATE_TYPE_SESION,
         sesion_id,
         expected_seq,
-        [EventoParaAlmacenar("SesionEnVivoFinalizada", {"sesion_id": str(sesion_id)})],
+        [evento_completo("SesionEnVivoFinalizada", {"sesion_id": str(sesion_id)})],
     )
 
 
@@ -137,7 +137,7 @@ async def _cancelar_sesion(store: SQLAlchemyEventStore, sesion_id, expected_seq:
         AGGREGATE_TYPE_SESION,
         sesion_id,
         expected_seq,
-        [EventoParaAlmacenar("SesionEnVivoCancelada", {"sesion_id": str(sesion_id)})],
+        [evento_completo("SesionEnVivoCancelada", {"sesion_id": str(sesion_id)})],
     )
 
 
@@ -148,7 +148,7 @@ async def _unir(store: SQLAlchemyEventStore, sesion_id, estudiante_id) -> tuple[
         participacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "EstudianteUnido",
                 {
                     "sesion_id": str(sesion_id),
@@ -173,7 +173,7 @@ async def _responder(
         participacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "RespuestaEnVivoRegistrada",
                 {
                     "pregunta_id": str(uuid4()),
@@ -204,7 +204,7 @@ async def _crear_actividad_periodo_abierto(
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "ActividadEvaluativaCreada",
                 {"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
             )
@@ -222,7 +222,7 @@ async def _evaluacion_periodo_abierto_finalizada(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "EvaluacionIniciada",
                 {
                     "evaluacion_id": str(evaluacion_id),
@@ -238,7 +238,7 @@ async def _evaluacion_periodo_abierto_finalizada(
             evaluacion_id,
             seq,
             [
-                EventoParaAlmacenar(
+                evento_completo(
                     "RespuestaRegistrada",
                     {
                         "respuesta_id": str(uuid4()),
@@ -257,7 +257,7 @@ async def _evaluacion_periodo_abierto_finalizada(
         evaluacion_id,
         seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "EvaluacionFinalizada", {"evaluacion_id": str(evaluacion_id), "actor": "estudiante"}
             )
         ],

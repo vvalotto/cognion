@@ -11,13 +11,13 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
 from src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process import (
     EvaluacionDesempenoConsultaPortInProcess,
 )
+from tests._eventos import evento_completo
 
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
 AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
@@ -29,7 +29,7 @@ async def _crear_actividad(store: SQLAlchemyEventStore, actividad_id, materia_id
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCreada",
                 payload={"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
             )
@@ -57,7 +57,7 @@ async def _crear_actividad_completa(
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCreada",
                 payload={
                     "actividad_id": str(actividad_id),
@@ -85,7 +85,7 @@ async def _modificar_titulo(
         actividad_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="TituloActividadModificado",
                 payload={"actividad_id": str(actividad_id), "nuevo_titulo": nuevo_titulo},
             )
@@ -99,7 +99,7 @@ async def _cerrar_actividad(store: SQLAlchemyEventStore, actividad_id, expected_
         actividad_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCerrada",
                 payload={"actividad_id": str(actividad_id), "actor": "docente"},
             )
@@ -115,7 +115,7 @@ async def _iniciar_evaluacion(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionIniciada",
                 payload={
                     "evaluacion_id": str(evaluacion_id),
@@ -141,7 +141,7 @@ async def _registrar_respuesta(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="RespuestaRegistrada",
                 payload={
                     "respuesta_id": str(uuid4()),
@@ -169,7 +169,7 @@ async def _iniciar_evaluacion_completa(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionIniciada",
                 payload={
                     "evaluacion_id": str(evaluacion_id),
@@ -192,7 +192,7 @@ async def _finalizar_evaluacion(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionFinalizada",
                 payload={"evaluacion_id": str(evaluacion_id), "actor": actor},
             )
@@ -575,7 +575,7 @@ async def _suspender_evaluacion(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionSuspendida",
                 payload={"evaluacion_id": str(evaluacion_id), "actor": "sistema"},
             )
