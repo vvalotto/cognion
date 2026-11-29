@@ -1,32 +1,23 @@
-"""Rechazo de `opcion_indice` negativo en el borde HTTP (revisión manual 2026-09-26)."""
+"""Rechazo de `opcion_indice` negativo (revisión manual 2026-09-26).
 
-from uuid import uuid4
+Desde `US-12.3.3` la forma de la respuesta no la revisa el borde HTTP sino la regla del tipo, en Banco.
+"""
 
 import pytest
-from pydantic import ValidationError
 
-from src.actividad_evaluativa.frameworks.api.schemas import (
-    RegistrarRespuestaRequest,
-    ResponderEnVivoRequest,
-)
+from src.banco_preguntas.entities.errors import FormaDeRespuestaInvalida
+from src.banco_preguntas.entities.opcion import Opcion
+from src.banco_preguntas.entities.regla_de_respuesta import ReglaOpcionMultiple
 
-
-@pytest.mark.parametrize("schema", [RegistrarRespuestaRequest, ResponderEnVivoRequest])
-def test_rechaza_opcion_indice_negativo(schema: type) -> None:
-    """Un índice de opción negativo nunca es una opción válida: 422."""
-    with pytest.raises(ValidationError, match="no puede ser negativo"):
-        schema(pregunta_id=uuid4(), contenido={"opcion_indice": -1})
+REGLA = ReglaOpcionMultiple((Opcion("A", True), Opcion("B", False)))
 
 
-@pytest.mark.parametrize("schema", [RegistrarRespuestaRequest, ResponderEnVivoRequest])
-def test_acepta_opcion_indice_cero(schema: type) -> None:
+def test_rechaza_opcion_indice_negativo() -> None:
+    """Un índice de opción negativo nunca es una opción válida (422)."""
+    with pytest.raises(FormaDeRespuestaInvalida):
+        REGLA.validar({"opcion_indice": -1})
+
+
+def test_acepta_opcion_indice_cero() -> None:
     """El índice 0 (primera opción) es válido."""
-    assert schema(pregunta_id=uuid4(), contenido={"opcion_indice": 0}).contenido == {
-        "opcion_indice": 0
-    }
-
-
-def test_periodo_abierto_sigue_aceptando_valor_booleano() -> None:
-    """Verdadero/Falso no se ve afectado por la validación del índice."""
-    request = RegistrarRespuestaRequest(pregunta_id=uuid4(), contenido={"valor": False})
-    assert request.contenido == {"valor": False}
+    REGLA.validar({"opcion_indice": 0})

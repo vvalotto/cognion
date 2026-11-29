@@ -13,9 +13,7 @@ RAIZ = Path(__file__).resolve().parents[3]
 AE = RAIZ / "src" / "actividad_evaluativa"
 CLAVES_DE_RESPUESTA = {"opcion_indice", "valor"}
 
-DEPENDEN_DEL_TIPO: list[str] = [
-    "src/actividad_evaluativa/frameworks/api/schemas.py",
-]
+DEPENDEN_DEL_TIPO: list[str] = []
 
 
 def depende_del_tipo(codigo: str) -> bool:
