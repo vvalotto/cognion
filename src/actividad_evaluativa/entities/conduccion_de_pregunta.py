@@ -1,7 +1,8 @@
 """Conducción de la pregunta actual de una sesión en vivo (`US-12.3.2`, `ADR-002`).
 
-Responsabilidad separada del agregado `ActividadEvaluativaEnVivo`: iniciar, avanzar, mostrar las opciones y
-cerrar. Cada operación valida, emite su evento y lo aplica a la sesión con la misma función que la reconstruye.
+Responsabilidad separada del agregado `ActividadEvaluativaEnVivo`: iniciar, avanzar, mostrar las
+opciones y cerrar. Cada operación valida, emite su evento y lo aplica a la sesión con la misma función
+que la reconstruye.
 """
 
 from __future__ import annotations
@@ -35,8 +36,9 @@ from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 class ConduccionDePregunta:
     """Opera la pregunta actual de una sesión.
 
-    Presentar una pregunta necesita su enunciado, que vive en Banco de Preguntas: por eso `validar_para_*` y
-    `pregunta_a_presentar_*` no cambian el estado, y la operación se llama recién con el contenido en la mano.
+    Presentar una pregunta necesita su enunciado, que vive en Banco de Preguntas: por eso
+    `validar_para_*` y `pregunta_a_presentar_*` no cambian el estado, y la operación se llama recién
+    con el contenido en la mano.
     """
 
     def __init__(self, sesion: ActividadEvaluativaEnVivo) -> None:
@@ -70,7 +72,7 @@ class ConduccionDePregunta:
         return evento
 
     def validar_para_avanzar(self) -> None:
-        """Rechaza con `SesionNoEnCurso`, `PreguntaActualNoCerrada` (INV-AEV-03) o `NoQuedanPreguntas`."""
+        """Rechaza si no está en curso, la pregunta no se cerró (INV-AEV-03) o era la última."""
         _validar_para_avanzar(self._sesion)
 
     def siguiente_pregunta(self) -> PreguntaAsignada:
@@ -130,7 +132,7 @@ class ConduccionDePregunta:
 def _validar_para_iniciar(sesion: ActividadEvaluativaEnVivo) -> None:
     """Reglas de `iniciar`.
 
-    Las reglas viven como funciones del módulo (`_validar_para_*`), el mismo estilo que tenían en el
+    Las reglas viven como funciones del módulo (`_validar_para_*`), el estilo que tenían en el
     agregado y que `US-12.2.6` mantuvo a propósito.
     """
     rechazar_si_cancelada(sesion)

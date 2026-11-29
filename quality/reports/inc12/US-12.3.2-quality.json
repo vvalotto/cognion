@@ -1,0 +1,88 @@
+{
+ "us_id": "US-12.3.2",
+ "fecha": "2026-11-29T12:44:20",
+ "componente": "45 archivos de src/ modificados respecto de develop",
+ "metricas": {
+  "pylint": 9.6,
+  "cc_promedio": 2.2341040462427744,
+  "cc_maximo_por_funcion": 8,
+  "mi_promedio": 75.2,
+  "mi_minimo": 47.3,
+  "coverage": 97.75,
+  "coverage_total": 96.8
+ },
+ "umbrales": {
+  "pylint_min": 8.0,
+  "cc_max": 10,
+  "mi_min": 20,
+  "coverage_min": 95.0
+ },
+ "codeguard": {
+  "archivos_analizados": 45,
+  "errors": 94,
+  "warnings": 8,
+  "infos": 307,
+  "checks": {
+   "Security": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 45
+   },
+   "PEP8": {
+    "errors": 0,
+    "warnings": 8,
+    "infos": 42
+   },
+   "Complexity": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 45
+   },
+   "DeadCode": {
+    "errors": 45,
+    "warnings": 0,
+    "infos": 0
+   },
+   "Maintainability": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 45
+   },
+   "Pylint": {
+    "errors": 2,
+    "warnings": 0,
+    "infos": 43
+   },
+   "Spelling": {
+    "errors": 45,
+    "warnings": 0,
+    "infos": 0
+   },
+   "Types": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 44
+   },
+   "UnusedImports": {
+    "errors": 2,
+    "warnings": 0,
+    "infos": 43
+   }
+  },
+  "reporte": "quality/reports/inc12/US-12.3.2-codeguard.json"
+ },
+ "gates": {
+  "ruff": "sin hallazgos",
+  "mypy": "sin errores en 358 archivos",
+  "import-linter": "9 contratos en verde",
+  "designreviewer": "0 CRITICAL",
+  "frontend": "oxlint, tsc -b y Vitest (894) en verde",
+  "tests": "2876 pasan, 1 omitido"
+ },
+ "estado": "APROBADO",
+ "observaciones": [
+  "Los errores de CodeGuard son vulture y codespell no instalados y timeouts de 10 s de mypy y pylint (software_limpio#70/#71): sin hallazgos de código.",
+  "Security B101: reconstruir usa assert para comprobar que el primer evento sea el de creación.",
+  "Bajo 95 % por archivo: actividad_query_repository, listar_participantes y sqlalchemy_event_store (líneas que no cambió esta historia o la rama de carrera del commit)."
+ ]
+}

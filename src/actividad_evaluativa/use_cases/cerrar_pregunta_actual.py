@@ -77,7 +77,7 @@ class CerrarPreguntaActualUseCase:
         autorizacion: VerificarAutorizacionComisionService,
         reloj: Reloj,
     ) -> None:
-        """Recibe el acceso a las sesiones, las proyecciones, las consultas de Banco/Identidad, el canal.
+        """Recibe el acceso a las sesiones, las proyecciones, Banco, Identidad y el canal.
 
         Recibe también el servicio de autorización por Comisión.
         """

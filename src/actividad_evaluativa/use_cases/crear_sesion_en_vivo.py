@@ -30,7 +30,7 @@ class CrearSesionEnVivoUseCase:
         sesiones: SesionesEnVivo,
         reloj: Reloj,
     ) -> None:
-        """Recibe los puertos de consulta a Identidad/Banco de Preguntas y el acceso a las sesiones."""
+        """Recibe las consultas a Identidad y a Banco de Preguntas y el acceso a las sesiones."""
         self._comision_consulta = comision_consulta
         self._pregunta_consulta = pregunta_consulta
         self._sesiones = sesiones

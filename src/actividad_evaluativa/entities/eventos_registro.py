@@ -1,8 +1,8 @@
 """Único punto de traducción entre los eventos de dominio y el event store (`ADR-002`).
 
-`para_almacenar` arma lo que se persiste; `desde_almacen` lo vuelve a convertir en un evento tipado según
-su `event_type` y su versión de esquema. Cuando una forma cambie de manera incompatible, la conversión de la
-forma vieja a la nueva va acá, al leer: un evento guardado nunca se reescribe.
+`para_almacenar` arma lo que se persiste; `desde_almacen` lo vuelve a convertir en un evento tipado
+según su `event_type` y su versión de esquema. Cuando una forma cambie de manera incompatible, la
+conversión de la forma vieja a la nueva va acá, al leer: un evento guardado nunca se reescribe.
 """
 
 from __future__ import annotations

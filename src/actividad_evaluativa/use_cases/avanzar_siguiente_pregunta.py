@@ -35,7 +35,7 @@ class AvanzarSiguientePreguntaUseCase:
         comision_consulta: ComisionConsultaPort,
         reloj: Reloj,
     ) -> None:
-        """Recibe el acceso a las sesiones, la consulta de preguntas de Banco, el canal y Comisión."""
+        """Recibe el acceso a las sesiones, la consulta de preguntas, el canal y Comisión."""
         self._sesiones = sesiones
         self._pregunta_consulta = pregunta_consulta
         self._canal = canal
