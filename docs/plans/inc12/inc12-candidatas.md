@@ -233,9 +233,25 @@ No tocan `src/`. Avanzan en paralelo y se asignan a la iteración donde molestan
 | `IQ-02` | Trinquete de advertencias de DesignReviewer | Después de `US-12.2.6` |
 | `PR-04` | Convertir en mecanismo las reglas escritas que lo admitan | Con las Iteraciones 1 y 2 (varias salen de `VT-03` e `IQ-04`) |
 | `PR-01`, `PR-05` | Clasificar los ajustes por causa y retomar las métricas del proceso | Iteración 3 |
-| `PR-02` | Revisión independiente automatizada en cada PR | Iteración 3 |
+| `PR-02` | ~~Revisión independiente automatizada en cada PR~~ **No se hace** (2026-11-30). Queda una revisión independiente de lo cambiado desde `v1.0.1` | Antes de `BL-019` |
 | `PR-03`, `DC-04` | Separar evidencia de documentación viva; una sola fuente por tema | Iteración 4, antes de `BL-019` |
 | `VT-04` | **No se reorganizan los tests.** Índice de qué prueba cada carpeta y ubicación correcta de los nuevos | Iteración 2 |
+
+### Ajustes por causa (`PR-01`)
+
+Clasificación del 2026-11-30 de las 62 especificaciones de ajuste, sobre 188 especificaciones. La tabla por incremento se genera en `quality/reports/metricas/implement-us-tiempos.md`.
+
+| Causa | Ajustes |
+|---|---|
+| Mejora (no corrige un defecto) | 24 |
+| Especificación incompleta | 18 |
+| Integración o entorno | 12 |
+| Diseño de UX | 7 |
+| Regresión | 1 |
+
+- Los ajustes son el 33 % de las especificaciones; los que corrigen un defecto, el 20 % (38).
+- La causa principal de los defectos es la especificación incompleta (18 de 38), no la integración ni la regresión. 8 de esos 18 son pantallas que ninguna historia pedía (`US-ADJ-23` a `30`, `HITO-9`).
+- La clasificación se hizo a partir del origen que declara cada especificación, no repitiendo cada hallazgo. Es una lectura, y se puede corregir en el CSV.
 
 ## Candidatos nuevos
 
@@ -330,11 +346,11 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `DO-04` | Media | | 1 | Cerrado | Issue [#646](https://github.com/vvalotto/cognion/issues/646). `healthcheck` a `/api/health/ready`. Registros: 30 MB por servicio, ~151 B por línea; con los chequeos de salud cada 15 s alcanzan para ~4 a 5 semanas (estimado) |
 | `DO-05` | Baja | | 1 | Cerrado | #647, PR [#650](https://github.com/vvalotto/cognion/pull/650) |
 | `DO-06` | Media | | T | Pendiente | |
-| `PR-01` | Alta | I | T | Pendiente | |
-| `PR-02` | Media | | T | Pendiente | |
+| `PR-01` | Alta | I | T | Cerrado | [Ajustes por causa](#ajustes-por-causa-pr-01): tabla `docs/specs/ajustes/ajustes-por-causa.csv`, obligatoria para cada ajuste nuevo (el CI falla sin la fila) |
+| `PR-02` | Media | | T | No se hace | Decisión de Víctor (2026-11-30): no se agrega revisión automatizada en cada PR. Equipo unipersonal y escala chica; se asume el riesgo de que nadie sin los mismos supuestos mire cada cambio. En su lugar, una revisión independiente de lo cambiado desde `v1.0.1` antes de `BL-019`. La UAT por otra persona queda sin decidir |
 | `PR-03` | Media | | T | Pendiente | |
 | `PR-04` | Media | | T | Pendiente | |
-| `PR-05` | Baja | | T | Pendiente | |
+| `PR-05` | Baja | | T | Cerrado | `scripts/metricas_de_proceso.py` regenera `quality/reports/metricas/` (176 trackers); es un paso del cierre de baseline (`WORKFLOW-DESARROLLO.md` §7) |
 | `PR-06` | Baja | | — | Pendiente | |
 | `DC-01` | Media | | 1 | Cerrado | Issue [#648](https://github.com/vvalotto/cognion/issues/648). `README.md` reescrito: qué es, qué hace, estado `1.0.0`, instalación, stack y arquitectura |
 | `DC-02` | Media | | 1 | Cerrado | Issue [#648](https://github.com/vvalotto/cognion/issues/648). `CLAUDE.md`: despliegue manual, gate de `main`, rango de incrementos, regla entre contextos (la real, con `AC-01` sin resolver) y el ítem resuelto fuera de la lista. La separación en dos archivos que recomendaba el informe queda sin hacer |
