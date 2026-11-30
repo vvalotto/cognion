@@ -231,6 +231,7 @@ sequenceDiagram
 - El set de preguntas se **fija al crear** la sesión: todos reciben el mismo (RF-08). Se puede cancelar (`sesion_cancelada`) hasta finalizar.
 - Iniciar exige al menos un participante (`SinParticipantes`). Se puede entrar con la sesión ya iniciada (unión tardía), no con la finalizada.
 - Responder valida: pregunta actual, opciones mostradas, pregunta no cerrada, tiempo y una sola respuesta por estudiante (el doble envío concurrente lo resuelve el chequeo optimista).
+- La **forma** de la respuesta la valida Banco al corregir, después del estado de la sesión (422 si no es la del tipo de la pregunta, sin registrar nada), igual que en período abierto; Banco decide también la clave del histograma (`US-12.3.3`).
 - **El ranking se actualiza al responder**, en la misma transacción que el evento; cerrar la pregunta no calcula nada pesado, solo lee lo acumulado (rendimiento con 60 estudiantes).
 - Puntaje: `1000 × FactorTiempo × FactorDificultad × FactorImportancia` (0 si es incorrecta), ranking por suma simple (`puntaje_en_vivo.py`, spike de RF-10).
 - El WebSocket autentica con el JWT en la URL y, desde `US-12.1.1`, comprueba que el usuario pertenezca a la comisión de la sesión (docente asignado, estudiante de la comisión o administrador); docente y estudiante comparten el canal de lectura. Un handshake rechazado llega al navegador como cierre `1006`, no `1008`; el cliente consulta el estado por HTTP y, si recibe `401`, vuelve al login (`#605`).

@@ -1,0 +1,30 @@
+{
+ "us_id": "US-12.3.3",
+ "fecha": "2026-11-29T19:12:56",
+ "componente": "13 archivos de src/ modificados respecto de develop",
+ "metricas": {"pylint": 9.79, "cc_promedio": 1.57, "cc_maximo_por_funcion": 5, "mi_promedio": 73.13, "mi_minimo": 50.7, "coverage": 98.33, "coverage_total": 96.97},
+ "umbrales": {"pylint_min": 8.0, "cc_max": 10, "mi_min": 20, "coverage_min": 95.0},
+ "codeguard": {
+  "archivos_analizados": 13, "errors": 28, "warnings": 7, "infos": 86,
+  "checks": {
+   "Security": {"errors": 0, "warnings": 0, "infos": 13},
+   "PEP8": {"errors": 0, "warnings": 7, "infos": 8},
+   "Complexity": {"errors": 0, "warnings": 0, "infos": 13},
+   "DeadCode": {"errors": 13, "warnings": 0, "infos": 0},
+   "Maintainability": {"errors": 0, "warnings": 0, "infos": 13},
+   "Pylint": {"errors": 0, "warnings": 0, "infos": 13},
+   "Spelling": {"errors": 13, "warnings": 0, "infos": 0},
+   "Types": {"errors": 2, "warnings": 0, "infos": 11},
+   "UnusedImports": {"errors": 0, "warnings": 0, "infos": 13}
+  },
+  "reporte": "quality/reports/inc12/US-12.3.3-codeguard.json"
+ },
+ "gates": {"ruff": "sin hallazgos", "mypy": "sin errores", "import-linter": "contratos en verde", "designreviewer": "0 CRITICAL", "frontend": "oxlint, tsc -b y Vitest (894) en verde", "tests": "2901 pasan, 1 omitido"},
+ "estado": "APROBADO",
+ "observaciones": [
+  "Errores de CodeGuard: vulture y codespell no instalados y timeouts de 10 s de mypy (software_limpio#70/#71): sin hallazgos de código.",
+  "DesignReviewer dio 1 CRITICAL (CBO 13 del adaptador de preguntas) por un auxiliar y un alias fuera del plan; se quitaron.",
+  "Bajo 95 % por archivo: pregunta_consulta_port_in_process (80.4 %: sorteo de preguntas, sin cambios en esta historia, y dos verificaciones defensivas) y banco errors (líneas sin cambios).",
+  "El reporte de CodeGuard es anterior al ajuste de largo de docstrings."
+ ]
+}

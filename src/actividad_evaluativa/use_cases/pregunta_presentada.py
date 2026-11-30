@@ -8,14 +8,8 @@ from src.actividad_evaluativa.entities.eventos_en_vivo import (
     SesionEnVivoIniciada,
     SiguientePreguntaPresentada,
 )
-from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import ContenidoPregunta
 
 EventoPreguntaPresentada = SesionEnVivoIniciada | SiguientePreguntaPresentada
-
-
-def tipo_de_pregunta(contenido: ContenidoPregunta) -> str:
-    """Deriva el tipo de `opciones`: `None` = Verdadero/Falso (ver `ContenidoPregunta`)."""
-    return "verdadero_falso" if contenido.opciones is None else "opcion_multiple"
 
 
 def mensaje_pregunta_presentada(evento: EventoPreguntaPresentada) -> dict[str, Any]:

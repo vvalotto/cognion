@@ -156,25 +156,11 @@ class EvaluacionResponse(BaseModel):
     iniciada_en: datetime
 
 
-def _rechazar_opcion_negativa(contenido: dict[str, Any]) -> dict[str, Any]:
-    """Rechaza (422) un `opcion_indice` negativo — nunca es una opción válida (revisión manual)."""
-    indice = contenido.get("opcion_indice")
-    if isinstance(indice, int) and not isinstance(indice, bool) and indice < 0:
-        raise ValueError("opcion_indice no puede ser negativo")
-    return contenido
-
-
 class RegistrarRespuestaRequest(BaseModel):
     """Body de la request de confirmación de una respuesta."""
 
     pregunta_id: UUID
     contenido: dict[str, Any]
-
-    @field_validator("contenido")
-    @classmethod
-    def _validar_contenido(cls, contenido: dict[str, Any]) -> dict[str, Any]:
-        """Rechaza (422) un `opcion_indice` negativo; el resto del shape lo valida el dominio."""
-        return _rechazar_opcion_negativa(contenido)
 
 
 class RespuestaResponse(BaseModel):
@@ -259,25 +245,12 @@ class ParticipacionEnVivoResponse(BaseModel):
 class ResponderEnVivoRequest(BaseModel):
     """Body de la respuesta a una pregunta en vivo — `estudiante_id` sale del JWT (`US-6.2.4`).
 
-    `contenido` debe ser exactamente `{"opcion_indice": int}` (opción múltiple) o
-    `{"valor": bool}` (Verdadero/Falso), el mismo shape que `Respuesta.contenido`.
+    La forma de `contenido` depende del tipo de la pregunta y la valida Banco de Preguntas
+    (`US-12.3.3`); es la misma que la de `Respuesta.contenido`.
     """
 
     pregunta_id: UUID
     contenido: dict[str, Any]
-
-    @field_validator("contenido")
-    @classmethod
-    def _validar_contenido(cls, contenido: dict[str, Any]) -> dict[str, Any]:
-        """Rechaza (422) cualquier `contenido` que no tenga uno de los dos shapes válidos."""
-        es_opcion = contenido.keys() == {"opcion_indice"} and (
-            isinstance(contenido["opcion_indice"], int)
-            and not isinstance(contenido["opcion_indice"], bool)
-        )
-        es_valor = contenido.keys() == {"valor"} and isinstance(contenido["valor"], bool)
-        if not (es_opcion or es_valor):
-            raise ValueError('contenido debe ser {"opcion_indice": int} o {"valor": bool}')
-        return _rechazar_opcion_negativa(contenido)
 
 
 class RespuestaEnVivoResponse(BaseModel):

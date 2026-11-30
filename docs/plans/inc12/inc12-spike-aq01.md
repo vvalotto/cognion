@@ -46,3 +46,20 @@ Guardas que fallaron, todas esperables: la instantánea de OpenAPI y cuatro test
 4. Actividad Evaluativa deja de preguntar `isinstance` y de conocer las claves del contenido.
 
 **Queda fuera:** la interfaz pública de Banco (`AC-01`, Iteración 4); el adaptador sigue importando sus internos. Tampoco se agrega el tipo numérico: es funcionalidad nueva.
+
+## Segunda medición, después de `US-12.3.3` (2026-11-29)
+
+Mismo tipo numérico, aplicado sobre la rama de la historia en `spike/aq-01-segunda-medicion` (commit `c788a7c`, local; no se empuja ni se mergea). Los cambios de Banco son los del primer spike más la clase `ReglaNumerica`.
+
+| Contexto | Antes | Ahora |
+|---|---|---|
+| Banco de Preguntas | 15 | 16: `entities/` 5 · `use_cases/` 3 · `interface_adapters/` 3 · `frameworks/` 5 |
+| **Actividad Evaluativa** | **5** | **0** |
+| Puntaje, Analytics, `shared/` | 0 | 0 |
+| Migraciones | 1 | 1 |
+
+**Criterio de salida cumplido:** agregar el tipo no toca Actividad Evaluativa.
+
+Probado de punta a punta contra una base descartable (2 tests del spike): en vivo (tipo, corrección con tolerancia, puntaje, histograma `"10.3"`, respuesta correcta) y período abierto (edición, listado, respuesta, finalización y revisión). `mypy` pasó. No se corrieron sobre el spike la suite completa, DesignReviewer ni `import-linter`, ni se tocó el frontend.
+
+Sigue como estaba: el histograma por valor distinto no sirve para un tipo numérico (decisión de diseño pendiente si el tipo se agrega).

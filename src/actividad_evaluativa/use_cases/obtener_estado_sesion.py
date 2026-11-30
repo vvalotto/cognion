@@ -27,7 +27,6 @@ from src.actividad_evaluativa.entities.ports.proyecciones_en_vivo_port import (
     ProyeccionesEnVivoQueryPort,
 )
 from src.actividad_evaluativa.use_cases._resolucion_nombres import resolver_nombres
-from src.actividad_evaluativa.use_cases.pregunta_presentada import tipo_de_pregunta
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
 AGGREGATE_TYPE_PARTICIPACION = "ParticipacionEnVivo"
@@ -92,7 +91,7 @@ async def _pregunta_actual(
     return PreguntaActualVista(
         pregunta_id=pregunta_id,
         enunciado=contenido.texto,
-        tipo=tipo_de_pregunta(contenido),
+        tipo=contenido.tipo,
         opciones=contenido.opciones if sesion.opciones_mostradas else None,
         respuesta_correcta=correcta,
     )

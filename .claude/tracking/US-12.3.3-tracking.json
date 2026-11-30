@@ -1,0 +1,243 @@
+{
+  "metadata": {
+    "us_id": "US-12.3.3",
+    "us_title": "El tipo de pregunta se resuelve en Banco de Preguntas",
+    "us_points": 8,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-11-29T20:22:13.728165+00:00",
+    "completed_at": "2026-11-29T22:22:00.591629+00:00",
+    "total_elapsed_seconds": 7186,
+    "effective_seconds": 7186,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-11-29T20:22:13.868897+00:00",
+      "completed_at": "2026-11-29T20:23:06.751898+00:00",
+      "elapsed_seconds": 52,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Generación de Escenarios BDD",
+      "started_at": "2026-11-29T20:23:09.165460+00:00",
+      "completed_at": "2026-11-29T20:25:06.084796+00:00",
+      "elapsed_seconds": 116,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Generación del Plan de Implementación",
+      "started_at": "2026-11-29T20:25:06.252951+00:00",
+      "completed_at": "2026-11-29T20:28:20.955575+00:00",
+      "elapsed_seconds": 194,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación Guiada por Tareas",
+      "started_at": "2026-11-29T20:28:21.123593+00:00",
+      "completed_at": "2026-11-29T20:44:12.779659+00:00",
+      "elapsed_seconds": 951,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "T1",
+          "task_name": "Caracterización de corrección, respuesta correcta e histograma",
+          "task_type": "test",
+          "estimated_minutes": 20.0,
+          "started_at": "2026-11-29T20:28:45.271625+00:00",
+          "completed_at": "2026-11-29T20:29:01.010665+00:00",
+          "elapsed_seconds": 15,
+          "actual_minutes": 0.25,
+          "variance_minutes": -19.75,
+          "file_created": "tests/integration/inc12/test_correccion_por_tipo_integration.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T2",
+          "task_name": "Guarda de claves y clases por tipo",
+          "task_type": "test",
+          "estimated_minutes": 15.0,
+          "started_at": "2026-11-29T20:29:01.194391+00:00",
+          "completed_at": "2026-11-29T20:29:17.917736+00:00",
+          "elapsed_seconds": 16,
+          "actual_minutes": 0.27,
+          "variance_minutes": -14.73,
+          "file_created": "tests/unit/inc12/test_guarda_de_tipos_de_pregunta.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T3",
+          "task_name": "Reglas de respuesta por tipo en Banco",
+          "task_type": "dominio",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-11-29T20:36:24.757279+00:00",
+          "completed_at": "2026-11-29T20:37:13.861178+00:00",
+          "elapsed_seconds": 49,
+          "actual_minutes": 0.82,
+          "variance_minutes": -24.18,
+          "file_created": "src/banco_preguntas/entities/regla_de_respuesta.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T4",
+          "task_name": "Puerto, error, adaptador y fakes",
+          "task_type": "frameworks",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-11-29T20:37:14.015650+00:00",
+          "completed_at": "2026-11-29T20:40:57.403390+00:00",
+          "elapsed_seconds": 223,
+          "actual_minutes": 3.72,
+          "variance_minutes": -26.28,
+          "file_created": "src/actividad_evaluativa/frameworks/adapters/pregunta_consulta_port_in_process.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T5",
+          "task_name": "Casos de uso sin claves del contenido",
+          "task_type": "use_cases",
+          "estimated_minutes": 10.0,
+          "started_at": "2026-11-29T20:40:57.653489+00:00",
+          "completed_at": "2026-11-29T20:40:57.891929+00:00",
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -10.0,
+          "file_created": "src/actividad_evaluativa/use_cases/responder_pregunta_en_vivo.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T6",
+          "task_name": "Schemas sin validadores de forma",
+          "task_type": "frameworks",
+          "estimated_minutes": 15.0,
+          "started_at": "2026-11-29T20:40:58.125371+00:00",
+          "completed_at": "2026-11-29T20:41:54.598686+00:00",
+          "elapsed_seconds": 56,
+          "actual_minutes": 0.93,
+          "variance_minutes": -14.07,
+          "file_created": "src/actividad_evaluativa/frameworks/api/schemas.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T7",
+          "task_name": "Excepciones de la guarda vacías",
+          "task_type": "test",
+          "estimated_minutes": 2.0,
+          "started_at": "2026-11-29T20:41:54.816208+00:00",
+          "completed_at": "2026-11-29T20:41:55.039191+00:00",
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -2.0,
+          "file_created": "tests/unit/inc12/test_guarda_de_tipos_de_pregunta.py",
+          "status": "completed"
+        },
+        {
+          "task_id": "T8",
+          "task_name": "Repetir el spike numérico",
+          "task_type": "validacion",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-11-29T20:41:59.876979+00:00",
+          "completed_at": "2026-11-29T20:44:09.720711+00:00",
+          "elapsed_seconds": 129,
+          "actual_minutes": 2.15,
+          "variance_minutes": -27.85,
+          "file_created": "docs/plans/inc12/inc12-spike-aq01.md",
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests Unitarios",
+      "started_at": "2026-11-29T20:44:12.980382+00:00",
+      "completed_at": "2026-11-29T20:47:07.257543+00:00",
+      "elapsed_seconds": 174,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Tests de Integración",
+      "started_at": "2026-11-29T20:47:16.933472+00:00",
+      "completed_at": "2026-11-29T21:27:07.010770+00:00",
+      "elapsed_seconds": 2390,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 6,
+      "phase_name": "Validación BDD",
+      "started_at": "2026-11-29T21:27:07.170182+00:00",
+      "completed_at": "2026-11-29T21:27:45.809882+00:00",
+      "elapsed_seconds": 38,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality Gates",
+      "started_at": "2026-11-29T21:27:45.958632+00:00",
+      "completed_at": "2026-11-29T22:13:03.703860+00:00",
+      "elapsed_seconds": 2717,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentación",
+      "started_at": "2026-11-29T22:13:03.857547+00:00",
+      "completed_at": "2026-11-29T22:21:27.190569+00:00",
+      "elapsed_seconds": 503,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte Final",
+      "started_at": "2026-11-29T22:21:27.336363+00:00",
+      "completed_at": "2026-11-29T22:22:00.370834+00:00",
+      "elapsed_seconds": 33,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 8,
+    "completed_tasks": 8,
+    "total_phases": 10,
+    "estimated_total_minutes": 147.0,
+    "actual_total_minutes": 8.13,
+    "variance_minutes": -138.87,
+    "variance_percent": -94.47
+  }
+}

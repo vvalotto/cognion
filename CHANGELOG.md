@@ -10,6 +10,9 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ## [Unreleased]
 
 ### Changed
+- **Una respuesta que no tiene la forma de su pregunta se rechaza con 422** (`US-12.3.3`, hallazgo `DM-05`), igual en período abierto y en vivo: antes período abierto la
+  guardaba como incorrecta y consumía un intento. Se rechazan también claves de más. El cuerpo del 422 pasa a ser un texto (antes, en vivo y para índices negativos, una lista).
+  Lo que depende del tipo de pregunta pasa a Banco de Preguntas.
 - **Cada evento guardado lleva la versión de su esquema** (`US-12.3.1`, hallazgo `DM-02`): columna `events.schema_version`. **Hay una migración**; los eventos
   existentes quedan en la versión 1 sin que se reescriban sus datos. La versión anterior de la aplicación puede seguir escribiendo sobre la base migrada.
 - **Los eventos son tipos que cada agregado emite y aplica, con un solo instante por hecho** (`US-12.3.2`, hallazgos `DM-01`, `DM-03` y `DM-06`): las formas

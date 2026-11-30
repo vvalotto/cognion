@@ -15,6 +15,7 @@ from src.actividad_evaluativa.entities.errors import (
     ParticipacionNoExiste,
     PreguntaNoActual,
     PreguntaYaCerrada,
+    RespuestaConFormaInvalida,
     RespuestaYaRegistrada,
     SesionNoEnCurso,
     SesionNoExiste,
@@ -49,7 +50,6 @@ from src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo import (
     AGGREGATE_TYPE_SESION,
     ResponderPreguntaEnVivoUseCase,
     ResultadoRespuestaEnVivo,
-    _opcion_de,
 )
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import UnirseASesionEnVivoUseCase
@@ -255,15 +255,6 @@ class TestParticipacionResponder:
         assert participacion.puntaje_acumulado == 900
 
 
-class TestOpcionDe:
-    def test_opcion_multiple_usa_el_indice(self):
-        assert _opcion_de({"opcion_indice": 2}) == "2"
-
-    def test_verdadero_falso(self):
-        assert _opcion_de({"valor": True}) == "verdadero"
-        assert _opcion_de({"valor": False}) == "falso"
-
-
 async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     """Crea, inicia y (según `mostrar`) muestra las opciones de una sesión; une a un Estudiante.
 
@@ -276,7 +267,9 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     ids = [uuid4() for _ in range(6)]
     pregunta_consulta.ids_activas[materia_id] = ids
     for i, pregunta_id in enumerate(ids):
-        pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(f"P{i}", ["A", "B"])
+        pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
+            f"P{i}", ["A", "B"], tipo="opcion_multiple"
+        )
     event_store = FakeEventStore()
     canal = FakeCanalTiempoReal()
     proyecciones = FakeProyeccionesEnVivo()
@@ -358,6 +351,21 @@ class TestResponderUseCase:
                 },
             )
         ]
+
+    async def test_una_forma_invalida_no_cambia_el_histograma_ni_el_puntaje(self):
+        use_case, store, canal, proy, consulta, sesion, est = await _escenario()
+        pregunta_id = sesion.preguntas[0].pregunta_id
+        consulta.formas_invalidas.add(pregunta_id)
+
+        with pytest.raises(RespuestaConFormaInvalida):
+            await use_case.execute(sesion.id, est, pregunta_id, {"opcion_indice": 0})
+
+        eventos = await store.load(
+            AGGREGATE_TYPE_PARTICIPACION, ParticipacionEnVivo.id_para(sesion.id, est)
+        )
+        assert [e.event_type for e in eventos] == ["EstudianteUnido"]
+        assert not proy.conteos and not proy.puntajes.get((sesion.id, est))
+        assert canal.publicados == []
 
     async def test_respuesta_incorrecta_puntua_cero(self):
         use_case, _, _, proy, _, sesion, est = await _escenario()

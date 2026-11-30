@@ -8,6 +8,7 @@ from src.actividad_evaluativa.entities.errors import (
     FueraDePeriodo,
     IntentosAgotados,
     PreguntaNoAsignada,
+    RespuestaConFormaInvalida,
 )
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
@@ -81,6 +82,30 @@ class TestRegistrarRespuestaUseCase:
         stream = await event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion.id)
         assert len(stream) == 2
         assert stream[1].event_type == "RespuestaRegistrada"
+
+    async def test_una_forma_invalida_no_se_registra_ni_consume_intentos(self):
+        event_store = FakeEventStore()
+        pregunta_id, materia_id, estudiante_id = uuid4(), uuid4(), uuid4()
+        actividad_id = await _actividad_vigente(event_store, materia_id)
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.ids_activas[materia_id] = [pregunta_id]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_consulta.estudiantes.add(estudiante_id)
+        evaluacion, _ = await IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDePrueba()
+        ).execute(actividad_id, estudiante_id)
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
+        pregunta_consulta.formas_invalidas.add(pregunta_id)
+
+        with pytest.raises(RespuestaConFormaInvalida):
+            await use_case.execute(evaluacion.id, estudiante_id, pregunta_id, {"valor": True})
+
+        assert len(await event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion.id)) == 1
+        pregunta_consulta.formas_invalidas.clear()
+        despues = await use_case.execute(
+            evaluacion.id, estudiante_id, pregunta_id, {"opcion_indice": 0}
+        )
+        assert despues.numero_intento == 1
 
     async def test_segundo_intento_incrementa_numero_intento(self):
         event_store = FakeEventStore()
