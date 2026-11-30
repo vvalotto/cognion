@@ -1,5 +1,6 @@
 """Tests unitarios de `ObtenerEvolucionTemporalComisionUseCase` (US-ADJ-45)."""
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -33,8 +34,12 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._resumenes_por_estudiante = resumenes_por_estudiante or {}
         self._titulos = titulos or {}
 
-    async def listar_evaluaciones_finalizadas(self, estudiante_id, materia_id):
-        return self._resumenes_por_estudiante.get(estudiante_id, [])
+    async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
+        return [
+            replace(resumen, estudiante_id=estudiante_id)
+            for estudiante_id in estudiante_ids
+            for resumen in self._resumenes_por_estudiante.get(estudiante_id, [])
+        ]
 
     async def listar_respuestas_vigentes_de_materia(self, materia_id, estudiante_ids):
         raise NotImplementedError
@@ -81,6 +86,7 @@ class _ComisionConsultaPortFake(ComisionConsultaPort):
 def _resumen(actividad_id, finalizada_en, correctas, incorrectas) -> EvaluacionDesempenoResumen:
     return EvaluacionDesempenoResumen(
         evaluacion_id=uuid4(),
+        estudiante_id=uuid4(),
         actividad_id=actividad_id,
         materia_id=uuid4(),
         finalizada_en=finalizada_en,

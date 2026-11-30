@@ -28,7 +28,7 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._actividad_resumen = actividad_resumen
         self._estados = estados or {}
 
-    async def listar_evaluaciones_finalizadas(self, estudiante_id, materia_id):
+    async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
         raise NotImplementedError
 
     async def listar_respuestas_vigentes_de_materia(self, materia_id, estudiante_ids):

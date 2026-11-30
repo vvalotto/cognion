@@ -167,7 +167,9 @@ def _evaluacion(
     if finalizada:
         hechos.append(
             eventos.EvaluacionFinalizada(
-                evaluacion_id=evaluacion, actor="estudiante", ocurrido_en=cuando + timedelta(hours=1)
+                evaluacion_id=evaluacion,
+                actor="estudiante",
+                ocurrido_en=cuando + timedelta(hours=1),
             )
         )
     return _filas("Evaluacion", evaluacion, hechos)

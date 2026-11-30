@@ -337,7 +337,7 @@ class TestListarEvaluacionesFinalizadas:
             seq = await _registrar_respuesta(store, evaluacion_2, seq, uuid4(), False)
         await _finalizar_evaluacion(store, evaluacion_2, seq)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_id)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_id)
 
         assert len(resultado) == 2
         por_id = {r.evaluacion_id: r for r in resultado}
@@ -366,7 +366,7 @@ class TestListarEvaluacionesFinalizadas:
         seq = await _iniciar_evaluacion(store, evaluacion_id, actividad_id, estudiante_id)
         await _registrar_respuesta(store, evaluacion_id, seq, uuid4(), True)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_id)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_id)
 
         assert resultado == []
 
@@ -386,7 +386,7 @@ class TestListarEvaluacionesFinalizadas:
         )
         await _finalizar_evaluacion(store, evaluacion_id, seq)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_id)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_id)
 
         assert len(resultado) == 1
         assert (resultado[0].cantidad_correctas, resultado[0].cantidad_incorrectas) == (1, 0)
@@ -408,14 +408,14 @@ class TestListarEvaluacionesFinalizadas:
         seq = await _iniciar_evaluacion(store, evaluacion_y, actividad_y, estudiante_id)
         await _finalizar_evaluacion(store, evaluacion_y, seq)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_x)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_x)
 
         assert [r.evaluacion_id for r in resultado] == [evaluacion_x]
 
     async def test_estudiante_sin_evaluaciones_finalizadas_devuelve_lista_vacia(self, session):
         adapter = EvaluacionDesempenoConsultaPortInProcess(session)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(uuid4(), uuid4())
+        resultado = await adapter.listar_evaluaciones_finalizadas([uuid4()], uuid4())
 
         assert resultado == []
 

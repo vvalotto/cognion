@@ -22,6 +22,7 @@ class EvaluacionDesempenoResumen:
     """
 
     evaluacion_id: UUID
+    estudiante_id: UUID
     actividad_id: UUID
     materia_id: UUID
     finalizada_en: datetime
@@ -55,14 +56,30 @@ class RespuestaVigente:
     es_correcta: bool
 
 
+def agrupar_por_estudiante(
+    resumenes: list[EvaluacionDesempenoResumen],
+) -> dict[UUID, list[EvaluacionDesempenoResumen]]:
+    """Reparte los resúmenes por estudiante, conservando su orden.
+
+    Un estudiante sin evaluaciones finalizadas no tiene entrada.
+    """
+    grupos: dict[UUID, list[EvaluacionDesempenoResumen]] = {}
+    for resumen in resumenes:
+        grupos.setdefault(resumen.estudiante_id, []).append(resumen)
+    return grupos
+
+
 class EvaluacionDesempenoConsultaPort(ABC):
-    """Consulta de solo lectura: evaluaciones finalizadas de un estudiante, con su desempeño."""
+    """Consulta de solo lectura: evaluaciones finalizadas de los estudiantes, con su desempeño."""
 
     @abstractmethod
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_id: UUID, materia_id: UUID | None
+        self, estudiante_ids: list[UUID], materia_id: UUID | None
     ) -> list[EvaluacionDesempenoResumen]:
-        """Devuelve las `Evaluacion` finalizadas del estudiante, opcionalmente filtradas.
+        """Devuelve las `Evaluacion` finalizadas de esos estudiantes, en una sola consulta.
+
+        Se pide por todos a la vez (`ADR-032`): quien arma un reporte de varios no consulta de a
+        uno. Una lista vacía da una lista vacía, no «todos».
 
         Sin `materia_id`, devuelve las de todas las materias. Una `Evaluacion` sin evento
         `EvaluacionFinalizada` nunca aparece en el resultado — Analytics solo reporta sobre

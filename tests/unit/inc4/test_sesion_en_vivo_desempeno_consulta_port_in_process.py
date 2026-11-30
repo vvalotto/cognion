@@ -18,7 +18,6 @@ from src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in
     _resumen_de_participacion,
     _resumenes,
     _SesionFinalizada,
-    _streams_de_estudiante,
 )
 from tests._eventos import completo
 
@@ -99,28 +98,6 @@ def _fila_ranking(sesion_id, estudiante_id, puntaje: int) -> RankingPorSesionMod
         puntaje_acumulado=puntaje,
         ultima_actualizacion=datetime(2026, 1, 1, tzinfo=UTC),
     )
-
-
-class TestStreamsDeEstudiante:
-    def test_filtra_solo_los_streams_del_estudiante_indicado(self):
-        estudiante_buscado, otro_estudiante = uuid4(), uuid4()
-        sesion_id = uuid4()
-        streams = [
-            [_estudiante_unido(sesion_id, estudiante_buscado)],
-            [_estudiante_unido(sesion_id, otro_estudiante)],
-        ]
-
-        resultado = _streams_de_estudiante(streams, estudiante_buscado)
-
-        assert len(resultado) == 1
-        assert resultado[0][0].payload["estudiante_id"] == str(estudiante_buscado)
-
-    def test_sin_streams_del_estudiante_devuelve_lista_vacia(self):
-        streams = [[_estudiante_unido(uuid4(), uuid4())]]
-
-        resultado = _streams_de_estudiante(streams, uuid4())
-
-        assert resultado == []
 
 
 class TestResumenDeParticipacion:
