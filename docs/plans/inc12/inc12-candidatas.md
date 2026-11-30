@@ -177,6 +177,45 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 
 **Paso 1, confirmar:** el impacto de `AC-03` (medir un reporte con historial sembrado) y el reparto real de código dentro de Identidad (`AC-04`).
 
+**Resultado del paso 1 (2026-11-30), aprobado por Víctor ese día.** Verificado en `develop` (`27603d5`). Ningún hallazgo se descartó.
+
+**Decidido con la aprobación:**
+
+- **Analytics va primero:** su ADR y `US-12.4.4` antes que las tres historias de interfaces, porque es lo único que un docente nota.
+- **Alcance de `US-12.4.4`:** leer los eventos una sola vez por reporte y filtrar en la base. Lo cierra el ADR de lectura de Analytics.
+- **Los transversales pendientes** (`AQ-02`, `DO-06`, `VT-04`, `IQ-02`, `IQ-03` y el resto de `PR-04`) se hacen en esta iteración, antes de `BL-019`.
+
+| Hallazgo | Resultado | Qué se vio |
+|---|---|---|
+| `AC-01` | Confirmado | 15 adaptadores importan internos de otro contexto (repositorios, casos de uso, entidades, modelos ORM). Ningún contexto publica una interfaz |
+| `AC-02` | Confirmado | Con el orden propuesto (Analytics → Actividad Evaluativa → Banco → Identidad → Notificaciones) hay tres dependencias al revés: Identidad → Actividad Evaluativa, Identidad → Banco y Notificaciones → Identidad |
+| `IM-07` | Confirmado | Los adaptadores crean adentro los repositorios del otro contexto |
+| `AC-04` | Confirmado | Identidad: 111 archivos y 6591 líneas (28 % del backend; Actividad Evaluativa, 41 %). Unas 2100 líneas son de materias, comisiones e invitaciones (estimado por nombre de archivo) |
+| `AC-03` | Ajustado: peor que lo descrito | El reporte por comisión lee **todos** los eventos de evaluación de la base **una vez por estudiante**. Medición abajo |
+| `AQ-03` | Confirmado | `RNF_v1.md` no fija nada sobre historial ni sobre el tiempo de los reportes |
+| `FE-01` | Confirmado | 67 tipos escritos a mano en 8 módulos `*-api.ts`; sin generación desde OpenAPI |
+| `FE-02` | Confirmado | 58 páginas con `useEffect`, 4 supresiones de dependencias y ningún hook de consulta |
+| `FE-03` | Confirmado | `api-client.ts` importa el router |
+| `FE-04` | Confirmado | Token en `localStorage`, sin `Content-Security-Policy` en `deploy/` y el riesgo no está asentado en `ADR-013` |
+
+**Medición de `AC-03`** (2026-11-30; Mac de desarrollo, PostgreSQL local, base temporal; historial sintético de 12 eventos por evaluación y comisión de 60 alumnos; se mide el caso de uso con la lectura real de eventos, sin HTTP ni la consulta de la nómina; los payloads reales son más grandes):
+
+| Historial en toda la base | Eventos | Un alumno | Reporte de la comisión |
+|---|---|---|---|
+| 600 evaluaciones (60 alumnos × 10 actividades) | 7.210 | 0,21 s | 10,6 s |
+| 1.800 evaluaciones | 21.630 | 0,62 s | 38,2 s |
+| 3.600 evaluaciones | 43.260 | 1,45 s | 85,3 s |
+
+**Transversales que figuran pendientes de iteraciones anteriores** (verificado en el repositorio, 2026-11-30):
+
+| Hallazgo | Estado real |
+|---|---|
+| `AQ-02`, `DO-06` | Sin hacer: no hay `RNF_v2.md` ni ADR que enmiende los escenarios de administrabilidad |
+| `VT-04` | Sin hacer: `tests/README.md` describe las carpetas `incN/`, sin índice de qué prueba cada una ni la ubicación por contexto |
+| `IQ-02` | Sin hacer: no hay trinquete. Advertencias de DesignReviewer: 377 en `BL-016`, 346 en `BL-018` |
+| `IQ-03` | Sin hacer: `BL-018` corrió ArchitectAnalyst igual y `WORKFLOW-DESARROLLO.md` §7 lo sigue pidiendo |
+| `PR-04` | Parcial: `scripts/calidad.sh` y la guarda de la base de tests están; `prettier` y la activación del hook siguen siendo reglas escritas |
+
 **Paso 2, ADR:**
 
 | ADR | Decide | Hallazgos |
@@ -199,10 +238,12 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 
 | Historia | Título | Hallazgos |
 |---|---|---|
+| `US-12.4.4` | Analytics deja de recorrer todos los eventos | `AC-03`, `AQ-03` (alcance según el ADR) |
 | `US-12.4.1` | Banco de Preguntas publica su interfaz y Actividad Evaluativa la usa | `AC-01`, `IM-07` |
 | `US-12.4.2` | Identidad publica su interfaz y deja de depender de los contextos de negocio | `AC-01`, `AC-02` |
 | `US-12.4.3` | Actividad Evaluativa y Notificaciones publican su interfaz | `AC-01`, `AC-02` |
-| `US-12.4.4` | Analytics deja de recorrer todos los eventos | `AC-03`, `AQ-03` (alcance según el ADR) |
+
+Se hacen en el orden de la tabla: `US-12.4.4` primero (conserva su número).
 
 Frontend, por track informal y con verificación en navegador real:
 
