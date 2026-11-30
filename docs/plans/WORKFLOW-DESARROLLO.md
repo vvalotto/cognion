@@ -174,6 +174,11 @@ regla de reingreso").
       → La spec DEBE incluir el campo `## Fuente de verdad UX` con referencias a los
         artefactos consultados. Una spec de frontend sin ese campo no está completa.
    c. Crear docs/specs/incN/US-N.M.K.md con la especificación US-IEDD completa
+      → Un ajuste (`docs/specs/ajustes/US-ADJ-NN.md`) lleva además su fila en
+        `docs/specs/ajustes/ajustes-por-causa.csv` con la causa: `especificacion` (faltaba o estaba
+        mal una regla o una pantalla), `ux` (no sigue el diseño aprobado o no se puede usar),
+        `integracion` (falla al juntar piezas, en el entorno o en las herramientas), `regresion`
+        (andaba y se rompió) o `mejora` (no corrige un defecto). Sin la fila, el CI falla.
    d. Actualizar docs/traceability/matrix.md: la(s) fila(s) RF cubiertas por esta US pasan de
       Planificado a Especificado, completando la columna US-IEDD con su ID
 4. Las US quedan en estado "backlog" hasta iniciar su Incremento
@@ -355,6 +360,9 @@ Instancia operativa del **gate de cierre** (`docs/iedd/05-Fases-y-Gates.md` §3.
    → Leer y analizar el reporte antes de continuar
    → Copiar también a .cm/baselines/BL-NNN-arquitectura.json
 3. Registrar métricas en .cm/baselines/BL-NNN.md (formato en PLAN-CM.md §7)
+   → Regenerar las métricas del proceso: python3 scripts/metricas_de_proceso.py
+     (escribe quality/reports/metricas/) y anotar en la baseline la mediana del incremento
+     y sus ajustes por causa
 4. UAT — flujo DoD de punta a punta según `PROCEDIMIENTO-UAT.md`:
    a. Diseñar pruebas en quality/reports/uat/incN/design.md
    b. Clasificar cada hallazgo antes de resolverlo (§6 paso 7 de este documento;

@@ -54,6 +54,7 @@ duplicarla en detalle. Orden general de precedencia (ya declarado en `CLAUDE.md`
 | Trazabilidad | `docs/traceability/matrix.md` | specs US-IEDD, baselines | Debe distinguir estados de madurez (backlog / en curso / cerrado). |
 | Especificaciones US-IEDD | `docs/specs/incN/` | `docs/traceability/matrix.md` | Fuente de especificación detallada; input de `/implement-us`. |
 | Especificaciones de ajuste (US-ADJ) | `docs/specs/ajustes/US-ADJ-NN.md` | `docs/aprendizajes/HITO-*.md`, `docs/plans/PLAN-CM.md` §14 | Hallazgos de UAT resueltos como US-IEDD aparte, diferidos (agrupados en un `SP-ADJ`, `PLAN-CM.md` §12) o resueltos de inmediato en la misma iteración — ver `PLAN-CM.md` §14. |
+| Causa de cada ajuste y métricas del proceso | `docs/specs/ajustes/ajustes-por-causa.csv` | `quality/reports/metricas/` (generado por `scripts/metricas_de_proceso.py`) | El CSV se edita a mano; los reportes no. |
 | US candidatas / planes de incremento | `docs/plans/incN/` | `CLAUDE.md`, specs US-IEDD | Documento de trabajo — se marca cerrado una vez aprobadas las US. |
 | Aprendizajes metodológicos | `docs/aprendizajes/HITO-*.md` | baselines, `docs/iedd/` | Evidencia del ensayo IEDD; no se reescriben salvo corrección editorial. |
 | Reportes de cierre de US | `docs/reports/` | `docs/traceability/matrix.md` | Evidencia de cierre de `/implement-us`. |

@@ -48,6 +48,8 @@ def test_solo_documentacion_no_exige_ci_completo(archivos: list[str]) -> None:
         ["src/app.py"],
         ["docs/architecture/01.md", "src/app.py"],
         ["docs/INSTALACION.md"],  # la valida tests/unit/inc10 y viaja en el paquete
+        ["docs/specs/ajustes/US-ADJ-99.md"],  # un ajuste sin causa debe fallar (tests/unit/inc12)
+        ["docs/specs/ajustes/ajustes-por-causa.csv"],
         ["CHANGELOG.md"],  # lo leen los tests de versión
         ["frontend/src/main.tsx"],
         [".github/workflows/ci.yml"],
