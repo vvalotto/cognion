@@ -44,9 +44,7 @@ PENDIENTE_FILTRO: set[str] = set()
 
 def _casos(pendientes: set[str]) -> list[Any]:
     # `raises`: solo se acepta que falle la comprobación; un error de otro tipo se ve.
-    marca = pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="pendiente (ADR-032)"
-    )
+    marca = pytest.mark.xfail(strict=True, raises=AssertionError, reason="pendiente (ADR-032)")
     return [pytest.param(r, id=r, marks=[marca] if r in pendientes else []) for r in REPORTES]
 
 
