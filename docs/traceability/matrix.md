@@ -395,6 +395,7 @@ tomada todavía (se marca "Sin ADR — pendiente", nunca se deja vacío sin expl
 | RNF-OBS-1 | Observabilidad | ADR-002, ADR-010 | Observabilidad | Actividad Evaluativa | 3 | Validado | Reconstrucción de una actividad evaluativa desde el event store verificada en UAT — `Evaluacion.reconstruir()`/`ActividadEvaluativaPeriodoAbierto.reconstruir()` (replay completo del stream) se ejercitan en cada reconexión, pausa/reanudación, extensión de plazo y cierre del recorrido manual |
 | RNF-ADM-1 | Administrabilidad | ADR-008 | Administrabilidad, Escenario 1 | Infraestructura | 0 | Implementado | Pipeline de GitHub Actions ya integrado en `develop` (CI/CD + Docker) |
 | RNF-ADM-2 | Administrabilidad | Sin ADR — pendiente, no hay decisión de infraestructura de producción todavía | Administrabilidad, Escenario 2 | Infraestructura | Sin asignar | Planificado — ⚠️ ítem abierto, depende de la decisión de infraestructura de producción (ver `CLAUDE.md`) | Backup mensual verificado una vez resuelta la infraestructura definitiva |
+| RNF-REND-2 | Rendimiento con historial | ADR-032 | No está en `RNF_v1.md` (lo define el ADR, hallazgo `AQ-03`) | Analytics | 12 | Implementado | `scripts/medir_reportes_analytics.py` con 10.800 evaluaciones: cada reporte de una comisión de 60 en menos de 2 s (medido el 2026-11-30 en la Mac de desarrollo; sin medir en servidor) |
 
 > Los escenarios marcados con ⚠️ dependen de un ítem abierto listado en `CLAUDE.md` — no
 > deberían pasar de "Planificado" hasta que ese ítem se resuelva. Cuando esa decisión de
