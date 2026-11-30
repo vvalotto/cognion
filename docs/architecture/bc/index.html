@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounded contexts · Cognión</title>
+<link rel="stylesheet" href="bc.css">
+</head>
+<body>
+<header>
+  <h1>Cognión — arquitectura por bounded context</h1>
+  <p>Monolito modular con la misma regla de dependencia en los cinco BC
+  (<code>entities ← use_cases ← interface_adapters ← frameworks</code>). Tres cumplen Clean Architecture;
+  Analytics la cumple en parte (sin modelo de dominio) y Notificaciones se describe mejor como puertos y adaptadores (hexagonal).</p>
+  <p><a href="dependencias.html"><b>Mapa de dependencias →</b></a> · <a href="contexto.html"><b>Mapa de contexto y patrones de integración →</b></a></p>
+  <p><a href="https://github.com/vvalotto/cognion/blob/develop/docs/architecture/20-context-map-integrations.md">Vista escrita del mapa</a> · <a href="https://github.com/vvalotto/cognion/blob/develop/docs/architecture/03-bounded-contexts.md">Catálogo de BC</a></p>
+</header>
+<table class="estilos-bc" id="estilos"></table>
+<div class="rejilla" id="rejilla"></div>
+<section id="notas">Datos generados desde <code>src/</code> con <code>python scripts/diagramas_bc.py</code>.</section>
+<script src="bc-datos.js"></script>
+<script>
+  const D = window.BCDATA;
+  const cuenta = (b, f) => b.nodos.filter(f).length;
+  document.getElementById("estilos").innerHTML = `<tr><th>BC</th>${D.estilos.map((e) => `<th>${e}</th>`).join("")}<th>Arquitectura identificada</th></tr>`
+    + D.orden.map((id) => {
+      const b = D.bc[id];
+      return `<tr><td><a href="${id}.html">${b.nombre}</a></td>${b.veredictos.map((v) => `<td>${v[0]}</td>`).join("")}<td>${b.identificada}</td></tr>`;
+    }).join("");
+  document.getElementById("rejilla").innerHTML = D.orden.map((id) => {
+    const b = D.bc[id];
+    return `<a class="tarjeta" href="${id}.html">
+      <h2>${b.nombre}</h2><span class="insig">${b.tipo}</span> <span class="insig">${b.patron}</span>
+      <p>${b.resumen}</p>
+      <p>Casos de uso: ${cuenta(b, (n) => n.col === "uc")} · Puertos: ${cuenta(b, (n) => n.col === "puertos")} ·
+      Routers: ${cuenta(b, (n) => n.grupo === "Routers")} · Tablas propias: ${cuenta(b, (n) => n.grupo === "Tablas PostgreSQL")} ·
+      Desviaciones de capa o de BC: ${cuenta(b, (n) => n.warn)}</p></a>`;
+  }).join("");
+</script>
+</body>
+</html>
