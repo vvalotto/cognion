@@ -234,6 +234,14 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 | `AC-03` | Test de contrato con las claves del payload que Analytics lee |
 | `AQ-03` | Escenario de historial escrito y prueba con datos sembrados |
 
+**Guarda de `AC-03` escrita (2026-11-30, `ADR-032`):**
+
+- `tests/unit/inc12/test_claves_de_eventos_que_lee_analytics.py`: fija las claves del `payload` que Analytics lee. Se cumple hoy.
+- `tests/integration/inc12/test_guarda_lectura_de_analytics.py`: ningún reporte lee más veces con más estudiantes ni trae todos los eventos de un tipo. Pendientes de `US-12.4.4`, como `xfail` estricto: 2 reportes leen por estudiante y 7 no filtran en la base.
+- `scripts/medir_reportes_analytics.py`: el escenario de 2 s con 10.800 evaluaciones. No corre en el CI. Hoy fallan los 7 reportes: desempeño y evolución de la comisión, más de 60 s; los otros cinco, entre 4,85 y 5,62 s.
+
+Las guardas de `AC-01` y `AC-02` se escriben cuando esté su ADR.
+
 **Paso 4, historias:**
 
 | Historia | Título | Hallazgos |
