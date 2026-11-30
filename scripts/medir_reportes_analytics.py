@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Mide los reportes de Analytics con historial sembrado (escenario de `ADR-032`, `AQ-03`).
 
-Siembra eventos sintéticos de período abierto, ejecuta cada reporte de una comisión de 60 y falla
-si alguno supera el límite. Se miden el caso de uso y sus lecturas de eventos; la nómina y la
-autorización del docente son de mentira, y no hay sesiones en vivo en el historial.
+Siembra eventos sintéticos de período abierto y de sesiones en vivo, ejecuta cada reporte de una
+comisión de 60 y falla si alguno supera el límite. Los dos reportes de toda una materia se informan
+sin contar como falla (`US-12.4.4`, D2). Se miden el caso de uso y sus lecturas de eventos; la
+nómina y la autorización del docente son de mentira.
 
-Uso (base descartable, **se vacía la tabla `events`**):
+Uso (base descartable, **se vacían `events` y `ranking_por_sesion`**):
 
     DATABASE_URL=postgresql+asyncpg://.../cognion_test python3 scripts/medir_reportes_analytics.py
 """
@@ -15,6 +16,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
+import random
 import sys
 import time
 import uuid
@@ -29,7 +31,12 @@ sys.path.insert(0, str(RAIZ))
 from sqlalchemy import insert, text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
-from src.actividad_evaluativa.frameworks.db.models import EventoModel  # noqa: E402
+from src.actividad_evaluativa.entities import eventos_en_vivo  # noqa: E402
+from src.actividad_evaluativa.entities.eventos_registro import para_almacenar  # noqa: E402
+from src.actividad_evaluativa.frameworks.db.models import (  # noqa: E402
+    EventoModel,
+    RankingPorSesionModel,
+)
 from src.analytics.entities.ports.comision_consulta_port import (  # noqa: E402
     ComisionConsultaPort,
     ComisionResumen,
@@ -70,6 +77,11 @@ from tests.guarda_base import verificar_base_descartable  # noqa: E402
 ALUMNOS_POR_COMISION = 60
 PREGUNTAS_POR_EVALUACION = 10
 MATERIAS = 3
+# Las respuestas salen de un banco, no son preguntas distintas cada vez.
+PREGUNTAS_DEL_BANCO = [uuid.uuid5(uuid.NAMESPACE_OID, f"pregunta-{n}") for n in range(300)]
+SESIONES_EN_VIVO_POR_COMISION = 5
+# Reportes sin comisión elegida: crecen con el historial de la materia y no entran en el escenario.
+SOLO_SE_INFORMAN = ("preguntas_falladas_de_la_materia", "error_por_tema_de_la_materia")
 
 
 class Comision(ComisionConsultaPort):
@@ -167,7 +179,7 @@ def _evaluacion(
             {
                 **comun,
                 "respuesta_id": str(uuid.uuid4()),
-                "pregunta_id": str(uuid.uuid4()),
+                "pregunta_id": str(random.choice(PREGUNTAS_DEL_BANCO)),
                 "numero_intento": 1,
                 "contenido": {"opcion_indice": 0},
                 "es_correcta": bool(numero % 2),
@@ -180,6 +192,66 @@ def _evaluacion(
         "EvaluacionFinalizada",
         {**comun, "actor": "estudiante"},
     )
+
+
+def historial_en_vivo(
+    materia_id: uuid.UUID, comision_id: uuid.UUID, estudiantes: list[uuid.UUID]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Filas de `events` y de `ranking_por_sesion` de las sesiones en vivo de una comisión."""
+    ahora = datetime.now(UTC)
+    filas: list[dict[str, Any]] = []
+    ranking: list[dict[str, Any]] = []
+    for _ in range(SESIONES_EN_VIVO_POR_COMISION):
+        sesion = uuid.uuid4()
+        creada = eventos_en_vivo.SesionEnVivoCreada(
+            sesion_id=sesion,
+            comision_id=comision_id,
+            materia_id=materia_id,
+            preguntas=[],
+            tiempo_limite_por_pregunta_segundos=30,
+            ocurrido_en=ahora,
+        )
+        finalizada = eventos_en_vivo.SesionEnVivoFinalizada(sesion_id=sesion, ocurrido_en=ahora)
+        filas += _stream("ActividadEvaluativaEnVivo", [creada, finalizada])
+        for estudiante in estudiantes:
+            filas += _stream("ParticipacionEnVivo", _participacion(sesion, estudiante, ahora))
+            ranking.append(
+                {
+                    "sesion_id": sesion,
+                    "estudiante_id": estudiante,
+                    "puntaje_acumulado": 500,
+                    "ultima_actualizacion": ahora,
+                }
+            )
+    return filas, ranking
+
+
+def _participacion(sesion: uuid.UUID, estudiante: uuid.UUID, ahora: datetime) -> list[Any]:
+    unido = eventos_en_vivo.EstudianteUnido(
+        sesion_id=sesion, estudiante_id=estudiante, unido_en=ahora
+    )
+    return [unido] + [
+        eventos_en_vivo.RespuestaEnVivoRegistrada(
+            sesion_id=sesion,
+            estudiante_id=estudiante,
+            pregunta_id=random.choice(PREGUNTAS_DEL_BANCO),
+            contenido={"opcion_indice": 0},
+            es_correcta=bool(numero % 2),
+            tiempo_respuesta_segundos=2.0,
+            puntaje=100,
+            ocurrido_en=ahora,
+        )
+        for numero in range(PREGUNTAS_POR_EVALUACION)
+    ]
+
+
+def _stream(tipo: str, hechos: list[Any]) -> list[dict[str, Any]]:
+    agregado = uuid.uuid4()
+    filas = []
+    for numero, hecho in enumerate(hechos, start=1):
+        guardado = para_almacenar(hecho)
+        filas.append(_fila(tipo, agregado, numero, guardado.event_type, guardado.payload))
+    return filas
 
 
 def reportes(
@@ -217,6 +289,12 @@ def reportes(
         "completitud_de_una_actividad": lambda: ObtenerCompletitudPorActividadUseCase(
             eventos, comision
         ).execute(actividad_id, docente),
+        "preguntas_falladas_de_la_materia": lambda: ObtenerRankingPreguntasFalladasUseCase(
+            eventos, comision, metadatos
+        ).execute(materia_id, None, docente),
+        "error_por_tema_de_la_materia": lambda: ObtenerTasaErrorPorTemaUseCase(
+            eventos, comision, metadatos
+        ).execute(materia_id, None, docente),
     }
 
 
@@ -237,20 +315,25 @@ async def medir(url: str, evaluaciones: int, limite: float, espera: float) -> in
     """Siembra el historial, mide cada reporte y devuelve cuántos superan el límite."""
     motor = create_async_engine(url)
     async with motor.begin() as conexion:
-        await conexion.execute(text("TRUNCATE TABLE events"))
+        await conexion.execute(text("TRUNCATE TABLE events, ranking_por_sesion"))
     actividades_por_comision = 10
     comisiones = max(1, evaluaciones // (ALUMNOS_POR_COMISION * actividades_por_comision))
     for numero in range(comisiones):
         materia = uuid.uuid5(uuid.NAMESPACE_OID, f"materia-{numero % MATERIAS}")
         estudiantes = [uuid.uuid4() for _ in range(ALUMNOS_POR_COMISION)]
         actividades = [uuid.uuid4() for _ in range(actividades_por_comision)]
+        comision_id = uuid.uuid4()
         await sembrar(motor, historial(materia, estudiantes, actividades))
+        en_vivo, ranking = historial_en_vivo(materia, comision_id, estudiantes)
+        await sembrar(motor, iter(en_vivo))
+        async with motor.begin() as conexion:
+            await conexion.execute(insert(RankingPorSesionModel), ranking)
     async with motor.begin() as conexion:
         await conexion.execute(text("ANALYZE events"))
         eventos = (await conexion.execute(text("SELECT count(*) FROM events"))).scalar()
     print(f"{evaluaciones} evaluaciones, {eventos} eventos. Límite: {limite} s")
 
-    comision = Comision(estudiantes, uuid.uuid4())
+    comision = Comision(estudiantes, comision_id)
     fallas = 0
     async with AsyncSession(motor) as sesion:
         nombres = list(reportes(sesion, comision, materia, actividades[0]))
@@ -264,8 +347,12 @@ async def medir(url: str, evaluaciones: int, limite: float, espera: float) -> in
                 medida = f"{tardo:.2f} s"
             except TimeoutError:
                 tardo, medida = espera, f"más de {espera:.0f} s"
-        fallas += tardo >= limite
-        print(f"  {'FALLA' if tardo >= limite else 'ok':5}  {nombre}: {medida}", flush=True)
+        if nombre in SOLO_SE_INFORMAN:
+            estado = "info"
+        else:
+            estado = "FALLA" if tardo >= limite else "ok"
+        fallas += estado == "FALLA"
+        print(f"  {estado:5}  {nombre}: {medida}", flush=True)
     await motor.dispose()
     return fallas
 
