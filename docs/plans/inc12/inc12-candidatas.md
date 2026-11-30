@@ -221,7 +221,7 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 | ADR | Decide | Hallazgos |
 |---|---|---|
 | Interfaz pública por contexto | Dónde vive `publico`, qué puede exponer y el orden permitido entre contextos | `AC-01`, `AC-02` |
-| Lectura de Analytics | Filtro en SQL con test de contrato, o proyección de desempeño. Revisa `ADR-026` | `AC-03` |
+| Lectura de Analytics | **[`ADR-032`](../../adr/ADR-032-lectura-de-eventos-en-analytics.md), aceptado (2026-11-30):** filtrar en la base, una lectura por reporte, sin proyección ni índice; reportes en menos de 2 s con 10.800 evaluaciones. `ADR-026` no cambia | `AC-03`, `AQ-03` |
 | Estructura académica | Deja registrada la observación y el criterio para extraerla. No se extrae | `AC-04` |
 
 **Paso 3, guardas:**
