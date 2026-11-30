@@ -1,17 +1,141 @@
 {
   "summary": {
-    "n": 102,
-    "mean": 37.6,
-    "median": 29.7,
-    "stdev": 32.2,
-    "min": 6.2,
-    "max": 257.8,
-    "q1": 20.2,
-    "q3": 42.2,
-    "total_h": 63.9,
-    "min_id": "US-ADJ-10",
-    "max_id": "US-ADJ-47"
+    "n": 176,
+    "mean": 73.5,
+    "median": 29.6,
+    "stdev": 305.4,
+    "min": 1.6,
+    "max": 3848.1,
+    "q1": 19.2,
+    "q3": 51.1,
+    "total_h": 215.5,
+    "min_id": "US-8.1.4",
+    "max_id": "US-ADJ-57",
+    "parciales": 20
   },
+  "ajustes": [
+    {
+      "incremento": 1,
+      "especificaciones": 10,
+      "ajustes": 0,
+      "defectos": 0,
+      "especificacion": 0,
+      "ux": 0,
+      "integracion": 0,
+      "regresion": 0,
+      "mejora": 0
+    },
+    {
+      "incremento": 2,
+      "especificaciones": 28,
+      "ajustes": 6,
+      "defectos": 4,
+      "especificacion": 0,
+      "ux": 4,
+      "integracion": 0,
+      "regresion": 0,
+      "mejora": 2
+    },
+    {
+      "incremento": 3,
+      "especificaciones": 28,
+      "ajustes": 12,
+      "defectos": 8,
+      "especificacion": 2,
+      "ux": 0,
+      "integracion": 5,
+      "regresion": 1,
+      "mejora": 4
+    },
+    {
+      "incremento": 4,
+      "especificaciones": 17,
+      "ajustes": 8,
+      "defectos": 8,
+      "especificacion": 8,
+      "ux": 0,
+      "integracion": 0,
+      "regresion": 0,
+      "mejora": 0
+    },
+    {
+      "incremento": 5,
+      "especificaciones": 20,
+      "ajustes": 17,
+      "defectos": 1,
+      "especificacion": 0,
+      "ux": 1,
+      "integracion": 0,
+      "regresion": 0,
+      "mejora": 16
+    },
+    {
+      "incremento": 6,
+      "especificaciones": 32,
+      "ajustes": 8,
+      "defectos": 8,
+      "especificacion": 3,
+      "ux": 2,
+      "integracion": 3,
+      "regresion": 0,
+      "mejora": 0
+    },
+    {
+      "incremento": 7,
+      "especificaciones": 4,
+      "ajustes": 4,
+      "defectos": 4,
+      "especificacion": 4,
+      "ux": 0,
+      "integracion": 0,
+      "regresion": 0,
+      "mejora": 0
+    },
+    {
+      "incremento": 8,
+      "especificaciones": 28,
+      "ajustes": 3,
+      "defectos": 2,
+      "especificacion": 0,
+      "ux": 0,
+      "integracion": 2,
+      "regresion": 0,
+      "mejora": 1
+    },
+    {
+      "incremento": 9,
+      "especificaciones": 7,
+      "ajustes": 4,
+      "defectos": 3,
+      "especificacion": 1,
+      "ux": 0,
+      "integracion": 2,
+      "regresion": 0,
+      "mejora": 1
+    },
+    {
+      "incremento": 10,
+      "especificaciones": 2,
+      "ajustes": 0,
+      "defectos": 0,
+      "especificacion": 0,
+      "ux": 0,
+      "integracion": 0,
+      "regresion": 0,
+      "mejora": 0
+    },
+    {
+      "incremento": 12,
+      "especificaciones": 12,
+      "ajustes": 0,
+      "defectos": 0,
+      "especificacion": 0,
+      "ux": 0,
+      "integracion": 0,
+      "regresion": 0,
+      "mejora": 0
+    }
+  ],
   "us": [
     {
       "id": "US-1.1.0",
@@ -20,7 +144,8 @@
       "seconds": 4527,
       "start": "2026-07-21T14:00:20.621753+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter1"
+      "iter": "Inc1-Iter1",
+      "parcial": false
     },
     {
       "id": "US-1.1.1",
@@ -29,7 +154,8 @@
       "seconds": 3336,
       "start": "2026-07-22T14:28:32.536554+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter1"
+      "iter": "Inc1-Iter1",
+      "parcial": false
     },
     {
       "id": "US-1.1.2",
@@ -38,7 +164,8 @@
       "seconds": 1983,
       "start": "2026-07-23T13:19:56.235121+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter1"
+      "iter": "Inc1-Iter1",
+      "parcial": false
     },
     {
       "id": "US-1.1.3",
@@ -47,7 +174,8 @@
       "seconds": 923,
       "start": "2026-07-23T19:03:55.128465+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter1"
+      "iter": "Inc1-Iter1",
+      "parcial": false
     },
     {
       "id": "US-1.1.4",
@@ -56,7 +184,8 @@
       "seconds": 1701,
       "start": "2026-07-23T20:07:13.937415+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter1"
+      "iter": "Inc1-Iter1",
+      "parcial": false
     },
     {
       "id": "US-1.1.5",
@@ -65,7 +194,8 @@
       "seconds": 2121,
       "start": "2026-07-24T11:37:04.862612+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter1"
+      "iter": "Inc1-Iter1",
+      "parcial": false
     },
     {
       "id": "US-1.1.6",
@@ -74,7 +204,8 @@
       "seconds": 2423,
       "start": "2026-07-24T14:57:12.651355+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter2"
+      "iter": "Inc1-Iter2",
+      "parcial": false
     },
     {
       "id": "US-1.1.7",
@@ -83,7 +214,8 @@
       "seconds": 1476,
       "start": "2026-07-27T13:49:31.152546+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter2"
+      "iter": "Inc1-Iter2",
+      "parcial": false
     },
     {
       "id": "US-1.1.8",
@@ -92,7 +224,8 @@
       "seconds": 1782,
       "start": "2026-07-28T21:10:16.827824+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter2"
+      "iter": "Inc1-Iter2",
+      "parcial": false
     },
     {
       "id": "US-1.1.9",
@@ -101,7 +234,8 @@
       "seconds": 1568,
       "start": "2026-07-29T12:55:01.918646+00:00",
       "inc": "Inc1",
-      "iter": "Inc1-Iter2"
+      "iter": "Inc1-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.1.1",
@@ -110,7 +244,8 @@
       "seconds": 3046,
       "start": "2026-08-02T19:39:26.851237+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.2",
@@ -119,7 +254,8 @@
       "seconds": 6052,
       "start": "2026-08-05T14:00:21.666918+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.3",
@@ -128,7 +264,8 @@
       "seconds": 2940,
       "start": "2026-08-06T20:31:59.946057+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.4",
@@ -137,7 +274,8 @@
       "seconds": 3506,
       "start": "2026-08-08T13:03:59.551321+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.5",
@@ -146,7 +284,8 @@
       "seconds": 2442,
       "start": "2026-08-12T12:06:44.702999+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.6",
@@ -155,7 +294,8 @@
       "seconds": 2132,
       "start": "2026-08-12T18:45:12.693403+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.7",
@@ -164,7 +304,8 @@
       "seconds": 1601,
       "start": "2026-08-13T11:26:18.443852+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.8",
@@ -173,7 +314,8 @@
       "seconds": 1452,
       "start": "2026-08-14T14:48:22.675773+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.9",
@@ -182,7 +324,8 @@
       "seconds": 2151,
       "start": "2026-08-14T15:24:37.066740+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.10",
@@ -191,7 +334,8 @@
       "seconds": 1325,
       "start": "2026-08-16T18:34:56.809095+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.11",
@@ -200,7 +344,8 @@
       "seconds": 2031,
       "start": "2026-08-16T19:24:02.584500+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.12",
@@ -209,7 +354,8 @@
       "seconds": 2462,
       "start": "2026-08-16T21:08:45.158809+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.1.13",
@@ -218,7 +364,8 @@
       "seconds": 1009,
       "start": "2026-08-17T12:19:41.892116+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter1"
+      "iter": "Inc2-Iter1",
+      "parcial": false
     },
     {
       "id": "US-2.2.1",
@@ -227,7 +374,8 @@
       "seconds": 1524,
       "start": "2026-08-19T13:24:45.265208+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.2",
@@ -236,7 +384,8 @@
       "seconds": 1910,
       "start": "2026-08-19T18:39:31.032350+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.3",
@@ -245,7 +394,8 @@
       "seconds": 1612,
       "start": "2026-08-19T20:56:05.031479+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.4",
@@ -254,7 +404,8 @@
       "seconds": 1685,
       "start": "2026-08-20T10:54:31.921857+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.5",
@@ -263,7 +414,8 @@
       "seconds": 3990,
       "start": "2026-08-20T13:12:47.055540+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.6",
@@ -272,7 +424,8 @@
       "seconds": 3238,
       "start": "2026-08-20T14:30:10.606998+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.7",
@@ -281,7 +434,8 @@
       "seconds": 974,
       "start": "2026-08-20T15:29:47.623112+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.8",
@@ -290,7 +444,8 @@
       "seconds": 4379,
       "start": "2026-08-20T20:50:22.465243+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-2.2.9",
@@ -299,7 +454,8 @@
       "seconds": 2151,
       "start": "2026-08-21T11:12:36.391486+00:00",
       "inc": "Inc2",
-      "iter": "Inc2-Iter2"
+      "iter": "Inc2-Iter2",
+      "parcial": false
     },
     {
       "id": "US-ADJ-01",
@@ -308,7 +464,8 @@
       "seconds": 3561,
       "start": "2026-08-22T11:57:32.945105+00:00",
       "inc": "SP-ADJ",
-      "iter": "SP-ADJ-01"
+      "iter": "SP-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-03",
@@ -317,7 +474,8 @@
       "seconds": 5617,
       "start": "2026-08-22T17:06:22.228754+00:00",
       "inc": "SP-ADJ",
-      "iter": "SP-ADJ-01"
+      "iter": "SP-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-04",
@@ -326,7 +484,8 @@
       "seconds": 4827,
       "start": "2026-08-22T18:57:43.948245+00:00",
       "inc": "SP-ADJ",
-      "iter": "SP-ADJ-01"
+      "iter": "SP-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-05",
@@ -335,7 +494,8 @@
       "seconds": 3831,
       "start": "2026-08-22T20:25:30.059880+00:00",
       "inc": "SP-ADJ",
-      "iter": "SP-ADJ-01"
+      "iter": "SP-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-3.0.1",
@@ -344,7 +504,8 @@
       "seconds": 3177,
       "start": "2026-08-25T11:04:57.413091+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter0"
+      "iter": "Inc3-Iter0",
+      "parcial": true
     },
     {
       "id": "US-3.0.2",
@@ -353,7 +514,8 @@
       "seconds": 729,
       "start": "2026-08-26T10:36:24.091141+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter0"
+      "iter": "Inc3-Iter0",
+      "parcial": true
     },
     {
       "id": "US-3.1.1",
@@ -362,7 +524,8 @@
       "seconds": 1153,
       "start": "2026-08-26T13:36:28.555906+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter1"
+      "iter": "Inc3-Iter1",
+      "parcial": false
     },
     {
       "id": "US-3.1.2",
@@ -371,7 +534,8 @@
       "seconds": 1237,
       "start": "2026-08-26T18:59:55.751951+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter1"
+      "iter": "Inc3-Iter1",
+      "parcial": false
     },
     {
       "id": "US-3.1.3",
@@ -380,7 +544,8 @@
       "seconds": 2564,
       "start": "2026-08-26T19:36:14.038612+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter1"
+      "iter": "Inc3-Iter1",
+      "parcial": false
     },
     {
       "id": "US-3.2.1",
@@ -389,7 +554,8 @@
       "seconds": 1750,
       "start": "2026-08-27T11:19:16.590018+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter2"
+      "iter": "Inc3-Iter2",
+      "parcial": false
     },
     {
       "id": "US-3.2.2",
@@ -398,7 +564,8 @@
       "seconds": 1663,
       "start": "2026-08-27T14:53:44.609331+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter2"
+      "iter": "Inc3-Iter2",
+      "parcial": false
     },
     {
       "id": "US-3.2.3",
@@ -407,7 +574,8 @@
       "seconds": 2347,
       "start": "2026-08-27T20:15:59.340323+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter2"
+      "iter": "Inc3-Iter2",
+      "parcial": false
     },
     {
       "id": "US-3.2.4",
@@ -416,7 +584,8 @@
       "seconds": 2142,
       "start": "2026-08-27T21:11:24.412602+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter2"
+      "iter": "Inc3-Iter2",
+      "parcial": false
     },
     {
       "id": "US-3.3.1",
@@ -425,7 +594,8 @@
       "seconds": 2057,
       "start": "2026-08-28T13:26:24.883499+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter3"
+      "iter": "Inc3-Iter3",
+      "parcial": false
     },
     {
       "id": "US-3.3.2",
@@ -434,7 +604,8 @@
       "seconds": 1503,
       "start": "2026-08-28T14:16:25.436987+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter3"
+      "iter": "Inc3-Iter3",
+      "parcial": false
     },
     {
       "id": "US-3.4.1",
@@ -443,7 +614,8 @@
       "seconds": 672,
       "start": "2026-08-30T12:05:56.096003+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": false
     },
     {
       "id": "US-3.4.2",
@@ -452,7 +624,8 @@
       "seconds": 1878,
       "start": "2026-08-30T12:24:27.302250+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": false
     },
     {
       "id": "US-3.4.3",
@@ -461,7 +634,8 @@
       "seconds": 645,
       "start": "2026-08-30T18:20:07.179845+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": false
     },
     {
       "id": "US-3.4.4",
@@ -470,7 +644,8 @@
       "seconds": 2044,
       "start": "2026-08-30T18:49:54.719621+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": false
     },
     {
       "id": "US-ADJ-09",
@@ -479,7 +654,8 @@
       "seconds": 1200,
       "start": "2026-08-30T20:05:58.467232+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": true
     },
     {
       "id": "US-ADJ-10",
@@ -488,7 +664,8 @@
       "seconds": 375,
       "start": "2026-08-30T21:08:10.090779+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": true
     },
     {
       "id": "US-3.4.5",
@@ -497,7 +674,8 @@
       "seconds": 6060,
       "start": "2026-08-31T12:29:20.934863+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": false
     },
     {
       "id": "US-3.4.6",
@@ -506,7 +684,8 @@
       "seconds": 2012,
       "start": "2026-08-31T14:29:50.347237+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": false
     },
     {
       "id": "US-3.4.7",
@@ -515,7 +694,8 @@
       "seconds": 1627,
       "start": "2026-08-31T15:19:39.767055+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": false
     },
     {
       "id": "US-ADJ-11",
@@ -524,7 +704,8 @@
       "seconds": 769,
       "start": "2026-08-31T19:45:28.567255+00:00",
       "inc": "Inc3",
-      "iter": "Inc3-Iter4"
+      "iter": "Inc3-Iter4",
+      "parcial": true
     },
     {
       "id": "US-ADJ-20",
@@ -533,7 +714,8 @@
       "seconds": 6420,
       "start": "2026-09-02T18:06:43.485227+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-13",
@@ -542,7 +724,8 @@
       "seconds": 403,
       "start": "2026-09-03T11:55:59.547167+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": true
     },
     {
       "id": "US-ADJ-14",
@@ -551,7 +734,8 @@
       "seconds": 906,
       "start": "2026-09-03T12:12:33.286629+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-15",
@@ -560,7 +744,8 @@
       "seconds": 423,
       "start": "2026-09-03T12:34:48.083417+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": true
     },
     {
       "id": "US-ADJ-16",
@@ -569,7 +754,8 @@
       "seconds": 967,
       "start": "2026-09-03T12:55:48.904503+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-17",
@@ -578,7 +764,8 @@
       "seconds": 1034,
       "start": "2026-09-03T13:28:56.759413+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-18",
@@ -587,7 +774,8 @@
       "seconds": 1045,
       "start": "2026-09-03T13:55:19.252670+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": false
     },
     {
       "id": "US-ADJ-19",
@@ -596,7 +784,8 @@
       "seconds": 694,
       "start": "2026-09-03T14:41:33.743471+00:00",
       "inc": "Inc3-ADJ",
-      "iter": "Inc3-ADJ-01"
+      "iter": "Inc3-ADJ-01",
+      "parcial": true
     },
     {
       "id": "US-4.1.1",
@@ -605,7 +794,8 @@
       "seconds": 1719,
       "start": "2026-09-04T14:13:47.833547+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter1"
+      "iter": "Inc4-Iter1",
+      "parcial": false
     },
     {
       "id": "US-4.1.2",
@@ -614,7 +804,8 @@
       "seconds": 2817,
       "start": "2026-09-04T15:09:56.057336+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter1"
+      "iter": "Inc4-Iter1",
+      "parcial": false
     },
     {
       "id": "US-4.1.3",
@@ -623,7 +814,8 @@
       "seconds": 1220,
       "start": "2026-09-05T12:02:57.067573+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter1"
+      "iter": "Inc4-Iter1",
+      "parcial": false
     },
     {
       "id": "US-4.2.1",
@@ -632,7 +824,8 @@
       "seconds": 2189,
       "start": "2026-09-05T18:37:54.361031+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter2"
+      "iter": "Inc4-Iter2",
+      "parcial": false
     },
     {
       "id": "US-4.2.2",
@@ -641,7 +834,8 @@
       "seconds": 2249,
       "start": "2026-09-05T19:27:26.359313+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter2"
+      "iter": "Inc4-Iter2",
+      "parcial": false
     },
     {
       "id": "US-4.2.3",
@@ -650,7 +844,8 @@
       "seconds": 1488,
       "start": "2026-09-05T20:22:53.727226+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter2"
+      "iter": "Inc4-Iter2",
+      "parcial": false
     },
     {
       "id": "US-4.2.4",
@@ -659,7 +854,8 @@
       "seconds": 3830,
       "start": "2026-09-05T21:04:27.096992+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter2"
+      "iter": "Inc4-Iter2",
+      "parcial": false
     },
     {
       "id": "US-4.2.5",
@@ -668,7 +864,8 @@
       "seconds": 1231,
       "start": "2026-09-06T11:52:26.428474+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter2"
+      "iter": "Inc4-Iter2",
+      "parcial": false
     },
     {
       "id": "US-4.2.6",
@@ -677,7 +874,8 @@
       "seconds": 845,
       "start": "2026-09-06T12:36:44.930380+00:00",
       "inc": "Inc4",
-      "iter": "Inc4-Iter2"
+      "iter": "Inc4-Iter2",
+      "parcial": false
     },
     {
       "id": "US-ADJ-23",
@@ -686,7 +884,8 @@
       "seconds": 1659,
       "start": "2026-09-07T13:38:17.154077+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1a"
+      "iter": "Inc4-ADJ-Iter1a",
+      "parcial": false
     },
     {
       "id": "US-ADJ-24",
@@ -695,7 +894,8 @@
       "seconds": 1124,
       "start": "2026-09-07T14:36:02.678218+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1a"
+      "iter": "Inc4-ADJ-Iter1a",
+      "parcial": false
     },
     {
       "id": "US-ADJ-25",
@@ -704,7 +904,8 @@
       "seconds": 1411,
       "start": "2026-09-07T15:28:14.572664+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1a"
+      "iter": "Inc4-ADJ-Iter1a",
+      "parcial": false
     },
     {
       "id": "US-ADJ-26",
@@ -713,7 +914,8 @@
       "seconds": 1543,
       "start": "2026-09-07T18:30:32.141593+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1a"
+      "iter": "Inc4-ADJ-Iter1a",
+      "parcial": false
     },
     {
       "id": "US-ADJ-27",
@@ -722,7 +924,8 @@
       "seconds": 676,
       "start": "2026-09-07T19:41:41.803095+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1b"
+      "iter": "Inc4-ADJ-Iter1b",
+      "parcial": false
     },
     {
       "id": "US-ADJ-28",
@@ -731,7 +934,8 @@
       "seconds": 451,
       "start": "2026-09-07T20:02:59.791301+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1b"
+      "iter": "Inc4-ADJ-Iter1b",
+      "parcial": false
     },
     {
       "id": "US-ADJ-29",
@@ -740,7 +944,8 @@
       "seconds": 1360,
       "start": "2026-09-07T20:19:38.494729+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1b"
+      "iter": "Inc4-ADJ-Iter1b",
+      "parcial": false
     },
     {
       "id": "US-ADJ-30",
@@ -749,7 +954,8 @@
       "seconds": 838,
       "start": "2026-09-07T20:58:36.299524+00:00",
       "inc": "Inc4-ADJ",
-      "iter": "Inc4-ADJ-Iter1b"
+      "iter": "Inc4-ADJ-Iter1b",
+      "parcial": false
     },
     {
       "id": "US-5.1.1",
@@ -758,7 +964,8 @@
       "seconds": 2519,
       "start": "2026-09-10T14:21:06.590691+00:00",
       "inc": "Inc5",
-      "iter": "Inc5-Iter1"
+      "iter": "Inc5-Iter1",
+      "parcial": false
     },
     {
       "id": "US-5.1.2",
@@ -767,7 +974,8 @@
       "seconds": 3286,
       "start": "2026-09-10T15:29:06.276964+00:00",
       "inc": "Inc5",
-      "iter": "Inc5-Iter1"
+      "iter": "Inc5-Iter1",
+      "parcial": false
     },
     {
       "id": "US-5.1.3",
@@ -776,7 +984,8 @@
       "seconds": 1764,
       "start": "2026-09-10T19:41:00.837416+00:00",
       "inc": "Inc5",
-      "iter": "Inc5-Iter1"
+      "iter": "Inc5-Iter1",
+      "parcial": true
     },
     {
       "id": "US-ADJ-35",
@@ -785,7 +994,8 @@
       "seconds": 1773,
       "start": "2026-09-12T14:58:32.122929+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter1"
+      "iter": "Inc5-ADJ-Iter1",
+      "parcial": false
     },
     {
       "id": "US-ADJ-36",
@@ -794,7 +1004,8 @@
       "seconds": 8675,
       "start": "2026-09-12T15:53:45.847509+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter1"
+      "iter": "Inc5-ADJ-Iter1",
+      "parcial": false
     },
     {
       "id": "US-ADJ-37",
@@ -803,7 +1014,8 @@
       "seconds": 849,
       "start": "2026-09-12T18:45:06.556171+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter1"
+      "iter": "Inc5-ADJ-Iter1",
+      "parcial": false
     },
     {
       "id": "US-ADJ-38",
@@ -812,7 +1024,8 @@
       "seconds": 2246,
       "start": "2026-09-13T12:34:21.180818+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter2"
+      "iter": "Inc5-ADJ-Iter2",
+      "parcial": false
     },
     {
       "id": "US-ADJ-39",
@@ -821,7 +1034,8 @@
       "seconds": 1778,
       "start": "2026-09-13T13:25:50.118446+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter2"
+      "iter": "Inc5-ADJ-Iter2",
+      "parcial": false
     },
     {
       "id": "US-ADJ-40",
@@ -830,7 +1044,8 @@
       "seconds": 2233,
       "start": "2026-09-13T14:11:53.492423+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter2"
+      "iter": "Inc5-ADJ-Iter2",
+      "parcial": true
     },
     {
       "id": "US-ADJ-41",
@@ -839,7 +1054,8 @@
       "seconds": 808,
       "start": "2026-09-13T18:57:45.675973+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter3"
+      "iter": "Inc5-ADJ-Iter3",
+      "parcial": true
     },
     {
       "id": "US-ADJ-42",
@@ -848,7 +1064,8 @@
       "seconds": 1418,
       "start": "2026-09-13T19:23:33.574909+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter3"
+      "iter": "Inc5-ADJ-Iter3",
+      "parcial": false
     },
     {
       "id": "US-ADJ-43",
@@ -857,7 +1074,8 @@
       "seconds": 2114,
       "start": "2026-09-13T20:09:29.434788+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter3"
+      "iter": "Inc5-ADJ-Iter3",
+      "parcial": false
     },
     {
       "id": "US-ADJ-44",
@@ -866,7 +1084,8 @@
       "seconds": 3290,
       "start": "2026-09-14T12:43:33.767493+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": false
     },
     {
       "id": "US-ADJ-45",
@@ -875,7 +1094,8 @@
       "seconds": 2164,
       "start": "2026-09-14T13:59:56.244349+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": false
     },
     {
       "id": "US-ADJ-46",
@@ -884,7 +1104,8 @@
       "seconds": 1929,
       "start": "2026-09-14T14:36:07.654701+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": false
     },
     {
       "id": "US-ADJ-47",
@@ -893,7 +1114,8 @@
       "seconds": 15469,
       "start": "2026-09-14T15:08:24.061331+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": false
     },
     {
       "id": "US-ADJ-48",
@@ -902,7 +1124,8 @@
       "seconds": 2789,
       "start": "2026-09-14T20:13:38.682183+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": true
     },
     {
       "id": "US-ADJ-49",
@@ -911,7 +1134,8 @@
       "seconds": 2054,
       "start": "2026-09-14T21:03:53.708642+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": false
     },
     {
       "id": "US-ADJ-50",
@@ -920,7 +1144,8 @@
       "seconds": 2716,
       "start": "2026-09-14T21:52:51.556438+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": true
     },
     {
       "id": "US-ADJ-51",
@@ -929,7 +1154,748 @@
       "seconds": 889,
       "start": "2026-09-15T10:48:21.629260+00:00",
       "inc": "Inc5-ADJ",
-      "iter": "Inc5-ADJ-Iter4"
+      "iter": "Inc5-ADJ-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-6.1.1",
+      "title": "Infraestructura de tiempo real (WebSockets) y ComisionConsultaPort",
+      "points": 3,
+      "seconds": 1532,
+      "start": "2026-09-18T13:47:36.271113+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-6.1.2",
+      "title": "Docente crea una sesión en vivo desde el detalle de una Comisión",
+      "points": 3,
+      "seconds": 1780,
+      "start": "2026-09-18T20:17:14.490216+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-6.1.3",
+      "title": "Estudiante se une a la sesión en vivo",
+      "points": 3,
+      "seconds": 1465,
+      "start": "2026-09-19T11:59:49.370299+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-6.1.4",
+      "title": "Docente inicia la sesión en vivo",
+      "points": 3,
+      "seconds": 1267,
+      "start": "2026-09-19T12:35:37.359727+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.1",
+      "title": "Cálculo de puntaje server-side de una respuesta en vivo",
+      "points": 3,
+      "seconds": 466,
+      "start": "2026-09-20T11:06:52.069497+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.3",
+      "title": "Read models de ranking e histograma de la sesión en vivo",
+      "points": 3,
+      "seconds": 549,
+      "start": "2026-09-20T11:36:59.780626+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.2",
+      "title": "Docente muestra las opciones de la pregunta actual",
+      "points": 3,
+      "seconds": 1660,
+      "start": "2026-09-20T19:49:26.286228+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.4",
+      "title": "Estudiante responde una pregunta en vivo",
+      "points": 5,
+      "seconds": 2572,
+      "start": "2026-09-20T20:33:15.610686+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.5",
+      "title": "Docente cierra la pregunta actual en vivo",
+      "points": 5,
+      "seconds": 1708,
+      "start": "2026-09-21T10:31:42.576297+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.6",
+      "title": "Docente avanza a la siguiente pregunta",
+      "points": 3,
+      "seconds": 2111,
+      "start": "2026-09-21T11:19:19.293841+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.7",
+      "title": "Docente finaliza la sesion en vivo",
+      "points": 3,
+      "seconds": 1333,
+      "start": "2026-09-21T18:41:58.091921+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.8",
+      "title": "Consultar el estado de la sesión, sus participantes y su ranking",
+      "points": 3,
+      "seconds": 1148,
+      "start": "2026-09-21T19:24:06.291999+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.2.9",
+      "title": "Verificación E2E y RNF de rendimiento de la sesión en vivo",
+      "points": 3,
+      "seconds": 2137,
+      "start": "2026-09-21T19:59:30.509630+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.1",
+      "title": "Nombres de los Estudiantes en la sala de espera y el ranking",
+      "points": 3,
+      "seconds": 3072,
+      "start": "2026-09-22T11:30:52.882852+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.2",
+      "title": "Listar las sesiones en vivo de una Comisión",
+      "points": 3,
+      "seconds": 4720,
+      "start": "2026-09-22T15:46:01.353268+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.3",
+      "title": "Estado completo de la sesión para reconectar la proyección",
+      "points": 3,
+      "seconds": 1540,
+      "start": "2026-09-22T17:50:21.134561+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.4",
+      "title": "Infraestructura de frontend del modo en vivo",
+      "points": 5,
+      "seconds": 9672,
+      "start": "2026-09-22T18:37:38.713538+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.5",
+      "title": "Docente crea la sesión en vivo y abre la sala de espera",
+      "points": 5,
+      "seconds": 1685,
+      "start": "2026-09-23T13:30:44.028929+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.6",
+      "title": "Docente proyecta la pregunta, muestra las opciones y la cierra",
+      "points": 5,
+      "seconds": 1194,
+      "start": "2026-09-23T20:10:46.942329+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.7",
+      "title": "Docente proyecta histograma, ranking y podio",
+      "points": 5,
+      "seconds": 2685,
+      "start": "2026-09-24T10:34:06.103464+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-53",
+      "title": "Corrida de la suite frontend con cobertura estable",
+      "points": 2,
+      "seconds": 12578,
+      "start": "2026-09-24T11:42:05.327314+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-ajustes",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-54",
+      "title": "Esperas asincrónicas correctas en los tests del frontend",
+      "points": 3,
+      "seconds": 1681,
+      "start": "2026-09-24T15:28:39.235629+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-ajustes",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.8",
+      "title": "Estudiante ve sus sesiones en vivo y entra a la sala de espera",
+      "points": 5,
+      "seconds": 948,
+      "start": "2026-09-24T21:13:39.994642+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-55",
+      "title": "Espera máxima de Testing Library acorde a la suite completa",
+      "points": 1,
+      "seconds": 5787,
+      "start": "2026-09-24T21:43:36.372166+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-ajustes",
+      "parcial": false
+    },
+    {
+      "id": "US-6.3.9",
+      "title": "Estudiante responde, ve su resultado y el final",
+      "points": 5,
+      "seconds": 1432,
+      "start": "2026-09-25T10:55:44.490076+00:00",
+      "inc": "Inc6",
+      "iter": "Inc6-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-58",
+      "title": "Cancelar una sesión no iniciada, terminar una en curso en cualquier etapa, y no iniciar sin participantes",
+      "points": 5,
+      "seconds": 3362,
+      "start": "2026-09-27T11:26:35.961965+00:00",
+      "inc": "Inc6-ADJ",
+      "iter": "Inc6-ADJ-01",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-56",
+      "title": "El desempeño del Estudiante incluye las sesiones en vivo",
+      "points": 5,
+      "seconds": 15569,
+      "start": "2026-09-27T13:45:36.261984+00:00",
+      "inc": "Inc6-ADJ",
+      "iter": "Inc6-ADJ-01",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-57",
+      "title": "Cada Docente ve y opera solo sobre las materias de sus Comisiones",
+      "points": 8,
+      "seconds": 230883,
+      "start": "2026-09-27T18:48:52.375716+00:00",
+      "inc": "Inc6-ADJ",
+      "iter": "Inc6-ADJ-01",
+      "parcial": true
+    },
+    {
+      "id": "US-ADJ-08",
+      "title": "Estudiante ve la materia/comisión de la invitación antes de registrarse",
+      "points": 2,
+      "seconds": 2546,
+      "start": "2026-09-30T10:57:03.375741+00:00",
+      "inc": "Inc6-ADJ",
+      "iter": "Inc6-ADJ-01",
+      "parcial": true
+    },
+    {
+      "id": "US-ADJ-59",
+      "title": "Una cuenta deshabilitada no puede iniciar sesión",
+      "points": 3,
+      "seconds": 2604,
+      "start": "2026-10-03T11:20:14.729628+00:00",
+      "inc": "Inc7-ADJ",
+      "iter": "Inc7-ADJ-01",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-60",
+      "title": "El sistema siempre conserva al menos un Administrador operativo",
+      "points": 5,
+      "seconds": 2333,
+      "start": "2026-10-03T12:58:32.945512+00:00",
+      "inc": "Inc7-ADJ",
+      "iter": "Inc7-ADJ-01",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-62",
+      "title": "Recuperar la contraseña por autoservicio también desbloquea la cuenta",
+      "points": 2,
+      "seconds": 1316,
+      "start": "2026-10-04T12:45:16.200699+00:00",
+      "inc": "Inc7-ADJ",
+      "iter": "Inc7-ADJ-01",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-61",
+      "title": "La actividad cerrada se ve como cerrada para el Estudiante",
+      "points": 3,
+      "seconds": 3972,
+      "start": "2026-10-04T14:25:35.171511+00:00",
+      "inc": "Inc7-ADJ",
+      "iter": "Inc7-ADJ-01",
+      "parcial": false
+    },
+    {
+      "id": "US-8.1.1",
+      "title": "CORS configurable por entorno",
+      "points": 2,
+      "seconds": 1386,
+      "start": "2026-10-16T13:50:56.653636+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.1.2",
+      "title": "URL base de API y WebSocket en build",
+      "points": 2,
+      "seconds": 589,
+      "start": "2026-10-16T14:16:08.349415+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.1.3",
+      "title": "Validación fail-fast de settings de producción",
+      "points": 2,
+      "seconds": 170,
+      "start": "2026-10-16T14:27:08.487017+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.1.4",
+      "title": "Migraciones Alembic como paso explícito de release",
+      "points": 2,
+      "seconds": 93,
+      "start": "2026-10-16T14:34:33.203040+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.1.5",
+      "title": "Bootstrap del primer Administrador",
+      "points": 3,
+      "seconds": 324,
+      "start": "2026-10-16T14:37:32.305391+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.1.6",
+      "title": "Servir el frontend desde la misma imagen",
+      "points": 3,
+      "seconds": 199,
+      "start": "2026-10-16T14:45:58.072020+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.1.7",
+      "title": "Cuenta SMTP resuelta por materia",
+      "points": 3,
+      "seconds": 284,
+      "start": "2026-10-16T14:52:29.095687+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.5.1",
+      "title": "ENTORNO=local",
+      "points": 3,
+      "seconds": 211,
+      "start": "2026-10-18T21:36:35.065740+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter5",
+      "parcial": false
+    },
+    {
+      "id": "US-8.5.2",
+      "title": "Canal de email por consola",
+      "points": 3,
+      "seconds": 228,
+      "start": "2026-10-18T21:41:15.922732+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter5",
+      "parcial": false
+    },
+    {
+      "id": "US-8.5.3",
+      "title": "US-8.5.3",
+      "points": 3,
+      "seconds": 271,
+      "start": "2026-10-18T21:48:26.289044+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter5",
+      "parcial": false
+    },
+    {
+      "id": "US-8.5.4",
+      "title": "US-8.5.4",
+      "points": 3,
+      "seconds": 199,
+      "start": "2026-10-18T21:53:32.016081+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter5",
+      "parcial": false
+    },
+    {
+      "id": "US-8.6.2",
+      "title": "Composición de servicios y configuración de la VM",
+      "points": 5,
+      "seconds": 1579,
+      "start": "2026-10-23T11:12:06.614396+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter6",
+      "parcial": false
+    },
+    {
+      "id": "US-8.6.3",
+      "title": "Plan de instalación y prueba manual del despliegue en GCP",
+      "points": 5,
+      "seconds": 77500,
+      "start": "2026-10-23T15:10:18.669228+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter6",
+      "parcial": true
+    },
+    {
+      "id": "US-8.6.4",
+      "title": "Scripts de aprovisionamiento, publicación y despliegue con rollback",
+      "points": 5,
+      "seconds": 4399,
+      "start": "2026-10-24T14:05:20.880230+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter6",
+      "parcial": false
+    },
+    {
+      "id": "US-8.7.1",
+      "title": "Carga de datos iniciales (materias y preguntas) desde archivos JSON o Markdown",
+      "points": 5,
+      "seconds": 5306,
+      "start": "2026-10-24T19:00:28.742363+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter7",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-64",
+      "title": "Logging local — los emails de consola se ven y los tokens no quedan completos en el log",
+      "points": 3,
+      "seconds": 5974,
+      "start": "2026-10-26T13:03:32.845982+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter8",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-65",
+      "title": "El comando que crea el Administrador pide la contraseña dos veces",
+      "points": 3,
+      "seconds": 13181,
+      "start": "2026-10-26T14:47:17.894005+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter8",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-66",
+      "title": "El envío de email valida el certificado del servidor SMTP",
+      "points": 3,
+      "seconds": 3239,
+      "start": "2026-11-05T11:34:33.503351+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter8",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-68",
+      "title": "El log de acceso no muestra el token de las invitaciones",
+      "points": 2,
+      "seconds": 691,
+      "start": "2026-11-07T19:54:20.231210+00:00",
+      "inc": "Inc9",
+      "iter": "Inc9-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-63",
+      "title": "El hash de contraseñas no bloquea el event loop",
+      "points": 3,
+      "seconds": 1447,
+      "start": "2026-11-07T20:06:45.359281+00:00",
+      "inc": "Inc9",
+      "iter": "Inc9-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-8.3.4",
+      "title": "alembic downgrade base funciona",
+      "points": 2,
+      "seconds": 2008,
+      "start": "2026-11-07T20:33:19.809156+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-69",
+      "title": "El login avisa te queda 1 intento tras el 2.o fallo",
+      "points": 3,
+      "seconds": 1027,
+      "start": "2026-11-08T12:57:44.312205+00:00",
+      "inc": "Inc9",
+      "iter": "Inc9-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-67",
+      "title": "El Docente genera un link de invitacion grupal con vencimiento corto",
+      "points": 8,
+      "seconds": 3263,
+      "start": "2026-11-08T13:19:30.142691+00:00",
+      "inc": "Inc9",
+      "iter": "Inc9-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-8.3.3",
+      "title": "Observabilidad minima: logs estructurados y healthcheck de readiness",
+      "points": 5,
+      "seconds": 1413,
+      "start": "2026-11-08T20:19:10.956588+00:00",
+      "inc": "Inc8",
+      "iter": "Inc8-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-9.4.1",
+      "title": "Banco de Preguntas deja de leer ComisionModel de Identidad",
+      "points": 2,
+      "seconds": 869,
+      "start": "2026-11-09T10:30:43.304162+00:00",
+      "inc": "Inc9",
+      "iter": "Inc9-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-9.4.2",
+      "title": "Actividad Evaluativa deja de leer UsuarioModel de Identidad",
+      "points": 2,
+      "seconds": 884,
+      "start": "2026-11-09T10:48:17.828854+00:00",
+      "inc": "Inc9",
+      "iter": "Inc9-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-9.4.3",
+      "title": "Identidad deja de leer EventoModel de Actividad Evaluativa",
+      "points": 3,
+      "seconds": 543,
+      "start": "2026-11-09T11:06:08.045056+00:00",
+      "inc": "Inc9",
+      "iter": "Inc9-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-10.2.1",
+      "title": "Versión única 1.0.0 y paquete de release",
+      "points": 3,
+      "seconds": 457,
+      "start": "2026-11-11T14:15:07.376040+00:00",
+      "inc": "Inc10",
+      "iter": "Inc10-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-10.2.2",
+      "title": "Instalación en servidor Linux con Docker, respaldo y guía",
+      "points": 5,
+      "seconds": 12644,
+      "start": "2026-11-11T14:37:59.512619+00:00",
+      "inc": "Inc10",
+      "iter": "Inc10-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-12.1.1",
+      "title": "Solo quien pertenece a la comisión abre el canal en vivo",
+      "points": 3,
+      "seconds": 6793,
+      "start": "2026-11-16T12:18:57.688622+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-12.1.2",
+      "title": "Solo quien pertenece a la comisión se une, consulta y ve el ranking",
+      "points": 3,
+      "seconds": 2831,
+      "start": "2026-11-16T22:04:15.043342+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-12.1.3",
+      "title": "El token de sesión dura una jornada (8 horas)",
+      "points": 1,
+      "seconds": 291,
+      "start": "2026-11-18T12:24:01.276330+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-12.2.1",
+      "title": "Cada caso de uso se confirma o se revierte entero",
+      "points": 8,
+      "seconds": 11701,
+      "start": "2026-11-26T10:40:08.964364+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-12.2.3",
+      "title": "Todos los repositorios SQL viven en frameworks/repositories",
+      "points": 3,
+      "seconds": 3521,
+      "start": "2026-11-26T14:46:54.625972+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-12.2.2",
+      "title": "Los errores de dominio tienen categoría y se traducen a HTTP en un solo lugar",
+      "points": 8,
+      "seconds": 8370,
+      "start": "2026-11-26T18:03:49.244498+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter2",
+      "parcial": true
+    },
+    {
+      "id": "US-12.2.4",
+      "title": "Los controllers presentan y los routers no importan el dominio",
+      "points": 5,
+      "seconds": 4315,
+      "start": "2026-11-27T12:55:22.617397+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter2",
+      "parcial": true
+    },
+    {
+      "id": "US-12.2.5",
+      "title": "El pool de conexiones sale de la configuración y el verificador corre una sola vez",
+      "points": 3,
+      "seconds": 1666,
+      "start": "2026-11-27T18:11:47.727716+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter2",
+      "parcial": true
+    },
+    {
+      "id": "US-12.2.6",
+      "title": "El umbral de CBO se recalibra con la medición real y se revierten los atajos",
+      "points": 3,
+      "seconds": 5141,
+      "start": "2026-11-27T19:02:55.157434+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter2",
+      "parcial": true
+    },
+    {
+      "id": "US-12.3.1",
+      "title": "Cada evento lleva la versión de su esquema",
+      "points": 2,
+      "seconds": 2793,
+      "start": "2026-11-28T20:23:45.700359+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-12.3.2",
+      "title": "Los eventos son tipos que el agregado emite y aplica, con reloj inyectado",
+      "points": 8,
+      "seconds": 21460,
+      "start": "2026-11-29T13:17:49.590282+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-12.3.3",
+      "title": "El tipo de pregunta se resuelve en Banco de Preguntas",
+      "points": 8,
+      "seconds": 7186,
+      "start": "2026-11-29T20:22:13.728165+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter3",
+      "parcial": false
     }
   ]
 }
