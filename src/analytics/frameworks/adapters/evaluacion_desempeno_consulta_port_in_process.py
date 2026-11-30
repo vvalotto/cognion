@@ -198,7 +198,7 @@ def _actividad_de(eventos: list[EventoModel]) -> UUID:
 def _estados_por_estudiante(
     streams: list[list[EventoModel]], estudiante_ids_str: set[str]
 ) -> dict[UUID, str]:
-    """Resuelve el estado de la `Evaluacion` de cada estudiante en la actividad consultada (US-ADJ-47).
+    """Estado de la `Evaluacion` de cada estudiante en la actividad consultada (US-ADJ-47).
 
     Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo. Reusa
     `Evaluacion.reconstruir()` en vez de reimplementar el dispatch por `event_type`.

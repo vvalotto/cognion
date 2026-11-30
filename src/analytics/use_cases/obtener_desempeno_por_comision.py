@@ -39,7 +39,7 @@ class ObtenerDesempenoPorComisionUseCase:
     """Arma una fila por estudiante de la comisión: % acumulado y actividades pendientes.
 
     Compone `ComisionConsultaPort.listar_estudiantes` (roster) +
-    `EvaluacionDesempenoConsultaPort.listar_evaluaciones_finalizadas` (una vez, para toda la nómina) +
+    `EvaluacionDesempenoConsultaPort.listar_evaluaciones_finalizadas` (una vez para la nómina) +
     `listar_actividades_abiertas` (una sola vez por comisión) — sin puerto ni evento propio,
     Analytics no tiene aggregate (`BC-analytics-modelo.md` §2).
     """

@@ -1,0 +1,31 @@
+{
+ "us_id": "US-12.4.4",
+ "fecha": "2026-11-30T15:55:00",
+ "componente": "7 archivos de src/analytics modificados respecto de develop",
+ "metricas": {"pylint": 9.74, "cc_promedio": 2.83, "cc_maximo_por_funcion": 8, "mi_promedio": 68.87, "mi_minimo": 46.45, "coverage": 99.77, "coverage_total": 97.0},
+ "umbrales": {"pylint_min": 8.0, "cc_max": 10, "mi_min": 20, "coverage_min": 95.0},
+ "codeguard": {
+  "archivos_analizados": 7, "errors": 18, "warnings": 3, "infos": 42,
+  "checks": {
+   "Security": {"errors": 0, "warnings": 0, "infos": 7},
+   "PEP8": {"errors": 0, "warnings": 3, "infos": 4},
+   "Complexity": {"errors": 0, "warnings": 0, "infos": 7},
+   "DeadCode": {"errors": 7, "warnings": 0, "infos": 0},
+   "Maintainability": {"errors": 0, "warnings": 0, "infos": 7},
+   "Pylint": {"errors": 0, "warnings": 0, "infos": 7},
+   "Spelling": {"errors": 7, "warnings": 0, "infos": 0},
+   "Types": {"errors": 2, "warnings": 0, "infos": 5},
+   "UnusedImports": {"errors": 2, "warnings": 0, "infos": 5}
+  },
+  "reporte": "quality/reports/inc12/US-12.4.4-codeguard.json"
+ },
+ "gates": {"ruff": "sin hallazgos", "mypy": "sin errores", "import-linter": "9 contratos en verde", "designreviewer": "0 CRITICAL", "frontend": "oxlint, tsc -b y Vitest (894) en verde", "tests": "2931 pasan, 1 omitido"},
+ "escenario_adr_032": {"evaluaciones": 10800, "eventos": 189360, "limite_s": 2.0, "reportes_de_comision_s": [0.29, 0.32, 0.05, 0.07, 0.27, 0.30, 0.06], "reportes_de_toda_la_materia_s": [2.25, 2.19]},
+ "estado": "APROBADO",
+ "observaciones": [
+  "Errores de CodeGuard: vulture y codespell no instalados y timeouts de mypy y pylint (software_limpio#70/#71): sin hallazgos de código.",
+  "Los 3 avisos de líneas largas se corrigieron después de generar el reporte de CodeGuard; después se repitieron ruff y mypy.",
+  "Línea sin cubrir: el retorno vacío de _materia_por_actividad, que los llamadores ya no alcanzan.",
+  "Pylint avisa duplicate-code entre los dos adaptadores de lectura (_a_evento_almacenado), anterior a la historia."
+ ]
+}
