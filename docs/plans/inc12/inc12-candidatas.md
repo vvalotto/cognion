@@ -246,7 +246,7 @@ Las guardas de `AC-01` y `AC-02` se escriben cuando esté su ADR.
 
 | Historia | Título | Hallazgos |
 |---|---|---|
-| `US-12.4.4` | Analytics deja de recorrer todos los eventos | `AC-03`, `AQ-03` (alcance según el ADR) |
+| [`US-12.4.4`](../../specs/inc12/US-12.4.4.md) ([#709](https://github.com/vvalotto/cognion/issues/709)) | Analytics deja de recorrer todos los eventos | `AC-03`, `AQ-03` (alcance según el ADR) |
 | `US-12.4.1` | Banco de Preguntas publica su interfaz y Actividad Evaluativa la usa | `AC-01`, `IM-07` |
 | `US-12.4.2` | Identidad publica su interfaz y deja de depender de los contextos de negocio | `AC-01`, `AC-02` |
 | `US-12.4.3` | Actividad Evaluativa y Notificaciones publican su interfaz | `AC-01`, `AC-02` |
