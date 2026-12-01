@@ -250,7 +250,42 @@ modules = [
     "src.analytics",
 ]
 ignore_imports = [
-    "src.*.frameworks.adapters.** -> src.**",
+    # ADR-026, definitivas: Analytics lee los datos de Actividad Evaluativa y Banco.
+    "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
+    "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.evaluacion",
+    "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.eventos_registro",
+    "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.ports.event_store_port",
+    "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.frameworks.db.models",
+    "src.analytics.frameworks.adapters.pregunta_metadato_consulta_port_in_process -> src.banco_preguntas.frameworks.db.models",
+    "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
+    "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.eventos_registro",
+    "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.participacion_en_vivo",
+    "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.ports.event_store_port",
+    "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.frameworks.db.models",
+    # ADR-033, pendientes de migrar (US-12.4.1 a 12.4.3): cada historia reemplaza sus líneas por una sola,
+    # "src.*.frameworks.adapters.** -> src.<bc>.publico". No se agregan líneas.
+    "src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
+    "src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_repository",
+    "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.entities.usuario",
+    "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.frameworks.repositories.nombre_usuario_query_repository",
+    "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.frameworks.repositories.usuario_repository",
+    "src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_process -> src.banco_preguntas.frameworks.repositories.materia_repository",
+    "src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_process -> src.banco_preguntas.use_cases.obtener_materia",
+    "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.frameworks.adapters.comision_consulta_port_in_process",
+    "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.frameworks.adapters.smtp_canal_envio",
+    "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.use_cases.notificar_apertura",
+    "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.use_cases.notificar_cierre",
+    "src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process -> src.banco_preguntas.entities.errors",
+    "src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process -> src.banco_preguntas.frameworks.repositories.banco_repository",
+    "src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process -> src.banco_preguntas.frameworks.repositories.pregunta_repository",
+    "src.analytics.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
+    "src.analytics.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.frameworks.repositories.usuario_repository",
+    "src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
+    "src.identidad.frameworks.adapters.canal_recuperacion_port_in_process -> src.notificaciones.frameworks.adapters.smtp_canal_envio",
+    "src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process -> src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository",
+    "src.identidad.frameworks.adapters.materia_port_in_process -> src.banco_preguntas.frameworks.repositories.materia_repository",
+    "src.identidad.frameworks.adapters.materia_port_in_process -> src.banco_preguntas.use_cases.obtener_materia",
+    "src.notificaciones.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
 ]
 
 [[tool.importlinter.contracts]]
@@ -284,6 +319,25 @@ forbidden_modules = [
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
+]
+
+# `ADR-033`: las dependencias entre contextos tienen un orden; cada uno solo usa los que están debajo.
+[[tool.importlinter.contracts]]
+name = "ADR-033: orden entre contextos"
+type = "layers"
+layers = [
+    "src.analytics",
+    "src.actividad_evaluativa",
+    "src.banco_preguntas",
+    "src.identidad",
+    "src.notificaciones",
+]
+# Pendientes: las tres dependencias al revés, que pasan a conectarse desde `src/composicion/` (US-12.4.1 a 12.4.3).
+ignore_imports = [
+    "src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process -> src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository",
+    "src.identidad.frameworks.adapters.materia_port_in_process -> src.banco_preguntas.frameworks.repositories.materia_repository",
+    "src.identidad.frameworks.adapters.materia_port_in_process -> src.banco_preguntas.use_cases.obtener_materia",
+    "src.notificaciones.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
 ]
 
 # `ADR-029`: un router no traduce a mano los errores de dominio; los deja subir al manejador único de

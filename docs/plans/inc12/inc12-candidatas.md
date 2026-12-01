@@ -240,7 +240,12 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 - `tests/integration/inc12/test_guarda_lectura_de_analytics.py`: ningún reporte lee más veces con más estudiantes ni trae todos los eventos de un tipo. Pendientes de `US-12.4.4`, como `xfail` estricto: 2 reportes leen por estudiante y 7 no filtran en la base.
 - `scripts/medir_reportes_analytics.py`: el escenario de 2 s con 10.800 evaluaciones. No corre en el CI. Hoy fallan los 7 reportes: desempeño y evolución de la comisión, más de 60 s; los otros cinco, entre 4,85 y 5,62 s.
 
-Las guardas de `AC-01` y `AC-02` se escriben cuando esté su ADR.
+**Guardas de `AC-01` y `AC-02` escritas (2026-12-01, `ADR-033`):**
+
+- Contrato de aislamiento (`pyproject.toml`): ya no acepta cualquier import desde `adapters/`. Declara las 33 dependencias de hoy: 11 definitivas de Analytics (`ADR-026`) y 22 pendientes de `US-12.4.1` a `12.4.3`.
+- Contrato nuevo de orden entre contextos, con 4 imports pendientes (las tres dependencias al revés).
+- `tests/unit/inc12/test_interfaces_publicas.py`: una interfaz pública no expone tipos internos. Todavía no hay ninguna publicada.
+- Violaciones sembradas en `tests/unit/inc9/test_guarda_arquitectura.py`; las listas no pueden crecer (`test_guardas_con_excepciones.py`).
 
 **Paso 4, historias:**
 
