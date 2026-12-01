@@ -43,7 +43,7 @@ from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_pr
     EstudianteConsultaPortInProcess,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
-    PreguntaConsultaPortInProcess,
+    crear_adaptador_de_preguntas,
 )
 from src.actividad_evaluativa.frameworks.dependencies import get_connection_manager
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
@@ -139,7 +139,7 @@ async def _cierre_use_case(sesion_id: str) -> float:
         use_case = CerrarPreguntaActualUseCase(
             SesionesEnVivo(SQLAlchemyEventStore(session)),
             SQLAlchemyProyeccionesEnVivoQuery(session),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             WebSocketCanalTiempoReal(get_connection_manager()),
             EstudianteConsultaPortInProcess(session),
             RelojDePrueba(),

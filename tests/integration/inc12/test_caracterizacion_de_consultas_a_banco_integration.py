@@ -17,10 +17,10 @@ from sqlalchemy import text
 
 from src.actividad_evaluativa.entities.ports.materia_consulta_port import MateriaDTO
 from src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_process import (
-    MateriaConsultaPortInProcess,
+    crear_adaptador_de_materias,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
-    PreguntaConsultaPortInProcess,
+    crear_adaptador_de_preguntas,
 )
 from src.banco_preguntas.entities.banco import Banco
 from src.banco_preguntas.entities.dificultad import Dificultad
@@ -84,7 +84,7 @@ async def test_cuenta_y_lista_las_activas_con_sus_filtros_y_en_orden() -> None:
         segunda = await _pregunta(sesion, banco, "U1", "B")
         tercera = await _pregunta(sesion, banco, "U2", "A")
         await _pregunta(sesion, banco, "U1", "A", baja=True)
-        preguntas = PreguntaConsultaPortInProcess(sesion)
+        preguntas = crear_adaptador_de_preguntas(sesion)
 
         assert await preguntas.contar_activas_por_materia(materia.id) == 3
         assert await preguntas.listar_ids_activas_por_materia(materia.id) == [
@@ -104,7 +104,7 @@ async def test_una_materia_sin_banco_no_tiene_preguntas() -> None:
     """Cero y lista vacía, sin error."""
     async with SessionLocal() as sesion:
         materia, _ = await _materia(sesion, con_banco=False)
-        preguntas = PreguntaConsultaPortInProcess(sesion)
+        preguntas = crear_adaptador_de_preguntas(sesion)
 
         assert await preguntas.contar_activas_por_materia(materia.id) == 0
         assert await preguntas.listar_ids_activas_por_materia(materia.id) == []
@@ -114,7 +114,7 @@ async def test_la_materia_se_entrega_con_su_nombre_o_no_esta() -> None:
     """El adaptador de materias."""
     async with SessionLocal() as sesion:
         materia, _ = await _materia(sesion)
-        materias = MateriaConsultaPortInProcess(sesion)
+        materias = crear_adaptador_de_materias(sesion)
 
         assert await materias.obtener(materia.id) == MateriaDTO(
             id=materia.id, nombre=materia.nombre

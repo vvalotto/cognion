@@ -1,10 +1,6 @@
 """Adaptador de `MateriaConsultaPort` — llamada in-process a BC Banco de Preguntas.
 
-Mismo criterio que `ADR-006` (integración directa entre BCs documentada como acoplamiento
-consciente en vez de indirección prematura) y que
-`identidad/frameworks/adapters/materia_port_in_process.py`: vive en `frameworks/`, nunca en
-`entities/` ni `use_cases/`, y es el único punto de Actividad Evaluativa que importa
-`src.banco_preguntas`.
+Usa solo la interfaz pública de Banco (`ADR-033`, `US-12.4.1`), que recibe ya armada.
 """
 
 from __future__ import annotations
@@ -17,22 +13,24 @@ from src.actividad_evaluativa.entities.ports.materia_consulta_port import (
     MateriaConsultaPort,
     MateriaDTO,
 )
-from src.banco_preguntas.frameworks.repositories.materia_repository import (
-    SQLAlchemyMateriaRepository,
-)
-from src.banco_preguntas.use_cases.obtener_materia import ObtenerMateriaUseCase
+from src.banco_preguntas.publico import MateriasDeBanco
 
 
 class MateriaConsultaPortInProcess(MateriaConsultaPort):
-    """Implementa `MateriaConsultaPort` invocando `ObtenerMateriaUseCase` en el mismo proceso."""
+    """Implementa `MateriaConsultaPort` sobre la interfaz pública de Banco de Preguntas."""
 
-    def __init__(self, session: AsyncSession) -> None:
-        """Recibe la sesión async compartida con el repositorio de Materia."""
-        self._obtener_materia = ObtenerMateriaUseCase(SQLAlchemyMateriaRepository(session))
+    def __init__(self, materias: MateriasDeBanco) -> None:
+        """Recibe la interfaz de materias de Banco."""
+        self._materias = materias
 
     async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
         """Busca la materia por id, o `None` si no existe."""
-        materia = await self._obtener_materia.execute(materia_id)
+        materia = await self._materias.obtener(materia_id)
         if materia is None:
             return None
         return MateriaDTO(id=materia.id, nombre=materia.nombre)
+
+
+def crear_adaptador_de_materias(session: AsyncSession) -> MateriaConsultaPortInProcess:
+    """Arma el adaptador con la interfaz de Banco sobre `session`."""
+    return MateriaConsultaPortInProcess(MateriasDeBanco(session))
