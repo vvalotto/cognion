@@ -68,8 +68,25 @@ def test_el_estado_actual_cumple_todos_los_contratos():
             "from src.identidad.frameworks.db import models\n",
             "ADR-026",
         ),
+        (
+            f"src/actividad_evaluativa/frameworks/adapters/{MODULO_SEMBRADO}",
+            "from src.identidad.frameworks.repositories import usuario_repository\n",
+            "Aislamiento entre BC",
+        ),
+        (
+            f"src/identidad/frameworks/adapters/{MODULO_SEMBRADO}",
+            "from src.banco_preguntas.entities import materia\n",
+            "ADR-033",
+        ),
     ],
-    ids=["capas", "aislamiento-entre-bc", "shared", "adr-026-modelos-orm"],
+    ids=[
+        "capas",
+        "aislamiento-entre-bc",
+        "shared",
+        "adr-026-modelos-orm",
+        "adr-033-adaptador-nuevo-a-internos",
+        "adr-033-orden-entre-contextos",
+    ],
 )
 def test_una_violacion_sembrada_rompe_su_contrato(modulo, import_prohibido, contrato):
     """Una violacion sembrada rompe su contrato."""
