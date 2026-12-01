@@ -2270,11 +2270,9 @@ window.BCDATA = {
      "grupo": "Otros BC",
      "id": "externo:banco_preguntas:codigo",
      "items": [
-      "FormaDeRespuestaInvalida",
-      "ObtenerMateriaUseCase",
-      "SQLAlchemyBancoRepository",
-      "SQLAlchemyMateriaRepository",
-      "SQLAlchemyPreguntaRepository"
+      "MateriasDeBanco",
+      "PreguntasDeBanco",
+      "RespuestaNoCorregible"
      ],
      "s": "código interno",
      "t": "BC Banco de Preguntas"
@@ -4019,26 +4017,6 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "consumidor:actividad_evaluativa",
-     "src.banco_preguntas.frameworks.repositories.banco_repository",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.banco_preguntas.frameworks.repositories.materia_repository",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.banco_preguntas.frameworks.repositories.pregunta_repository",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.banco_preguntas.use_cases.obtener_materia",
-     "usa"
-    ],
-    [
      "consumidor:identidad",
      "src.banco_preguntas.frameworks.repositories.materia_repository",
      "usa"
@@ -4918,18 +4896,6 @@ window.BCDATA = {
    },
    "identificada": "Clean Architecture",
    "nodos": [
-    {
-     "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:actividad_evaluativa",
-     "items": [
-      "src/actividad_evaluativa/frameworks/adapters/materia_consulta_port_in_process.py",
-      "src/actividad_evaluativa/frameworks/adapters/pregunta_consulta_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Actividad Evaluativa"
-    },
     {
      "col": "actores",
      "d": "Su adaptador instancia piezas de este BC.",
@@ -8721,7 +8687,7 @@ window.BCDATA = {
      "use_cases": 13
     },
     "persistencia": "Estado en tablas",
-    "shared": 13,
+    "shared": 14,
     "shared_usa": [
      "Base",
      "Conflicto",
@@ -8884,11 +8850,9 @@ window.BCDATA = {
     "PreguntaConsultaPort"
    ],
    "usa": [
-    "FormaDeRespuestaInvalida (entidad)",
-    "ObtenerMateriaUseCase (caso de uso)",
-    "SQLAlchemyBancoRepository (repositorio)",
-    "SQLAlchemyMateriaRepository (repositorio)",
-    "SQLAlchemyPreguntaRepository (repositorio)"
+    "MateriasDeBanco (otro)",
+    "PreguntasDeBanco (otro)",
+    "RespuestaNoCorregible (otro)"
    ]
   },
   {

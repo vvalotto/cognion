@@ -7,7 +7,7 @@ import pytest
 from src.actividad_evaluativa.entities.errors import PreguntaNoAsignada
 from src.actividad_evaluativa.entities.puntaje_en_vivo import NivelesDePregunta, NivelPregunta
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
-    PreguntaConsultaPortInProcess,
+    crear_adaptador_de_preguntas,
 )
 from src.banco_preguntas.entities.banco import Banco
 from src.banco_preguntas.entities.dificultad import Dificultad
@@ -61,7 +61,7 @@ class TestObtenerNiveles:
         await SQLAlchemyPreguntaRepository(session).guardar(pregunta)
         await session.commit()
 
-        niveles = await PreguntaConsultaPortInProcess(session).obtener_niveles(pregunta.id)
+        niveles = await crear_adaptador_de_preguntas(session).obtener_niveles(pregunta.id)
 
         assert niveles == NivelesDePregunta(NivelPregunta.ALTO, NivelPregunta.MEDIO)
 
@@ -73,10 +73,10 @@ class TestObtenerNiveles:
         await SQLAlchemyPreguntaRepository(session).guardar(pregunta)
         await session.commit()
 
-        niveles = await PreguntaConsultaPortInProcess(session).obtener_niveles(pregunta.id)
+        niveles = await crear_adaptador_de_preguntas(session).obtener_niveles(pregunta.id)
 
         assert niveles == NivelesDePregunta(NivelPregunta.BAJO, NivelPregunta.ALTO)
 
     async def test_pregunta_inexistente_lanza_pregunta_no_asignada(self, session):
         with pytest.raises(PreguntaNoAsignada):
-            await PreguntaConsultaPortInProcess(session).obtener_niveles(uuid.uuid4())
+            await crear_adaptador_de_preguntas(session).obtener_niveles(uuid.uuid4())

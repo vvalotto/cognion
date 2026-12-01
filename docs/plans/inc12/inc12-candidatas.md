@@ -355,7 +355,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `CA-01` | Media | | 2 | Cerrado | Issues [#666](https://github.com/vvalotto/cognion/issues/666), [#667](https://github.com/vvalotto/cognion/issues/667), [#670](https://github.com/vvalotto/cognion/issues/670). Guarda en lugar (Issue #666): 10 gateways que importan los modelos ORM y los `ignore_imports` fijados; los vacía `US-12.2.3`. Decidido en [`ADR-030`](../../adr/ADR-030-ubicacion-de-los-repositorios-sql.md) (2026-11-25): todos los repositorios SQL a `frameworks/repositories/` (18 archivos: 11 de Identidad y Banco y 7 de Actividad Evaluativa) | **Cerrado por `US-12.2.3` (Issue #670).**
 | `CA-02` | Baja | | 1 | Cerrado | #647, PR [#650](https://github.com/vvalotto/cognion/pull/650) |
 | `CA-03` | Media | | 2 | Cerrado | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#671](https://github.com/vvalotto/cognion/issues/671). `ADR-031`: los routers dejan de importar los 13 tipos del dominio; contrato de import-linter y guarda con lista | Implementado en `US-12.2.4` (2026-11-27): 29 controllers presentan, routers sin entidades ni puertos (contrato ADR-031)
-| `AC-01` | Alta | | 4 | Pendiente | |
+| `AC-01` | Alta | | 4 | En curso | `US-12.4.1` ([#716](https://github.com/vvalotto/cognion/issues/716)): Banco publica su interfaz, PR [#720](https://github.com/vvalotto/cognion/pull/720). Faltan `US-12.4.2` y `12.4.3` |
 | `AC-02` | Media | | 4 | Pendiente | |
 | `AC-03` | Alta | I | 4 | Cerrado | `US-12.4.4` ([#709](https://github.com/vvalotto/cognion/issues/709)): lectura filtrada en la base, una por reporte (`ADR-032`), PR [#713](https://github.com/vvalotto/cognion/pull/713). Analytics sigue leyendo claves del `payload`, ahora con test de contrato |
 | `AC-04` | Media | I | 4 | Cerrado | [`ADR-034`](../../adr/ADR-034-estructura-academica-en-identidad.md): no se extrae, con criterios para reabrirlo |
@@ -372,7 +372,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `IM-04` | Media | | 1 | Cerrado | `US-12.1.1`, Issue [#645](https://github.com/vvalotto/cognion/issues/645), PR [#652](https://github.com/vvalotto/cognion/pull/652). Regla A (decisión de Víctor, 2026-11-15). Sin el ticket de un solo uso para el token |
 | `IM-05` | Media | | 2 | Cerrado | Issues [#672](https://github.com/vvalotto/cognion/issues/672) | Implementado en `US-12.2.5` (2026-11-27): bloqueo consultivo de PostgreSQL por corrida, advertencia y guarda de un solo proceso
 | `IM-06` | Media | I | 2 | Cerrado | Costo medido en local: ~11 ms por operación con `NullPool` contra ~0,9 ms con pool; el costo en el servidor sin medir. Issues [#672](https://github.com/vvalotto/cognion/issues/672) | Implementado en `US-12.2.5` (2026-11-27): pool en ejecución y `NullPool` en tests; medición local en `docs/reports/inc12/US-12.2.5-report.md`
-| `IM-07` | Baja | | 4 | Pendiente | |
+| `IM-07` | Baja | | 4 | En curso | `US-12.4.1`: los adaptadores hacia Banco reciben la interfaz armada |
 | `AQ-01` | Alta | I | 3 | Cerrado | `US-12.3.3` ([#699](https://github.com/vvalotto/cognion/issues/699)), PR [#704](https://github.com/vvalotto/cognion/pull/704): en la [segunda medición](inc12-spike-aq01.md) un tipo nuevo toca 0 archivos de Actividad Evaluativa. Queda el frontend |
 | `AQ-02` | Media | | T | Pendiente | |
 | `AQ-03` | Media | | 4 | Cerrado | Escenario en `ADR-032` y `scripts/medir_reportes_analytics.py`; `US-12.4.4` lo cumple (0,05 a 0,32 s con 10.800 evaluaciones, en local) |

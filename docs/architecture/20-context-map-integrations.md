@@ -76,7 +76,7 @@ Línea punteada con texto: lectura de un modelo ORM ajeno (solo Analytics) o de 
 | Identidad | Actividad Evaluativa | `EvaluacionConsultaPort` | Consulta de solo lectura `EstudianteEvaluacionesQueryPort` | Customer-Supplier | `identidad/…/evaluacion_consulta_port_in_process.py` |
 | Identidad | Notificaciones | `CanalRecuperacionPort` | Instancia `SmtpCanalEnvio` | Customer-Supplier | `identidad/…/canal_recuperacion_port_in_process.py` |
 | Banco | Identidad | `ComisionConsultaPort` | Gateway de consultas de comisiones (`tiene_comisiones`, `esta_asignado_a_materia`) | Customer-Supplier | `banco_preguntas/…/comision_consulta_port_in_process.py` |
-| Actividad Evaluativa | Banco | `MateriaConsultaPort`, `PreguntaConsultaPort` | Caso de uso `ObtenerMateria` y gateways de banco y preguntas | Customer-Supplier; además ACL en `PreguntaConsultaPort` | `actividad_evaluativa/…/materia_consulta_…`, `pregunta_consulta_…` |
+| Actividad Evaluativa | Banco | `MateriaConsultaPort`, `PreguntaConsultaPort` | **Interfaz pública** `banco_preguntas.publico` (`US-12.4.1`) | Customer-Supplier; además ACL en `PreguntaConsultaPort` | `actividad_evaluativa/…/materia_consulta_…`, `pregunta_consulta_…` |
 | Actividad Evaluativa | Identidad | `ComisionConsultaPort`, `EstudianteConsultaPort` | Gateways de comisiones, usuarios y `NombreUsuarioQueryPort` | Customer-Supplier | `actividad_evaluativa/…/comision_consulta_…`, `estudiante_consulta_…` |
 | Actividad Evaluativa | Notificaciones | `NotificacionPort` | Instancia los casos de uso `NotificarApertura` y `NotificarCierre` | Customer-Supplier (`ADR-006`) | `actividad_evaluativa/…/notificacion_port_in_process.py` |
 | Analytics | Identidad | `ComisionConsultaPort`, `EstudianteConsultaPort` | Gateways de comisiones y usuarios | Customer-Supplier | `analytics/…/comision_consulta_…`, `estudiante_consulta_…` |
@@ -94,7 +94,7 @@ Todos los cruces usan un puerto del consumidor y un adaptador. Eso es inversión
 | **Conformist** | El consumidor depende del modelo del proveedor tal como es | 2: Analytics → Actividad Evaluativa (tablas, formato de eventos y agregados) y Analytics → Banco (modelo ORM) |
 | **Customer-Supplier** | El proveedor atiende lo que el consumidor necesita y cruzan datos simples | 9: las ocho restantes y la del ACL |
 
-No hay Open Host Service ni Published Language: ningún BC publica una interfaz, y los adaptadores usan repositorios, casos de uso o modelos del proveedor. `shared/` es el Shared Kernel.
+Banco de Preguntas publica una interfaz (`publico.py`, `ADR-033`) y Actividad Evaluativa solo usa eso. Los demás cruces todavía usan repositorios, casos de uso o modelos del proveedor (`US-12.4.2` y `12.4.3`). `shared/` es el Shared Kernel.
 
 **Transversal (`shared/`, `ADR-019`):** la validación del JWT y los roles, el acceso a base y el envío SMTP viven en `src/shared/` y no son una relación entre BC. Identidad emite el token; el resto solo lo verifica con `shared`.
 

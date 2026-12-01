@@ -24,13 +24,13 @@ from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_pr
     EstudianteConsultaPortInProcess,
 )
 from src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_process import (
-    MateriaConsultaPortInProcess,
+    crear_adaptador_de_materias,
 )
 from src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process import (
     NotificacionPortInProcess,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
-    PreguntaConsultaPortInProcess,
+    crear_adaptador_de_preguntas,
 )
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
@@ -177,8 +177,8 @@ def get_event_store(session: SessionDep) -> EventStorePort:
 
 def get_actividades_controller(session: SessionDep) -> ActividadesController:
     """Arma el `ActividadesController` con sus dependencias concretas."""
-    materia_consulta = MateriaConsultaPortInProcess(session)
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    materia_consulta = crear_adaptador_de_materias(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     evaluacion_activa_query = SQLAlchemyEvaluacionActivaQueryRepository(session)
     notificacion = NotificacionPortInProcess(session)
@@ -255,7 +255,7 @@ no esta dependency."""
 def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
     """Arma el `EvaluacionesController` con sus dependencias concretas."""
     estudiante_consulta = EstudianteConsultaPortInProcess(session)
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesController(
         IniciarEvaluacionUseCase(
@@ -268,7 +268,7 @@ def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
 
 def get_evaluaciones_estado_controller(session: SessionDep) -> EvaluacionesEstadoController:
     """Arma el `EvaluacionesEstadoController` (suspender, reanudar, finalizar) con sus dependencias."""
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesEstadoController(
         SuspenderEvaluacionUseCase(event_store, RelojDelSistema()),
@@ -280,7 +280,7 @@ def get_evaluaciones_estado_controller(session: SessionDep) -> EvaluacionesEstad
 
 def get_revision_controller(session: SessionDep) -> RevisionController:
     """Arma el `RevisionController` con sus dependencias concretas."""
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return RevisionController(ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store))
 
@@ -383,7 +383,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
     return SesionesEnVivoController(
         CrearSesionEnVivoUseCase(
             comision_consulta,
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             SesionesEnVivo(event_store),
             RelojDelSistema(),
         ),
@@ -397,7 +397,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
         ),
         IniciarSesionEnVivoUseCase(
             SesionesEnVivo(event_store),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
             SQLAlchemyParticipantesSesionQueryRepository(session),
             VerificarAutorizacionComisionService(comision_consulta),
@@ -420,7 +420,7 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
     return ConduccionEnVivoController(
         MostrarOpcionesEnVivoUseCase(
             SesionesEnVivo(event_store),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
             comision_consulta,
             RelojDelSistema(),
@@ -428,7 +428,7 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
         CerrarPreguntaActualUseCase(
             SesionesEnVivo(event_store),
             SQLAlchemyProyeccionesEnVivoQuery(session),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
             EstudianteConsultaPortInProcess(session),
             autorizacion,
@@ -436,7 +436,7 @@ def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoCo
         ),
         AvanzarSiguientePreguntaUseCase(
             SesionesEnVivo(event_store),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
             comision_consulta,
             RelojDelSistema(),
@@ -458,7 +458,7 @@ def get_sesiones_en_vivo_query_controller(session: SessionDep) -> SesionesEnVivo
     return SesionesEnVivoQueryController(
         ObtenerEstadoSesionUseCase(
             event_store,
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             SQLAlchemyParticipantesSesionQueryRepository(session),
             EstudianteConsultaPortInProcess(session),
@@ -485,7 +485,7 @@ def get_sesiones_en_vivo_listado_controller(
         ListarSesionesEnVivoUseCase(
             EstudianteConsultaPortInProcess(session),
             SQLAlchemySesionesEnVivoQueryRepository(session),
-            MateriaConsultaPortInProcess(session),
+            crear_adaptador_de_materias(session),
         )
     )
 
@@ -495,7 +495,7 @@ def get_participaciones_en_vivo_controller(session: SessionDep) -> Participacion
     return ParticipacionesEnVivoController(
         ResponderPreguntaEnVivoUseCase(
             SQLAlchemyEventStore(session),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             SQLAlchemyProyeccionesEnVivo(session),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             get_canal_tiempo_real(),

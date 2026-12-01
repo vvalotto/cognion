@@ -75,6 +75,7 @@ flowchart TB
 | interface_adapters | `json_importador`, `markdown_importador` | Lectura de los archivos de carga | `importadores/` |
 | frameworks | Routers, esquemas Pydantic, `dependencies.py` (composition root) | Frontera HTTP y cableado | `frameworks/api/` |
 | frameworks | `comision_consulta_port_in_process` | Pregunta a Identidad si la materia tiene comisiones y si un docente está asignado | `frameworks/adapters/` |
+| (raíz del BC) | `publico.py`: `MateriasDeBanco`, `PreguntasDeBanco` y sus tipos | Interfaz que otros BC pueden importar (`ADR-033`, `US-12.4.1`) | `publico.py` |
 | frameworks | `cargar_datos_iniciales` (CLI) | Comando de operación (`US-8.7.1`) | `frameworks/cli/` |
 
 ## Rutas públicas
@@ -91,7 +92,7 @@ Todas bajo `/api`.
 | Hacia | Qué | Mecanismo |
 |---|---|---|
 | Identidad | Saber si una materia tiene comisiones (impide borrarla) y si un docente está asignado a la materia | `ComisionConsultaPort`, adaptador en `frameworks/adapters/` |
-| Actividad Evaluativa | Provee el catálogo de preguntas | Actividad Evaluativa consulta por su propio puerto; este BC no lo conoce |
+| Actividad Evaluativa | Provee materias y preguntas, y corrige las respuestas | Su interfaz pública (`publico.py`); Actividad Evaluativa la usa desde sus adaptadores (`ADR-033`) |
 | Analytics | Sus metadatos de pregunta (tema, dificultad) se leen para la tasa de error | Analytics lee `PreguntaPlantillaModel` (excepción de `ADR-026`) |
 
 ## Decisiones reflejadas
