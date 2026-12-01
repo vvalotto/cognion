@@ -11,7 +11,7 @@ import uuid
 from sqlalchemy import event
 
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess,
+    crear_adaptador_de_estudiantes,
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
@@ -40,15 +40,13 @@ async def _estudiante(session, nombre: str, email: str) -> tuple[Usuario, Comisi
 
 class TestObtenerNombres:
     async def test_lista_vacia(self, session):
-        assert await EstudianteConsultaPortInProcess(session).obtener_nombres([]) == {}
+        assert await crear_adaptador_de_estudiantes(session).obtener_nombres([]) == {}
 
     async def test_ids_existentes(self, session):
         ana, _ = await _estudiante(session, "Ana", "ana.942a@fiuner.edu.ar")
         beto, _ = await _estudiante(session, "Beto", "beto.942a@fiuner.edu.ar")
 
-        resultado = await EstudianteConsultaPortInProcess(session).obtener_nombres(
-            [ana.id, beto.id]
-        )
+        resultado = await crear_adaptador_de_estudiantes(session).obtener_nombres([ana.id, beto.id])
 
         assert resultado == {ana.id: "Ana", beto.id: "Beto"}
 
@@ -56,7 +54,7 @@ class TestObtenerNombres:
         ana, _ = await _estudiante(session, "Ana", "ana.942b@fiuner.edu.ar")
         fantasma = uuid.uuid4()
 
-        resultado = await EstudianteConsultaPortInProcess(session).obtener_nombres(
+        resultado = await crear_adaptador_de_estudiantes(session).obtener_nombres(
             [ana.id, fantasma]
         )
 
@@ -65,7 +63,7 @@ class TestObtenerNombres:
     async def test_una_sola_sentencia_por_lote(self, session):
         ana, _ = await _estudiante(session, "Ana", "ana.942c@fiuner.edu.ar")
         beto, _ = await _estudiante(session, "Beto", "beto.942c@fiuner.edu.ar")
-        adaptador = EstudianteConsultaPortInProcess(session)
+        adaptador = crear_adaptador_de_estudiantes(session)
         sentencias: list[str] = []
 
         def contar(conn, cursor, statement, parameters, context, executemany):
@@ -84,7 +82,7 @@ class TestObtenerNombres:
 class TestExisteYComision:
     async def test_existe_y_comision_id(self, session):
         ana, comision = await _estudiante(session, "Ana", "ana.942d@fiuner.edu.ar")
-        adaptador = EstudianteConsultaPortInProcess(session)
+        adaptador = crear_adaptador_de_estudiantes(session)
 
         assert await adaptador.existe(ana.id) is True
         assert await adaptador.existe(uuid.uuid4()) is False

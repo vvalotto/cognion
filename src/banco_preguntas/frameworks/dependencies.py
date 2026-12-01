@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
@@ -56,7 +56,7 @@ def get_materias_controller(session: SessionDep) -> MateriasController:
     materia_repo = SQLAlchemyMateriaRepository(session)
     banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     return MateriasController(
         CrearMateriaUseCase(materia_repo, banco_repo),
         ListarMateriasUseCase(materia_repo, banco_repo, pregunta_repo, comision_consulta),
@@ -70,7 +70,7 @@ def get_preguntas_controller(session: SessionDep) -> PreguntasController:
     """Arma el `PreguntasController` con sus dependencias concretas."""
     banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     return PreguntasController(
         CargarPreguntaOpcionMultipleUseCase(banco_repo, pregunta_repo, comision_consulta),
         CargarPreguntaVerdaderoFalsoUseCase(banco_repo, pregunta_repo, comision_consulta),
@@ -81,7 +81,7 @@ def get_preguntas_edicion_controller(session: SessionDep) -> PreguntasEdicionCon
     """Arma el `PreguntasEdicionController` (edición y baja) con sus dependencias concretas."""
     banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     verificador_autorizacion = VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
     return PreguntasEdicionController(
         EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion),
@@ -93,7 +93,7 @@ def get_bancos_controller(session: SessionDep) -> BancosController:
     """Arma el `BancosController` con sus dependencias concretas."""
     banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     return BancosController(FiltrarBancoUseCase(banco_repo, pregunta_repo, comision_consulta))
 
 

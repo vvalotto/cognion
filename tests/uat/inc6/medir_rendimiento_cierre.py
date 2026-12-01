@@ -40,7 +40,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess,
+    crear_adaptador_de_estudiantes,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
     crear_adaptador_de_preguntas,
@@ -141,7 +141,7 @@ async def _cierre_use_case(sesion_id: str) -> float:
             SQLAlchemyProyeccionesEnVivoQuery(session),
             crear_adaptador_de_preguntas(session),
             WebSocketCanalTiempoReal(get_connection_manager()),
-            EstudianteConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
             RelojDePrueba(),
         )
         inicio = time.perf_counter()

@@ -20,10 +20,10 @@ from src.analytics.entities.ports.pregunta_metadato_consulta_port import (
     PreguntaMetadatoConsultaPort,
 )
 from src.analytics.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.analytics.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess,
+    crear_adaptador_de_estudiantes,
 )
 from src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process import (
     EvaluacionDesempenoConsultaPortInProcess,
@@ -81,12 +81,12 @@ def get_evaluacion_desempeno_consulta_port(
 
 def get_estudiante_consulta_port(session: SessionDep) -> EstudianteConsultaPort:
     """Provee el puerto de consulta de `Usuario`/Estudiante, cableado contra Identidad."""
-    return EstudianteConsultaPortInProcess(session)
+    return crear_adaptador_de_estudiantes(session)
 
 
 def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
     """Provee el puerto de consulta de `Comision`, cableado contra Identidad."""
-    return ComisionConsultaPortInProcess(session)
+    return crear_adaptador_de_comisiones(session)
 
 
 def get_pregunta_metadato_consulta_port(session: SessionDep) -> PreguntaMetadatoConsultaPort:
@@ -98,13 +98,13 @@ def get_analytics_controller(session: SessionDep) -> AnalyticsController:
     """Arma el `AnalyticsController` (desempeño individual) con sus dependencias concretas."""
     evaluacion_desempeno_consulta = EvaluacionDesempenoConsultaPortInProcess(session)
     sesion_en_vivo_desempeno_consulta = SesionEnVivoDesempenoConsultaPortInProcess(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     return AnalyticsController(
         ObtenerDesempenoEstudianteUseCase(
             evaluacion_desempeno_consulta, sesion_en_vivo_desempeno_consulta, comision_consulta
         ),
         ObtenerEvolucionTemporalEstudianteUseCase(evaluacion_desempeno_consulta, comision_consulta),
-        EstudianteConsultaPortInProcess(session),
+        crear_adaptador_de_estudiantes(session),
     )
 
 
@@ -115,7 +115,7 @@ def get_analytics_informes_controller(session: SessionDep) -> AnalyticsInformesC
     `AnalyticsInformesController` (`US-ADJ-46`, fix de CRITICAL de CBO).
     """
     evaluacion_desempeno_consulta = EvaluacionDesempenoConsultaPortInProcess(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     pregunta_metadato_consulta = PreguntaMetadatoConsultaPortInProcess(session)
     return AnalyticsInformesController(
         ObtenerTasaErrorPorTemaUseCase(
@@ -136,7 +136,7 @@ def get_analytics_completitud_controller(session: SessionDep) -> AnalyticsComple
     (`US-ADJ-47`, fix de CRITICAL de CBO detectado localmente antes de commitear).
     """
     evaluacion_desempeno_consulta = EvaluacionDesempenoConsultaPortInProcess(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     return AnalyticsCompletitudController(
         ObtenerCompletitudPorActividadUseCase(evaluacion_desempeno_consulta, comision_consulta)
     )

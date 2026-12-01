@@ -13,10 +13,10 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess,
+    crear_adaptador_de_estudiantes,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
     crear_adaptador_de_preguntas,
@@ -313,8 +313,8 @@ def se_mide_el_cierre(context, veces):
                 SQLAlchemyProyeccionesEnVivoQuery(session),
                 crear_adaptador_de_preguntas(session),
                 WebSocketCanalTiempoReal(get_connection_manager()),
-                EstudianteConsultaPortInProcess(session),
-                VerificarAutorizacionComisionService(ComisionConsultaPortInProcess(session)),
+                crear_adaptador_de_estudiantes(session),
+                VerificarAutorizacionComisionService(crear_adaptador_de_comisiones(session)),
                 RelojDePrueba(),
             )
             inicio = time.perf_counter()

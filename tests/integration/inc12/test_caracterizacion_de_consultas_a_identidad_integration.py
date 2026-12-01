@@ -15,19 +15,19 @@ from dataclasses import dataclass
 from typing import Any
 
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess as ComisionesDeActividad,
+    crear_adaptador_de_comisiones as ComisionesDeActividad,
 )
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess as EstudiantesDeActividad,
+    crear_adaptador_de_estudiantes as EstudiantesDeActividad,
 )
 from src.analytics.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess as ComisionesDeAnalytics,
+    crear_adaptador_de_comisiones as ComisionesDeAnalytics,
 )
 from src.analytics.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess as EstudiantesDeAnalytics,
+    crear_adaptador_de_estudiantes as EstudiantesDeAnalytics,
 )
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess as ComisionesDeBanco,
+    crear_adaptador_de_comisiones as ComisionesDeBanco,
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
