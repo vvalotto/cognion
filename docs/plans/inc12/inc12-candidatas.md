@@ -220,9 +220,9 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 
 | ADR | Decide | Hallazgos |
 |---|---|---|
-| Interfaz pública por contexto | Dónde vive `publico`, qué puede exponer y el orden permitido entre contextos | `AC-01`, `AC-02` |
+| Interfaz pública por contexto | **[`ADR-033`](../../adr/ADR-033-interfaz-publica-y-orden-entre-contextos.md), aceptado (2026-12-01):** `src/<bc>/publico.py` con tipos propios; orden Analytics → Actividad Evaluativa → Banco → Identidad → Notificaciones; las tres dependencias al revés se conectan desde `src/composicion/` | `AC-01`, `AC-02` |
 | Lectura de Analytics | **[`ADR-032`](../../adr/ADR-032-lectura-de-eventos-en-analytics.md), aceptado (2026-11-30):** filtrar en la base, una lectura por reporte, sin proyección ni índice; reportes en menos de 2 s con 10.800 evaluaciones. `ADR-026` no cambia | `AC-03`, `AQ-03` |
-| Estructura académica | Deja registrada la observación y el criterio para extraerla. No se extrae | `AC-04` |
+| Estructura académica | **[`ADR-034`](../../adr/ADR-034-estructura-academica-en-identidad.md), aceptado (2026-12-01):** no se extrae; se reevalúa con tres criterios | `AC-04` |
 
 **Paso 3, guardas:**
 
@@ -353,7 +353,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `AC-01` | Alta | | 4 | Pendiente | |
 | `AC-02` | Media | | 4 | Pendiente | |
 | `AC-03` | Alta | I | 4 | Cerrado | `US-12.4.4` ([#709](https://github.com/vvalotto/cognion/issues/709)): lectura filtrada en la base, una por reporte (`ADR-032`), PR [#713](https://github.com/vvalotto/cognion/pull/713). Analytics sigue leyendo claves del `payload`, ahora con test de contrato |
-| `AC-04` | Media | I | 4 | Pendiente | |
+| `AC-04` | Media | I | 4 | Cerrado | [`ADR-034`](../../adr/ADR-034-estructura-academica-en-identidad.md): no se extrae, con criterios para reabrirlo |
 | `DM-01` | Alta | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)), PR [#702](https://github.com/vvalotto/cognion/pull/702): el agregado emite y aplica; Consultas y Analytics siguen leyendo por clave (`AC-03`) |
 | `DM-02` | Alta | | 3 | Cerrado | `US-12.3.1` ([#697](https://github.com/vvalotto/cognion/issues/697)), PR [#701](https://github.com/vvalotto/cognion/pull/701): columna `events.schema_version` |
 | `DM-03` | Media | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)), PR [#702](https://github.com/vvalotto/cognion/pull/702): `reconstruir` recibe eventos tipados |
