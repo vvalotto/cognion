@@ -252,9 +252,9 @@ Issues (2026-11-18): [#665](https://github.com/vvalotto/cognion/issues/665) red 
 | Historia | Título | Hallazgos |
 |---|---|---|
 | [`US-12.4.4`](../../specs/inc12/US-12.4.4.md) ([#709](https://github.com/vvalotto/cognion/issues/709)) | Analytics deja de recorrer todos los eventos | `AC-03`, `AQ-03` (alcance según el ADR) |
-| `US-12.4.1` | Banco de Preguntas publica su interfaz y Actividad Evaluativa la usa | `AC-01`, `IM-07` |
-| `US-12.4.2` | Identidad publica su interfaz y deja de depender de los contextos de negocio | `AC-01`, `AC-02` |
-| `US-12.4.3` | Actividad Evaluativa y Notificaciones publican su interfaz | `AC-01`, `AC-02` |
+| [`US-12.4.1`](../../specs/inc12/US-12.4.1.md) ([#716](https://github.com/vvalotto/cognion/issues/716)) | Banco de Preguntas publica su interfaz y Actividad Evaluativa la usa | `AC-01`, `IM-07` |
+| [`US-12.4.2`](../../specs/inc12/US-12.4.2.md) ([#717](https://github.com/vvalotto/cognion/issues/717)) | Identidad publica su interfaz y los demás la usan | `AC-01`, `IM-07` |
+| [`US-12.4.3`](../../specs/inc12/US-12.4.3.md) ([#718](https://github.com/vvalotto/cognion/issues/718)) | Las dependencias entre contextos van en un solo sentido | `AC-01`, `AC-02` |
 
 Se hacen en el orden de la tabla: `US-12.4.4` primero (conserva su número).
 
