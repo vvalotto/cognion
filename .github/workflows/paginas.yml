@@ -1,0 +1,44 @@
+name: Diagramas en GitHub Pages
+
+# Publica docs/architecture/bc/ (mapas de contexto, dependencias y BC). Los datos se regeneran
+# desde el código en cada publicación, así el sitio no depende de que alguien los haya commiteado.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "src/**"
+      - "scripts/diagramas_bc.py"
+      - "docs/architecture/bc/**"
+      - ".github/workflows/paginas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: paginas
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    name: Generar y publicar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Falla si apareció o desapareció un cruce entre BC sin clasificar.
+      - name: Generar los diagramas
+        run: python scripts/diagramas_bc.py
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/architecture/bc
+      - id: despliegue
+        uses: actions/deploy-pages@v5

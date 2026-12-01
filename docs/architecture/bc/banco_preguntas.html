@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BC Banco de Preguntas · arquitectura</title>
+<link rel="stylesheet" href="bc.css">
+</head>
+<body>
+<header id="cab"></header>
+<nav id="vistas">
+<button data-vista="arquitectura">Arquitectura</button>
+<button data-vista="piezas">Piezas y recorridos</button>
+</nav>
+<section id="arquitectura"></section>
+<main id="principal"><svg id="lienzo" role="img" aria-label="Arquitectura del BC Banco de Preguntas"></svg>
+<aside id="detalle"></aside></main>
+<section id="notas"></section>
+<script src="bc-datos.js"></script>
+<script>const BC_ID = "banco_preguntas";</script>
+<script src="bc-arquitectura.js"></script>
+<script src="bc-vista.js"></script>
+</body>
+</html>

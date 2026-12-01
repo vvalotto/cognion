@@ -72,7 +72,7 @@ flowchart TB
 ## Relaciones
 | Quién | Cómo lo usa |
 |---|---|
-| Actividad Evaluativa | Su caso de uso llama a `NotificacionPort`; el adaptador instancia los casos de uso de este BC (`ADR-006`, relación *Conformist*) |
+| Actividad Evaluativa | Su caso de uso llama a `NotificacionPort`; el adaptador instancia los casos de uso de este BC (`ADR-006`, relación *Customer-Supplier*) |
 | Identidad | Su adaptador `canal_recuperacion_port_in_process` (implementa `CanalRecuperacionPort`, `US-ADJ-38`) instancia directamente `SmtpCanalEnvio`; no usa los casos de uso de este BC |
 | Servidor SMTP | `smtplib` desde `src/shared/frameworks/smtp.py`; con `EMAIL_MODO=consola` no se envía y el cuerpo queda en el log |
 
