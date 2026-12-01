@@ -18,6 +18,7 @@ from src.analytics.entities.ports.comision_consulta_port import ComisionConsulta
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     EvaluacionDesempenoConsultaPort,
     EvaluacionDesempenoResumen,
+    agrupar_por_estudiante,
 )
 
 
@@ -66,11 +67,13 @@ class ObtenerEvolucionTemporalComisionUseCase:
 
         estudiantes = await self._comision_consulta.listar_estudiantes(comision_id)
         por_actividad: dict[UUID, list[tuple[int, datetime]]] = {}
-        for estudiante in estudiantes:
-            resumenes = await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
-                estudiante.id, materia_id
+        resumenes = agrupar_por_estudiante(
+            await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
+                [estudiante.id for estudiante in estudiantes], materia_id
             )
-            _acumular_por_actividad(por_actividad, resumenes)
+        )
+        for estudiante in estudiantes:
+            _acumular_por_actividad(por_actividad, resumenes.get(estudiante.id, []))
 
         if not por_actividad:
             return []

@@ -29,7 +29,7 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._estados = estados or {}
         self.ultimo_estudiante_ids: list | None = None
 
-    async def listar_evaluaciones_finalizadas(self, estudiante_id, materia_id):
+    async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
         raise NotImplementedError
 
     async def listar_respuestas_vigentes_de_materia(self, materia_id, estudiante_ids):

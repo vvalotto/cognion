@@ -81,11 +81,13 @@ flowchart TB
 |---|---|---|
 | `ComisionConsultaPort` | Comisiones, estudiantes y asignación de docentes | Gateway de Identidad (`comision_query_repository`) |
 | `EstudianteConsultaPort` | Existencia de un estudiante | Gateway de Identidad (`usuario_repository`) |
-| `EvaluacionDesempenoConsultaPort` | Evaluaciones y respuestas de período abierto | `EventoModel` (event store de Actividad Evaluativa) más sus entidades |
-| `SesionEnVivoDesempenoConsultaPort` | Sesiones en vivo finalizadas | `EventoModel` y `RankingPorSesionModel` |
+| `EvaluacionDesempenoConsultaPort` | Evaluaciones y respuestas de período abierto | `EventoModel` (event store de Actividad Evaluativa) más sus entidades; solo los streams de los estudiantes, la actividad o la materia consultada, y las evaluaciones finalizadas de varios estudiantes en una sola consulta |
+| `SesionEnVivoDesempenoConsultaPort` | Sesiones en vivo finalizadas | `EventoModel` (participaciones del estudiante) y `RankingPorSesionModel` |
 | `PreguntaMetadatoConsultaPort` | Tema, dificultad e importancia de cada pregunta | `PreguntaPlantillaModel` de Banco de Preguntas |
 
 La lectura de modelos ORM ajenos (`EventoModel`, `RankingPorSesionModel`, `PreguntaPlantillaModel`) es la excepción que `ADR-026` concede solo a Analytics, solo en adaptadores de lectura.
+
+**Lectura acotada (`ADR-032`, `US-12.4.4`).** Ninguna consulta trae todos los eventos de un tipo: la base filtra por el agregado o por una clave del `payload` (`estudiante_id`, `actividad_id`, `materia_id`) del primer evento del stream, y cada reporte lee una vez, no una por estudiante. Las claves que Analytics usa están fijadas por un test de contrato.
 
 ## Rutas públicas
 Todas `GET`, bajo `/api`. `mi-desempeno` exige rol **estudiante** (cada uno ve el propio); las demás exigen rol **docente**.
@@ -102,12 +104,13 @@ Todas `GET`, bajo `/api`. `mi-desempeno` exige rol **estudiante** (cada uno ve e
 | `/analytics/actividades/{actividad_id}/completitud` |
 
 ## Decisiones reflejadas
-`ADR-002` (event sourcing y proyecciones), `ADR-026` (excepción de lectura de Analytics), `ADR-001`.
+`ADR-002` (event sourcing y proyecciones), `ADR-026` (excepción de lectura de Analytics), `ADR-032` (lectura acotada), `ADR-001`.
 
 ## Restricciones y calidad
 - No modifica el estado de ningún BC: solo lee.
 - `import-linter` impide que cualquier BC distinto de Analytics lea los modelos ORM de otro.
 - Las consultas se calculan al pedirlas (no hay caché ni tablas de resumen propias).
+- Con 10.800 evaluaciones guardadas, un reporte de una comisión de 60 responde en menos de 2 s (`ADR-032`). Se mide con `scripts/medir_reportes_analytics.py`, que no corre en el CI; los reportes de toda una materia no entran en ese límite (2,2 s medidos).
 
 ## Cómo verificar esta vista contra el código
 - `grep -n "@router" src/analytics/frameworks/api/analytics_router.py`.

@@ -1,9 +1,8 @@
 """Guarda de `ADR-032` (`AC-03`): cada reporte lee solo lo que consulta, y una vez.
 
 Se siembra la historia de la comisión consultada y la de otra materia, se ejecuta cada reporte y se
-miran las consultas que hace sobre `events`. Los reportes que hoy no cumplen están en las listas
-`PENDIENTE_*` como `xfail` estricto: al corregirlos, el test falla hasta que se borren de la lista
-(`US-12.4.4`).
+miran las consultas que hace sobre `events`. Las listas `PENDIENTE_*` quedaron vacías con
+`US-12.4.4`.
 
 Requiere una base descartable (`DATABASE_URL` inline).
 """
@@ -38,17 +37,14 @@ REPORTES = (
     "error_por_tema",
     "completitud_de_una_actividad",
 )
-# Pendiente de `US-12.4.4`: leen una vez por cada estudiante de la comisión.
-PENDIENTE_UNA_LECTURA = {"desempeno_por_comision", "evolucion_de_la_comision"}
-# Pendiente de `US-12.4.4`: traen todos los eventos de un tipo y filtran en Python.
-PENDIENTE_FILTRO = set(REPORTES)
+# Las dos listas las vació `US-12.4.4`. Un reporte nuevo que no cumpla no se agrega acá: se corrige.
+PENDIENTE_UNA_LECTURA: set[str] = set()
+PENDIENTE_FILTRO: set[str] = set()
 
 
 def _casos(pendientes: set[str]) -> list[Any]:
     # `raises`: solo se acepta que falle la comprobación; un error de otro tipo se ve.
-    marca = pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="pendiente de US-12.4.4 (ADR-032)"
-    )
+    marca = pytest.mark.xfail(strict=True, raises=AssertionError, reason="pendiente (ADR-032)")
     return [pytest.param(r, id=r, marks=[marca] if r in pendientes else []) for r in REPORTES]
 
 

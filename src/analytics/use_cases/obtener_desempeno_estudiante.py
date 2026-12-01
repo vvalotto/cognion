@@ -102,7 +102,7 @@ class ObtenerDesempenoEstudianteUseCase:
         ):
             raise MateriaNoAutorizada(materia_id)
         resumenes = await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
-            estudiante_id, materia_id
+            [estudiante_id], materia_id
         )
         ordenados = sorted(resumenes, key=lambda r: r.finalizada_en, reverse=True)
         evaluaciones = [

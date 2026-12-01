@@ -17,6 +17,7 @@ from src.analytics.entities.ports.comision_consulta_port import (
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     EvaluacionDesempenoConsultaPort,
     EvaluacionDesempenoResumen,
+    agrupar_por_estudiante,
 )
 
 
@@ -38,7 +39,7 @@ class ObtenerDesempenoPorComisionUseCase:
     """Arma una fila por estudiante de la comisión: % acumulado y actividades pendientes.
 
     Compone `ComisionConsultaPort.listar_estudiantes` (roster) +
-    `EvaluacionDesempenoConsultaPort.listar_evaluaciones_finalizadas` (por estudiante) +
+    `EvaluacionDesempenoConsultaPort.listar_evaluaciones_finalizadas` (una vez para la nómina) +
     `listar_actividades_abiertas` (una sola vez por comisión) — sin puerto ni evento propio,
     Analytics no tiene aggregate (`BC-analytics-modelo.md` §2).
     """
@@ -77,31 +78,35 @@ class ObtenerDesempenoPorComisionUseCase:
             )
         )
 
+        resumenes = agrupar_por_estudiante(
+            await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
+                [estudiante.id for estudiante in estudiantes], materia_id
+            )
+        )
+
         return [
-            await self._fila_de(estudiante, materia_id, actividades_abiertas)
+            _fila_de(estudiante, resumenes.get(estudiante.id, []), actividades_abiertas)
             for estudiante in estudiantes
         ]
 
-    async def _fila_de(
-        self, estudiante: EstudianteResumen, materia_id: UUID, actividades_abiertas: list[UUID]
-    ) -> DesempenoComisionFila:
-        """Arma la fila de un estudiante combinando su desempeño y sus pendientes."""
-        resumenes = await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
-            estudiante.id, materia_id
-        )
-        actividades_finalizadas = {resumen.actividad_id for resumen in resumenes}
-        pendientes = sum(
-            1
-            for actividad_id in actividades_abiertas
-            if actividad_id not in actividades_finalizadas
-        )
 
-        return DesempenoComisionFila(
-            estudiante_id=estudiante.id,
-            nombre=estudiante.nombre,
-            porcentaje_aciertos_acumulado=_porcentaje_acumulado(resumenes),
-            actividades_pendientes=pendientes,
-        )
+def _fila_de(
+    estudiante: EstudianteResumen,
+    resumenes: list[EvaluacionDesempenoResumen],
+    actividades_abiertas: list[UUID],
+) -> DesempenoComisionFila:
+    """Arma la fila de un estudiante combinando su desempeño y sus pendientes."""
+    actividades_finalizadas = {resumen.actividad_id for resumen in resumenes}
+    pendientes = sum(
+        1 for actividad_id in actividades_abiertas if actividad_id not in actividades_finalizadas
+    )
+
+    return DesempenoComisionFila(
+        estudiante_id=estudiante.id,
+        nombre=estudiante.nombre,
+        porcentaje_aciertos_acumulado=_porcentaje_acumulado(resumenes),
+        actividades_pendientes=pendientes,
+    )
 
 
 def _porcentaje_acumulado(resumenes: list[EvaluacionDesempenoResumen]) -> float | None:

@@ -37,7 +37,7 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._titulos_actividades = titulos_actividades or {}
 
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_id, materia_id
+        self, estudiante_ids, materia_id
     ) -> list[EvaluacionDesempenoResumen]:
         return self._resumenes
 
@@ -116,6 +116,7 @@ class TestAnalyticsController:
     async def test_delega_en_el_use_case_y_devuelve_su_resultado(self):
         resumen = EvaluacionDesempenoResumen(
             evaluacion_id=uuid4(),
+            estudiante_id=uuid4(),
             actividad_id=uuid4(),
             materia_id=uuid4(),
             finalizada_en=datetime(2026, 1, 1, tzinfo=UTC),
@@ -135,6 +136,7 @@ class TestAnalyticsController:
         """`obtener_desempeno_de_estudiante` (US-4.2.1) hace exactamente el mismo cálculo."""
         resumen = EvaluacionDesempenoResumen(
             evaluacion_id=uuid4(),
+            estudiante_id=uuid4(),
             actividad_id=uuid4(),
             materia_id=uuid4(),
             finalizada_en=datetime(2026, 1, 1, tzinfo=UTC),
@@ -166,6 +168,7 @@ class TestAnalyticsController:
     async def test_obtener_evolucion_temporal_estudiante_delega_en_el_use_case(self):
         resumen = EvaluacionDesempenoResumen(
             evaluacion_id=uuid4(),
+            estudiante_id=uuid4(),
             actividad_id=uuid4(),
             materia_id=uuid4(),
             finalizada_en=datetime(2026, 1, 1, tzinfo=UTC),

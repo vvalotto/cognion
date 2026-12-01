@@ -25,7 +25,7 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._resumenes = resumenes or []
         self._titulos = titulos or {}
 
-    async def listar_evaluaciones_finalizadas(self, estudiante_id, materia_id):
+    async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
         return self._resumenes
 
     async def listar_respuestas_vigentes_de_materia(self, materia_id, estudiante_ids):
@@ -75,6 +75,7 @@ def _use_case(
 def _resumen(actividad_id, finalizada_en, correctas, incorrectas) -> EvaluacionDesempenoResumen:
     return EvaluacionDesempenoResumen(
         evaluacion_id=uuid4(),
+        estudiante_id=uuid4(),
         actividad_id=actividad_id,
         materia_id=uuid4(),
         finalizada_en=finalizada_en,

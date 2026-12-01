@@ -56,9 +56,7 @@ class SesionEnVivoDesempenoConsultaPortInProcess(SesionEnVivoDesempenoConsultaPo
         self, estudiante_id: UUID, materia_id: UUID | None
     ) -> list[SesionEnVivoDesempenoResumen]:
         """Ver `SesionEnVivoDesempenoConsultaPort.listar_sesiones_finalizadas`."""
-        participaciones = _streams_de_estudiante(
-            await _todos_los_streams_participacion(self._session), estudiante_id
-        )
+        participaciones = await _streams_participacion(self._session, estudiante_id)
         if not participaciones:
             return []
 
@@ -71,35 +69,30 @@ class SesionEnVivoDesempenoConsultaPortInProcess(SesionEnVivoDesempenoConsultaPo
         return _resumenes(participaciones, sesiones_finalizadas, ranking_por_sesion)
 
 
-async def _todos_los_streams_participacion(session: AsyncSession) -> list[list[EventoModel]]:
-    """Agrupa todos los eventos de `ParticipacionEnVivo` por stream, ordenados dentro de cada uno.
+async def _streams_participacion(
+    session: AsyncSession, estudiante_id: UUID
+) -> list[list[EventoModel]]:
+    """Streams de `ParticipacionEnVivo` del estudiante, ordenados por dentro.
 
-    Función de módulo (no método) — mismo criterio de WMC que
-    `EvaluacionDesempenoConsultaPortInProcess`.
+    El estudiante se filtra en la base, por la clave de `EstudianteUnido` (`ADR-032`). Función de
+    módulo (no método) — mismo criterio de WMC que `EvaluacionDesempenoConsultaPortInProcess`.
     """
+    elegidas = select(EventoModel.aggregate_id).where(
+        EventoModel.aggregate_type == AGGREGATE_TYPE_PARTICIPACION,
+        EventoModel.sequence_number == 1,
+        EventoModel.event_type == EVENT_TYPE_ESTUDIANTE_UNIDO,
+        EventoModel.payload["estudiante_id"].astext == str(estudiante_id),
+    )
     resultado = await session.execute(
         select(EventoModel)
-        .where(EventoModel.aggregate_type == AGGREGATE_TYPE_PARTICIPACION)
+        .where(
+            EventoModel.aggregate_type == AGGREGATE_TYPE_PARTICIPACION,
+            EventoModel.aggregate_id.in_(elegidas),
+        )
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
     modelos = resultado.scalars().all()
-
-    streams = []
-    for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
-        eventos = list(grupo_iter)
-        if eventos[0].event_type != EVENT_TYPE_ESTUDIANTE_UNIDO:
-            continue
-        streams.append(eventos)
-    return streams
-
-
-def _streams_de_estudiante(
-    streams: list[list[EventoModel]], estudiante_id: UUID
-) -> list[list[EventoModel]]:
-    """Filtra los streams de `ParticipacionEnVivo` que pertenecen al estudiante indicado."""
-    return [
-        eventos for eventos in streams if eventos[0].payload["estudiante_id"] == str(estudiante_id)
-    ]
+    return [list(grupo) for _, grupo in groupby(modelos, key=lambda modelo: modelo.aggregate_id)]
 
 
 async def _sesiones_finalizadas(

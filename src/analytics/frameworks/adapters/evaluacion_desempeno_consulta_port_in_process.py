@@ -4,7 +4,8 @@
 de `src.actividad_evaluativa.frameworks.db.models`, no invoca ningún Use Case de esa BC
 (decisión documentada en `docs/specs/inc4/US-4.1.1.md` §Contexto del dominio: no existe ahí un
 Use Case con esta responsabilidad, y crearlo solo para Analytics ensancharía un BC ajeno).
-Mismo criterio de agrupar eventos crudos en memoria, sin proyección sincronizada, que
+Agrupa los eventos en memoria, sin proyección sincronizada, y pide a la base solo los de lo que se
+consulta (`ADR-032`). Mismo criterio que
 `SQLAlchemyEvaluacionActivaQueryRepository` (`US-3.2.4`). `listar_actividades_abiertas`
 (`US-ADJ-44`) extiende la excepción a una segunda clase: reusa
 `ActividadEvaluativaPeriodoAbierto.reconstruir()` (entidad pura de `entities/`, sin ORM) en vez
@@ -16,9 +17,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from itertools import groupby
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, Select, String, cast, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
@@ -55,15 +57,18 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
         self._session = session
 
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_id: UUID, materia_id: UUID | None
+        self, estudiante_ids: list[UUID], materia_id: UUID | None
     ) -> list[EvaluacionDesempenoResumen]:
         """Ver `EvaluacionDesempenoConsultaPort.listar_evaluaciones_finalizadas`."""
-        streams = await _todos_los_streams_evaluacion(self._session)
-        eventos_evaluacion = _streams_de_estudiante(streams, estudiante_id)
+        if not estudiante_ids:
+            return []
+        eventos_evaluacion = await _streams_evaluacion(
+            self._session, _de_estudiantes(estudiante_ids)
+        )
         if not eventos_evaluacion:
             return []
 
-        actividad_ids = {UUID(eventos[0].payload["actividad_id"]) for eventos in eventos_evaluacion}
+        actividad_ids = {_actividad_de(eventos) for eventos in eventos_evaluacion}
         materia_por_actividad = await _materia_por_actividad(self._session, actividad_ids)
         return _resumenes_filtrados(eventos_evaluacion, materia_por_actividad, materia_id)
 
@@ -71,23 +76,22 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
         self, materia_id: UUID, estudiante_ids: list[UUID] | None
     ) -> list[RespuestaVigente]:
         """Ver `EvaluacionDesempenoConsultaPort.listar_respuestas_vigentes_de_materia`."""
-        streams = await _todos_los_streams_evaluacion(self._session)
+        if estudiante_ids is not None and not estudiante_ids:
+            return []
+        acotadas_por = (
+            _de_actividades_de_materia(materia_id)
+            if estudiante_ids is None
+            else _de_estudiantes(estudiante_ids)
+        )
+        streams = await _streams_evaluacion(self._session, acotadas_por)
         if not streams:
             return []
 
-        actividad_ids = {UUID(eventos[0].payload["actividad_id"]) for eventos in streams}
+        actividad_ids = {_actividad_de(eventos) for eventos in streams}
         materia_por_actividad = await _materia_por_actividad(self._session, actividad_ids)
-        estudiante_ids_str = (
-            {str(estudiante_id) for estudiante_id in estudiante_ids}
-            if estudiante_ids is not None
-            else None
-        )
-
         respuestas: list[RespuestaVigente] = []
         for eventos in streams:
-            if not _stream_califica_para_materia(
-                eventos, materia_id, materia_por_actividad, estudiante_ids_str
-            ):
+            if not _stream_califica_para_materia(eventos, materia_id, materia_por_actividad):
                 continue
             respuestas.extend(_respuestas_vigentes_de_stream(eventos))
         return respuestas
@@ -132,46 +136,76 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
         self, actividad_id: UUID, estudiante_ids: list[UUID]
     ) -> dict[UUID, str]:
         """Ver `EvaluacionDesempenoConsultaPort.listar_estados_de_actividad`."""
-        streams = await _todos_los_streams_evaluacion(self._session)
+        streams = await _streams_evaluacion(self._session, _de_actividad(actividad_id))
         estudiante_ids_str = {str(estudiante_id) for estudiante_id in estudiante_ids}
-        return _estados_por_estudiante(streams, actividad_id, estudiante_ids_str)
+        return _estados_por_estudiante(streams, estudiante_ids_str)
 
 
-async def _todos_los_streams_evaluacion(session: AsyncSession) -> list[list[EventoModel]]:
-    """Agrupa todos los eventos de `Evaluacion` por stream, ordenados dentro de cada uno.
+async def _streams_evaluacion(
+    session: AsyncSession, primer_evento: ColumnElement[bool]
+) -> list[list[EventoModel]]:
+    """Streams de `Evaluacion` cuyo primer evento cumple `primer_evento`, ordenados por dentro.
 
-    Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo.
+    La condición se resuelve en la base, en la misma sentencia (`ADR-032`): solo viajan los
+    eventos de las evaluaciones consultadas. Función de módulo (no método) — mismo criterio de
+    WMC que el resto de este archivo.
     """
+    elegidas = select(EventoModel.aggregate_id).where(
+        EventoModel.aggregate_type == AGGREGATE_TYPE_EVALUACION,
+        EventoModel.sequence_number == 1,
+        EventoModel.event_type == EVENT_TYPE_INICIADA,
+        primer_evento,
+    )
     resultado = await session.execute(
         select(EventoModel)
-        .where(EventoModel.aggregate_type == AGGREGATE_TYPE_EVALUACION)
+        .where(
+            EventoModel.aggregate_type == AGGREGATE_TYPE_EVALUACION,
+            EventoModel.aggregate_id.in_(elegidas),
+        )
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
     modelos = resultado.scalars().all()
+    return [list(grupo) for _, grupo in groupby(modelos, key=lambda modelo: modelo.aggregate_id)]
 
-    streams = []
-    for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
-        eventos = list(grupo_iter)
-        if eventos[0].event_type != EVENT_TYPE_INICIADA:
-            continue
-        streams.append(eventos)
-    return streams
+
+def _de_estudiantes(estudiante_ids: list[UUID]) -> ColumnElement[bool]:
+    """Condición sobre `EvaluacionIniciada`: es de uno de esos estudiantes."""
+    condicion: ColumnElement[bool] = EventoModel.payload["estudiante_id"].astext.in_(
+        [str(i) for i in estudiante_ids]
+    )
+    return condicion
+
+
+def _de_actividad(actividad_id: UUID) -> ColumnElement[bool]:
+    """Condición sobre `EvaluacionIniciada`: es de esa actividad."""
+    condicion: ColumnElement[bool] = EventoModel.payload["actividad_id"].astext == str(actividad_id)
+    return condicion
+
+
+def _de_actividades_de_materia(materia_id: UUID) -> ColumnElement[bool]:
+    """Condición sobre `EvaluacionIniciada`: su actividad es de esa materia."""
+    condicion: ColumnElement[bool] = EventoModel.payload["actividad_id"].astext.in_(
+        _ids_de_actividades(materia_id, como_texto=True)
+    )
+    return condicion
+
+
+def _actividad_de(eventos: list[EventoModel]) -> UUID:
+    """La actividad de un stream de `Evaluacion`, según su primer evento."""
+    return UUID(eventos[0].payload["actividad_id"])
 
 
 def _estados_por_estudiante(
-    streams: list[list[EventoModel]], actividad_id: UUID, estudiante_ids_str: set[str]
+    streams: list[list[EventoModel]], estudiante_ids_str: set[str]
 ) -> dict[UUID, str]:
-    """Resuelve el estado de la `Evaluacion` de cada estudiante para `actividad_id` (US-ADJ-47).
+    """Estado de la `Evaluacion` de cada estudiante en la actividad consultada (US-ADJ-47).
 
     Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo. Reusa
     `Evaluacion.reconstruir()` en vez de reimplementar el dispatch por `event_type`.
     """
     resultado: dict[UUID, str] = {}
     for eventos in streams:
-        primero = eventos[0]
-        if primero.payload["actividad_id"] != str(actividad_id):
-            continue
-        if primero.payload["estudiante_id"] not in estudiante_ids_str:
+        if eventos[0].payload["estudiante_id"] not in estudiante_ids_str:
             continue
         evaluacion = Evaluacion.reconstruir(
             historia([_a_evento_almacenado(evento) for evento in eventos])
@@ -203,19 +237,6 @@ async def _materia_por_actividad(
     }
 
 
-def _streams_de_estudiante(
-    streams: list[list[EventoModel]], estudiante_id: UUID
-) -> list[list[EventoModel]]:
-    """Filtra los streams de `Evaluacion` que pertenecen al estudiante indicado.
-
-    Función de módulo — mismo criterio de WMC que el resto de este archivo (mantener
-    `EvaluacionDesempenoConsultaPortInProcess` bajo el umbral de `DesignReviewer`).
-    """
-    return [
-        eventos for eventos in streams if eventos[0].payload["estudiante_id"] == str(estudiante_id)
-    ]
-
-
 def _resumenes_filtrados(
     eventos_evaluacion: list[list[EventoModel]],
     materia_por_actividad: dict[UUID, UUID],
@@ -239,7 +260,7 @@ def _resumenes_filtrados(
 def _resumen_de_stream(
     eventos: list[EventoModel], materia_por_actividad: dict[UUID, UUID]
 ) -> EvaluacionDesempenoResumen | None:
-    """Deriva el resumen de un stream ya filtrado por Estudiante, o `None` si no finalizó.
+    """Deriva el resumen de un stream de los estudiantes consultados, o `None` si no finalizó.
 
     Función de módulo (no método) — no depende de estado de la instancia, mismo criterio que
     `_stream_califica_para_materia`/`_respuestas_vigentes_de_stream` (mantener el WMC de
@@ -252,13 +273,14 @@ def _resumen_de_stream(
         return None
 
     primero = eventos[0]
-    actividad_id = UUID(primero.payload["actividad_id"])
+    actividad_id = _actividad_de(eventos)
     respuestas = _respuestas_vigentes_de_stream(eventos)
     correctas = sum(1 for respuesta in respuestas if respuesta.es_correcta)
     incorrectas = len(respuestas) - correctas
 
     return EvaluacionDesempenoResumen(
         evaluacion_id=primero.aggregate_id,
+        estudiante_id=UUID(primero.payload["estudiante_id"]),
         actividad_id=actividad_id,
         materia_id=materia_por_actividad[actividad_id],
         finalizada_en=evento_finalizada.occurred_at,
@@ -271,17 +293,10 @@ def _stream_califica_para_materia(
     eventos: list[EventoModel],
     materia_id: UUID,
     materia_por_actividad: dict[UUID, UUID],
-    estudiante_ids_str: set[str] | None,
 ) -> bool:
-    """Filtro de `listar_respuestas_vigentes_de_materia`: materia, estudiante y finalizada."""
-    primero = eventos[0]
-    actividad_id = UUID(primero.payload["actividad_id"])
+    """Filtro de `listar_respuestas_vigentes_de_materia`: de la materia y finalizada."""
+    actividad_id = _actividad_de(eventos)
     if materia_por_actividad.get(actividad_id) != materia_id:
-        return False
-    if (
-        estudiante_ids_str is not None
-        and primero.payload["estudiante_id"] not in estudiante_ids_str
-    ):
         return False
     return any(evento.event_type == EVENT_TYPE_FINALIZADA for evento in eventos)
 
@@ -308,6 +323,20 @@ def _respuestas_vigentes_de_stream(eventos: list[EventoModel]) -> list[Respuesta
     ]
 
 
+def _ids_de_actividades(materia_id: UUID, como_texto: bool = False) -> Select[Any]:
+    """Subconsulta: las actividades de una materia, según su primer evento.
+
+    `materia_id` no cambia después de creada la actividad. `como_texto` sirve para comparar con
+    la clave `actividad_id` del `payload` de una evaluación.
+    """
+    columna = cast(EventoModel.aggregate_id, String) if como_texto else EventoModel.aggregate_id
+    return select(columna).where(
+        EventoModel.aggregate_type == AGGREGATE_TYPE_ACTIVIDAD,
+        EventoModel.sequence_number == 1,
+        EventoModel.payload["materia_id"].astext == str(materia_id),
+    )
+
+
 async def _streams_actividad_de_materia(
     session: AsyncSession, materia_id: UUID
 ) -> list[list[EventoAlmacenado]]:
@@ -315,25 +344,21 @@ async def _streams_actividad_de_materia(
 
     Función de módulo (no método) — mismo criterio que `_resumen_de_stream`/
     `_stream_califica_para_materia` para mantener el WMC de
-    `EvaluacionDesempenoConsultaPortInProcess` bajo el umbral de `DesignReviewer`. Filtra por
-    `materia_id` leyendo el primer evento de cada stream (invariante desde la creación, mismo
-    criterio que `_materia_por_actividad`) antes de convertir a `EventoAlmacenado` — evita
-    convertir streams de otras materias sin necesidad.
+    `EvaluacionDesempenoConsultaPortInProcess` bajo el umbral de `DesignReviewer`.
     """
     resultado = await session.execute(
         select(EventoModel)
-        .where(EventoModel.aggregate_type == AGGREGATE_TYPE_ACTIVIDAD)
+        .where(
+            EventoModel.aggregate_type == AGGREGATE_TYPE_ACTIVIDAD,
+            EventoModel.aggregate_id.in_(_ids_de_actividades(materia_id)),
+        )
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
     modelos = resultado.scalars().all()
-
-    streams = []
-    for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
-        eventos = list(grupo_iter)
-        if UUID(eventos[0].payload["materia_id"]) != materia_id:
-            continue
-        streams.append([_a_evento_almacenado(evento) for evento in eventos])
-    return streams
+    return [
+        [_a_evento_almacenado(evento) for evento in grupo_iter]
+        for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id)
+    ]
 
 
 async def _streams_de_actividades(

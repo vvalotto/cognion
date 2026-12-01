@@ -1,5 +1,6 @@
 """Tests unitarios de `AnalyticsInformesController` (US-4.2.4, US-ADJ-44/45/46)."""
 
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -49,9 +50,13 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._titulos_actividades = titulos_actividades or {}
 
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_id, materia_id
+        self, estudiante_ids, materia_id
     ) -> list[EvaluacionDesempenoResumen]:
-        return self._resumenes_por_estudiante.get(estudiante_id, [])
+        return [
+            replace(resumen, estudiante_id=estudiante_id)
+            for estudiante_id in estudiante_ids
+            for resumen in self._resumenes_por_estudiante.get(estudiante_id, [])
+        ]
 
     async def listar_respuestas_vigentes_de_materia(
         self, materia_id, estudiante_ids

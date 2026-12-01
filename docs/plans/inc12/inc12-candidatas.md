@@ -352,7 +352,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `CA-03` | Media | | 2 | Cerrado | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#671](https://github.com/vvalotto/cognion/issues/671). `ADR-031`: los routers dejan de importar los 13 tipos del dominio; contrato de import-linter y guarda con lista | Implementado en `US-12.2.4` (2026-11-27): 29 controllers presentan, routers sin entidades ni puertos (contrato ADR-031)
 | `AC-01` | Alta | | 4 | Pendiente | |
 | `AC-02` | Media | | 4 | Pendiente | |
-| `AC-03` | Alta | I | 4 | Pendiente | |
+| `AC-03` | Alta | I | 4 | Cerrado | `US-12.4.4` ([#709](https://github.com/vvalotto/cognion/issues/709)): lectura filtrada en la base, una por reporte (`ADR-032`), PR [#713](https://github.com/vvalotto/cognion/pull/713). Analytics sigue leyendo claves del `payload`, ahora con test de contrato |
 | `AC-04` | Media | I | 4 | Pendiente | |
 | `DM-01` | Alta | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)), PR [#702](https://github.com/vvalotto/cognion/pull/702): el agregado emite y aplica; Consultas y Analytics siguen leyendo por clave (`AC-03`) |
 | `DM-02` | Alta | | 3 | Cerrado | `US-12.3.1` ([#697](https://github.com/vvalotto/cognion/issues/697)), PR [#701](https://github.com/vvalotto/cognion/pull/701): columna `events.schema_version` |
@@ -370,7 +370,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `IM-07` | Baja | | 4 | Pendiente | |
 | `AQ-01` | Alta | I | 3 | Cerrado | `US-12.3.3` ([#699](https://github.com/vvalotto/cognion/issues/699)), PR [#704](https://github.com/vvalotto/cognion/pull/704): en la [segunda medición](inc12-spike-aq01.md) un tipo nuevo toca 0 archivos de Actividad Evaluativa. Queda el frontend |
 | `AQ-02` | Media | | T | Pendiente | |
-| `AQ-03` | Media | | 4 | Pendiente | |
+| `AQ-03` | Media | | 4 | Cerrado | Escenario en `ADR-032` y `scripts/medir_reportes_analytics.py`; `US-12.4.4` lo cumple (0,05 a 0,32 s con 10.800 evaluaciones, en local) |
 | `AQ-04` | Media | I | 1 | Cerrado | Issue [#649](https://github.com/vvalotto/cognion/issues/649). **Confirmado en navegador el 2026-11-17**: sin tocar nada, la sala de espera recibe 401 al vencer el token y la app manda a `/login` sin aviso. Decisión de Víctor (2026-11-18): 8 horas por defecto. `US-12.1.3` (PR de código y `ADR-013` enmendado), Issue [#658](https://github.com/vvalotto/cognion/issues/658) |
 | `VT-01` | Media | | 2 | Cerrado | Issues [#665](https://github.com/vvalotto/cognion/issues/665). Medido: total 92,8 %, capas internas 97,1 %, `frameworks/` 84,9 % (2544 tests). Umbrales 90 / 95 / 82. PR [#675](https://github.com/vvalotto/cognion/pull/675) |
 | `VT-02` | Media | | 2 | Cerrado | Issues [#665](https://github.com/vvalotto/cognion/issues/665). Vitest con umbrales en el CI (mide ~94 % de sentencias); job de Playwright; el `teardown` del e2e usa `DATABASE_URL`. PR [#675](https://github.com/vvalotto/cognion/pull/675); el job de Playwright no es obligatorio hasta que se agregue a la protección de la rama |
