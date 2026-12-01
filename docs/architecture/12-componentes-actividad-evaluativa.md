@@ -110,7 +110,7 @@ Bajo `/api`.
 ## Relaciones con otros BC
 | Hacia | Qué | Mecanismo |
 |---|---|---|
-| Banco de Preguntas | Materia y preguntas para armar una actividad; corrección de las respuestas, con el tipo, la forma válida y la clave del histograma que decide Banco: este BC trata la respuesta como un valor opaco (`US-12.3.3`) | `MateriaConsultaPort`, `PreguntaConsultaPort` |
+| Banco de Preguntas | Materia y preguntas para armar una actividad; corrección de las respuestas, con el tipo, la forma válida y la clave del histograma que decide Banco: este BC trata la respuesta como un valor opaco (`US-12.3.3`) | `MateriaConsultaPort`, `PreguntaConsultaPort`, implementados sobre `banco_preguntas.publico` (`ADR-033`) |
 | Identidad | Comisiones, asignación de docentes, estudiantes y nombres | `ComisionConsultaPort`, `EstudianteConsultaPort` |
 | Notificaciones | Aviso al abrir y cerrar una actividad de período abierto | `NotificacionPort` → casos de uso de Notificaciones (`ADR-006`) |
 | **Lo consumen** Analytics e Identidad | Analytics lee `events` y `ranking_por_sesion` (`ADR-026`); Identidad consulta evaluaciones por estudiante | Modelos ORM / consulta de solo lectura de este BC |

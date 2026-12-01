@@ -10,6 +10,7 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ## [Unreleased]
 
 ### Changed
+- Banco de Preguntas publica una interfaz para los demás contextos y Actividad Evaluativa la usa (`US-12.4.1`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento.
 - **Los reportes de desempeño responden en menos de un segundo aunque haya años de historial** (`US-12.4.4`, hallazgo `AC-03`): con 10.800 evaluaciones guardadas, los dos
   reportes de comisión pasaban de 60 s y quedan en 0,3 s. Devuelven lo mismo que antes. Sin migración.
 - **Una respuesta que no tiene la forma de su pregunta se rechaza con 422** (`US-12.3.3`, hallazgo `DM-05`), igual en período abierto y en vivo: antes período abierto la
