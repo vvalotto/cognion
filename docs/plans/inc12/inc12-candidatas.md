@@ -352,7 +352,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `CA-03` | Media | | 2 | Cerrado | Issues [#667](https://github.com/vvalotto/cognion/issues/667), [#671](https://github.com/vvalotto/cognion/issues/671). `ADR-031`: los routers dejan de importar los 13 tipos del dominio; contrato de import-linter y guarda con lista | Implementado en `US-12.2.4` (2026-11-27): 29 controllers presentan, routers sin entidades ni puertos (contrato ADR-031)
 | `AC-01` | Alta | | 4 | Pendiente | |
 | `AC-02` | Media | | 4 | Pendiente | |
-| `AC-03` | Alta | I | 4 | Cerrado | `US-12.4.4` ([#709](https://github.com/vvalotto/cognion/issues/709)): lectura filtrada en la base, una por reporte (`ADR-032`). Analytics sigue leyendo claves del `payload`, ahora con test de contrato |
+| `AC-03` | Alta | I | 4 | Cerrado | `US-12.4.4` ([#709](https://github.com/vvalotto/cognion/issues/709)): lectura filtrada en la base, una por reporte (`ADR-032`), PR [#713](https://github.com/vvalotto/cognion/pull/713). Analytics sigue leyendo claves del `payload`, ahora con test de contrato |
 | `AC-04` | Media | I | 4 | Pendiente | |
 | `DM-01` | Alta | | 3 | Cerrado | `US-12.3.2` ([#698](https://github.com/vvalotto/cognion/issues/698)), PR [#702](https://github.com/vvalotto/cognion/pull/702): el agregado emite y aplica; Consultas y Analytics siguen leyendo por clave (`AC-03`) |
 | `DM-02` | Alta | | 3 | Cerrado | `US-12.3.1` ([#697](https://github.com/vvalotto/cognion/issues/697)), PR [#701](https://github.com/vvalotto/cognion/pull/701): columna `events.schema_version` |
