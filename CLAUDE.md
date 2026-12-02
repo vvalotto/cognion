@@ -68,7 +68,7 @@ referenciar `clean-architecture-bc`.
 
 ## Estructura del repositorio
 
-Se deriva con `ls`; mapa documental en `docs/inventario/DOCUMENTATION-MAP.md`. Convenciones no obvias: backend en `src/<bc>/` con 4 capas, frontend en `frontend/`, tests por incremento en `tests/{unit,integration,features,uat}/incN/`, evidencia de calidad en `quality/reports/`, baselines en `.cm/baselines/`.
+Se deriva con `ls`; mapa documental en `docs/inventario/DOCUMENTATION-MAP.md`. Convenciones no obvias: backend en `src/<bc>/` con 4 capas, frontend en `frontend/`, los tests existentes están en `tests/{unit,integration,features,uat}/incN/` y los nuevos van en `tests/<nivel>/<contexto>/<capa>/` o `tests/<nivel>/transversal/` (`tests/README.md`; una guarda impide crear archivos nuevos en `incN/`; `scripts/indice_de_tests.py` dice qué tests cubren qué), evidencia de calidad en `quality/reports/`, baselines en `.cm/baselines/`.
 
 ---
 

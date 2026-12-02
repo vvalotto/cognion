@@ -163,6 +163,7 @@ markers = [
     "logs: escenario BDD del formato de los logs",
     "json: escenario BDD del formato de log JSON",
     "operacion: escenario BDD de los scripts de operación",
+    "historia(id): historia de usuario que motivó el test, p. ej. historia(\"US-12.4.3\") (`VT-04`); la lista `scripts/indice_de_tests.py --historia`",
 ]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
