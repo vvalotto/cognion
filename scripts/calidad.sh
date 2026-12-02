@@ -43,6 +43,7 @@ if [ "$hacer_backend" = 1 ]; then
 fi
 
 if [ "$hacer_frontend" = 1 ]; then
+  CARPETA=frontend paso "tipos de la API al día" npm run tipos:verificar
   CARPETA=frontend paso "oxlint" npm run lint
   CARPETA=frontend paso "tsc -b" npx tsc -b
   CARPETA=frontend paso "Vitest (con umbrales de cobertura)" npm run test:coverage

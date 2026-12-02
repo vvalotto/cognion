@@ -388,7 +388,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `IQ-04` | Baja | | 1 | Cerrado | #647, PR [#650](https://github.com/vvalotto/cognion/pull/650) |
 | `IQ-05` | Baja | | 1 | Cerrado | `pip-audit` (Python: sin hallazgos) y `npm audit --omit=dev` en el CI como job que no bloquea. El audit encontró 9 altas, todas de herramientas de compilación declaradas como dependencias de producción (`shadcn`, `@tailwindcss/vite`, `tailwindcss`, `tw-animate-css`): se movieron a `devDependencies`, el `dist` quedó idéntico y el audit da 0 |
 | `IQ-06` | Baja | | 1 | Cerrado | `scripts/calidad.sh`: corre en local lo mismo que el CI (con `--completo` suma pytest) y avisa si el hook de push no está activo; un test comprueba que no se desfase del CI. Lo usa la fase 7 de `implement-us` |
-| `FE-01` | Media | | 4 | Pendiente | |
+| `FE-01` | Media | | 4 | Cerrado | Tipos generados con `openapi-typescript` desde la instantánea de OpenAPI y verificados en el CI; los pedidos y respuestas de los 8 módulos y las 3 páginas se tipan contra ellos |
 | `FE-02` | Media | I | 4 | Pendiente | |
 | `FE-03` | Media | | 4 | Pendiente | |
 | `FE-04` | Media | | 4 | Pendiente | |

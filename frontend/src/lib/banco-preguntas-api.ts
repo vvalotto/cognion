@@ -1,7 +1,8 @@
 import { apiFetch } from "@/lib/api-client"
+import type { Esquema } from "@/lib/api-contract"
 
-export type Dificultad = "alto" | "medio" | "bajo"
-export type Importancia = "alto" | "medio" | "bajo"
+export type Dificultad = Esquema<"Dificultad">
+export type Importancia = Esquema<"Importancia">
 
 export interface MateriaResponse {
   id: string
@@ -96,55 +97,17 @@ export interface EditarPreguntaBody {
   respuestaCorrecta?: boolean
 }
 
-interface MateriaApiResponse {
-  id: string
-  nombre: string
-  banco_id: string
-}
+type MateriaApiResponse = Esquema<"MateriaResponse">
 
-interface MateriaListItemApiResponse {
-  id: string
-  nombre: string
-  banco_id: string
-  cantidad_preguntas_activas: number
-  activa: boolean
-}
+type MateriaListItemApiResponse = Esquema<"MateriaListItemResponse">
 
-interface OpcionApiSchema {
-  texto: string
-  es_correcta: boolean
-}
+type PreguntaOpcionMultipleApiResponse = Esquema<"PreguntaOpcionMultipleResponse">
 
-interface PreguntaOpcionMultipleApiResponse {
-  id: string
-  banco_id: string
-  texto: string
-  opciones: OpcionApiSchema[]
-  unidad_tematica: string
-  tema: string
-  dificultad: Dificultad
-  importancia: Importancia
-  activa: boolean
-}
-
-interface PreguntaVerdaderoFalsoApiResponse {
-  id: string
-  banco_id: string
-  texto: string
-  respuesta_correcta: boolean
-  unidad_tematica: string
-  tema: string
-  dificultad: Dificultad
-  importancia: Importancia
-  activa: boolean
-}
+type PreguntaVerdaderoFalsoApiResponse = Esquema<"PreguntaVerdaderoFalsoResponse">
 
 type PreguntaApiResponse = PreguntaOpcionMultipleApiResponse | PreguntaVerdaderoFalsoApiResponse
 
-interface PreguntasPaginadasApiResponse {
-  preguntas: PreguntaApiResponse[]
-  total: number
-}
+type PreguntasPaginadasApiResponse = Esquema<"PreguntasPaginadasResponse">
 
 function esOpcionMultipleApi(
   pregunta: PreguntaApiResponse,
@@ -187,7 +150,7 @@ export async function crearMateria(
 ): Promise<MateriaResponse> {
   const response = await apiFetch<MateriaApiResponse>("/materias", {
     method: "POST",
-    body: { nombre },
+    body: { nombre } satisfies Esquema<"CrearMateriaRequest">,
     signal,
   })
   return { id: response.id, nombre: response.nombre, bancoId: response.banco_id }
@@ -198,9 +161,9 @@ export async function editarMateria(
   nombre: string,
   signal?: AbortSignal,
 ): Promise<{ id: string; nombre: string }> {
-  return apiFetch<{ id: string; nombre: string }>(`/materias/${materiaId}`, {
+  return apiFetch<Esquema<"MateriaBasicaResponse">>(`/materias/${materiaId}`, {
     method: "PATCH",
-    body: { nombre },
+    body: { nombre } satisfies Esquema<"EditarMateriaRequest">,
     signal,
   })
 }
@@ -237,8 +200,8 @@ export async function listarMaterias(
 export async function activarMateria(
   materiaId: string,
   signal?: AbortSignal,
-): Promise<{ id: string; nombre: string; activa: boolean }> {
-  return apiFetch<{ id: string; nombre: string; activa: boolean }>(
+): Promise<Esquema<"MateriaBasicaResponse">> {
+  return apiFetch<Esquema<"MateriaBasicaResponse">>(
     `/materias/${materiaId}/activar`,
     { method: "POST", signal },
   )
@@ -282,7 +245,7 @@ export async function cargarPreguntaOpcionMultiple(
       tema: body.tema,
       dificultad: body.dificultad,
       importancia: body.importancia,
-    },
+    } satisfies Esquema<"CargarPreguntaOpcionMultipleRequest">,
     signal,
   })
   return mapearPregunta(response) as PreguntaOpcionMultipleResponse
@@ -302,7 +265,7 @@ export async function cargarPreguntaVerdaderoFalso(
       tema: body.tema,
       dificultad: body.dificultad,
       importancia: body.importancia,
-    },
+    } satisfies Esquema<"CargarPreguntaVerdaderoFalsoRequest">,
     signal,
   })
   return mapearPregunta(response) as PreguntaVerdaderoFalsoResponse
@@ -323,7 +286,7 @@ export async function editarPregunta(
       importancia: body.importancia,
       opciones: body.opciones?.map((o) => ({ texto: o.texto, es_correcta: o.esCorrecta })),
       respuesta_correcta: body.respuestaCorrecta,
-    },
+    } satisfies Esquema<"EditarPreguntaRequest">,
     signal,
   })
   return mapearPregunta(response)

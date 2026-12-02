@@ -1,16 +1,10 @@
 import { ApiError, apiFetch } from "@/lib/api-client"
 import type { Rol } from "@/lib/session"
+import type { Esquema, Refinar } from "@/lib/api-contract"
 
 export type Estado = "activa" | "bloqueada" | "inactiva"
 
-export interface CuentaResponse {
-  id: string
-  nombre: string
-  email: string
-  perfil: Rol
-  bloqueada: boolean
-  deshabilitada: boolean
-}
+export type CuentaResponse = Refinar<Esquema<"CuentaResponse">, { perfil: Rol }>
 
 export interface FiltrosCuentas {
   rol?: Rol
@@ -28,10 +22,7 @@ export interface CuentasPaginadas {
   total: number
 }
 
-interface CuentasPaginadasApiResponse {
-  cuentas: CuentaResponse[]
-  total: number
-}
+type CuentasPaginadasApiResponse = Refinar<Esquema<"CuentasPaginadasResponse">, { cuentas: CuentaResponse[] }>
 
 export interface CuentaDetalleResponse extends CuentaResponse {
   creadoEn: string
@@ -39,16 +30,7 @@ export interface CuentaDetalleResponse extends CuentaResponse {
   deshabilitada: boolean
 }
 
-interface CuentaDetalleApiResponse {
-  id: string
-  nombre: string
-  email: string
-  perfil: Rol
-  bloqueada: boolean
-  creado_en: string
-  comision_id: string | null
-  deshabilitada: boolean
-}
+type CuentaDetalleApiResponse = Refinar<Esquema<"CuentaDetalleResponse">, { perfil: Rol }>
 
 /**
  * Lista cuentas habilitadas filtradas por rol/estado/búsqueda; con `incluirInactivas: true`
@@ -102,7 +84,7 @@ export async function editarCuenta(
 ): Promise<CuentaDetalleResponse> {
   const datos = await apiFetch<CuentaDetalleApiResponse>(`/usuarios/${id}`, {
     method: "PATCH",
-    body: { nombre, email },
+    body: { nombre, email } satisfies Esquema<"EditarCuentaRequest">,
     signal,
   })
   return aCuentaDetalleResponse(datos)
@@ -136,7 +118,7 @@ export async function resetearPassword(
 ): Promise<CuentaDetalleResponse> {
   const datos = await apiFetch<CuentaDetalleApiResponse>(`/usuarios/${id}/resetear-password`, {
     method: "POST",
-    body: { password_nueva: passwordNueva },
+    body: { password_nueva: passwordNueva } satisfies Esquema<"ResetearPasswordRequest">,
     signal,
   })
   return aCuentaDetalleResponse(datos)
@@ -176,7 +158,7 @@ export async function solicitarRecuperacionPassword(
 ): Promise<void> {
   await apiFetch<void>("/identidad/recuperar-password/solicitar", {
     method: "POST",
-    body: { email },
+    body: { email } satisfies Esquema<"SolicitarRecuperacionPasswordRequest">,
     signal,
   })
 }
@@ -197,7 +179,7 @@ export async function confirmarNuevaPassword(
 ): Promise<void> {
   await apiFetch<void>("/identidad/recuperar-password/confirmar", {
     method: "POST",
-    body: { token, password_nueva: passwordNueva },
+    body: { token, password_nueva: passwordNueva } satisfies Esquema<"ConfirmarRecuperacionPasswordRequest">,
     signal,
   })
 }
@@ -217,7 +199,7 @@ export async function cambiarPassword(
   try {
     await apiFetch<void>("/usuarios/me/password", {
       method: "PUT",
-      body: { password_actual: passwordActual, password_nueva: passwordNueva },
+      body: { password_actual: passwordActual, password_nueva: passwordNueva } satisfies Esquema<"CambiarPasswordRequest">,
       handleUnauthorized: false,
       signal,
     })

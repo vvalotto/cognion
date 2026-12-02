@@ -13,12 +13,9 @@ import { LoginCuentaBloqueadaError } from "@/pages/identidad/LoginCuentaBloquead
 import { LoginCuentaBloqueadaTemporalError } from "@/pages/identidad/LoginCuentaBloqueadaTemporalError"
 import { LoginCuentaDeshabilitadaError } from "@/pages/identidad/LoginCuentaDeshabilitadaError"
 import { setSession, type Rol } from "@/lib/session"
+import type { Esquema, Refinar } from "@/lib/api-contract"
 
-interface LoginResponse {
-  access_token: string
-  rol: Rol
-  expira_en: string
-}
+type LoginResponse = Refinar<Esquema<"LoginResponse">, { rol: Rol }>
 
 /** El `403` de cuenta deshabilitada trae `detail.codigo`; el de bloqueada, texto plano (`US-ADJ-59`). */
 function esCuentaDeshabilitada(detail: unknown): boolean {
@@ -84,7 +81,7 @@ export function Login() {
     try {
       const response = await apiFetch<LoginResponse>("/identidad/login", {
         method: "POST",
-        body: { email, password },
+        body: { email, password } satisfies Esquema<"LoginRequest">,
         signal: controladorSubmitRef.current?.signal,
       })
       setSession({ token: response.access_token, rol: response.rol })
