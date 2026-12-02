@@ -12,9 +12,7 @@ from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaA
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
-from src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process import (
-    EvaluacionConsultaPortInProcess,
-)
+from src.identidad.frameworks.conexiones import EVALUACIONES
 
 
 async def _evento(session, aggregate_type: str, event_type: str, estudiante_id: uuid.UUID) -> None:
@@ -28,29 +26,27 @@ async def _evento(session, aggregate_type: str, event_type: str, estudiante_id: 
 
 class TestTieneEvaluaciones:
     async def test_estudiante_sin_evaluaciones(self, session):
-        assert (
-            await EvaluacionConsultaPortInProcess(session).tiene_evaluaciones(uuid.uuid4()) is False
-        )
+        assert await EVALUACIONES.obtener(session).tiene_evaluaciones(uuid.uuid4()) is False
 
     async def test_estudiante_con_una_evaluacion_iniciada(self, session):
         estudiante_id = uuid.uuid4()
         await _evento(session, "Evaluacion", "EvaluacionIniciada", estudiante_id)
 
-        assert await EvaluacionConsultaPortInProcess(session).tiene_evaluaciones(estudiante_id)
+        assert await EVALUACIONES.obtener(session).tiene_evaluaciones(estudiante_id)
 
     async def test_las_evaluaciones_de_otro_estudiante_no_cuentan(self, session):
         await _evento(session, "Evaluacion", "EvaluacionIniciada", uuid.uuid4())
 
-        assert not await EvaluacionConsultaPortInProcess(session).tiene_evaluaciones(uuid.uuid4())
+        assert not await EVALUACIONES.obtener(session).tiene_evaluaciones(uuid.uuid4())
 
     async def test_otro_tipo_de_evento_no_cuenta(self, session):
         estudiante_id = uuid.uuid4()
         await _evento(session, "Evaluacion", "RespuestaRegistrada", estudiante_id)
 
-        assert not await EvaluacionConsultaPortInProcess(session).tiene_evaluaciones(estudiante_id)
+        assert not await EVALUACIONES.obtener(session).tiene_evaluaciones(estudiante_id)
 
     async def test_otro_agregado_no_cuenta(self, session):
         estudiante_id = uuid.uuid4()
         await _evento(session, "ParticipacionEnVivo", "EvaluacionIniciada", estudiante_id)
 
-        assert not await EvaluacionConsultaPortInProcess(session).tiene_evaluaciones(estudiante_id)
+        assert not await EVALUACIONES.obtener(session).tiene_evaluaciones(estudiante_id)

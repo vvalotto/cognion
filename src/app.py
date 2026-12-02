@@ -26,6 +26,7 @@ from src.analytics.frameworks.api.analytics_router import router as analytics_ro
 from src.banco_preguntas.frameworks.api.bancos_router import router as bancos_router
 from src.banco_preguntas.frameworks.api.materias_router import router as materias_router
 from src.banco_preguntas.frameworks.api.preguntas_router import router as preguntas_router
+from src.composicion import conectar_contextos
 from src.identidad.frameworks.api.auth_router import router as auth_router
 from src.identidad.frameworks.api.autoregistro_router import router as autoregistro_router
 from src.identidad.frameworks.api.comisiones_router import router as comisiones_router
@@ -52,6 +53,7 @@ from src.shared.frameworks.salud import comprobar_base
 from src.shared.frameworks.version import obtener_version
 
 configurar_logging(settings.log_level, settings.log_format)
+conectar_contextos()
 
 logger = logging.getLogger(__name__)
 

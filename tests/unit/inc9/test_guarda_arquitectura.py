@@ -76,7 +76,17 @@ def test_el_estado_actual_cumple_todos_los_contratos():
         (
             f"src/identidad/frameworks/adapters/{MODULO_SEMBRADO}",
             "from src.banco_preguntas.entities import materia\n",
-            "ADR-033",
+            "ADR-033: orden",
+        ),
+        (
+            f"src/notificaciones/frameworks/adapters/{MODULO_SEMBRADO}",
+            "from src.composicion import conectar_contextos\n",
+            "ADR-033: ningún contexto importa la composición",
+        ),
+        (
+            f"src/composicion/{MODULO_SEMBRADO}",
+            "from src.identidad.frameworks.repositories import usuario_repository\n",
+            "ADR-033: la composición solo importa",
         ),
     ],
     ids=[
@@ -86,6 +96,8 @@ def test_el_estado_actual_cumple_todos_los_contratos():
         "adr-026-modelos-orm",
         "adr-033-adaptador-nuevo-a-internos",
         "adr-033-orden-entre-contextos",
+        "adr-033-un-contexto-importa-la-composicion",
+        "adr-033-la-composicion-importa-internos",
     ],
 )
 def test_una_violacion_sembrada_rompe_su_contrato(modulo, import_prohibido, contrato):

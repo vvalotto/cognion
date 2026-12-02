@@ -29,3 +29,11 @@ def pytest_collection_finish(session: pytest.Session) -> None:
             verificar_base_descartable(settings.database_url)
         except RuntimeError as error:
             raise pytest.UsageError(str(error)) from error
+
+
+@pytest.fixture(scope="session", autouse=True)
+def contextos_conectados() -> None:
+    """Registra las conexiones entre contextos, como hace `src/app.py` al armarse (`US-12.4.3`)."""
+    from src.composicion import conectar_contextos
+
+    conectar_contextos()

@@ -8,12 +8,9 @@ from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperaci
 from src.identidad.entities.ports.notificador_port import NotificadorPort
 from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.frameworks.adapters.canal_recuperacion_port_in_process import (
-    CanalRecuperacionPortInProcess,
+    crear_canal_de_recuperacion,
 )
-from src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process import (
-    EvaluacionConsultaPortInProcess,
-)
-from src.identidad.frameworks.adapters.materia_port_in_process import MateriaPortInProcess
+from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS
 from src.identidad.frameworks.repositories.comision_query_repository import (
     SQLAlchemyComisionQueryRepository,
 )
@@ -120,7 +117,7 @@ def get_comisiones_controller(session: SessionDep) -> ComisionesController:
     """Arma el `ComisionesController` con sus dependencias concretas."""
     comision_repo = SQLAlchemyComisionRepository(session)
     usuario_repo = SQLAlchemyUsuarioRepository(session)
-    materia_port = MateriaPortInProcess(session)
+    materia_port = MATERIAS.obtener(session)
     comision_query = SQLAlchemyComisionQueryRepository(session)
     return ComisionesController(
         CrearComisionUseCase(comision_repo, materia_port),
@@ -134,7 +131,7 @@ def get_comisiones_controller(session: SessionDep) -> ComisionesController:
 def get_comisiones_query_controller(session: SessionDep) -> ComisionesQueryController:
     """Arma el `ComisionesQueryController` con sus dependencias concretas."""
     comision_query = SQLAlchemyComisionQueryRepository(session)
-    materia_port = MateriaPortInProcess(session)
+    materia_port = MATERIAS.obtener(session)
     comision_repo = SQLAlchemyComisionRepository(session)
     return ComisionesQueryController(
         ListarComisionesDeMateriaUseCase(comision_query, materia_port),
@@ -153,7 +150,7 @@ def get_invitaciones_controller(session: SessionDep) -> InvitacionesController:
     comision_repo = SQLAlchemyComisionRepository(session)
     invitacion_repo = SQLAlchemyInvitacionRepository(session)
     notificador = get_notificador()
-    materia_port = MateriaPortInProcess(session)
+    materia_port = MATERIAS.obtener(session)
     return InvitacionesController(
         GenerarInvitacionUseCase(comision_repo, invitacion_repo, notificador),
         ObtenerInvitacionUseCase(invitacion_repo, comision_repo, materia_port),
@@ -177,7 +174,7 @@ def get_registro_controller(session: SessionDep) -> RegistroController:
     usuario_repo = SQLAlchemyUsuarioRepository(session)
     comision_repo = SQLAlchemyComisionRepository(session)
     hasher = get_password_hasher()
-    materia_port = MateriaPortInProcess(session)
+    materia_port = MATERIAS.obtener(session)
     return RegistroController(
         RegistrarEstudianteConMateriaUseCase(
             RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher),
@@ -195,7 +192,7 @@ def get_autoregistro_controller(session: SessionDep) -> AutoregistroController:
     return AutoregistroController(
         AutoregistrarDocenteUseCase(usuario_repo, hasher),
         AutoregistrarEstudianteUseCase(usuario_repo, hasher, comision_repo),
-        MateriaPortInProcess(session),
+        MATERIAS.obtener(session),
         SQLAlchemyComisionQueryRepository(session),
     )
 
@@ -210,7 +207,7 @@ def get_cuentas_controller(session: SessionDep) -> CuentasController:
     cuenta_query = SQLAlchemyCuentaQueryRepository(session)
     usuario_repo = SQLAlchemyUsuarioRepository(session)
     comision_query = SQLAlchemyComisionQueryRepository(session)
-    evaluacion_consulta = EvaluacionConsultaPortInProcess(session)
+    evaluacion_consulta = EVALUACIONES.obtener(session)
     token_recuperacion_repo = SQLAlchemyTokenRecuperacionPasswordRepository(session)
     hasher = get_password_hasher()
     return CuentasController(
@@ -229,7 +226,7 @@ def get_estudiante_controller(session: SessionDep) -> EstudianteController:
     """Arma el `EstudianteController` con sus dependencias concretas."""
     usuario_repo = SQLAlchemyUsuarioRepository(session)
     comision_repo = SQLAlchemyComisionRepository(session)
-    materia_port = MateriaPortInProcess(session)
+    materia_port = MATERIAS.obtener(session)
     return EstudianteController(
         ListarMateriasDelEstudianteUseCase(usuario_repo, comision_repo, materia_port)
     )
@@ -261,7 +258,7 @@ def get_auth_controller(session: SessionDep) -> AuthController:
 
 def get_canal_recuperacion() -> CanalRecuperacionPort:
     """Provee la implementación del canal de envío de recuperación de contraseña a usar."""
-    return CanalRecuperacionPortInProcess()
+    return crear_canal_de_recuperacion()
 
 
 def get_recuperacion_password_controller(session: SessionDep) -> RecuperacionPasswordController:

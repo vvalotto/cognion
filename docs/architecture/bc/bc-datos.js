@@ -30,11 +30,6 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "consumidor:identidad",
-     "src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository",
-     "usa"
-    ],
-    [
      "src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
      "src.actividad_evaluativa.entities.errors",
      "usa"
@@ -1966,17 +1961,6 @@ window.BCDATA = {
    "nodos": [
     {
      "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:identidad",
-     "items": [
-      "src/identidad/frameworks/adapters/evaluacion_consulta_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Identidad"
-    },
-    {
-     "col": "actores",
      "d": "La aplicación web que consume la API del BC.",
      "grupo": "Usuarios",
      "id": "actor:web",
@@ -2295,10 +2279,7 @@ window.BCDATA = {
      "grupo": "Otros BC",
      "id": "externo:notificaciones:codigo",
      "items": [
-      "ComisionConsultaPortInProcess",
-      "NotificarAperturaUseCase",
-      "NotificarCierreUseCase",
-      "SmtpCanalEnvio"
+      "AvisosDeNotificaciones"
      ],
      "s": "código interno",
      "t": "BC Notificaciones"
@@ -4014,16 +3995,6 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "consumidor:identidad",
-     "src.banco_preguntas.frameworks.repositories.materia_repository",
-     "usa"
-    ],
-    [
-     "consumidor:identidad",
-     "src.banco_preguntas.use_cases.obtener_materia",
-     "usa"
-    ],
-    [
      "src.banco_preguntas.entities.metadatos_pregunta",
      "src.banco_preguntas.entities.dificultad",
      "usa"
@@ -4895,17 +4866,6 @@ window.BCDATA = {
    "nodos": [
     {
      "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:identidad",
-     "items": [
-      "src/identidad/frameworks/adapters/materia_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Identidad"
-    },
-    {
-     "col": "actores",
      "d": "La aplicación web que consume la API del BC.",
      "grupo": "Usuarios",
      "id": "actor:web",
@@ -5548,11 +5508,6 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "consumidor:notificaciones",
-     "src.identidad.frameworks.repositories.comision_query_repository",
-     "usa"
-    ],
-    [
      "src.identidad.entities.bloqueo_cuenta",
      "src.identidad.entities.usuario",
      "usa"
@@ -5603,11 +5558,6 @@ window.BCDATA = {
      "implementa"
     ],
     [
-     "src.identidad.entities.ports.evaluacion_consulta_port",
-     "src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process",
-     "implementa"
-    ],
-    [
      "src.identidad.entities.ports.invitacion_repository_port",
      "src.identidad.entities.invitacion",
      "usa"
@@ -5615,11 +5565,6 @@ window.BCDATA = {
     [
      "src.identidad.entities.ports.invitacion_repository_port",
      "src.identidad.frameworks.repositories.invitacion_repository",
-     "implementa"
-    ],
-    [
-     "src.identidad.entities.ports.materia_port",
-     "src.identidad.frameworks.adapters.materia_port_in_process",
      "implementa"
     ],
     [
@@ -5675,16 +5620,6 @@ window.BCDATA = {
     [
      "src.identidad.frameworks.adapters.canal_recuperacion_port_in_process",
      "externo:notificaciones:codigo",
-     "usa"
-    ],
-    [
-     "src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process",
-     "externo:actividad_evaluativa:codigo",
-     "usa"
-    ],
-    [
-     "src.identidad.frameworks.adapters.materia_port_in_process",
-     "externo:banco_preguntas:codigo",
      "usa"
     ],
     [
@@ -7046,17 +6981,6 @@ window.BCDATA = {
    "nodos": [
     {
      "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:notificaciones",
-     "items": [
-      "src/notificaciones/frameworks/adapters/comision_consulta_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Notificaciones"
-    },
-    {
-     "col": "actores",
      "d": "La aplicación web que consume la API del BC.",
      "grupo": "Usuarios",
      "id": "actor:web",
@@ -7366,32 +7290,9 @@ window.BCDATA = {
      "col": "externos",
      "d": "Se accede a internos del proveedor: no publica una interfaz propia (AC-01).",
      "grupo": "Otros BC",
-     "id": "externo:actividad_evaluativa:codigo",
-     "items": [
-      "SQLAlchemyEstudianteEvaluacionesQueryRepository"
-     ],
-     "s": "código interno",
-     "t": "BC Actividad Evaluativa"
-    },
-    {
-     "col": "externos",
-     "d": "Se accede a internos del proveedor: no publica una interfaz propia (AC-01).",
-     "grupo": "Otros BC",
-     "id": "externo:banco_preguntas:codigo",
-     "items": [
-      "ObtenerMateriaUseCase",
-      "SQLAlchemyMateriaRepository"
-     ],
-     "s": "código interno",
-     "t": "BC Banco de Preguntas"
-    },
-    {
-     "col": "externos",
-     "d": "Se accede a internos del proveedor: no publica una interfaz propia (AC-01).",
-     "grupo": "Otros BC",
      "id": "externo:notificaciones:codigo",
      "items": [
-      "SmtpCanalEnvio"
+      "EmailsDeNotificaciones"
      ],
      "s": "código interno",
      "t": "BC Notificaciones"
@@ -7794,28 +7695,6 @@ window.BCDATA = {
       "CanalRecuperacionPortInProcess"
      ],
      "t": "CanalRecuperacionPortInProcess"
-    },
-    {
-     "col": "salida",
-     "d": "Adaptador de `EvaluacionConsultaPort` — llamada in-process a BC Actividad Evaluativa.",
-     "file": "src/identidad/frameworks/adapters/evaluacion_consulta_port_in_process.py",
-     "grupo": "Adaptadores a otros BC",
-     "id": "src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process",
-     "items": [
-      "EvaluacionConsultaPortInProcess"
-     ],
-     "t": "EvaluacionConsultaPortInProcess"
-    },
-    {
-     "col": "salida",
-     "d": "Adaptador de `MateriaPort` — llamada in-process a BC Banco de Preguntas.",
-     "file": "src/identidad/frameworks/adapters/materia_port_in_process.py",
-     "grupo": "Adaptadores a otros BC",
-     "id": "src.identidad.frameworks.adapters.materia_port_in_process",
-     "items": [
-      "MateriaPortInProcess"
-     ],
-     "t": "MateriaPortInProcess"
     },
     {
      "col": "salida",
@@ -8302,44 +8181,9 @@ window.BCDATA = {
    "adr": "ADR-001 (Clean Architecture por BC) · ADR-006 · ADR-023",
    "aristas": [
     [
-     "consumidor:actividad_evaluativa",
-     "src.notificaciones.frameworks.adapters.comision_consulta_port_in_process",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.notificaciones.frameworks.adapters.smtp_canal_envio",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.notificaciones.use_cases.notificar_apertura",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.notificaciones.use_cases.notificar_cierre",
-     "usa"
-    ],
-    [
-     "consumidor:identidad",
-     "src.notificaciones.frameworks.adapters.smtp_canal_envio",
-     "usa"
-    ],
-    [
      "src.notificaciones.entities.ports.canal_envio_port",
      "src.notificaciones.frameworks.adapters.smtp_canal_envio",
      "implementa"
-    ],
-    [
-     "src.notificaciones.entities.ports.comision_consulta_port",
-     "src.notificaciones.frameworks.adapters.comision_consulta_port_in_process",
-     "implementa"
-    ],
-    [
-     "src.notificaciones.frameworks.adapters.comision_consulta_port_in_process",
-     "externo:identidad:codigo",
-     "usa"
     ],
     [
      "src.notificaciones.frameworks.adapters.smtp_canal_envio",
@@ -8416,39 +8260,6 @@ window.BCDATA = {
    "identificada": "Puertos y adaptadores (hexagonal), sin dominio",
    "nodos": [
     {
-     "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:actividad_evaluativa",
-     "items": [
-      "src/actividad_evaluativa/frameworks/adapters/notificacion_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Actividad Evaluativa"
-    },
-    {
-     "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:identidad",
-     "items": [
-      "src/identidad/frameworks/adapters/canal_recuperacion_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Identidad"
-    },
-    {
-     "col": "externos",
-     "d": "Se accede a internos del proveedor: no publica una interfaz propia (AC-01).",
-     "grupo": "Otros BC",
-     "id": "externo:identidad:codigo",
-     "items": [
-      "SQLAlchemyComisionQueryRepository"
-     ],
-     "s": "código interno",
-     "t": "BC Identidad"
-    },
-    {
      "col": "externos",
      "d": "Envío de correo con smtplib.",
      "grupo": "Servicios",
@@ -8479,17 +8290,6 @@ window.BCDATA = {
       "ComisionConsultaPort"
      ],
      "t": "ComisionConsultaPort"
-    },
-    {
-     "col": "salida",
-     "d": "Adaptador de `ComisionConsultaPort` — llamada in-process a BC Identidad (`US-5.1.1`).",
-     "file": "src/notificaciones/frameworks/adapters/comision_consulta_port_in_process.py",
-     "grupo": "Adaptadores a otros BC",
-     "id": "src.notificaciones.frameworks.adapters.comision_consulta_port_in_process",
-     "items": [
-      "ComisionConsultaPortInProcess"
-     ],
-     "t": "ComisionConsultaPortInProcess"
     },
     {
      "col": "salida",
@@ -8635,14 +8435,15 @@ window.BCDATA = {
    "identidad": {
     "capas": {
      "entities": 20,
-     "frameworks": 30,
+     "frameworks": 29,
      "interface_adapters": 13,
      "use_cases": 32
     },
     "persistencia": "Estado en tablas",
-    "shared": 37,
+    "shared": 38,
     "shared_usa": [
      "Base",
+     "Conexion",
      "Conflicto",
      "JWT",
      "JWTIssuerPort",
@@ -8669,8 +8470,9 @@ window.BCDATA = {
      "use_cases": 2
     },
     "persistencia": "Sin persistencia",
-    "shared": 2,
+    "shared": 3,
     "shared_usa": [
+     "Conexion",
      "SessionDep",
      "enviar_email"
     ],
@@ -8679,7 +8481,7 @@ window.BCDATA = {
   },
   "shared": {
    "entities": 5,
-   "frameworks": 8,
+   "frameworks": 9,
    "interface_adapters": 2,
    "use_cases": 0
   }
@@ -8694,41 +8496,6 @@ window.BCDATA = {
  "relaciones": [
   {
    "adaptadores": [
-    "src/identidad/frameworks/adapters/materia_port_in_process.py"
-   ],
-   "consumidor": "identidad",
-   "datos": false,
-   "declarado": "Customer-Supplier",
-   "nota": "Pide id y nombre de materia: no hay otro modelo que traducir.",
-   "observado": "Customer-Supplier",
-   "proveedor": "banco_preguntas",
-   "puertos": [
-    "MateriaPort"
-   ],
-   "usa": [
-    "ObtenerMateriaUseCase (caso de uso)",
-    "SQLAlchemyMateriaRepository (repositorio)"
-   ]
-  },
-  {
-   "adaptadores": [
-    "src/identidad/frameworks/adapters/evaluacion_consulta_port_in_process.py"
-   ],
-   "consumidor": "identidad",
-   "datos": false,
-   "declarado": "Customer-Supplier",
-   "nota": "Solo pregunta si un estudiante tiene evaluaciones: cruza un booleano.",
-   "observado": "Customer-Supplier",
-   "proveedor": "actividad_evaluativa",
-   "puertos": [
-    "EvaluacionConsultaPort"
-   ],
-   "usa": [
-    "SQLAlchemyEstudianteEvaluacionesQueryRepository (repositorio)"
-   ]
-  },
-  {
-   "adaptadores": [
     "src/identidad/frameworks/adapters/canal_recuperacion_port_in_process.py"
    ],
    "consumidor": "identidad",
@@ -8741,7 +8508,7 @@ window.BCDATA = {
     "CanalRecuperacionPort"
    ],
    "usa": [
-    "SmtpCanalEnvio (adaptador)"
+    "EmailsDeNotificaciones (otro)"
    ]
   },
   {
@@ -8816,10 +8583,7 @@ window.BCDATA = {
     "NotificacionPort"
    ],
    "usa": [
-    "ComisionConsultaPortInProcess (adaptador)",
-    "NotificarAperturaUseCase (caso de uso)",
-    "NotificarCierreUseCase (caso de uso)",
-    "SmtpCanalEnvio (adaptador)"
+    "AvisosDeNotificaciones (otro)"
    ]
   },
   {
@@ -8885,23 +8649,6 @@ window.BCDATA = {
    ],
    "usa": [
     "PreguntaPlantillaModel (modelo ORM)"
-   ]
-  },
-  {
-   "adaptadores": [
-    "src/notificaciones/frameworks/adapters/comision_consulta_port_in_process.py"
-   ],
-   "consumidor": "notificaciones",
-   "datos": false,
-   "declarado": "Customer-Supplier",
-   "nota": "Pide los destinatarios: id, nombre y correo.",
-   "observado": "Customer-Supplier",
-   "proveedor": "identidad",
-   "puertos": [
-    "ComisionConsultaPort"
-   ],
-   "usa": [
-    "SQLAlchemyComisionQueryRepository (repositorio)"
    ]
   }
  ]

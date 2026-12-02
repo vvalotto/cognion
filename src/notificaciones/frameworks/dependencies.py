@@ -10,10 +10,8 @@ from __future__ import annotations
 
 from src.notificaciones.entities.ports.canal_envio_port import CanalEnvioPort
 from src.notificaciones.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.notificaciones.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
-)
 from src.notificaciones.frameworks.adapters.smtp_canal_envio import SmtpCanalEnvio
+from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.shared.frameworks.db import SessionDep
 
 
@@ -23,5 +21,5 @@ def get_canal_envio_port() -> CanalEnvioPort:
 
 
 def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
-    """Provee el puerto de consulta de comisiones/destinatarios, cableado contra Identidad."""
-    return ComisionConsultaPortInProcess(session)
+    """Provee el puerto de consulta de comisiones/destinatarios, conectado a Identidad al armar la aplicación (`US-12.4.3`)."""
+    return COMISIONES.obtener(session)

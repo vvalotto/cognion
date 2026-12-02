@@ -1,0 +1,76 @@
+"""Adaptadores de las tres conexiones que van al revés del orden entre contextos (`ADR-033`).
+
+Cada uno traduce la interfaz pública del contexto proveedor al puerto del consumidor.
+"""
+
+from __future__ import annotations
+
+from uuid import UUID
+
+from src.actividad_evaluativa.publico import EvaluacionesDeActividad
+from src.banco_preguntas.publico import MateriasDeBanco
+from src.identidad.entities.ports.evaluacion_consulta_port import EvaluacionConsultaPort
+from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
+from src.identidad.publico import ComisionesDeIdentidad
+from src.notificaciones.entities.ports.comision_consulta_port import (
+    ComisionConsultaPort,
+    DestinatarioNotificacion,
+)
+
+
+class MateriasDesdeBanco(MateriaPort):
+    """`MateriaPort` de Identidad contestado por la interfaz pública de Banco de Preguntas."""
+
+    def __init__(self, materias: MateriasDeBanco) -> None:
+        """Recibe la interfaz de materias de Banco."""
+        self._materias = materias
+
+    async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
+        """Busca la materia por id, o `None` si no existe."""
+        materia = await self._materias.obtener(materia_id)
+        return None if materia is None else MateriaDTO(id=materia.id, nombre=materia.nombre)
+
+    async def listar(self) -> list[MateriaDTO]:
+        """Lista las materias."""
+        return [MateriaDTO(id=m.id, nombre=m.nombre) for m in await self._materias.listar()]
+
+
+class EvaluacionesDesdeActividad(EvaluacionConsultaPort):
+    """`EvaluacionConsultaPort` de Identidad contestado por la interfaz de Actividad Evaluativa."""
+
+    def __init__(self, evaluaciones: EvaluacionesDeActividad) -> None:
+        """Recibe la interfaz de evaluaciones de Actividad Evaluativa."""
+        self._evaluaciones = evaluaciones
+
+    async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
+        """Indica si el estudiante inició alguna vez una evaluación (cualquier estado)."""
+        return await self._evaluaciones.estudiante_tiene_evaluaciones(estudiante_id)
+
+
+class ComisionesDesdeIdentidad(ComisionConsultaPort):
+    """`ComisionConsultaPort` de Notificaciones contestado por la interfaz pública de Identidad."""
+
+    def __init__(self, comisiones: ComisionesDeIdentidad) -> None:
+        """Recibe la interfaz de comisiones de Identidad."""
+        self._comisiones = comisiones
+
+    async def listar_comisiones_por_materia(self, materia_id: UUID) -> list[UUID]:
+        """Lista los ids de las comisiones activas de una materia."""
+        return [c.id for c in await self._comisiones.de_la_materia(materia_id)]
+
+    async def listar_destinatarios(
+        self, comision_ids: list[UUID]
+    ) -> list[DestinatarioNotificacion]:
+        """Roster combinado de las comisiones indicadas, con cada estudiante una sola vez."""
+        destinatarios: dict[UUID, DestinatarioNotificacion] = {}
+        for comision_id in comision_ids:
+            for estudiante in await self._comisiones.destinatarios_de(comision_id):
+                destinatarios.setdefault(
+                    estudiante.id,
+                    DestinatarioNotificacion(
+                        estudiante_id=estudiante.id,
+                        nombre=estudiante.nombre,
+                        email=estudiante.email,
+                    ),
+                )
+        return list(destinatarios.values())
