@@ -68,7 +68,7 @@ Ejecutar herramientas de análisis estático y validar que todas las métricas d
 > midiendo sobre el componente completo del BC, no solo los archivos modificados.
 >
 > Consecuencia esperada: deuda preexistente en archivos no tocados por la US (CC/MI/pylint)
-> deja de aparecer en el reporte de Fase 7. Sigue visible en DesignReviewer/ArchitectAnalyst
+> deja de aparecer en el reporte de Fase 7. Sigue visible en DesignReviewer (y su trinquete)
 > al cierre de Incremento, que sí barren el árbol completo.
 >
 > `designreviewer` se ejecuta **al cierre del Incremento** (no por US), vía pre-push hook

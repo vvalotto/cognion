@@ -195,11 +195,18 @@ max_cyclomatic_complexity = 10
 # esquivar la métrica. CBOAnalyzer cuenta también las excepciones propias y los tipos del mismo contexto. Subirlo exige
 # actualizar `MAX_CBO_DECLARADO` en `tests/unit/inc12/test_umbral_de_cbo.py`.
 max_cbo = 12
+# `IQ-02`: el umbral de método largo castigaba funciones con los docstrings que este proyecto exige, y Demeter con
+# profundidad 1 marcaba cualquier `a.b.c` (DesignReviewer no permite apagarla solo en `frameworks/api/`). Con estos dos
+# valores las advertencias bajan de 361 a 166. El trinquete (`scripts/trinquete_designreviewer.py`) impide que suban.
+max_method_lines = 40
+max_demeter_depth = 2
 max_wmc = 25
 max_god_object_lines = 300
 max_god_object_methods = 15
 paths = ["src"]
 
+# `IQ-03`: ArchitectAnalyst salió del cierre de baseline (solo informaba alarmas falsas por `software_limpio#77`).
+# La configuración queda por si se reincorpora cuando se corrija la herramienta.
 [tool.architectanalyst]
 db_path = "quality/reports/architectanalyst/history.db"
 coverage_report_path = "../coverage.json"

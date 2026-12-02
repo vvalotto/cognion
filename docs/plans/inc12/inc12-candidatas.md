@@ -383,8 +383,8 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `VT-04` | Media | | T | Pendiente | |
 | `VT-05` | Baja | | — | Pendiente | |
 | `IQ-01` | Alta | | 2 | Cerrado | Issues [#673](https://github.com/vvalotto/cognion/issues/673) | Implementado en `US-12.2.6` (2026-11-28): `max_cbo` 10 → 12 con la medición; 5 casos de uso recuperan lo que se había sacado para esquivar la métrica; los validadores de las entidades se conservan por decisión
-| `IQ-02` | Media | | T | Pendiente | |
-| `IQ-03` | Media | | T | Pendiente | |
+| `IQ-02` | Media | | T | Cerrado | Trinquete (`scripts/trinquete_designreviewer.py`, tope en `quality/designreviewer-limite.json`, en el pre-push y el CI) y umbrales `max_method_lines = 40` y `max_demeter_depth = 2`: de 361 a 166 advertencias, sin poder subir el total ni ningún tipo; PR [#724](https://github.com/vvalotto/cognion/pull/724) |
+| `IQ-03` | Media | | T | Cerrado | ArchitectAnalyst sale del cierre de baseline (medido el 2026-12-02: 9 críticas falsas, 8 avisos del mismo bug y 5 de tamaño de contexto); la configuración queda por si se corrige `software_limpio#77`; PR [#724](https://github.com/vvalotto/cognion/pull/724) |
 | `IQ-04` | Baja | | 1 | Cerrado | #647, PR [#650](https://github.com/vvalotto/cognion/pull/650) |
 | `IQ-05` | Baja | | 1 | Cerrado | `pip-audit` (Python: sin hallazgos) y `npm audit --omit=dev` en el CI como job que no bloquea. El audit encontró 9 altas, todas de herramientas de compilación declaradas como dependencias de producción (`shadcn`, `@tailwindcss/vite`, `tailwindcss`, `tw-animate-css`): se movieron a `devDependencies`, el `dist` quedó idéntico y el audit da 0 |
 | `IQ-06` | Baja | | 1 | Cerrado | `scripts/calidad.sh`: corre en local lo mismo que el CI (con `--completo` suma pytest) y avisa si el hook de push no está activo; un test comprueba que no se desfase del CI. Lo usa la fase 7 de `implement-us` |
