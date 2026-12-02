@@ -1,5 +1,8 @@
 # Estado histórico de Cognion
 
+> **Congelado (2026-12-02, `DC-04`): no se actualiza más.** La historia del proyecto se registra solo en
+> las baselines (`.cm/baselines/`).
+>
 > Historial detallado de incrementos 0 a 8 y BL-014, trasladado desde la sección "Estado actual" de `CLAUDE.md` el 2026-11-07 (`/doctor`).
 > No se carga solo en cada sesión: `CLAUDE.md` conserva un resumen y apunta acá. La fuente de verdad sigue siendo código y tests > baselines (`.cm/baselines/`) > reportes (`docs/reports/`).
 

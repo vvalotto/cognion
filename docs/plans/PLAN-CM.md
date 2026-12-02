@@ -347,7 +347,8 @@ mitad de incremento.
 ### CHANGELOG.md
 
 `CHANGELOG.md` (raíz del repo) es distinto de la retrospectiva de baseline: la retrospectiva
-es interna/técnica (qué funcionó, qué ajustar); el CHANGELOG es de cara a quien usa o lee el
+es interna/técnica (qué funcionó, qué ajustar) y es la única fuente de la historia del
+proyecto (`DC-04`); el CHANGELOG, con entradas cortas, es de cara a quien usa, instala o lee el
 proyecto desde afuera (qué cambió, en qué versión). Formato
 [Keep a Changelog](https://keepachangelog.com/es/1.0.0/) +
 [Semantic Versioning](https://semver.org/lang/es/):
