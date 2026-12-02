@@ -93,6 +93,7 @@ Todas bajo `/api`.
 |---|---|---|
 | Identidad | Saber si una materia tiene comisiones (impide borrarla) y si un docente está asignado a la materia | `ComisionConsultaPort`, adaptador en `frameworks/adapters/` |
 | Actividad Evaluativa | Provee materias y preguntas, y corrige las respuestas | Su interfaz pública (`publico.py`); Actividad Evaluativa la usa desde sus adaptadores (`ADR-033`) |
+| Identidad | Provee las materias que Identidad necesita (nombre y lista) | Su interfaz pública (`publico.py`), que conecta `src/composicion/` al puerto `MateriaPort` de Identidad (`US-12.4.3`) |
 | Analytics | Sus metadatos de pregunta (tema, dificultad) se leen para la tasa de error | Analytics lee `PreguntaPlantillaModel` (excepción de `ADR-026`) |
 
 ## Decisiones reflejadas

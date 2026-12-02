@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "us_id": "US-12.4.3",
+    "us_title": "Las dependencias entre contextos van en un solo sentido",
+    "us_points": 8,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-02T12:56:29.789836+00:00",
+    "completed_at": "2026-12-02T13:55:01.182608+00:00",
+    "total_elapsed_seconds": 3511,
+    "effective_seconds": 3511,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-12-02T12:56:30.223620+00:00",
+      "completed_at": "2026-12-02T12:57:57.139147+00:00",
+      "elapsed_seconds": 86,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Generación del Plan de Implementación",
+      "started_at": "2026-12-02T12:57:57.389077+00:00",
+      "completed_at": "2026-12-02T13:04:31.919314+00:00",
+      "elapsed_seconds": 394,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación Guiada por Tareas",
+      "started_at": "2026-12-02T13:04:32.065114+00:00",
+      "completed_at": "2026-12-02T13:09:49.829364+00:00",
+      "elapsed_seconds": 317,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "T1",
+          "task_name": "Interfaces públicas nuevas",
+          "task_type": "implementation",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-12-02T13:04:32.203802+00:00",
+          "completed_at": "2026-12-02T13:06:46.441072+00:00",
+          "elapsed_seconds": 134,
+          "actual_minutes": 2.23,
+          "variance_minutes": -22.77,
+          "file_created": null,
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests Unitarios",
+      "started_at": "2026-12-02T13:09:49.972805+00:00",
+      "completed_at": "2026-12-02T13:33:05.317612+00:00",
+      "elapsed_seconds": 1395,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Tests de Integración",
+      "started_at": "2026-12-02T13:33:05.458802+00:00",
+      "completed_at": "2026-12-02T13:33:05.603230+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality Gates",
+      "started_at": "2026-12-02T13:33:05.742999+00:00",
+      "completed_at": "2026-12-02T13:42:01.141831+00:00",
+      "elapsed_seconds": 535,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Actualización de Documentación",
+      "started_at": "2026-12-02T13:42:01.283258+00:00",
+      "completed_at": "2026-12-02T13:54:46.214165+00:00",
+      "elapsed_seconds": 764,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte Final",
+      "started_at": "2026-12-02T13:54:46.358030+00:00",
+      "completed_at": "2026-12-02T13:55:01.046669+00:00",
+      "elapsed_seconds": 14,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 1,
+    "completed_tasks": 1,
+    "total_phases": 8,
+    "estimated_total_minutes": 25.0,
+    "actual_total_minutes": 2.23,
+    "variance_minutes": -22.77,
+    "variance_percent": -91.07
+  }
+}

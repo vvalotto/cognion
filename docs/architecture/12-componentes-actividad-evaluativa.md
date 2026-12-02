@@ -112,8 +112,8 @@ Bajo `/api`.
 |---|---|---|
 | Banco de Preguntas | Materia y preguntas para armar una actividad; corrección de las respuestas, con el tipo, la forma válida y la clave del histograma que decide Banco: este BC trata la respuesta como un valor opaco (`US-12.3.3`) | `MateriaConsultaPort`, `PreguntaConsultaPort`, implementados sobre `banco_preguntas.publico` (`ADR-033`) |
 | Identidad | Comisiones, asignación de docentes, estudiantes y nombres | `ComisionConsultaPort`, `EstudianteConsultaPort`, implementados sobre la interfaz pública `identidad.publico` (`US-12.4.2`) |
-| Notificaciones | Aviso al abrir y cerrar una actividad de período abierto | `NotificacionPort` → casos de uso de Notificaciones (`ADR-006`) |
-| **Lo consumen** Analytics e Identidad | Analytics lee `events` y `ranking_por_sesion` (`ADR-026`); Identidad consulta evaluaciones por estudiante | Modelos ORM / consulta de solo lectura de este BC |
+| Notificaciones | Aviso al abrir y cerrar una actividad de período abierto | `NotificacionPort` → interfaz pública `notificaciones.publico` (`ADR-006`, `ADR-033`, `US-12.4.3`) |
+| **Lo consumen** Analytics e Identidad | Analytics lee `events` y `ranking_por_sesion` (`ADR-026`); Identidad consulta evaluaciones por estudiante | Modelos ORM (Analytics) / interfaz pública `actividad_evaluativa.publico`, que conecta `src/composicion/` (Identidad, `US-12.4.3`) |
 
 ## Decisiones reflejadas
 `ADR-002` (event sourcing y CQRS), `ADR-005` (WebSocket), `ADR-006` (notificación directa), `ADR-015` (nombre del BC), `ADR-026`.

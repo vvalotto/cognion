@@ -12,6 +12,7 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ### Changed
 - Banco de Preguntas publica una interfaz para los demás contextos y Actividad Evaluativa la usa (`US-12.4.1`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento.
 - Identidad publica su interfaz de comisiones y cuentas, y Actividad Evaluativa, Analytics y Banco de Preguntas la usan (`US-12.4.2`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento: lo que cada docente y estudiante puede ver no cambia.
+- Las dependencias entre contextos van en un solo sentido: Actividad Evaluativa y Notificaciones publican su interfaz, y las tres conexiones que iban al revés (materias, evaluaciones y comisiones) se registran desde `src/composicion/` al armarse la aplicación (`US-12.4.3`, hallazgos `AC-01` y `AC-02`). Sin cambios de comportamiento.
 - **Los reportes de desempeño responden en menos de un segundo aunque haya años de historial** (`US-12.4.4`, hallazgo `AC-03`): con 10.800 evaluaciones guardadas, los dos
   reportes de comisión pasaban de 60 s y quedan en 0,3 s. Devuelven lo mismo que antes. Sin migración.
 - **Una respuesta que no tiene la forma de su pregunta se rechaza con 422** (`US-12.3.3`, hallazgo `DM-05`), igual en período abierto y en vivo: antes período abierto la
