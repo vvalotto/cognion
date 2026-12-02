@@ -1,0 +1,2 @@
+# El frontend no se formatea con prettier (PR-04); ver frontend/.prettierignore.
+frontend/

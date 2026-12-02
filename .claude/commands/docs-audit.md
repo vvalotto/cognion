@@ -8,6 +8,9 @@ trazabilidad.
 **Alcance:** solo `docs/`. No audita `src/<bc>/README.md` ni `tests/README.md` — esos
 son verificación de contenido, no de indexación, y quedan fuera de este skill.
 
+**Evidencia:** lo que `docs/inventario/DOCUMENTATION-MAP.md` §5 clasifica como evidencia se
+considera cubierto por su carpeta: no se audita archivo por archivo.
+
 **Modo:** solo reporta. Nunca edita `FUENTES-DE-VERDAD-DOCUMENTAL.md` ni
 `DOCUMENTATION-MAP.md` — son documentos de autoridad y la decisión editorial de cómo
 indexar un gap (fila nueva, ampliar una fila existente a nivel de carpeta, etc.) queda

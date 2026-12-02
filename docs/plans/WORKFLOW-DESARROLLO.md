@@ -380,9 +380,16 @@ Instancia operativa del **gate de cierre** (`docs/iedd/05-Fases-y-Gates.md` §3.
      automático + verificación de healthcheck (PLAN-CM.md §11) — no se dispara desde develop
 6. Tag: git tag v0.N.0 (MINOR — cierre de incremento; ver semántica completa en PLAN-CM.md §11)
    — cerrar Milestone en GitHub
-7. Actualizar CHANGELOG.md con la entrada de esta versión (PLAN-CM.md §7)
+7. Actualizar CHANGELOG.md con la entrada de esta versión (PLAN-CM.md §7): entradas cortas,
+   para quien instala
 8. Retrospectiva documentada en BL-NNN.md
+9. Revisar la documentación viva (lista en docs/inventario/DOCUMENTATION-MAP.md §5): actualizar
+   el mapa, correr /docs-audit y corregir lo que contradiga al código
 ```
+
+**La historia del proyecto se escribe una sola vez, en la baseline** (`DC-04`). La matriz de
+trazabilidad cambia sus filas y la línea de última baseline, sin acumular entradas en el
+encabezado; `docs/historial/ESTADO-HISTORICO.md` está congelado.
 
 **ArchitectAnalyst salió del cierre de baseline** (`IQ-03`, 2026-12-02): sus métricas de distancia,
 inestabilidad y cohesión dependen de un bug upstream (`software_limpio#77`) y solo producen alarmas

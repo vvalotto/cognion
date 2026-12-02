@@ -10,6 +10,7 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ## [Unreleased]
 
 ### Changed
+- Documentación (`PR-03`, `DC-04`, `PR-04`): la historia queda solo en las baselines, se distingue la documentación viva de la evidencia y hay un plan vigente (`docs/rf/PLAN_v2.md`). `scripts/calidad.sh` activa el hook de push si falta.
 - Banco de Preguntas publica una interfaz para los demás contextos y Actividad Evaluativa la usa (`US-12.4.1`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento.
 - Identidad publica su interfaz de comisiones y cuentas, y Actividad Evaluativa, Analytics y Banco de Preguntas la usan (`US-12.4.2`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento: lo que cada docente y estudiante puede ver no cambia.
 - Los tests nuevos se ubican por contexto y capa y no por incremento (`VT-04`): hay un script que responde qué tests cubren qué, un marcador de pytest para la historia y una guarda que impide crear archivos nuevos en las carpetas `incN/`.
