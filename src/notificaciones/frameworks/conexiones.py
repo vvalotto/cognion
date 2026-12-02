@@ -1,4 +1,4 @@
-"""Lo que Notificaciones necesita de otros contextos y se conecta al armar la aplicación (`US-12.4.3`)."""
+"""Lo que Notificaciones necesita de otros contextos, conectado al armar la aplicación."""
 
 from __future__ import annotations
 

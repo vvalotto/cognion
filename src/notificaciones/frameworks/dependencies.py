@@ -21,5 +21,5 @@ def get_canal_envio_port() -> CanalEnvioPort:
 
 
 def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
-    """Provee el puerto de consulta de comisiones/destinatarios, conectado a Identidad al armar la aplicación (`US-12.4.3`)."""
+    """Provee el puerto de comisiones y destinatarios, conectado a Identidad al armar la aplicación."""
     return COMISIONES.obtener(session)

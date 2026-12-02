@@ -1,8 +1,8 @@
 """Conexiones entre contextos que se resuelven al armar la aplicación (`ADR-033`, `US-12.4.3`).
 
 Un contexto que necesita algo de otro que está *debajo* en el orden de dependencias no lo importa:
-declara una `Conexion` en su `frameworks/` y quien arma la aplicación (`src/composicion/`) registra la
-fábrica que la implementa. Usar una conexión sin haberla registrado da un error que la nombra.
+declara una `Conexion` en su `frameworks/` y quien arma la aplicación (`src/composicion/`) registra
+la fábrica que la implementa. Usar una conexión sin haberla registrado da un error que la nombra.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ class ConexionNoRegistrada(RuntimeError):
 
 
 class Conexion[T]:
-    """Lo que un contexto necesita de otro, resuelto con una fábrica registrada al armar la aplicación."""
+    """Lo que un contexto necesita de otro, resuelto con una fábrica que se registra al armar."""
 
     def __init__(self, nombre: str) -> None:
         """`nombre` dice qué es la conexión y quién la debe registrar; aparece en el error."""
