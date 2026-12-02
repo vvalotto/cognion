@@ -402,13 +402,13 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `DO-06` | Media | | T | Pendiente | |
 | `PR-01` | Alta | I | T | Cerrado | [Ajustes por causa](#ajustes-por-causa-pr-01): tabla `docs/specs/ajustes/ajustes-por-causa.csv`, obligatoria para cada ajuste nuevo (el CI falla sin la fila); PR [#705](https://github.com/vvalotto/cognion/pull/705) |
 | `PR-02` | Media | | T | No se hace | Decisión de Víctor (2026-11-30): no se agrega revisión automatizada en cada PR. Equipo unipersonal y escala chica; se asume el riesgo de que nadie sin los mismos supuestos mire cada cambio. En su lugar, una revisión independiente de lo cambiado desde `v1.0.1` antes de `BL-019`. La UAT por otra persona queda sin decidir |
-| `PR-03` | Media | | T | Pendiente | |
-| `PR-04` | Media | | T | Pendiente | |
+| `PR-03` | Media | | T | Cerrado | Documentación viva, evidencia y referencia declaradas en `DOCUMENTATION-MAP.md` §5; `/docs-audit` no audita la evidencia |
+| `PR-04` | Media | | T | Cerrado | `.prettierignore` excluye el frontend y `scripts/calidad.sh` activa el hook de push si el clon no tiene ninguno (`scripts/activar_hooks.sh`); las reglas salen de `CLAUDE.md` |
 | `PR-05` | Baja | | T | Cerrado | `scripts/metricas_de_proceso.py` regenera `quality/reports/metricas/` (176 trackers); es un paso del cierre de baseline (`WORKFLOW-DESARROLLO.md` §7); PR [#705](https://github.com/vvalotto/cognion/pull/705) |
-| `PR-06` | Baja | | — | Pendiente | |
+| `PR-06` | Baja | | — | Cerrado | [`PLAN_v2.md`](../../rf/PLAN_v2.md) |
 | `DC-01` | Media | | 1 | Cerrado | Issue [#648](https://github.com/vvalotto/cognion/issues/648). `README.md` reescrito: qué es, qué hace, estado `1.0.0`, instalación, stack y arquitectura |
 | `DC-02` | Media | | 1 | Cerrado | Issue [#648](https://github.com/vvalotto/cognion/issues/648). `CLAUDE.md`: despliegue manual, gate de `main`, rango de incrementos, regla entre contextos (la real, con `AC-01` sin resolver) y el ítem resuelto fuera de la lista. La separación en dos archivos que recomendaba el informe queda sin hacer |
-| `DC-03` | Baja | | — | Pendiente | |
-| `DC-04` | Media | | T | Pendiente | |
-| `DC-05` | Baja | | — | Pendiente | |
-| `DC-06` | Baja | | — | Pendiente | |
+| `DC-03` | Baja | | — | Cerrado | Mapa actualizado y sumado al cierre de baseline (`WORKFLOW-DESARROLLO.md` §7) |
+| `DC-04` | Media | | T | Cerrado | Las baselines son la única historia: la matriz muestra solo el estado actual y `ESTADO-HISTORICO.md` queda congelado |
+| `DC-05` | Baja | | — | No se hace | Decisión de Víctor (2026-12-02): mover carpetas obliga a corregir referencias en el workflow, el skill, los README y los tests, y gana poco; el mapa cumple esa función |
+| `DC-06` | Baja | | — | Cerrado | Verificado el 2026-12-02: `src/` ya no cita documentos de fuera del repositorio |

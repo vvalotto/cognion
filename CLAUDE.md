@@ -21,7 +21,7 @@ Documentos de definición (no se modifican retroactivamente):
 
 ## Estado actual
 
-> Historial detallado de cada incremento, US y UAT (incrementos 0 a 8): `docs/historial/ESTADO-HISTORICO.md`. Evidencia por baseline: `.cm/baselines/BL-NNN-*.md`; por US: `docs/reports/incN/`.
+> La historia del proyecto está solo en las baselines (`.cm/baselines/BL-NNN-*.md`); evidencia por US en `docs/reports/incN/`. `docs/historial/ESTADO-HISTORICO.md` quedó congelado. Qué documentación es viva y cuál es evidencia: `docs/inventario/DOCUMENTATION-MAP.md` §5.
 
 **Última baseline: `BL-018` (2026-11-28, `v1.0.1`)** — Incremento 12 (Calidad de diseño), Iteraciones 1 y 2. Sin funcionalidad nueva, pero con tres cambios de comportamiento declarados: el canal y las operaciones de la sesión en vivo solo admiten a la comisión (`US-12.1.1`, `12.1.2`), el token dura 8 horas (`US-12.1.3`; un `.env` que fije `ACCESS_TOKEN_EXPIRE_MINUTES` lo pisa) y la operación queda endurecida (respaldo programado, imagen sin privilegios). Por dentro: unidad de trabajo, errores con categoría, repositorios en `frameworks/repositories/`, presentadores y pool de conexiones (`ADR-028` a `ADR-031`, `ADR-018` enmendado). Suite 2831 tests, cobertura 96.72 %, 9 contratos de `import-linter`, `max_cbo = 12`; UAT de regresión sin hallazgos 🔴 (`quality/reports/uat/inc12/`). **No verificado:** el servidor con dominio, certificado y firewall (Issue #624; el smoke del CI usa Docker real en `localhost`), celular real, una falla intermitente de integración que no se identificó y las secuencias de runtime. Antes: `BL-017` (2026-11-13, documental: `docs/architecture/`, sin tag), `BL-016` (Incremento 10, `v1.0.0`) y `BL-015` (`v0.10.0`, sin UAT formal).
 
@@ -36,8 +36,8 @@ Documentos de definición (no se modifican retroactivamente):
 - Antes de cerrar una baseline: UAT (Capa 1 + Capa 2) y verificación en navegador real; Vitest con `fetch` mockeado no ve CORS, cascada CSS ni `AbortSignal`.
 - **Los repositorios de Identidad y Banco hacen `flush()`, no `commit()`:** confirma la unidad de trabajo del request (`SessionDep` de `shared/frameworks/db.py`, `ADR-028`) al terminar bien o ante un error controlado, y revierte ante una falla técnica. Un test o script que escriba por un repositorio debe usar `unidad_de_trabajo()` o hacer `commit()`; si no, no queda nada guardado. El event store de Actividad Evaluativa sigue confirmando solo.
 - **El motor de base se arma desde la configuración** (`crear_motor`, `ADR-018` enmendado): pool de conexiones en ejecución y `NullPool` en los tests (`tests/conftest.py` fija `DB_POOL=nula`; un script que corra operaciones en loops distintos debe hacer lo mismo). La aplicación es **un solo proceso** (`IM-05`): no se agregan `--workers` ni réplicas; una guarda lo verifica.
-- Frontend: validar con `tsc -b` (no `--noEmit` solo) y `oxlint`; nunca `prettier --write`.
-- El pre-push (`DesignReviewer`/`CBOAnalyzer`) es el único gate que mide acoplamiento; el umbral es `max_cbo = 12` (`US-12.2.6`, medido sin atajos: no se sube sin actualizar `MAX_CBO_DECLARADO` en `tests/unit/inc12/test_umbral_de_cbo.py`). Un controller o use case cerca del umbral puede bloquear recién al pushear: se separa por responsabilidad command/query, no moviendo código ni tipando `object` para esquivar la métrica (una guarda de test lo vigila). Para enterarse antes: `scripts/calidad.sh` corre en local lo mismo que el CI (ruff, mypy, import-linter, DesignReviewer y el frontend; `--completo` suma pytest, `--seguridad` suma `pip-audit` y `npm audit`) y avisa si el hook de push no está activo en el clon.
+- Frontend: validar con `tsc -b` (no `--noEmit` solo) y `oxlint` (sin prettier: lo excluye `.prettierignore`).
+- El pre-push (`DesignReviewer`/`CBOAnalyzer`) es el único gate que mide acoplamiento; el umbral es `max_cbo = 12` (`US-12.2.6`, medido sin atajos: no se sube sin actualizar `MAX_CBO_DECLARADO` en `tests/unit/inc12/test_umbral_de_cbo.py`). Un controller o use case cerca del umbral puede bloquear recién al pushear: se separa por responsabilidad command/query, no moviendo código ni tipando `object` para esquivar la métrica (una guarda de test lo vigila). Para enterarse antes: `scripts/calidad.sh` corre en local lo mismo que el CI (ruff, mypy, import-linter, DesignReviewer y el frontend; `--completo` suma pytest, `--seguridad` suma `pip-audit` y `npm audit`) y activa el hook de push si el clon no lo tiene.
 
 **Higiene de repositorio** (relevamiento del 2026-09-30): cerrada; sin ramas ni PR abandonados conocidos.
 
@@ -97,7 +97,7 @@ Referencia completa: `docs/plans/WORKFLOW-DESARROLLO.md`. Referencia de polític
 ### Jerarquía de trabajo
 
 ```
-Incremento (PLAN_v1.md definía 0–6; el proyecto llegó al 10 y sigue con el 12) → Baseline (BL-NNN) + tag git (vX.Y.Z) + Milestone GitHub
+Incremento (plan vigente: docs/rf/PLAN_v2.md) → Baseline (BL-NNN) + tag git (vX.Y.Z) + Milestone GitHub
   └── Iteración
         └── US-IEDD (US-N.M.K) → GitHub Issue + docs/specs/incN/US-N.M.K.md + feature branch + /implement-us
 ```
@@ -163,9 +163,8 @@ el merge es a la rama default.
 | UAT | Tests funcionales (Capa 1 + Capa 2) | Manual | Debe aprobar antes de merge a main |
 
 **Notas operativas críticas:**
-- `designreviewer` **siempre** con `--config pyproject.toml` — sin el flag usa defaults genéricos que no reflejan el proyecto. El script del trinquete, el hook y el CI ya lo pasan.
+- DesignReviewer se corre con `scripts/calidad.sh --backend`, que ya pasa la configuración del proyecto.
 - **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 166, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
-- El hook `.githooks/pre-push` **no se activa solo al clonar** — requiere `git config core.hooksPath .githooks` una vez por clon.
 - Umbrales de `[tool.designreviewer]` se calibran **al inicio de cada Incremento completo**, no US por US.
 - El check de tipos integrado en CodeGuard (`software_limpio`) invoca mypy sin `--cache-dir`
   y con timeout de 10s — en corridas en frío puede superar ese tiempo y el check queda mudo
