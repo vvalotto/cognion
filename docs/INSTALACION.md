@@ -31,6 +31,7 @@ Elegí A para un uso estable con alumnos. B sirve para una clase puntual sin ser
 - Un **dominio** (por ejemplo `cognion.facultad.edu.ar`) con un registro DNS que apunte al servidor, y los **puertos 80 y 443** abiertos hacia Internet
   o hacia la red de los alumnos: Caddy obtiene y renueva el certificado HTTPS solo, y necesita llegar a ellos.
 - Salida a Internet para bajar la imagen (`ghcr.io`) y, si se configura, para enviar emails.
+- `rsync` y `cron`, y un destino fuera del servidor para la copia de los respaldos (sección 7).
 
 ### 3.2 Instalación
 ```bash
@@ -80,7 +81,7 @@ verificaciones: `docs/plans/DESPLIEGUE-GCP.md` y `ADR-025`, en el código fuente
 ```bash
 ./cognion.sh desplegar ghcr.io/vvalotto/cognion:v1.0.1
 ```
-Baja la imagen, **hace un respaldo**, aplica las migraciones con la imagen nueva (la vieja sigue sirviendo), reemplaza la aplicación y espera a que
+Es un solo comando, pensado para terminar en menos de 10 minutos con menos de 2 sin servicio (`ADR-035`; sin medir en un servidor real). Baja la imagen, **hace un respaldo**, aplica las migraciones con la imagen nueva (la vieja sigue sirviendo), reemplaza la aplicación y espera a que
 `/api/health` responda. Si la versión nueva no responde, vuelve sola a la anterior. Si el respaldo falla, no se toca nada.
 
 `./cognion.sh rollback` vuelve a la versión anterior **solo en la imagen**: las migraciones ya aplicadas no se deshacen. Si una migración nueva dañó
@@ -88,19 +89,27 @@ datos, hay que restaurar el respaldo hecho justo antes (sección 7).
 
 ## 7. Respaldo y restauración (camino A)
 
-- `./cognion.sh respaldar` (o `./respaldar.sh`) guarda un `pg_dump` verificado, con su `sha256`, en `./respaldos/` y conserva los últimos 30
-  (`COGNION_RESPALDOS_N`). Carpeta distinta: `COGNION_RESPALDOS`.
+- `./cognion.sh respaldar` (o `./respaldar.sh`) guarda un `pg_dump` verificado, con su `sha256`, en `./respaldos/`. Conserva los últimos 30
+  (`COGNION_RESPALDOS_N`) y, además, la primera copia de cada mes durante 12 meses (`COGNION_RESPALDOS_MESES`). Carpeta distinta: `COGNION_RESPALDOS`.
 - **El respaldo diario queda programado solo.** `./cognion.sh iniciar` y `./cognion.sh desplegar` dejan una línea en el `cron` del usuario que lo
   ejecuta (a las 3:00 de cada día; otro horario: `COGNION_RESPALDO_HORARIO="15 2 * * *"`). Es idempotente: volver a correrlos no la duplica. Para
   programarlo a mano: `./cognion.sh programar-respaldo`. El resultado de cada corrida queda en `respaldos/respaldar.log`. Si el servidor no tiene
   `crontab`, el comando avisa y hay que programar `./respaldar.sh` con el planificador que haya.
 - **`./cognion.sh estado` vigila los respaldos:** informa cuándo se hizo el último y avisa si tiene más de 36 horas (`COGNION_RESPALDO_MAX_HORAS`),
   si no hay ninguno o si el respaldo diario no está programado. Miralo después de un corte de luz o de un cambio de servidor.
-- **Copiá `respaldos/` fuera del servidor** (otro equipo, otro disco): si el disco se rompe, se pierden la base y también las copias que estén en él.
-  La copia no se hace sola, así que verificala una vez y repetí la verificación cada mes:
-  1. Copiá: `rsync -av usuario@servidor:/opt/cognion/deploy/servidor/respaldos/ ~/CognionRespaldos/` (o `scp`, o el disco externo que uses).
-  2. Comprobá la copia: `cd ~/CognionRespaldos && sha256sum -c cognion-<fecha>.dump.sha256` (en macOS: `shasum -a 256 -c …`). Tiene que decir `OK`.
-  3. Ensayá restaurar esa copia (siguiente punto). Un respaldo que nunca se restauró no está comprobado.
+- **Configurá la copia fuera del servidor:** si el disco se rompe, se pierden la base y también las copias que estén en él. Agregá en `.env`
+  `COGNION_COPIA_DESTINO=usuario@equipo:/carpeta` (otra máquina por SSH) o la carpeta de un disco montado. Después de cada respaldo se copian el
+  archivo y su `sha256` con `rsync`.
+  1. Por SSH, el usuario del `cron` necesita una clave **sin contraseña** hacia el destino (`ssh-keygen` y `ssh-copy-id usuario@equipo`). Entrá una
+     vez a mano para aceptar la huella del equipo. El equipo de destino también necesita `rsync`.
+  2. La carpeta de destino tiene que existir: no se crea, para no escribir en el disco local si el externo no está montado.
+  3. Probá con `./cognion.sh respaldar`: tiene que decir `Copia externa en: …`. `./cognion.sh estado` avisa si no hay destino configurado o si la
+     última copia tiene más de 36 horas. Si la copia falla, el respaldo local queda igual y el aviso va a `respaldos/respaldar.log`.
+  4. **En el destino nunca se borra nada**, así un problema del servidor no alcanza a esas copias: se acumula una por día (más las de cada
+     despliegue) y el espacio lo administrás vos.
+  5. **Las copias tienen datos de estudiantes y no van cifradas:** limitá el acceso a la carpeta de destino.
+  6. Una vez por mes, traé una copia del destino, comprobala (`sha256sum -c cognion-<fecha>.dump.sha256`) y ensayá restaurarla (punto siguiente).
+     Un respaldo que nunca se restauró no está comprobado.
 - **Ensayo de restauración** (no toca la base real; recomendado una vez por mes): `./cognion.sh restaurar respaldos/cognion-<fecha>.dump`.
 - **Restaurar de verdad:** `./cognion.sh restaurar respaldos/cognion-<fecha>.dump --reemplazar` (pide escribir `RESTAURAR`; detiene la aplicación,
   restaura en una sola transacción y la vuelve a levantar; se pierde lo cargado después de ese respaldo).
@@ -117,7 +126,7 @@ nombre `.local` en el camino B) antes de generar el link.
   arranque, respaldo y ensayo de restauración contra PostgreSQL real, `desplegar` y `rollback`. Quedan por probar el certificado de Let's Encrypt con
   un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.0.x`.
 - **Importar preguntas desde PDF (`RF-07`)** y **los KPIs históricos (`RF-18`)** no están en la 1.0. La importación se planifica como importar desde JSON.
-- **No hay respaldo automático a la nube** ni un runbook operativo completo; el respaldo del camino A es local al servidor y la copia externa es un paso manual (sección 7).
+- **No hay respaldo automático a la nube** ni un runbook operativo completo. La copia externa del camino A va al destino que configures y no se probó contra una máquina remota real; los caminos B y C no tienen copia externa automática.
 - **Los registros ocupan hasta 30 MB por servicio** (3 archivos de 10 MB, rotados). Con el uso previsto (una comisión de 60 alumnos) los de la aplicación alcanzan para unas 4 a 5 semanas; antes de ese plazo se pisan los más viejos. Si necesitás conservar más, copiá los de `docker compose logs` antes.
 - **No hay despliegue automático:** el CD publica la imagen, pero el despliegue en el servidor lo ejecutás vos (`./cognion.sh desplegar`).
 - **Solo x86_64** y una sola instancia de la aplicación (sin alta disponibilidad).
