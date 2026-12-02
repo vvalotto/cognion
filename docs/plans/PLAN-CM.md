@@ -477,7 +477,8 @@ que AtaraxiaDive lo hace en su §5.
 | Frontend (§4) | ESLint | Manual o CI | A definir |
 | Cierre de Incremento | DesignReviewer manual + verificación UX si aplica (§5) | Manual | Confirmar 0 CRITICAL + prototipo implementado |
 | UAT (flujo end-to-end del incremento) | Dos capas, entorno propio o staging según el momento — ver `PROCEDIMIENTO-UAT.md` | Manual | Debe aprobar antes de dar el incremento por cerrado |
-| Cierre de Baseline | ArchitectAnalyst | **Siempre manual** — el valor está en la lectura consciente del reporte, no en automatizarlo | Informa tendencias, no bloquea |
+| Push / PR (backend) | Trinquete de advertencias de DesignReviewer (`IQ-02`) | Automático (pre-push y CI) | Sí, si sube el total o un tipo de advertencia |
+| Cierre de Baseline | — | ArchitectAnalyst salió del cierre (`IQ-03`): solo informaba alarmas falsas por un bug upstream; ver `WORKFLOW-DESARROLLO.md` §7 | — |
 
 Notas operativas (lecciones ya pagadas en el proyecto de referencia, aplican igual acá):
 

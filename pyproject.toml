@@ -205,6 +205,8 @@ max_god_object_lines = 300
 max_god_object_methods = 15
 paths = ["src"]
 
+# `IQ-03`: ArchitectAnalyst salió del cierre de baseline (solo informaba alarmas falsas por `software_limpio#77`).
+# La configuración queda por si se reincorpora cuando se corrija la herramienta.
 [tool.architectanalyst]
 db_path = "quality/reports/architectanalyst/history.db"
 coverage_report_path = "../coverage.json"

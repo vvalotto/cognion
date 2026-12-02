@@ -157,3 +157,19 @@ class TestLimiteVersionado:
 
         assert "max_method_lines = 40" in texto
         assert "max_demeter_depth = 2" in texto
+
+
+class TestCierreDeBaselineSinArchitectAnalyst:
+    """`IQ-03`: el cierre de baseline ya no pide un instrumento que solo informa alarmas falsas."""
+
+    def test_el_workflow_no_manda_correr_architectanalyst(self) -> None:
+        texto = (RAIZ / "docs" / "plans" / "WORKFLOW-DESARROLLO.md").read_text(encoding="utf-8")
+
+        assert "architectanalyst src/" not in texto
+
+    def test_el_pre_push_y_el_ci_corren_el_trinquete(self) -> None:
+        hook = (RAIZ / ".githooks" / "pre-push").read_text(encoding="utf-8")
+        ci = (RAIZ / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+
+        assert "scripts/trinquete_designreviewer.py" in hook
+        assert "scripts/trinquete_designreviewer.py" in ci

@@ -156,15 +156,15 @@ el merge es a la rama default.
 |-------|-------------|------|---------|
 | Commit backend | mypy (`src/` completo) | Pre-commit automático | Sí |
 | Commit backend | CodeGuard | Pre-commit automático | No — solo advierte |
-| Push backend | DesignReviewer | Pre-push automático | Sí, si CRITICAL |
+| Push backend | DesignReviewer + trinquete de advertencias (`scripts/trinquete_designreviewer.py`) | Pre-push automático | Sí, si CRITICAL o si suben las advertencias |
 | Push/PR a develop | lint + import-linter + tests + DesignReviewer | GitHub Actions CI | Sí |
 | Merge/tag a main | build Docker; con tag, publicación en GHCR y GitHub Release (no despliega) | GitHub Actions CD | Sí |
 | Cierre de Incremento | DesignReviewer manual + verificación UX | Manual | 0 CRITICAL requerido |
 | UAT | Tests funcionales (Capa 1 + Capa 2) | Manual | Debe aprobar antes de merge a main |
-| Cierre de Baseline | ArchitectAnalyst | **Siempre manual** | No bloquea — informa tendencias |
 
 **Notas operativas críticas:**
-- `designreviewer` **siempre** con `--config pyproject.toml` — sin el flag usa defaults genéricos que no reflejan el proyecto.
+- `designreviewer` **siempre** con `--config pyproject.toml` — sin el flag usa defaults genéricos que no reflejan el proyecto. El script del trinquete, el hook y el CI ya lo pasan.
+- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 166, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
 - El hook `.githooks/pre-push` **no se activa solo al clonar** — requiere `git config core.hooksPath .githooks` una vez por clon.
 - Umbrales de `[tool.designreviewer]` se calibran **al inicio de cada Incremento completo**, no US por US.
 - El check de tipos integrado en CodeGuard (`software_limpio`) invoca mypy sin `--cache-dir`
@@ -173,19 +173,7 @@ el merge es a la rama default.
   reportado: `vvalotto/software_limpio#70`. Mientras se corrige ahí, el hook `mypy` dedicado
   (arriba, sobre `src/` completo, mismo comando que CI) es la fuente de verdad local para
   tipos — bloquea el commit si hay errores reales.
-- **"Zone of Pain" de `ArchitectAnalyst` — falso positivo aceptado permanentemente** (`US-ADJ-13`; causa raíz en `US-ADJ-19`, bug upstream [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77): `Ca=Ce=0` para todo el proyecto). No proponer "recalibrar" sin leer antes `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`.
-- **`architectanalyst` siempre con `--config pyproject.toml`** (detectado en `BL-012`): sin ese flag no lee
-  `[tool.architectanalyst]` y busca `src/coverage.json` (el default) en vez de `../coverage.json` — el
-  `CoverageAnalyzer` avisa "no se encontró coverage.json" aunque el archivo exista en la raíz. Con el flag
-  reporta el % real. Mismo criterio que `designreviewer`.
-- **Orden obligatorio al cerrar baseline: generar `coverage.json` antes de correr
-  `architectanalyst`** (`US-ADJ-15`): `CoverageAnalyzer` busca el reporte relativo al `PATH`
-  posicional del CLI (`src/` en este proyecto), no a la raíz del repo — con
-  `coverage_report_path = "../coverage.json"` (ya configurado) resuelve correctamente contra
-  `coverage.json` en la raíz, pero solo si ese archivo ya existe. Generarlo primero con
-  `pytest --cov=src --cov-report=json` desde la raíz; si no, `CoverageAnalyzer` reporta warning
-  de archivo no encontrado en vez del porcentaje real de cobertura.
-- **`LayerViolationsAnalyzer` no es confiable** (mismo bug upstream #77, `US-ADJ-19`): nunca detecta violaciones. La regla de imports entre capas y entre BC la hace cumplir **`import-linter`** (`uv run lint-imports`, Issue #497), que falla en el CI y tiene probada una violación sembrada por contrato (`tests/unit/inc9/test_guarda_arquitectura.py`). Detalle de la herramienta anterior en `docs/specs/ajustes/US-ADJ-19.md`.
+- **`ArchitectAnalyst` está fuera del cierre de baseline** (`IQ-03`, 2026-12-02): hoy solo informa ruido (9 críticas «Zone of Pain», 8 avisos de cohesión relacional y 5 de God Package que son el mismo bug upstream [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77): `Ca=Ce=0`), y lo útil —cobertura y capas— ya lo hacen el CI y `import-linter`. La configuración queda en `pyproject.toml` por si se corrige upstream; si se reincorpora, siempre con `--config pyproject.toml` y generando `coverage.json` antes (`pytest --cov=src --cov-report=json`). Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` tampoco detecta nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
 
 ---
 
