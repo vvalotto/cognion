@@ -1,0 +1,29 @@
+{
+ "us_id": "US-12.4.2",
+ "fecha": "2026-12-01T19:30:00",
+ "componente": "10 archivos de src/ modificados respecto de develop",
+ "metricas": {"pylint": 9.86, "cc_promedio": 1.45, "cc_maximo_por_funcion": 6, "mi_promedio": 91.76, "mi_minimo": 54.67, "coverage": 98.12, "coverage_total": 97.14},
+ "umbrales": {"pylint_min": 8.0, "cc_max": 10, "mi_min": 20, "coverage_min": 95.0},
+ "codeguard": {
+  "archivos_analizados": 10, "errors": 22, "warnings": 6, "infos": 67,
+  "checks": {
+   "Security": {"errors": 0, "warnings": 0, "infos": 10},
+   "PEP8": {"errors": 0, "warnings": 6, "infos": 9},
+   "Complexity": {"errors": 0, "warnings": 0, "infos": 10},
+   "DeadCode": {"errors": 10, "warnings": 0, "infos": 0},
+   "Maintainability": {"errors": 0, "warnings": 0, "infos": 10},
+   "Pylint": {"errors": 0, "warnings": 0, "infos": 10},
+   "Spelling": {"errors": 10, "warnings": 0, "infos": 0},
+   "Types": {"errors": 2, "warnings": 0, "infos": 8},
+   "UnusedImports": {"errors": 0, "warnings": 0, "infos": 10}
+  },
+  "reporte": "quality/reports/inc12/US-12.4.2-codeguard.json"
+ },
+ "gates": {"scripts/calidad.sh": "todo en orden (ruff, mypy, import-linter, DesignReviewer, oxlint, tsc -b, Vitest)", "import-linter": "10 contratos en verde", "tests": "2963 pasan, 1 omitido"},
+ "estado": "APROBADO",
+ "observaciones": [
+  "Errores de CodeGuard: vulture y codespell no instalados y timeouts de 10 s de mypy (software_limpio#70/#71): sin hallazgos de código.",
+  "Las líneas largas de dependencies.py son docstrings anteriores a la historia.",
+  "CC máximo 6 (cargar_datos_iniciales.py, preexistente) y MI promedio medidos con radon sobre los 10 archivos (el mínimo, 54.67, es cargar_datos_iniciales.py, que ya existía)."
+ ]
+}
