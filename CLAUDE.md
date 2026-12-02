@@ -228,8 +228,8 @@ Decidir el track **antes de codear**:
 - **Infraestructura definitiva** (ARQ_v1.md) — **en standby desde 2026-10-17**: depende de si se puede usar
   el convenio de la Universidad con Google (ver bloque del Incremento 8 y `ADR-021`, en revisión). Texto
   anterior: Fly.io confirmado para testing; producción
-  pendiente de decisión institucional (nube vs. servidor FIUNER) y del mecanismo de backup
-  asociado (`RNF_v1.md` Escenario 2 — mensual, retención 12 meses). Cambio de estrategia
+  pendiente de decisión institucional (nube vs. servidor FIUNER). El respaldo y la actualización
+  del servidor ya están decididos en `ADR-035`. Cambio de estrategia
   2026-08-24 (`docs/rf/PLAN_v1.md` revisión 2026-08-24): los Incrementos 3 a 7 corren con datos
   de prueba/locales, no datos reales de estudiantes — esta decisión se resuelve recién en la
   última iteración antes de la prueba funcional de validación previa al despliegue real, no

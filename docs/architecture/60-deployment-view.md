@@ -92,10 +92,10 @@ flowchart LR
 
 ## Respaldo y restauración
 
-- `pg_dump` en formato custom, **verificado** al terminar y acompañado de su `sha256`; se conservan los últimos 30 (`COGNION_RESPALDOS_N`). Carpeta: `./respaldos` en A y `~/CognionRespaldos` en B (`COGNION_RESPALDOS`).
+- `pg_dump` en formato custom, **verificado** al terminar y acompañado de su `sha256`; se conservan los últimos 30 (`COGNION_RESPALDOS_N`). En A se conserva además la primera copia de cada mes durante 12 meses (`COGNION_RESPALDOS_MESES`). Carpeta: `./respaldos` en A y `~/CognionRespaldos` en B (`COGNION_RESPALDOS`).
 - **Ensayo de restauración:** restaura en una base temporal, compara los conteos con la actual y la borra; no toca la base real.
 - **Reemplazo:** exige escribir `RESTAURAR`, detiene la aplicación, restaura en una sola transacción y vuelve a levantarla; se pierde lo cargado después del respaldo.
-- **El respaldo no sale del servidor solo.** Hay que copiarlo a otro equipo o disco, y programar el respaldo diario (por ejemplo con `cron`). `ADR-022` (pg_dump mensual a un Drive institucional) quedó como decisión de origen; lo implementado en la `1.0.0` es el respaldo local descripto arriba.
+- **Copia fuera del servidor (A, `ADR-035`):** el `cron` hace el respaldo diario y, si está definido `COGNION_COPIA_DESTINO`, `respaldar.sh` envía el archivo y su `sha256` con `rsync`, sin borrar nada en el destino; `cognion.sh estado` avisa si falta o está atrasada. En B no hay copia externa automática. `ADR-022` (Drive institucional) queda reemplazado para A.
 
 ## Configuración que cambia entre instalaciones
 - `FRONTEND_URL` y `CORS_ALLOWED_ORIGINS` deben coincidir con la dirección con la que se abre la aplicación (con puerto, si no es el estándar).
@@ -103,7 +103,7 @@ flowchart LR
 - Con `ENTORNO=produccion` la aplicación exige SMTP real y no arranca en modo consola (`40-cross-cutting-concerns.md`). Todas las variantes se probaron con `ENTORNO=local`.
 
 ## Decisiones reflejadas
-`ADR-018` (`NullPool`), `ADR-022` (respaldo), `ADR-024` (dominio y acceso), `ADR-025` (despliegue de prueba en GCP). **No hay un ADR para la variante A** (servidor Linux con Docker de la `1.0.0`): `ADR-021` y `ADR-024` hablan de Fly.io y siguen "En revisión".
+`ADR-018` (`NullPool`), `ADR-022` y `ADR-035` (respaldo y actualización), `ADR-024` (dominio y acceso), `ADR-025` (despliegue de prueba en GCP). **No hay un ADR para la variante A** (servidor Linux con Docker de la `1.0.0`): `ADR-021` y `ADR-024` hablan de Fly.io y siguen "En revisión".
 
 ## Restricciones y calidad
 - **Continuidad** (`RNF_v1.md`): reiniciar la aplicación corta los WebSockets de una sesión en vivo; los clientes reconectan.

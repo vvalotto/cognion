@@ -5,10 +5,14 @@
 #
 # Variables opcionales:
 #   COGNION_RESPALDOS     carpeta destino          (por defecto ./respaldos, junto a este script)
-#   COGNION_RESPALDOS_N   respaldos a conservar    (por defecto 30)
+#   COGNION_RESPALDOS_N   últimos respaldos a conservar (por defecto 30)
+#   COGNION_RESPALDOS_MESES  meses de los que además se conserva la primera copia (por defecto 12; ADR-035)
+#   COGNION_COPIA_DESTINO    destino de rsync fuera del servidor: usuario@equipo:/carpeta o una carpeta montada
+#                            (del entorno o de .env). En el destino nunca se borra nada.
 #
 # Si algo falla no queda ningún archivo a medias. `./cognion.sh desplegar` lo ejecuta antes de migrar y se aborta si falla.
-# Copiá los respaldos FUERA del servidor: un disco roto se lleva la base y también las copias que estén en él.
+# Configurá el destino externo: un disco roto se lleva la base y también las copias que estén en él.
+# Si la copia externa falla, el respaldo local queda y el comando termina bien (no frena el despliegue).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -19,7 +23,10 @@ command -v docker >/dev/null 2>&1 || abortar "Falta docker."
 [ -f .env ] || abortar "No existe deploy/servidor/.env." "Ejecutá ./preparar-env.sh primero."
 DESTINO="${COGNION_RESPALDOS:-./respaldos}"
 CONSERVAR="${COGNION_RESPALDOS_N:-30}"
+MESES="${COGNION_RESPALDOS_MESES:-12}"
 case "$CONSERVAR" in ''|*[!0-9]*|0) abortar "COGNION_RESPALDOS_N debe ser un entero positivo (recibí '$CONSERVAR')." ;; esac
+case "$MESES" in ''|*[!0-9]*) abortar "COGNION_RESPALDOS_MESES debe ser un entero, cero o más (recibí '$MESES')." ;; esac
+EXTERNO="${COGNION_COPIA_DESTINO-$(grep -E '^COGNION_COPIA_DESTINO=' .env | head -n 1 | cut -d= -f2- || true)}"
 
 umask 077
 mkdir -p "$DESTINO"
@@ -38,9 +45,37 @@ fi
 mv "$PARCIAL" "$ARCHIVO"
 ( cd "$DESTINO" && hash_sha256 "$(basename "$ARCHIVO")" > "$(basename "$ARCHIVO").sha256" )
 
-# Rotación: el nombre lleva fecha y hora, así que ordenar por nombre es ordenar por antigüedad.
-SOBRAN="$(ls -1 "$DESTINO"/cognion-*.dump | sort | awk -v n="$CONSERVAR" '{a[NR]=$0} END{for(i=1;i<=NR-n;i++) print a[i]}')"
+# Rotación: el nombre lleva fecha y hora, así que ordenar por nombre es ordenar por antigüedad. Se conservan los
+# últimos N y la primera copia de cada uno de los últimos MESES meses que tengan copias.
+SOBRAN="$(ls -1 "$DESTINO"/cognion-*.dump | sort | awk -v n="$CONSERVAR" -v meses="$MESES" '
+  { a[NR] = $0; nombre = $0; sub(/.*\//, "", nombre); mes[NR] = substr(nombre, 9, 6)
+    if (!(mes[NR] in primera)) { primera[mes[NR]] = NR; orden[++total] = mes[NR] } }
+  END {
+    for (m = total; m > 0 && m > total - meses; m--) guardar[primera[orden[m]]] = 1
+    for (i = 1; i <= NR - n; i++) if (!(i in guardar)) print a[i]
+  }')"
 for viejo in $SOBRAN; do rm -f "$viejo" "$viejo.sha256"; done
 
 echo "Respaldo listo: $ARCHIVO ($(du -h "$ARCHIVO" | cut -f1))"
-echo "Conservados: $(ls -1 "$DESTINO"/cognion-*.dump | wc -l | tr -d ' ') (máximo $CONSERVAR)"
+echo "Conservados: $(ls -1 "$DESTINO"/cognion-*.dump | wc -l | tr -d ' ') (últimos $CONSERVAR y uno por mes durante $MESES meses)"
+
+# Copia fuera del servidor (ADR-035). Sin --delete: un problema acá no puede borrar las copias de afuera.
+copiar_afuera() {
+  command -v rsync >/dev/null 2>&1 || { echo "  Falta rsync en el servidor." >&2; return 1; }
+  case "$EXTERNO" in
+    *:*) ;;
+    *) [ -d "$EXTERNO" ] || { echo "  La carpeta $EXTERNO no existe (¿el disco está montado?)." >&2; return 1; } ;;
+  esac
+  local destino="$EXTERNO"
+  case "$destino" in *:|*/) ;; *) destino="$destino/" ;; esac
+  # Sin preguntas por terminal: desde el cron una contraseña dejaría la copia colgada.
+  RSYNC_RSH="${RSYNC_RSH:-ssh -o BatchMode=yes -o ConnectTimeout=30}" rsync -t "$ARCHIVO" "$ARCHIVO.sha256" "$destino"
+}
+if [ -n "$EXTERNO" ]; then
+  if copiar_afuera; then
+    basename "$ARCHIVO" > "$DESTINO/ultima-copia-externa"
+    echo "Copia externa en: $EXTERNO"
+  else
+    echo "AVISO: la copia externa falló ($EXTERNO). El respaldo local quedó en $ARCHIVO." >&2
+  fi
+fi
