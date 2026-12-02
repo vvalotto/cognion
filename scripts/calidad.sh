@@ -42,7 +42,7 @@ if [ "$hacer_backend" = 1 ]; then
   paso "ruff" uv run ruff check src/
   paso "mypy" uv run mypy src/
   paso "import-linter (capas y aislamiento entre BC)" uv run lint-imports
-  paso "DesignReviewer" uv run designreviewer src/ --config pyproject.toml
+  paso "DesignReviewer (con trinquete de advertencias)" uv run python scripts/trinquete_designreviewer.py
 fi
 
 if [ "$hacer_frontend" = 1 ]; then
