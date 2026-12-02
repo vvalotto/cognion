@@ -27,7 +27,7 @@ from src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_proce
     crear_adaptador_de_materias,
 )
 from src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process import (
-    NotificacionPortInProcess,
+    crear_adaptador_de_notificaciones,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
     crear_adaptador_de_preguntas,
@@ -181,7 +181,7 @@ def get_actividades_controller(session: SessionDep) -> ActividadesController:
     pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     evaluacion_activa_query = SQLAlchemyEvaluacionActivaQueryRepository(session)
-    notificacion = NotificacionPortInProcess(session)
+    notificacion = crear_adaptador_de_notificaciones(session)
     comision_consulta = crear_adaptador_de_comisiones(session)
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     return ActividadesController(

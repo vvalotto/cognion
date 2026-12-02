@@ -746,16 +746,6 @@ _CF = "Conformist"
 _CS = "Customer-Supplier"
 
 RELACIONES: dict[tuple[str, str], tuple[str, str, str]] = {
-    ("identidad", "banco_preguntas"): (
-        "Customer-Supplier",
-        _CS,
-        "Pide id y nombre de materia: no hay otro modelo que traducir.",
-    ),
-    ("identidad", "actividad_evaluativa"): (
-        "Customer-Supplier",
-        _CS,
-        "Solo pregunta si un estudiante tiene evaluaciones: cruza un booleano.",
-    ),
     ("identidad", "notificaciones"): (
         "Customer-Supplier",
         _CS,
@@ -798,11 +788,6 @@ RELACIONES: dict[tuple[str, str], tuple[str, str, str]] = {
         "Conformist",
         _CF,
         "Lee el modelo ORM de la pregunta (ADR-026): un cambio de esquema lo rompe.",
-    ),
-    ("notificaciones", "identidad"): (
-        "Customer-Supplier",
-        _CS,
-        "Pide los destinatarios: id, nombre y correo.",
     ),
 }
 

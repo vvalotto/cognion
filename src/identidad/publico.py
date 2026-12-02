@@ -46,6 +46,15 @@ class EstudiantePublicado:
     nombre: str
 
 
+@dataclass(frozen=True)
+class DestinatarioPublicado:
+    """Un estudiante con el email al que se le puede escribir."""
+
+    id: UUID
+    nombre: str
+    email: str
+
+
 class ComisionesDeIdentidad:
     """Consultas sobre las comisiones y quiénes están asignados a ellas."""
 
@@ -68,6 +77,11 @@ class ComisionesDeIdentidad:
         """Estudiantes inscriptos en la comisión; lista vacía si no hay."""
         estudiantes = await self._consultas.listar_estudiantes(comision_id)
         return [EstudiantePublicado(e.id, e.nombre) for e in estudiantes]
+
+    async def destinatarios_de(self, comision_id: UUID) -> list[DestinatarioPublicado]:
+        """Estudiantes inscriptos en la comisión con su email; lista vacía si no hay."""
+        estudiantes = await self._consultas.listar_estudiantes_con_email(comision_id)
+        return [DestinatarioPublicado(e.id, e.nombre, e.email) for e in estudiantes]
 
     async def materia_tiene_comisiones(self, materia_id: UUID) -> bool:
         """Si existe alguna comisión de la materia, activa o no."""

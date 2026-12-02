@@ -1,0 +1,31 @@
+{
+ "us_id": "US-12.4.3",
+ "fecha": "2026-12-02T12:00:00",
+ "componente": "15 archivos de src/ modificados respecto de develop",
+ "metricas": {"pylint": 9.57, "cc_promedio": 1.33, "cc_maximo_por_funcion": 5, "mi_promedio": 92.82, "mi_minimo": 60.03, "coverage": 96.7, "coverage_total": 97.21},
+ "umbrales": {"pylint_min": 8.0, "cc_max": 10, "mi_min": 20, "coverage_min": 95.0},
+ "codeguard": {
+  "archivos_analizados": 15, "errors": 32, "warnings": 22, "infos": 86,
+  "checks": {
+   "Security": {"errors": 0, "warnings": 0, "infos": 15},
+   "PEP8": {"errors": 0, "warnings": 16, "infos": 7},
+   "Complexity": {"errors": 0, "warnings": 0, "infos": 15},
+   "DeadCode": {"errors": 15, "warnings": 0, "infos": 0},
+   "Maintainability": {"errors": 0, "warnings": 0, "infos": 15},
+   "Pylint": {"errors": 0, "warnings": 6, "infos": 9},
+   "Spelling": {"errors": 15, "warnings": 0, "infos": 0},
+   "Types": {"errors": 2, "warnings": 0, "infos": 10},
+   "UnusedImports": {"errors": 0, "warnings": 0, "infos": 15}
+  },
+  "reporte": "quality/reports/inc12/US-12.4.3-codeguard.json"
+ },
+ "gates": {"scripts/calidad.sh": "todo en orden en la segunda corrida (ruff, mypy, import-linter, DesignReviewer, oxlint, tsc -b, Vitest 894)", "import-linter": "12 contratos en verde", "tests": "2989 pasan, 1 omitido"},
+ "estado": "APROBADO",
+ "observaciones": [
+  "Errores de CodeGuard: vulture y codespell no instalados y timeouts de 10 s de mypy (software_limpio#70/#71): sin hallazgos de código.",
+  "Avisos de CodeGuard medidos antes de acortar las líneas largas de los archivos nuevos; las demás líneas largas de dependencies.py y app.py son anteriores a la historia.",
+  "Avisos de pylint de los archivos nuevos: demasiados argumentos en los avisos de apertura (los mismos siete del puerto de siempre) y clases con un solo método público, propias de una interfaz chica.",
+  "La primera corrida de scripts/calidad.sh falló en Vitest con la máquina cargada (frontend sin cambios); la segunda pasó 894/894.",
+  "Sin cubrir: líneas de proveedores de dependencies.py y app.py que ya no tenían cobertura antes de la historia."
+ ]
+}

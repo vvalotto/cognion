@@ -24,10 +24,8 @@ from src.identidad.frameworks.repositories.comision_repository import (
 from src.identidad.frameworks.repositories.usuario_repository import (
     SQLAlchemyUsuarioRepository,
 )
-from src.notificaciones.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
-)
 from src.notificaciones.frameworks.adapters.smtp_canal_envio import SmtpCanalEnvio
+from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
@@ -173,7 +171,7 @@ def otro_estudiante_solo_en_a(context):
 def invocar_listar_destinatarios_a_b(context):
     async def _invocar():
         async with unidad_de_trabajo() as session:
-            port = ComisionConsultaPortInProcess(session)
+            port = COMISIONES.obtener(session)
             return await port.listar_destinatarios(
                 [context["comision_a"].id, context["comision_b"].id]
             )
@@ -208,7 +206,7 @@ def materia_con_comisiones_activas_e_inactiva(context):
 def invocar_listar_comisiones_por_materia(context):
     async def _invocar():
         async with unidad_de_trabajo() as session:
-            port = ComisionConsultaPortInProcess(session)
+            port = COMISIONES.obtener(session)
             return await port.listar_comisiones_por_materia(context["materia_id"])
 
     context["resultado"] = run_async(_invocar())
@@ -231,7 +229,7 @@ def comision_recien_creada_sin_inscripciones(context):
 def invocar_listar_destinatarios_comision_vacia(context):
     async def _invocar():
         async with unidad_de_trabajo() as session:
-            port = ComisionConsultaPortInProcess(session)
+            port = COMISIONES.obtener(session)
             return await port.listar_destinatarios([context["comision"].id])
 
     context["resultado"] = run_async(_invocar())

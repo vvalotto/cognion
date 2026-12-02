@@ -1,30 +1,23 @@
 """Adaptador de `CanalRecuperacionPort` — llamada in-process a BC Notificaciones (`US-ADJ-38`).
 
-Único punto de Identidad que importa `src.notificaciones` — mismo criterio de acoplamiento
-consciente (`ADR-006`) que los demás adapters `*_in_process.py` cruzados del proyecto
-(`notificacion_port_in_process.py` de Actividad Evaluativa hacia Notificaciones,
-`materia_port_in_process.py`/`evaluacion_consulta_port_in_process.py` de Identidad hacia otros
-BCs). Vive en `frameworks/`, nunca en `entities/` ni `use_cases/`.
-
-A diferencia de `NotificacionPortInProcess` (que orquesta `NotificarAperturaUseCase`/
-`NotificarCierreUseCase` porque esos necesitan resolver un roster vía `ComisionConsultaPort`),
-acá el destinatario ya lo tiene Identidad — se invoca `CanalEnvioPort`/`SmtpCanalEnvio`
-directo, sin pasar por un Use Case de Notificaciones.
+Usa solo la interfaz pública de Notificaciones (`ADR-033`, `US-12.4.3`), que recibe ya armada.
+El destinatario ya lo tiene Identidad, y el texto del email de recuperación es de Identidad:
+Notificaciones solo lo envía.
 """
 
 from __future__ import annotations
 
 from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperacionPort
-from src.notificaciones.frameworks.adapters.smtp_canal_envio import SmtpCanalEnvio
+from src.notificaciones.publico import EmailsDeNotificaciones
 from src.settings import settings
 
 
 class CanalRecuperacionPortInProcess(CanalRecuperacionPort):
-    """Implementa `CanalRecuperacionPort` invocando `SmtpCanalEnvio` de Notificaciones."""
+    """Implementa `CanalRecuperacionPort` sobre la interfaz pública de Notificaciones."""
 
-    def __init__(self) -> None:
-        """Arma internamente el canal de envío de Notificaciones a reusar."""
-        self._canal_envio = SmtpCanalEnvio()
+    def __init__(self, emails: EmailsDeNotificaciones) -> None:
+        """Recibe la interfaz de envío de emails de Notificaciones."""
+        self._emails = emails
 
     async def enviar_recuperacion(self, email_destinatario: str, token: str) -> None:
         """Compone y envía el email de recuperación.
@@ -40,4 +33,9 @@ class CanalRecuperacionPortInProcess(CanalRecuperacionPort):
             "Este link vence en 1 hora. Si no solicitaste este cambio, podés ignorar este "
             "email."
         )
-        await self._canal_envio.enviar(email_destinatario, asunto, cuerpo)
+        await self._emails.enviar(email_destinatario, asunto, cuerpo)
+
+
+def crear_canal_de_recuperacion() -> CanalRecuperacionPortInProcess:
+    """Arma el adaptador con la interfaz de Notificaciones."""
+    return CanalRecuperacionPortInProcess(EmailsDeNotificaciones())

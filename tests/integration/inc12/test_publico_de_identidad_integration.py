@@ -20,6 +20,7 @@ from src.identidad.publico import (
     ComisionesDeIdentidad,
     ComisionPublicada,
     CuentasDeIdentidad,
+    DestinatarioPublicado,
     EstudiantePublicado,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
@@ -58,6 +59,15 @@ class TestComisionesDeIdentidad:
             EstudiantePublicado(estudiante.id, "Ana")
         ]
         assert await comisiones.materia_tiene_comisiones(comision.materia_id) is True
+
+    async def test_entrega_los_destinatarios_con_su_email(self, session):
+        comision, _, estudiante = await _sembrar(session, "p5")
+        comisiones = ComisionesDeIdentidad(session)
+
+        assert await comisiones.destinatarios_de(comision.id) == [
+            DestinatarioPublicado(estudiante.id, "Ana", estudiante.email)
+        ]
+        assert await comisiones.destinatarios_de(uuid.uuid4()) == []
 
     async def test_responde_si_el_docente_esta_en_la_materia_o_en_la_comision(self, session):
         comision, docente, estudiante = await _sembrar(session, "p2")
