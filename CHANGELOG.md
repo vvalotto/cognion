@@ -12,6 +12,7 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ### Changed
 - Banco de Preguntas publica una interfaz para los demás contextos y Actividad Evaluativa la usa (`US-12.4.1`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento.
 - Identidad publica su interfaz de comisiones y cuentas, y Actividad Evaluativa, Analytics y Banco de Preguntas la usan (`US-12.4.2`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento: lo que cada docente y estudiante puede ver no cambia.
+- Los tests nuevos se ubican por contexto y capa y no por incremento (`VT-04`): hay un script que responde qué tests cubren qué, un marcador de pytest para la historia y una guarda que impide crear archivos nuevos en las carpetas `incN/`.
 - Las advertencias de DesignReviewer ya no pueden subir (trinquete en el push y en el CI, `IQ-02`; con los umbrales de método largo y Demeter ajustados bajan de 361 a 166), y ArchitectAnalyst sale del cierre de baseline por informar solo alarmas falsas (`IQ-03`).
 - Las dependencias entre contextos van en un solo sentido: Actividad Evaluativa y Notificaciones publican su interfaz, y las tres conexiones que iban al revés (materias, evaluaciones y comisiones) se registran desde `src/composicion/` al armarse la aplicación (`US-12.4.3`, hallazgos `AC-01` y `AC-02`). Sin cambios de comportamiento.
 - **Los reportes de desempeño responden en menos de un segundo aunque haya años de historial** (`US-12.4.4`, hallazgo `AC-03`): con 10.800 evaluaciones guardadas, los dos
