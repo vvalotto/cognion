@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
@@ -31,7 +31,7 @@ async def _admin(session, email: str) -> Usuario:
 
 class TestTieneComisiones:
     async def test_materia_sin_comisiones(self, session):
-        adaptador = ComisionConsultaPortInProcess(session)
+        adaptador = crear_adaptador_de_comisiones(session)
 
         assert await adaptador.tiene_comisiones(uuid.uuid4()) is False
 
@@ -43,7 +43,7 @@ class TestTieneComisiones:
         )
         await session.commit()
 
-        assert await ComisionConsultaPortInProcess(session).tiene_comisiones(materia_id) is True
+        assert await crear_adaptador_de_comisiones(session).tiene_comisiones(materia_id) is True
 
     async def test_materia_solo_con_comisiones_deshabilitadas(self, session):
         admin = await _admin(session, "adm.941b@fiuner.edu.ar")
@@ -56,7 +56,7 @@ class TestTieneComisiones:
         await repo.actualizar(comision)
         await session.commit()
 
-        assert await ComisionConsultaPortInProcess(session).tiene_comisiones(materia_id) is True
+        assert await crear_adaptador_de_comisiones(session).tiene_comisiones(materia_id) is True
 
     async def test_las_comisiones_de_otra_materia_no_cuentan(self, session):
         admin = await _admin(session, "adm.941c@fiuner.edu.ar")
@@ -65,7 +65,7 @@ class TestTieneComisiones:
         )
         await session.commit()
 
-        assert await ComisionConsultaPortInProcess(session).tiene_comisiones(uuid.uuid4()) is False
+        assert await crear_adaptador_de_comisiones(session).tiene_comisiones(uuid.uuid4()) is False
 
 
 class TestEstaAsignadoAMateria:
@@ -82,7 +82,7 @@ class TestEstaAsignadoAMateria:
         comision.asignar_docente(docente.id)
         await repo.actualizar(comision)
         await session.commit()
-        adaptador = ComisionConsultaPortInProcess(session)
+        adaptador = crear_adaptador_de_comisiones(session)
 
         assert await adaptador.esta_asignado_a_materia(docente.id, materia_id) is True
         assert await adaptador.esta_asignado_a_materia(docente.id, uuid.uuid4()) is False

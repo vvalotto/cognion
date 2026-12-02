@@ -23,7 +23,7 @@ from pathlib import Path
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
@@ -158,7 +158,7 @@ async def _main(argumentos: Sequence[str]) -> int:  # pragma: no cover - cablead
         materias = SQLAlchemyMateriaRepository(session)
         bancos = SQLAlchemyBancoRepository(session)
         preguntas = SQLAlchemyPreguntaRepository(session)
-        comisiones = ComisionConsultaPortInProcess(session)
+        comisiones = crear_adaptador_de_comisiones(session)
         caso_de_uso = CargarDatosInicialesUseCase(
             materias,
             bancos,

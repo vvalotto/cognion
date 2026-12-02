@@ -95,19 +95,12 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
         "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.frameworks.db.models",
         # `ADR-033`: interfaces publicadas.
         "src.*.frameworks.adapters.** -> src.banco_preguntas.publico",
-        # `ADR-033`, pendientes: las vacían `US-12.4.1` a `US-12.4.3`.
-        "src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
-        "src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_repository",
-        "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.entities.usuario",
-        "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.frameworks.repositories.nombre_usuario_query_repository",
-        "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.frameworks.repositories.usuario_repository",
+        "src.*.frameworks.adapters.** -> src.identidad.publico",
+        # `ADR-033`, pendientes: las vacía `US-12.4.3`.
         "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.frameworks.adapters.comision_consulta_port_in_process",
         "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.frameworks.adapters.smtp_canal_envio",
         "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.use_cases.notificar_apertura",
         "src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process -> src.notificaciones.use_cases.notificar_cierre",
-        "src.analytics.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
-        "src.analytics.frameworks.adapters.estudiante_consulta_port_in_process -> src.identidad.frameworks.repositories.usuario_repository",
-        "src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process -> src.identidad.frameworks.repositories.comision_query_repository",
         "src.identidad.frameworks.adapters.canal_recuperacion_port_in_process -> src.notificaciones.frameworks.adapters.smtp_canal_envio",
         "src.identidad.frameworks.adapters.evaluacion_consulta_port_in_process -> src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository",
         "src.identidad.frameworks.adapters.materia_port_in_process -> src.banco_preguntas.frameworks.repositories.materia_repository",

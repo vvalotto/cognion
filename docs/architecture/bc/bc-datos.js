@@ -2283,11 +2283,8 @@ window.BCDATA = {
      "grupo": "Otros BC",
      "id": "externo:identidad:codigo",
      "items": [
-      "Estudiante",
-      "SQLAlchemyComisionQueryRepository",
-      "SQLAlchemyComisionRepository",
-      "SQLAlchemyNombreUsuarioQueryRepository",
-      "SQLAlchemyUsuarioRepository"
+      "ComisionesDeIdentidad",
+      "CuentasDeIdentidad"
      ],
      "s": "código interno",
      "t": "BC Identidad"
@@ -3704,8 +3701,8 @@ window.BCDATA = {
      "grupo": "Otros BC",
      "id": "externo:identidad:codigo",
      "items": [
-      "SQLAlchemyComisionQueryRepository",
-      "SQLAlchemyUsuarioRepository"
+      "ComisionesDeIdentidad",
+      "CuentasDeIdentidad"
      ],
      "s": "código interno",
      "t": "BC Identidad"
@@ -3829,7 +3826,7 @@ window.BCDATA = {
     },
     {
      "col": "salida",
-     "d": "Adaptador de `ComisionConsultaPort` — llamada in-process a BC Identidad.",
+     "d": "Adaptador de `ComisionConsultaPort` — llamada in-process a BC Identidad (`US-4.2.2`).",
      "file": "src/analytics/frameworks/adapters/comision_consulta_port_in_process.py",
      "grupo": "Adaptadores a otros BC",
      "id": "src.analytics.frameworks.adapters.comision_consulta_port_in_process",
@@ -3840,7 +3837,7 @@ window.BCDATA = {
     },
     {
      "col": "salida",
-     "d": "Adaptador de `EstudianteConsultaPort` — llamada in-process a BC Identidad.",
+     "d": "Adaptador de `EstudianteConsultaPort` — llamada in-process a BC Identidad (`US-4.2.1`).",
      "file": "src/analytics/frameworks/adapters/estudiante_consulta_port_in_process.py",
      "grupo": "Adaptadores a otros BC",
      "id": "src.analytics.frameworks.adapters.estudiante_consulta_port_in_process",
@@ -5115,7 +5112,7 @@ window.BCDATA = {
      "grupo": "Otros BC",
      "id": "externo:identidad:codigo",
      "items": [
-      "SQLAlchemyComisionQueryRepository"
+      "ComisionesDeIdentidad"
      ],
      "s": "código interno",
      "t": "BC Identidad"
@@ -5548,41 +5545,6 @@ window.BCDATA = {
     [
      "actor:web",
      "src.identidad.frameworks.api.usuarios_router",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.identidad.frameworks.repositories.comision_query_repository",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.identidad.frameworks.repositories.comision_repository",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.identidad.frameworks.repositories.nombre_usuario_query_repository",
-     "usa"
-    ],
-    [
-     "consumidor:actividad_evaluativa",
-     "src.identidad.frameworks.repositories.usuario_repository",
-     "usa"
-    ],
-    [
-     "consumidor:analytics",
-     "src.identidad.frameworks.repositories.comision_query_repository",
-     "usa"
-    ],
-    [
-     "consumidor:analytics",
-     "src.identidad.frameworks.repositories.usuario_repository",
-     "usa"
-    ],
-    [
-     "consumidor:banco_preguntas",
-     "src.identidad.frameworks.repositories.comision_query_repository",
      "usa"
     ],
     [
@@ -7082,41 +7044,6 @@ window.BCDATA = {
    },
    "identificada": "Clean Architecture",
    "nodos": [
-    {
-     "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:actividad_evaluativa",
-     "items": [
-      "src/actividad_evaluativa/frameworks/adapters/comision_consulta_port_in_process.py",
-      "src/actividad_evaluativa/frameworks/adapters/estudiante_consulta_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Actividad Evaluativa"
-    },
-    {
-     "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:analytics",
-     "items": [
-      "src/analytics/frameworks/adapters/comision_consulta_port_in_process.py",
-      "src/analytics/frameworks/adapters/estudiante_consulta_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Analytics"
-    },
-    {
-     "col": "actores",
-     "d": "Su adaptador instancia piezas de este BC.",
-     "grupo": "Otros BC que llaman",
-     "id": "consumidor:banco_preguntas",
-     "items": [
-      "src/banco_preguntas/frameworks/adapters/comision_consulta_port_in_process.py"
-     ],
-     "s": "en proceso",
-     "t": "BC Banco de Preguntas"
-    },
     {
      "col": "actores",
      "d": "Su adaptador instancia piezas de este BC.",
@@ -8634,7 +8561,7 @@ window.BCDATA = {
      "use_cases": 33
     },
     "persistencia": "Event Sourcing",
-    "shared": 42,
+    "shared": 41,
     "shared_usa": [
      "Base",
      "Conflicto",
@@ -8664,7 +8591,7 @@ window.BCDATA = {
      "use_cases": 7
     },
     "persistencia": "Solo lectura",
-    "shared": 9,
+    "shared": 8,
     "shared_usa": [
      "JWTIssuerPort",
      "JWTPayload",
@@ -8713,7 +8640,7 @@ window.BCDATA = {
      "use_cases": 32
     },
     "persistencia": "Estado en tablas",
-    "shared": 36,
+    "shared": 37,
     "shared_usa": [
      "Base",
      "Conflicto",
@@ -8831,7 +8758,7 @@ window.BCDATA = {
     "ComisionConsultaPort"
    ],
    "usa": [
-    "SQLAlchemyComisionQueryRepository (repositorio)"
+    "ComisionesDeIdentidad (otro)"
    ]
   },
   {
@@ -8871,11 +8798,8 @@ window.BCDATA = {
     "EstudianteConsultaPort"
    ],
    "usa": [
-    "Estudiante (entidad)",
-    "SQLAlchemyComisionQueryRepository (repositorio)",
-    "SQLAlchemyComisionRepository (repositorio)",
-    "SQLAlchemyNombreUsuarioQueryRepository (repositorio)",
-    "SQLAlchemyUsuarioRepository (repositorio)"
+    "ComisionesDeIdentidad (otro)",
+    "CuentasDeIdentidad (otro)"
    ]
   },
   {
@@ -8914,8 +8838,8 @@ window.BCDATA = {
     "EstudianteConsultaPort"
    ],
    "usa": [
-    "SQLAlchemyComisionQueryRepository (repositorio)",
-    "SQLAlchemyUsuarioRepository (repositorio)"
+    "ComisionesDeIdentidad (otro)",
+    "CuentasDeIdentidad (otro)"
    ]
   },
   {

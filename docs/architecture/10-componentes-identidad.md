@@ -85,6 +85,7 @@ flowchart TB
 | use_cases | `generar_invitacion`, `generar_invitacion_grupal`, `obtener_invitacion`, `obtener_ultima_invitacion_grupal`, `revocar_invitacion_grupal`, `registrar_estudiante`, `registrar_estudiante_con_materia` | Invitaciones y registro |
 | use_cases | `autoregistrar_docente`, `autoregistrar_estudiante`, `listar_materias_del_estudiante` | Autoservicio y portal de entrada |
 | use_cases | `solicitar_recuperacion_password`, `confirmar_nueva_password` | Recuperación de contraseña |
+| (raíz del BC) | `publico.py`: `ComisionesDeIdentidad`, `CuentasDeIdentidad` y sus tipos | Interfaz que otros BC pueden importar, separada en comisiones y cuentas (`ADR-033`, `ADR-034`, `US-12.4.2`) |
 | entities/ports | 12 puertos: repositorios (usuario, comisión, invitación, token), consultas (`ComisionQueryPort`, `CuentaQueryPort`, `NombreUsuarioQueryPort`), `PasswordHasherPort`, `NotificadorPort`, `CanalRecuperacionPort`, `MateriaPort`, `EvaluacionConsultaPort` | Contratos hacia persistencia, seguridad y otros BC |
 | interface_adapters | 12 controllers y `presenters/identidad_presenter` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`) |
 | frameworks | `PasswordHasher` | bcrypt en un ejecutor propio, para no bloquear el event loop (`ADR-014`, `US-ADJ-63`) |
@@ -114,7 +115,8 @@ Bajo `/api`. "Autenticado" = cualquier usuario con token válido.
 | Banco de Preguntas | Validar que una materia exista y su nombre | `MateriaPort` → caso de uso `ObtenerMateria` |
 | Actividad Evaluativa | Saber qué evaluaciones tiene un estudiante (portal) | `EvaluacionConsultaPort` → consulta de solo lectura del proveedor |
 | Notificaciones | Enviar el correo de recuperación | `CanalRecuperacionPort` → `SmtpCanalEnvio` |
-| **Lo consumen** Banco, Actividad Evaluativa, Analytics y Notificaciones | Comisiones, asignación de docentes, usuarios y nombres | Gateways de consulta de este BC (`ComisionQueryPort`, `NombreUsuarioQueryPort`, `usuario_repository`) |
+| **Lo consumen** Actividad Evaluativa, Analytics y Banco | Comisiones, asignación de docentes, estudiantes y nombres | **Interfaz pública** `identidad.publico`: `ComisionesDeIdentidad` y `CuentasDeIdentidad`, con tipos propios (`ADR-033`, `ADR-034`, `US-12.4.2`) |
+| **Lo consume** Notificaciones | Estudiantes de una comisión con su email | Gateway de consulta de este BC (`ComisionQueryPort`), hasta `US-12.4.3` |
 
 ## Decisiones reflejadas
 `ADR-007` (JWT y RBAC), `ADR-012` y `ADR-027` (invitaciones), `ADR-013` (sin refresh token), `ADR-014` (bcrypt), `ADR-016` (primer administrador), `ADR-019` (JWT y RBAC en `shared`), `ADR-020` (autoregistro), `ADR-026`.

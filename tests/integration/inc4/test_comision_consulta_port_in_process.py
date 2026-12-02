@@ -8,7 +8,7 @@ del endpoint HTTP equivalente, sin ida y vuelta por HTTP.
 import uuid
 
 from src.analytics.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
@@ -39,7 +39,7 @@ class TestComisionConsultaPortInProcess:
         identidad_query = SQLAlchemyComisionQueryRepository(session)
         esperado = await identidad_query.listar_comisiones_por_materia(materia_id)
 
-        analytics_port = ComisionConsultaPortInProcess(session)
+        analytics_port = crear_adaptador_de_comisiones(session)
         resultado = await analytics_port.listar_comisiones_por_materia(materia_id)
 
         assert [(c.id, c.horario) for c in resultado] == [(c.id, c.horario) for c in esperado]
@@ -64,7 +64,7 @@ class TestComisionConsultaPortInProcess:
         identidad_query = SQLAlchemyComisionQueryRepository(session)
         esperado = await identidad_query.listar_estudiantes(comision.id)
 
-        analytics_port = ComisionConsultaPortInProcess(session)
+        analytics_port = crear_adaptador_de_comisiones(session)
         resultado = await analytics_port.listar_estudiantes(comision.id)
 
         assert [(e.id, e.nombre) for e in resultado] == [(e.id, e.nombre) for e in esperado]
