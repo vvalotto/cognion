@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
@@ -14,15 +14,13 @@ import {
   listarEstudiantesDeComision,
   obtenerComision,
   obtenerUltimaInvitacionGrupal,
-  type ComisionDetalleResponse,
-  type EstudianteResumenResponse,
-  type InvitacionGrupalEstado,
 } from "@/lib/identidad-comisiones-api"
 import {
   listarSesionesEnVivo,
   type EstadoSesionEnVivo,
-  type SesionEnVivoResumenResponse,
 } from "@/lib/sesion-en-vivo-api"
+import { useConsulta } from "@/lib/use-consulta"
+import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
 
 const ETIQUETA_ESTADO_SESION: Record<EstadoSesionEnVivo, string> = {
   en_espera: "En espera",
@@ -68,69 +66,68 @@ export function ComisionDetalleDocente() {
   const { comisionId } = useParams<{ comisionId: string }>()
   const navigate = useNavigate()
 
-  const [comision, setComision] = useState<ComisionDetalleResponse | null>(null)
-  const [estudiantes, setEstudiantes] = useState<EstudianteResumenResponse[] | null>(null)
-  const [sesionesActivas, setSesionesActivas] = useState<SesionEnVivoResumenResponse[] | null>(
-    null,
+  const { datos: comision } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) => (comisionId ? obtenerComision(comisionId, signal) : null),
+      [comisionId],
+    ),
   )
-  const [invitacion, setInvitacion] = useState<InvitacionGrupalEstado | null>(null)
+  const { datos: estudiantes } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) =>
+        comisionId ? listarEstudiantesDeComision(comisionId, signal) : null,
+      [comisionId],
+    ),
+  )
+  const { datos: sesiones } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) => (comisionId ? listarSesionesEnVivo(comisionId, signal) : null),
+      [comisionId],
+    ),
+  )
+  const sesionesActivas = sesiones?.filter((s) => s.estado !== "finalizada") ?? null
+  const {
+    datos: invitacion,
+    recargar: recargarInvitacion,
+    actualizar: actualizarInvitacion,
+  } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) =>
+        comisionId ? obtenerUltimaInvitacionGrupal(comisionId, signal) : null,
+      [comisionId],
+    ),
+  )
   const [duracion, setDuracion] = useState(DURACION_INVITACION_GRUPAL_POR_DEFECTO)
   const [ahora, setAhora] = useState(() => Date.now())
   const [generando, setGenerando] = useState(false)
   const [copiado, setCopiado] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const controladorSubmitRef = useRef<AbortController | null>(null)
-  if (!controladorSubmitRef.current) controladorSubmitRef.current = new AbortController()
-
-  useEffect(() => {
-    if (!comisionId) return
-    // Mismo patrón que ComisionDetalle.tsx (US-ADJ-25): un controller nuevo por montaje real,
-    // para que el doble montaje de StrictMode en dev no aborte el submit siguiente.
-    const controller = new AbortController()
-    controladorSubmitRef.current = controller
-
-    obtenerComision(comisionId, controller.signal).then(setComision).catch(() => {})
-    listarEstudiantesDeComision(comisionId, controller.signal)
-      .then(setEstudiantes)
-      .catch(() => {})
-    listarSesionesEnVivo(comisionId, controller.signal)
-      .then((sesiones) => setSesionesActivas(sesiones.filter((s) => s.estado !== "finalizada")))
-      .catch(() => {})
-    obtenerUltimaInvitacionGrupal(comisionId, controller.signal)
-      .then(setInvitacion)
-      .catch(() => {})
-
-    return () => controller.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [comisionId])
+  const senalDeEnvio = useSenalDeEnvio(comisionId)
 
   // Con un link vigente: el reloj avanza y se refresca el contador de registrados mientras la clase se anota.
   const vigente = invitacion?.estado === "vigente"
   useEffect(() => {
-    if (!comisionId || !vigente) return
+    if (!vigente) return
     const reloj = setInterval(() => setAhora(Date.now()), 1000 * 15)
-    const refresco = setInterval(() => {
-      obtenerUltimaInvitacionGrupal(comisionId).then(setInvitacion).catch(() => {})
-    }, REFRESCO_REGISTRADOS_MS)
+    const refresco = setInterval(recargarInvitacion, REFRESCO_REGISTRADOS_MS)
     return () => {
       clearInterval(reloj)
       clearInterval(refresco)
     }
-  }, [comisionId, vigente])
+  }, [vigente, recargarInvitacion])
 
   async function handleGenerar() {
     if (!comisionId) return
     setError(null)
     setGenerando(true)
     setCopiado(false)
+    const senal = senalDeEnvio()
     try {
-      setInvitacion(
-        await generarInvitacionGrupal(comisionId, duracion, controladorSubmitRef.current?.signal),
-      )
+      actualizarInvitacion(await generarInvitacionGrupal(comisionId, duracion, senal))
       setAhora(Date.now())
     } catch (err) {
-      if (controladorSubmitRef.current?.signal.aborted) return
+      if (senal?.aborted) return
       if (err instanceof ApiError && err.status === 403) {
         setError("No estás asignado a esta comisión, no podés generar su link de invitación.")
         return
@@ -144,15 +141,12 @@ export function ComisionDetalleDocente() {
   async function handleDesactivar() {
     if (!comisionId || !invitacion) return
     setError(null)
+    const senal = senalDeEnvio()
     try {
-      await desactivarInvitacionGrupal(
-        comisionId,
-        invitacion.id,
-        controladorSubmitRef.current?.signal,
-      )
-      setInvitacion({ ...invitacion, estado: "revocada", token: null })
+      await desactivarInvitacionGrupal(comisionId, invitacion.id, senal)
+      actualizarInvitacion({ ...invitacion, estado: "revocada", token: null })
     } catch (err) {
-      if (controladorSubmitRef.current?.signal.aborted) return
+      if (senal?.aborted) return
       throw err
     }
   }
