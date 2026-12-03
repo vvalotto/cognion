@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }))
-vi.mock("@/router", () => ({
-  router: { navigate: navigateMock },
-}))
 
 import { apiFetch, ApiError } from "@/lib/api-client"
 import { getSession, setSession } from "@/lib/session"
+import { manejadorDeSesionPerdida, registrarManejadorDeSesionPerdida } from "@/lib/sesion-perdida"
+
+registrarManejadorDeSesionPerdida(
+  manejadorDeSesionPerdida({ state: { location: { pathname: "/usuarios", search: "", hash: "" } }, navigate: navigateMock }),
+)
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -58,7 +60,7 @@ describe("apiFetch", () => {
     )
 
     expect(getSession()).toBeNull()
-    expect(navigateMock).toHaveBeenCalledWith("/login")
+    expect(navigateMock).toHaveBeenCalledWith("/login", expect.anything())
   })
 
   it("un 403 propaga el mensaje generico del backend sin limpiar la sesion", async () => {

@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-vi.mock("@/router", () => ({
-  router: { navigate: vi.fn() },
-}))
-
 import {
   CambiarPasswordError,
   cambiarPassword,
@@ -13,6 +9,8 @@ import {
   resetearPassword,
   solicitarRecuperacionPassword,
 } from "@/lib/cuentas-api"
+import { getSession, setSession } from "@/lib/session"
+import { registrarManejadorDeSesionPerdida } from "@/lib/sesion-perdida"
 import { ApiError } from "@/lib/api-client"
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -179,14 +177,17 @@ describe("cuentas-api", () => {
     })
 
     it("no navega a /login ante un 401 (no es una sesión inválida)", async () => {
-      const { router } = await import("@/router")
+      const alPerderSesion = vi.fn()
+      registrarManejadorDeSesionPerdida(alPerderSesion)
+      setSession({ token: "token-valido", rol: "docente" })
       vi.mocked(fetch).mockResolvedValueOnce(
         jsonResponse(401, { detail: { mensaje: "Incorrecta", intentos_restantes: 2 } }),
       )
 
       await expect(cambiarPassword("mala", "nuevaClave123")).rejects.toThrow()
 
-      expect(router.navigate).not.toHaveBeenCalled()
+      expect(alPerderSesion).not.toHaveBeenCalled()
+      expect(getSession()).not.toBeNull()
     })
 
     it("lanza CambiarPasswordError con intentosRestantes cuando la contraseña actual es incorrecta", async () => {

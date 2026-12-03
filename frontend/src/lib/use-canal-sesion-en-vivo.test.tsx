@@ -1,9 +1,6 @@
 import { act, cleanup, render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-vi.mock("@/router", () => ({
-  router: { navigate: vi.fn() },
-}))
 vi.mock("@/lib/sesion-en-vivo-api", () => ({
   obtenerEstadoSesion: vi.fn().mockResolvedValue({}),
 }))

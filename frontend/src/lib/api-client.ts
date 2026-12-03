@@ -1,6 +1,6 @@
-import { router } from "@/router"
 import { API_BASE_URL } from "@/lib/config"
-import { clearSession, getSession } from "@/lib/session"
+import { getSession } from "@/lib/session"
+import { avisarSesionRechazada } from "@/lib/sesion-perdida"
 
 export class ApiError extends Error {
   status: number
@@ -29,8 +29,8 @@ export interface ApiFetchOptions extends Omit<RequestInit, "body"> {
  * Cliente HTTP del backend — adjunta el JWT de la sesión (si existe) y traduce las
  * respuestas de error a `ApiError`.
  *
- * Un 401 limpia la sesión guardada y navega a `/login` — ningún caller necesita manejarlo
- * caso por caso, salvo que pase `handleUnauthorized: false`. Un 403 se propaga tal cual con
+ * Un 401 se avisa a `sesion-perdida` (limpia la sesión y lleva a `/login`) — ningún caller necesita
+ * manejarlo caso por caso, salvo que pase `handleUnauthorized: false`. Un 403 se propaga tal cual con
  * el mensaje genérico que ya devuelve el backend (`US-1.1.5`), sin agregar detalle del
  * recurso solicitado.
  */
@@ -49,8 +49,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   })
 
   if (response.status === 401 && options.handleUnauthorized !== false) {
-    clearSession()
-    void router.navigate("/login")
+    avisarSesionRechazada(session?.token ?? null)
     const { message, detail } = await extractError(response)
     throw new ApiError(401, message, detail)
   }
