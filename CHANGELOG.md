@@ -10,6 +10,7 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ## [Unreleased]
 
 ### Security
+- Dependencias del frontend actualizadas: `react-router` 8.5.3 (dos alertas altas), `minimatch` 11.0.10 (una alta, solo de desarrollo), `react` y `react-dom` 19.3.1 y `tailwind-merge` 3.7.1.
 - El servidor manda `Content-Security-Policy`: la página solo carga y se conecta a su propio origen (`FE-04`). El riesgo de guardar el token en el navegador queda asentado en `ADR-013`.
 
 ### Fixed
