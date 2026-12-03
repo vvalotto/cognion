@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
+  armarFilas,
   armarFilasEnVivo,
   DesempenoResumenDetalle,
   type FilaDesempeno,
@@ -253,5 +254,35 @@ describe("armarFilasEnVivo", () => {
 
   it("sin sesiones en vivo: devuelve lista vacía", () => {
     expect(armarFilasEnVivo(DESEMPENO)).toEqual([])
+  })
+})
+
+describe("armarFilas", () => {
+  const evaluacion = {
+    evaluacionId: "e1",
+    actividadId: "a1",
+    finalizadaEn: "2026-09-10T10:00:00Z",
+    cantidadCorrectas: 2,
+    cantidadIncorrectas: 1,
+  }
+  const desempeno: DesempenoEstudianteResponse = { ...DESEMPENO, evaluaciones: [evaluacion] }
+  const fechaApertura = "2026-09-01T11:00:00Z"
+
+  it("usa el título de la actividad", () => {
+    const [fila] = armarFilas(desempeno, [{ id: "a1", titulo: "Parcial 1", fechaApertura }])
+
+    expect(fila.titulo).toBe("Parcial 1")
+  })
+
+  it("actividad sin título: la nombra por su fecha de apertura", () => {
+    const [fila] = armarFilas(desempeno, [{ id: "a1", titulo: "", fechaApertura }])
+
+    expect(fila.titulo).toMatch(/^Actividad del .*01/)
+  })
+
+  it("actividad que no vino en el listado: usa el nombre de reserva", () => {
+    const [fila] = armarFilas(desempeno, [])
+
+    expect(fila.titulo).toBe("Evaluación")
   })
 })

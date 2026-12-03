@@ -8,6 +8,8 @@ import {
   type EvolucionTemporalComisionPuntoResponse,
   type EvolucionTemporalPuntoResponse,
 } from "@/lib/analytics-api"
+import { listarActividades } from "@/lib/actividad-evaluativa-api"
+import { nombreDeActividad, type ActividadNombrable } from "@/lib/nombre-actividad"
 
 const ANCHO = 640
 const ALTO = 320
@@ -25,20 +27,25 @@ interface ActividadEje {
  * (`US-ADJ-45` respeta el orden cronológico real de cada endpoint). La serie de comisión
  * ancla el orden — suele ser la más completa para esa comisión — y se agregan al final las
  * actividades que el estudiante rindió y no están ahí (p. ej. actividades sin restricción de
- * comisión). Ninguna serie fuerza un punto en una actividad que no le pertenece.
+ * comisión). Ninguna serie fuerza un punto en una actividad que no le pertenece. El reporte trae
+ * solo el título, que es opcional: sin él, la actividad se nombra con los datos del listado.
  */
 function armarEjeX(
   comision: EvolucionTemporalComisionPuntoResponse[],
   estudiante: EvolucionTemporalPuntoResponse[],
+  actividades: ActividadNombrable[],
 ): ActividadEje[] {
-  const eje: ActividadEje[] = comision.map((p) => ({
-    actividadId: p.actividadId,
-    tituloActividad: p.tituloActividad,
-  }))
+  const actividadesPorId = new Map(actividades.map((a) => [a.id, a]))
+  const nombrar = (punto: ActividadEje): ActividadEje => ({
+    actividadId: punto.actividadId,
+    tituloActividad:
+      punto.tituloActividad || nombreDeActividad(actividadesPorId.get(punto.actividadId)),
+  })
+  const eje: ActividadEje[] = comision.map(nombrar)
   const yaPresentes = new Set(eje.map((p) => p.actividadId))
   for (const punto of estudiante) {
     if (!yaPresentes.has(punto.actividadId)) {
-      eje.push({ actividadId: punto.actividadId, tituloActividad: punto.tituloActividad })
+      eje.push(nombrar(punto))
       yaPresentes.add(punto.actividadId)
     }
   }
@@ -137,6 +144,7 @@ export function EvolucionTemporal() {
   const [puntosComision, setPuntosComision] = useState<
     EvolucionTemporalComisionPuntoResponse[] | null
   >(null)
+  const [actividades, setActividades] = useState<ActividadNombrable[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -148,8 +156,12 @@ export function EvolucionTemporal() {
     Promise.all([
       obtenerEvolucionTemporalEstudiante(materiaId, estudianteId, controller.signal),
       obtenerEvolucionTemporalComision(materiaId, comisionId, controller.signal),
+      // Solo aporta nombres: si falla, el gráfico se dibuja igual.
+      listarActividades(materiaId, controller.signal).catch(() => []),
     ])
-      .then(([estudiante, comision]) => {
+      .then(([estudiante, comision, listado]) => {
+        if (controller.signal.aborted) return
+        setActividades(listado)
         setPuntosEstudiante(estudiante)
         setPuntosComision(comision)
       })
@@ -163,7 +175,7 @@ export function EvolucionTemporal() {
   const cargando = puntosEstudiante === null || puntosComision === null
 
   const eje =
-    !cargando && !error ? armarEjeX(puntosComision, puntosEstudiante) : []
+    !cargando && !error ? armarEjeX(puntosComision, puntosEstudiante, actividades) : []
   const indicePorActividad = new Map(eje.map((a, i) => [a.actividadId, i]))
 
   const serieEstudiante =

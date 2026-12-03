@@ -93,9 +93,8 @@ export function DesempenoPorAlumno() {
       listarActividades(materiaId, controller.signal),
     ])
       .then(([resultadoDesempeno, actividades]) => {
-        const titulosPorActividad = new Map(actividades.map((a) => [a.id, a.titulo]))
         setDesempeno(resultadoDesempeno)
-        setFilas(armarFilas(resultadoDesempeno, titulosPorActividad))
+        setFilas(armarFilas(resultadoDesempeno, actividades))
       })
       .catch((err) => {
         if (err instanceof DOMException && err.name === "AbortError") return

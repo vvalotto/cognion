@@ -215,6 +215,37 @@ describe("EvolucionTemporal", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument()
   })
 
+  it("actividad sin título: la etiqueta del eje la nombra por su fecha de apertura", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(
+        jsonResponse(200, [puntoEstudiante("a1", "", "2026-08-01T00:00:00Z", 80)]),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, [puntoComision("a1", "", 70)]))
+      .mockResolvedValueOnce(
+        jsonResponse(200, [
+          { id: "a1", titulo: "", fecha_apertura: "2026-08-01T12:00:00Z", comisiones_ids: [] },
+        ]),
+      )
+
+    renderPantalla()
+
+    expect((await screen.findAllByText(/^Actividad del .*01/)).length).toBeGreaterThan(0)
+  })
+
+  it("sin título y sin listado de actividades: dibuja igual, con el nombre de reserva", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(
+        jsonResponse(200, [puntoEstudiante("a1", "", "2026-08-01T00:00:00Z", 80)]),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, [puntoComision("a1", "", 70)]))
+      .mockRejectedValueOnce(new Error("sin red"))
+
+    renderPantalla()
+
+    expect(await screen.findByRole("img", { name: /evolución temporal/i })).toBeInTheDocument()
+    expect(screen.getAllByText("Evaluación").length).toBeGreaterThan(0)
+  })
+
   it("error de red: muestra el mensaje de error", async () => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error("network error"))
 

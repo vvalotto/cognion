@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Pagination } from "@/components/ui/pagination"
 import type { DesempenoEstudianteResponse } from "@/lib/analytics-api"
+import { nombreDeActividad, type ActividadNombrable } from "@/lib/nombre-actividad"
 
 const TAMANIO_PAGINA = 20
 
@@ -23,16 +24,17 @@ export interface FilaDesempeno {
   cantidadIncorrectas: number
 }
 
-/** Arma las filas de detalle a partir del desempeño y los títulos de actividad resueltos aparte. */
+/** Arma las filas de detalle a partir del desempeño y las actividades resueltas aparte. */
 export function armarFilas(
   desempeno: DesempenoEstudianteResponse,
-  titulosPorActividad: Map<string, string>,
+  actividades: ActividadNombrable[],
 ): FilaDesempeno[] {
+  const actividadesPorId = new Map(actividades.map((a) => [a.id, a]))
   return [...desempeno.evaluaciones]
     .sort((a, b) => (a.finalizadaEn < b.finalizadaEn ? 1 : -1))
     .map((evaluacion) => ({
       evaluacionId: evaluacion.evaluacionId,
-      titulo: titulosPorActividad.get(evaluacion.actividadId) ?? "Evaluación",
+      titulo: nombreDeActividad(actividadesPorId.get(evaluacion.actividadId)),
       finalizadaEn: evaluacion.finalizadaEn,
       cantidadCorrectas: evaluacion.cantidadCorrectas,
       cantidadIncorrectas: evaluacion.cantidadIncorrectas,
