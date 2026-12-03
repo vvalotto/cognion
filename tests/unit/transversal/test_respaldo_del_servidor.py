@@ -87,7 +87,14 @@ class TestCopiaExterna:
         externo.mkdir()
         (externo / "cognion-20190101-000000.dump").write_bytes(b"de-antes")
 
-        r = correr(tmp_path, carpeta, "respaldar.sh", COGNION_COPIA_DESTINO=externo)
+        # El destino de la prueba está en el mismo disco: se permite a propósito.
+        r = correr(
+            tmp_path,
+            carpeta,
+            "respaldar.sh",
+            COGNION_COPIA_DESTINO=externo,
+            COGNION_COPIA_MISMO_DISCO="si",
+        )
 
         assert r.returncode == 0, r.stderr
         (local,) = (carpeta / "respaldos").glob("cognion-*.dump")
@@ -129,6 +136,33 @@ class TestCopiaExterna:
         assert r.returncode == 0
         assert "la copia externa falló" in r.stderr
         assert not disco.exists() and not anotado.exists()
+
+    def test_una_carpeta_en_el_mismo_disco_no_cuenta_como_copia_externa(
+        self, tmp_path: Path
+    ) -> None:
+        """Con el disco externo desmontado, su punto de montaje sigue existiendo en el disco local."""
+        carpeta = preparar(tmp_path)
+        anotado = _rsync_falso(tmp_path)
+        punto_de_montaje = tmp_path / "respaldo-montado"
+        punto_de_montaje.mkdir()
+
+        r = correr(tmp_path, carpeta, "respaldar.sh", COGNION_COPIA_DESTINO=punto_de_montaje)
+
+        assert r.returncode == 0
+        assert "mismo disco" in r.stderr and "la copia externa falló" in r.stderr
+        assert not anotado.exists() and not (carpeta / "respaldos" / MARCA).exists()
+
+    def test_copia_tambien_los_respaldos_anteriores_que_hayan_faltado(self, tmp_path: Path) -> None:
+        carpeta = preparar(tmp_path)
+        _viejos(carpeta, "20260101-030000")
+        anotado = _rsync_falso(tmp_path)
+
+        correr(tmp_path, carpeta, "respaldar.sh", COGNION_COPIA_DESTINO="yo@otro:/srv")
+
+        texto = anotado.read_text()
+        assert "cognion-20260101-030000.dump " in texto
+        assert "cognion-20260101-030000.dump.sha256" in texto
+        assert "--timeout=" in texto
 
     def test_sin_destino_no_intenta_copiar(self, tmp_path: Path) -> None:
         carpeta = preparar(tmp_path)
