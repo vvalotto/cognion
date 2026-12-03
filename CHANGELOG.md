@@ -14,6 +14,10 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 - El servidor manda `Content-Security-Policy`: la página solo carga y se conecta a su propio origen (`FE-04`). El riesgo de guardar el token en el navegador queda asentado en `ADR-013`.
 
 ### Fixed
+- Después de un `rollback`, `cognion.sh iniciar`, `migrar` y `desplegar` ya no fallan porque la base tenga una migración que la imagen vieja no trae: lo avisan y siguen.
+- Ingresar bien ya funciona al primer intento aunque antes se haya escrito mal la clave con una sesión vieja guardada.
+- La copia externa del respaldo no se da por hecha si la carpeta está en el mismo disco (disco externo desmontado), recupera las copias que hayan faltado y abandona una transferencia colgada.
+- La guía de instalación explica que al actualizar hay que reemplazar también los scripts de `deploy/servidor/` (sección 6).
 - Una actividad sin título ya no aparece en blanco en los reportes de desempeño ni en el gráfico de evolución: figura como «Actividad del…», con su fecha de apertura.
 - Cuando la sesión vence, la pantalla de ingreso lo avisa y, al volver a entrar con la misma cuenta, se regresa a donde se estaba (`FE-03`).
 

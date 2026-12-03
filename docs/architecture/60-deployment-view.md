@@ -95,7 +95,7 @@ flowchart LR
 - `pg_dump` en formato custom, **verificado** al terminar y acompañado de su `sha256`; se conservan los últimos 30 (`COGNION_RESPALDOS_N`). En A se conserva además la primera copia de cada mes durante 12 meses (`COGNION_RESPALDOS_MESES`). Carpeta: `./respaldos` en A y `~/CognionRespaldos` en B (`COGNION_RESPALDOS`).
 - **Ensayo de restauración:** restaura en una base temporal, compara los conteos con la actual y la borra; no toca la base real.
 - **Reemplazo:** exige escribir `RESTAURAR`, detiene la aplicación, restaura en una sola transacción y vuelve a levantarla; se pierde lo cargado después del respaldo.
-- **Copia fuera del servidor (A, `ADR-035`):** el `cron` hace el respaldo diario y, si está definido `COGNION_COPIA_DESTINO`, `respaldar.sh` envía el archivo y su `sha256` con `rsync`, sin borrar nada en el destino; `cognion.sh estado` avisa si falta o está atrasada. En B no hay copia externa automática. `ADR-022` (Drive institucional) queda reemplazado para A.
+- **Copia fuera del servidor (A, `ADR-035`):** el `cron` hace el respaldo diario y, si está definido `COGNION_COPIA_DESTINO`, `respaldar.sh` envía con `rsync` los respaldos y sus `sha256` que falten en el destino (que debe estar en otro disco u otra máquina), sin borrar nada allí; `cognion.sh estado` avisa si falta o está atrasada. En B no hay copia externa automática. `ADR-022` (Drive institucional) queda reemplazado para A.
 
 ## Configuración que cambia entre instalaciones
 - `FRONTEND_URL` y `CORS_ALLOWED_ORIGINS` deben coincidir con la dirección con la que se abre la aplicación (con puerto, si no es el estándar).

@@ -316,6 +316,20 @@ Clasificación del 2026-11-30 de las 62 especificaciones de ajuste, sobre 188 es
 | Renovación automática del token | `AQ-04`, 2026-11-17 | **Asignado al Incremento 11, `v1.2.0` (2026-11-18)**: ADR nuevo y es funcionalidad, así que espera la congelación. Reemplazaría al valor fijo de 8 horas |
 | El `teardown` del e2e (`tests/uat/inc6/limpiar_uat.sh`) tiene fija la base `cognion`: contra otra base no limpia lo sembrado. Playwright tampoco corre en el CI | Corrida de Playwright, 2026-11-18 | Sin decidir; encaja en el Transversal de instrumentos (junto a `VT-05`) |
 
+## Revisión independiente de lo cambiado desde `v1.0.1` (`PR-02`)
+
+Hecha el 2026-12-03 con dos agentes sin contexto de la implementación (backend; frontend y despliegue). **Decidido el mismo día (Víctor): se corrigen todos antes de `BL-019`.**
+
+| Id | Severidad | Hallazgo | Estado |
+|---|---|---|---|
+| `RI-01` | Alta | Después de un `rollback` a `1.0.1`, `iniciar`, `migrar` y `desplegar` fallan en la migración | Corregido en `deploy/` (rama `feature/inc-12-hallazgos-revision`); sin probar contra Docker real |
+| `RI-02` | Media | El ingreso correcto no hace nada si antes falló la clave con una sesión guardada (`FE-03`) | Corregido en el frontend (misma rama) |
+| `RI-03` | Media | La guía de actualización no reemplaza los scripts: los cambios de respaldo no llegan | Corregido en `docs/INSTALACION.md` §6 (misma rama) |
+| `RI-04` | Baja | Un disco externo desmontado pasa por copia correcta | Corregido en `respaldar.sh` (misma rama) |
+| `RI-05` | Baja | La copia externa no recupera los días fallidos ni abandona una transferencia colgada | Corregido en `respaldar.sh` (misma rama) |
+| `RI-06` | Baja | La `Content-Security-Policy` deja en blanco `/api/docs` y `/api/redoc` (`FE-04`) | Pendiente: toca `src/` (track formal) |
+| `RI-07` | Baja | Un `opcion_indice` de más de 50 cifras no entra en la columna del histograma (de antes de `1.0.1`; por lectura) | Pendiente: toca `src/` (track formal) |
+
 ## Hallazgos de severidad Baja sin iteración
 
 No condicionan la versión estable. Se cierran si una historia pasa por ahí.
