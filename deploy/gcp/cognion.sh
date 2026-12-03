@@ -35,20 +35,38 @@ escribir_env() {
   printf '%s=%s\n' "$1" "$2" >> "$tmp"
   mv "$tmp" .env
 }
+# Aplica las migraciones con la imagen que reciba (por defecto la de .env). Después de un rollback la base conoce una
+# migración que la imagen vieja no trae y alembic falla aunque no haya nada que aplicar: ahí se sigue sin migrar, para
+# que el servidor no quede caído (las migraciones no se deshacen).
+migrar_base() {
+  local salida
+  if salida="$(COGNION_IMAGE="${1:-$(leer_env COGNION_IMAGE)}" compose run --rm -T app alembic upgrade head 2>&1)"; then
+    printf '%s\n' "$salida"
+    return 0
+  fi
+  printf '%s\n' "$salida" >&2
+  case "$salida" in
+    *"Can't locate revision identified by"*)
+      echo "AVISO: la base tiene migraciones más nuevas que esta versión (pasa después de un rollback). Se sigue sin migrar." >&2
+      return 0
+      ;;
+  esac
+  return 1
+}
 # Levanta la aplicación con la imagen que dice .env y espera a que su healthcheck (/api/health) responda.
 levantar_app() { compose up -d --wait --wait-timeout "${COGNION_ESPERA_SALUD:-90}" app; }
 
 case "${1:-}" in
   iniciar)
     compose up -d --wait db
-    correr app alembic upgrade head
+    migrar_base || abortar "La migración falló." "No se cambió la aplicación. Revisá el mensaje de arriba."
     compose up -d --wait app
     compose up -d caddy
     echo "Servicios arriba. Probá: https://$(dominio)/api/health"
     ;;
   migrar)
     compose up -d --wait db
-    correr app alembic upgrade head
+    migrar_base || abortar "La migración falló." "No se cambió la aplicación. Revisá el mensaje de arriba."
     ;;
   administrador)
     compose up -d --wait db
@@ -127,7 +145,7 @@ print('Enviado a', os.environ['DESTINO'])
 
     # 3. Migraciones con la imagen NUEVA, mientras la aplicación vieja sigue sirviendo. Si fallan, se aborta.
     compose up -d --wait db
-    if ! COGNION_IMAGE="$imagen" correr app alembic upgrade head; then
+    if ! migrar_base "$imagen"; then
       abortar "La migración falló: el despliegue se abortó." "La versión anterior ($actual) sigue sirviendo."
     fi
 
