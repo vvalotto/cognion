@@ -85,6 +85,8 @@ export function Login() {
       const response = await apiFetch<LoginResponse>("/identidad/login", {
         method: "POST",
         body: { email, password } satisfies Esquema<"LoginRequest">,
+        // Acá un 401 es «clave incorrecta», no «sesión vencida», aunque haya quedado una sesión guardada.
+        handleUnauthorized: false,
         signal: controladorSubmitRef.current?.signal,
       })
       setSession({ token: response.access_token, rol: response.rol })

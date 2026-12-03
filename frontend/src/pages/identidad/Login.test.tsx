@@ -4,7 +4,8 @@ import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Login } from "@/pages/identidad/Login"
-import { clearSession, getSession } from "@/lib/session"
+import { clearSession, getSession, setSession } from "@/lib/session"
+import { registrarManejadorDeSesionPerdida } from "@/lib/sesion-perdida"
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -396,5 +397,19 @@ describe("Login con sesión vencida (FE-03)", () => {
     await user.click(screen.getByRole("button", { name: "Ingresar" }))
 
     expect(await screen.findByText("Materias")).toBeTruthy()
+  })
+
+  it("una clave mal escrita con una sesión vieja guardada no se toma como sesión vencida", async () => {
+    const manejador = vi.fn()
+    registrarManejadorDeSesionPerdida(manejador)
+    setSession({ token: tokenDe("u1"), rol: "docente" })
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(401, { detail: "Credenciales inválidas." }))
+    renderLogin()
+
+    await completarFormulario("docente@fiuner.edu.ar", "mal")
+
+    expect(await screen.findByRole("alert")).toBeTruthy()
+    expect(manejador).not.toHaveBeenCalled()
+    registrarManejadorDeSesionPerdida(() => {})
   })
 })
