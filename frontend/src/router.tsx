@@ -4,6 +4,7 @@ import { RequireRole } from "@/components/RequireRole"
 import { AppLayout } from "@/layouts/AppLayout"
 import { AuthLayout } from "@/layouts/AuthLayout"
 import { StageLayout } from "@/layouts/StageLayout"
+import { manejadorDeSesionPerdida, registrarManejadorDeSesionPerdida } from "@/lib/sesion-perdida"
 import { AltaDocente } from "@/pages/identidad/AltaDocente"
 import { ComisionDetalle } from "@/pages/identidad/ComisionDetalle"
 import { EditarComision } from "@/pages/identidad/EditarComision"
@@ -76,9 +77,8 @@ import { SesionEnVivoEstudiante } from "@/pages/actividad-evaluativa/SesionEnViv
 /**
  * Router de la aplicación (React Router v7, modo data).
  *
- * Se exporta la instancia (en vez de solo el componente `<RouterProvider>`) para que
- * `api-client.ts` pueda navegar imperativamente a `/login` ante un 401, sin depender de un
- * hook de React (`useNavigate`) fuera del árbol de componentes.
+ * Al final registra qué hacer cuando se pierde la sesión (`FE-03`): los clientes de red avisan a
+ * `sesion-perdida` y no importan el router.
  */
 export const router = createBrowserRouter([
   {
@@ -536,3 +536,5 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+registrarManejadorDeSesionPerdida(manejadorDeSesionPerdida(router))

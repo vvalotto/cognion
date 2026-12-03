@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { Link, useNavigate } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router"
 
 import { Logo } from "@/components/Logo"
 import { PasswordInput } from "@/components/PasswordInput"
@@ -12,7 +12,9 @@ import { LoginError } from "@/pages/identidad/LoginError"
 import { LoginCuentaBloqueadaError } from "@/pages/identidad/LoginCuentaBloqueadaError"
 import { LoginCuentaBloqueadaTemporalError } from "@/pages/identidad/LoginCuentaBloqueadaTemporalError"
 import { LoginCuentaDeshabilitadaError } from "@/pages/identidad/LoginCuentaDeshabilitadaError"
-import { setSession, type Rol } from "@/lib/session"
+import { obtenerUsuarioId, setSession, type Rol } from "@/lib/session"
+import type { EstadoSesionVencida } from "@/lib/sesion-perdida"
+import { LoginSesionVencida } from "@/pages/identidad/LoginSesionVencida"
 import type { Esquema, Refinar } from "@/lib/api-contract"
 
 type LoginResponse = Refinar<Esquema<"LoginResponse">, { rol: Rol }>
@@ -45,6 +47,7 @@ function intentosRestantesDe(detail: unknown): number | null {
 /** Pantalla de login (§2.1/§2.2 `wireframes-identidad.md`) — consume `POST /identidad/login`. */
 export function Login() {
   const navigate = useNavigate()
+  const sesionVencida = (useLocation().state as EstadoSesionVencida | null)?.sesionVencida
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState(false)
@@ -85,7 +88,9 @@ export function Login() {
         signal: controladorSubmitRef.current?.signal,
       })
       setSession({ token: response.access_token, rol: response.rol })
-      void navigate("/")
+      // Solo la misma cuenta vuelve a donde estaba: en una computadora compartida, otra va a Inicio.
+      const mismaCuenta = sesionVencida?.usuarioId && sesionVencida.usuarioId === obtenerUsuarioId()
+      void navigate(mismaCuenta ? sesionVencida.origen : "/", { replace: Boolean(sesionVencida) })
     } catch (err) {
       if (controladorSubmitRef.current?.signal.aborted) return
       if (err instanceof ApiError && err.status === 403) {
@@ -122,6 +127,7 @@ export function Login() {
         </>
       )}
 
+      {sesionVencida && !error && !bloqueada && segundosTemporal === null && <LoginSesionVencida />}
       {bloqueo === "deshabilitada" && <LoginCuentaDeshabilitadaError />}
       {bloqueo === "bloqueada" && <LoginCuentaBloqueadaError />}
       {segundosTemporal !== null && <LoginCuentaBloqueadaTemporalError segundos={segundosTemporal} />}

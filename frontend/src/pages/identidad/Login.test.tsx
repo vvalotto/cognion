@@ -3,11 +3,6 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }))
-vi.mock("@/router", () => ({
-  router: { navigate: navigateMock },
-}))
-
 import { Login } from "@/pages/identidad/Login"
 import { clearSession, getSession } from "@/lib/session"
 
@@ -40,7 +35,6 @@ async function completarFormulario(email: string, password: string) {
 describe("Login", () => {
   beforeEach(() => {
     clearSession()
-    navigateMock.mockClear()
     vi.stubGlobal("fetch", vi.fn())
   })
 
@@ -328,5 +322,79 @@ describe("Login", () => {
 
     expect(await screen.findByRole("alert")).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Registrate" })).not.toBeInTheDocument()
+  })
+})
+
+describe("Login con sesión vencida (FE-03)", () => {
+  const tokenDe = (sub: string) => `x.${btoa(JSON.stringify({ sub }))}.x`
+
+  function renderVencida() {
+    return render(
+      <MemoryRouter
+        initialEntries={[{ pathname: "/login", state: { sesionVencida: { usuarioId: "u1", origen: "/materias" } } }]}
+      >
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/materias" element={<p>Materias</p>} />
+          <Route path="/" element={<p>Inicio</p>} />
+        </Routes>
+      </MemoryRouter>
+    )
+  }
+
+  const respuestaDe = (sub: string) =>
+    jsonResponse(200, { access_token: tokenDe(sub), rol: "docente", expira_en: "2026-01-01T00:00:00Z" })
+
+  beforeEach(() => {
+    clearSession()
+    vi.stubGlobal("fetch", vi.fn())
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    cleanup()
+  })
+
+  it("muestra el aviso, y no lo muestra al entrar a /login sin una sesión vencida", () => {
+    renderVencida()
+    expect(screen.getByRole("status").textContent).toContain("Tu sesión venció")
+
+    cleanup()
+    renderLogin()
+    expect(screen.queryByText("Tu sesión venció")).toBeNull()
+  })
+
+  it("con la misma cuenta vuelve a la pantalla de origen", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(respuestaDe("u1"))
+    renderVencida()
+
+    await completarFormulario("docente@fiuner.edu.ar", "x")
+
+    expect(await screen.findByText("Materias")).toBeTruthy()
+  })
+
+  it("con otra cuenta va a Inicio", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(respuestaDe("u2"))
+    renderVencida()
+
+    await completarFormulario("otro@fiuner.edu.ar", "x")
+
+    expect(await screen.findByText("Inicio")).toBeTruthy()
+  })
+
+  it("si el reingreso falla muestra solo el error y después conserva la pantalla de origen", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(401, { detail: "Credenciales inválidas." }))
+    vi.mocked(fetch).mockResolvedValueOnce(respuestaDe("u1"))
+    renderVencida()
+
+    await completarFormulario("docente@fiuner.edu.ar", "mal")
+    expect(await screen.findByRole("alert")).toBeTruthy()
+    expect(screen.queryByText("Tu sesión venció")).toBeNull()
+
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText("Contraseña"), "x")
+    await user.click(screen.getByRole("button", { name: "Ingresar" }))
+
+    expect(await screen.findByText("Materias")).toBeTruthy()
   })
 })

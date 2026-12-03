@@ -4,9 +4,6 @@ const { navigateMock, obtenerEstadoSesionMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   obtenerEstadoSesionMock: vi.fn(),
 }))
-vi.mock("@/router", () => ({
-  router: { navigate: navigateMock },
-}))
 // Los cierres sin apertura consultan el estado de la sesión por HTTP: acá nunca se sale a la red.
 vi.mock("@/lib/sesion-en-vivo-api", () => ({
   obtenerEstadoSesion: obtenerEstadoSesionMock,
@@ -15,6 +12,11 @@ vi.mock("@/lib/sesion-en-vivo-api", () => ({
 import { ApiError } from "@/lib/api-client"
 import { CanalSesionEnVivo, type MensajeSesionEnVivo } from "@/lib/canal-sesion-en-vivo"
 import { getSession, setSession } from "@/lib/session"
+import { manejadorDeSesionPerdida, registrarManejadorDeSesionPerdida } from "@/lib/sesion-perdida"
+
+registrarManejadorDeSesionPerdida(
+  manejadorDeSesionPerdida({ state: { location: { pathname: "/usuarios", search: "", hash: "" } }, navigate: navigateMock }),
+)
 
 /** `WebSocket` falso inyectable — `jsdom` no trae uno funcional. */
 class WebSocketFalso {
@@ -193,7 +195,7 @@ describe("CanalSesionEnVivo", () => {
     WebSocketFalso.instancias[0].simularCierre(1008)
 
     expect(getSession()).toBeNull()
-    expect(navigateMock).toHaveBeenCalledWith("/login")
+    expect(navigateMock).toHaveBeenCalledWith("/login", expect.anything())
 
     vi.advanceTimersByTime(15000)
     expect(WebSocketFalso.instancias).toHaveLength(1)

@@ -72,6 +72,21 @@ dedicado a identidad visual sin impacto funcional.
 
 **Trade-off de seguridad (aceptado por Víctor el 2026-11-08):** hasta ahora un email inexistente y una contraseña incorrecta respondían igual, así que no se podía saber si una cuenta existe. Este aviso aparece **solo en cuentas que existen**, así que permite distinguirlas. El bloqueo del 4.º intento ya filtraba la existencia de la cuenta. A esta escala (uso interno, 30 a 60 alumnos por comisión) se acepta. Queda fuera de alcance simular el aviso para emails inexistentes.
 
+### 2.2c Login — sesión vencida (`#login-sesion-vencida`) — `FE-03`
+
+**Origen:** candidato de `AQ-04` (Incremento 12). Aprobado por Víctor el 2026-12-03.
+**Cuándo:** el servidor rechaza una sesión que estaba abierta (401, o cierre del canal de la sesión en vivo).
+
+| Elemento | Detalle |
+|---|---|
+| Mensaje | "Tu sesión venció" + "Ingresá de nuevo para volver a la pantalla donde estabas." |
+| Estilo | Informativo (azul), no de error |
+| Campos | Igual que §2.1 |
+| Si el reingreso falla | Se muestra solo el error de §2.2 / §2.2b; la pantalla de origen se conserva |
+| Al reingresar | Con la **misma cuenta** se vuelve a la pantalla de origen; con otra cuenta, a Inicio |
+| No aparece | Al cerrar sesión a mano, al entrar sin sesión ni con una contraseña incorrecta |
+| No se recupera | Lo escrito en un formulario sin guardar |
+
 ### 2.3 Registro — link válido (`#registro`)
 
 **Actor:** Estudiante.

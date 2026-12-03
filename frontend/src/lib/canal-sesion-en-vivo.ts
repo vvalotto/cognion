@@ -1,7 +1,7 @@
-import { router } from "@/router"
 import { ApiError } from "@/lib/api-client"
 import { WS_BASE_URL } from "@/lib/config"
-import { clearSession, getSession } from "@/lib/session"
+import { getSession } from "@/lib/session"
+import { avisarSesionRechazada } from "@/lib/sesion-perdida"
 import { obtenerEstadoSesion } from "@/lib/sesion-en-vivo-api"
 
 const BACKOFF_INICIAL_MS = 1000
@@ -146,8 +146,7 @@ export class CanalSesionEnVivo {
 
       if (event.code === CODIGO_CIERRE_TOKEN_INVALIDO) {
         this.onCambioEstado("desconectado")
-        clearSession()
-        void router.navigate("/login")
+        avisarSesionRechazada(token || null)
         return
       }
 

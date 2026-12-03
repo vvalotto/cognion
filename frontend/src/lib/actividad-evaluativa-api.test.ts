@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-vi.mock("@/router", () => ({
-  router: { navigate: vi.fn() },
-}))
-
 import {
   cerrarActividad,
   crearActividad,
