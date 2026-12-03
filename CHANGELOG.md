@@ -9,6 +9,9 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Fixed
+- Una actividad sin título ya no aparece en blanco en los reportes de desempeño ni en el gráfico de evolución: figura como «Actividad del…», con su fecha de apertura.
+
 ### Changed
 - El frontend toma el contrato de la API de un archivo generado desde OpenAPI (`FE-01`): un campo renombrado en el backend ya no compila. Sin cambios de comportamiento.
 - **El respaldo del servidor conserva además una copia por mes durante 12 meses y puede copiarse solo fuera del servidor** (`ADR-035`). Para activar la copia externa, definí `COGNION_COPIA_DESTINO` en `.env` (guía, sección 7); `cognion.sh estado` avisa si falta. Hace falta `rsync`.
