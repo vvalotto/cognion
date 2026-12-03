@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
 import { rutaMateria, useNombreMateria } from "@/pages/identidad/useNombreMateria"
@@ -8,8 +8,10 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
-import { listarMaterias, type MateriaListItemResponse } from "@/lib/banco-preguntas-api"
+import { listarMaterias } from "@/lib/banco-preguntas-api"
 import { crearComision } from "@/lib/identidad-comisiones-api"
+import { useConsulta } from "@/lib/use-consulta"
+import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
 
 /**
  * Pantalla de alta de Comisión (§3.2 `wireframes-portal-entrada.md`) — consume
@@ -20,32 +22,13 @@ export function NuevaComision() {
   const [searchParams] = useSearchParams()
   const materiaPreseleccionada = searchParams.get("materiaId") ?? ""
 
-  const [materias, setMaterias] = useState<MateriaListItemResponse[] | null>(null)
-  const [materiaId, setMateriaId] = useState(materiaPreseleccionada)
+  const { datos: materias } = useConsulta(listarMaterias)
+  const [materiaElegida, setMateriaElegida] = useState("")
+  // Sin elección todavía: la de `?materiaId=` y, si no vino, la primera de la lista.
+  const materiaId = materiaElegida || materiaPreseleccionada || (materias?.[0]?.id ?? "")
   const nombreMateria = useNombreMateria(materiaId)
   const [horario, setHorario] = useState("")
-
-  const controladorSubmitRef = useRef<AbortController | null>(null)
-  if (!controladorSubmitRef.current) controladorSubmitRef.current = new AbortController()
-
-  useEffect(() => {
-    // Mismo patrón que NuevaMateria.tsx (US-ADJ-20): un controller nuevo por montaje real,
-    // para que el doble montaje de StrictMode en dev no aborte el submit siguiente.
-    const controller = new AbortController()
-    controladorSubmitRef.current = controller
-
-    listarMaterias(controller.signal)
-      .then((resultado) => {
-        setMaterias(resultado)
-        if (!materiaPreseleccionada && resultado.length > 0) {
-          setMateriaId((actual) => actual || resultado[0].id)
-        }
-      })
-      .catch(() => {})
-
-    return () => controller.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const senalDeEnvio = useSenalDeEnvio()
 
   function volverAlListado() {
     void navigate(rutaMateria(materiaId))
@@ -54,15 +37,12 @@ export function NuevaComision() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
+    const senal = senalDeEnvio()
     try {
-      const comision = await crearComision(
-        materiaId,
-        horario,
-        controladorSubmitRef.current?.signal,
-      )
+      const comision = await crearComision(materiaId, horario, senal)
       void navigate(`/comisiones/${comision.id}`)
     } catch (err) {
-      if (controladorSubmitRef.current?.signal.aborted) return
+      if (senal?.aborted) return
       throw err
     }
   }
@@ -91,7 +71,7 @@ export function NuevaComision() {
                 id="nueva-comision-materia"
                 required
                 value={materiaId}
-                onChange={(e) => setMateriaId(e.target.value)}
+                onChange={(e) => setMateriaElegida(e.target.value)}
               >
                 {materias === null ? (
                   <option value="">Cargando…</option>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 
 import { rutaMateria, useNombreMateria } from "@/pages/identidad/useNombreMateria"
@@ -6,14 +6,17 @@ import { Breadcrumb } from "@/components/Breadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { listarCuentas, type CuentaResponse } from "@/lib/cuentas-api"
+import { listarCuentas } from "@/lib/cuentas-api"
 import {
   asignarDocente,
   listarEstudiantesDeComision,
   obtenerComision,
-  type ComisionDetalleResponse,
-  type EstudianteResumenResponse,
 } from "@/lib/identidad-comisiones-api"
+import { useConsulta } from "@/lib/use-consulta"
+import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
+
+const listarDocentes = (signal: AbortSignal) =>
+  listarCuentas({ rol: "docente" }, { pagina: 1, tamanioPagina: 100 }, signal)
 
 /**
  * Detalle de Comisión — vista Administrador (§3.3 `wireframes-portal-entrada.md`) — consume
@@ -23,33 +26,23 @@ export function ComisionDetalle() {
   const { comisionId } = useParams<{ comisionId: string }>()
   const navigate = useNavigate()
 
-  const [comision, setComision] = useState<ComisionDetalleResponse | null>(null)
+  const { datos: comision, actualizar: actualizarComision } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) => (comisionId ? obtenerComision(comisionId, signal) : null),
+      [comisionId],
+    ),
+  )
   const nombreMateria = useNombreMateria(comision?.materiaId)
-  const [docentes, setDocentes] = useState<CuentaResponse[]>([])
+  const docentes = useConsulta(listarDocentes).datos?.cuentas ?? []
   const [docenteSeleccionado, setDocenteSeleccionado] = useState("")
-  const [estudiantes, setEstudiantes] = useState<EstudianteResumenResponse[] | null>(null)
-
-  const controladorSubmitRef = useRef<AbortController | null>(null)
-  if (!controladorSubmitRef.current) controladorSubmitRef.current = new AbortController()
-
-  useEffect(() => {
-    if (!comisionId) return
-    // Mismo patrón que NuevaComision.tsx (US-ADJ-24): un controller nuevo por montaje real,
-    // para que el doble montaje de StrictMode en dev no aborte el submit siguiente.
-    const controller = new AbortController()
-    controladorSubmitRef.current = controller
-
-    obtenerComision(comisionId, controller.signal).then(setComision).catch(() => {})
-    listarCuentas({ rol: "docente" }, { pagina: 1, tamanioPagina: 100 }, controller.signal)
-      .then((resultado) => setDocentes(resultado.cuentas))
-      .catch(() => {})
-    listarEstudiantesDeComision(comisionId, controller.signal)
-      .then(setEstudiantes)
-      .catch(() => {})
-
-    return () => controller.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [comisionId])
+  const { datos: estudiantes } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) =>
+        comisionId ? listarEstudiantesDeComision(comisionId, signal) : null,
+      [comisionId],
+    ),
+  )
+  const senalDeEnvio = useSenalDeEnvio(comisionId)
 
   function nombreDocente(docenteId: string): string {
     return docentes.find((docente) => docente.id === docenteId)?.nombre ?? docenteId
@@ -57,16 +50,13 @@ export function ComisionDetalle() {
 
   async function handleAsignar() {
     if (!comisionId || !docenteSeleccionado) return
+    const senal = senalDeEnvio()
     try {
-      const actualizada = await asignarDocente(
-        comisionId,
-        docenteSeleccionado,
-        controladorSubmitRef.current?.signal,
-      )
-      setComision(actualizada)
+      const actualizada = await asignarDocente(comisionId, docenteSeleccionado, senal)
+      actualizarComision(actualizada)
       setDocenteSeleccionado("")
     } catch (err) {
-      if (controladorSubmitRef.current?.signal.aborted) return
+      if (senal?.aborted) return
       throw err
     }
   }
