@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "tipos": "openapi-typescript ../tests/unit/inc12/golden/openapi.json -o src/lib/api-schema.d.ts",
+    "tipos:verificar": "npm run tipos -- --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -37,6 +39,7 @@
     "@vitejs/plugin-react": "^6.0.3",
     "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "^29.1.1",
+    "openapi-typescript": "^7.13.0",
     "oxlint": "^1.91.0",
     "shadcn": "^4.23.0",
     "tailwindcss": "^4.3.3",
@@ -46,6 +49,9 @@
     "vitest": "^4.1.12"
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

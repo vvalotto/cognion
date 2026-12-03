@@ -10,19 +10,11 @@ import { emailsCoinciden } from "@/lib/emails"
 import { esErrorDePassword, motivoDeInvitacion } from "@/lib/invitacion-motivos"
 import { cumpleReglasPassword } from "@/lib/password-reglas"
 import { useErrorEnfocado } from "@/lib/use-error-enfocado"
+import type { Esquema } from "@/lib/api-contract"
 
-interface RegistroResponse {
-  id: string
-  nombre: string
-  email: string
-  comision_id: string
-  materia: string
-}
+type RegistroResponse = Esquema<"RegistroResponse">
 
-interface InvitacionPreviewResponse {
-  materia: string
-  horario: string
-}
+type InvitacionPreviewResponse = Esquema<"InvitacionPreviewResponse">
 
 /** Pantalla de registro de Estudiante vía invitación (§2.3 `wireframes-identidad.md`) — consume `POST /identidad/registro`. */
 export function Registro() {
@@ -102,7 +94,7 @@ export function Registro() {
     try {
       const response = await apiFetch<RegistroResponse>("/identidad/registro", {
         method: "POST",
-        body: { token, nombre, email, password },
+        body: { token, nombre, email, password } satisfies Esquema<"RegistrarEstudianteRequest">,
         signal: controladorSubmitRef.current?.signal,
       })
       void navigate("/registro/exito", { state: { materia: response.materia } })

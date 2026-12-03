@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client"
+import type { Esquema, Omisible, Refinar } from "@/lib/api-contract"
 
 export interface CrearActividadBody {
   materiaId: string
@@ -110,95 +111,17 @@ export interface RevisionEvaluacionResponse {
   detalle: DetallePreguntaRevisionResponse[]
 }
 
-interface ActividadApiResponse {
-  id: string
-  materia_id: string
-  fecha_apertura: string
-  fecha_cierre: string
-  cantidad_preguntas: number
-  cantidad_intentos_permitidos: number
-  cerrada_manualmente: boolean
-  titulo: string
-  comisiones_ids: string[]
-  unidad_tematica: string | null
-  tema: string | null
-}
+type ActividadApiResponse = Esquema<"ActividadResponse">
 
-interface ActividadResumenApiResponse {
-  id: string
-  materia_id: string
-  titulo: string
-  fecha_apertura: string
-  fecha_cierre: string
-  cantidad_preguntas: number
-  cantidad_intentos_permitidos: number
-  estado: EstadoActividad
-  cerrada_manualmente: boolean
-  cantidad_evaluaciones_activas: number
-  cantidad_evaluaciones_finalizadas: number
-  comisiones_ids: string[]
-  unidad_tematica: string | null
-  tema: string | null
-}
+type ActividadResumenApiResponse = Refinar<Esquema<"ActividadResumenResponse">, { estado: EstadoActividad }>
 
-interface ActividadVisibleApiResponse {
-  id: string
-  materia_id: string
-  titulo: string
-  fecha_apertura: string
-  fecha_cierre: string
-  estado: EstadoVisible
-  evaluacion_id: string | null
-}
+type ActividadVisibleApiResponse = Refinar<Esquema<"ActividadVisibleResponse">, { estado: EstadoVisible }>
 
-interface PreguntaAsignadaApiResponse {
-  pregunta_id: string
-  orden: number
-  enunciado: string
-  opciones: string[] | null
-}
+type EvaluacionApiResponse = Esquema<"EvaluacionResponse">
 
-interface RespuestaConfirmadaApiResponse {
-  pregunta_id: string
-  contenido: Record<string, unknown>
-}
+type RespuestaApiResponse = Esquema<"RespuestaResponse">
 
-interface EvaluacionApiResponse {
-  id: string
-  actividad_id: string
-  estudiante_id: string
-  preguntas_asignadas: PreguntaAsignadaApiResponse[]
-  preguntas_respondidas: string[]
-  respuestas_confirmadas: RespuestaConfirmadaApiResponse[]
-  estado: string
-  iniciada_en: string
-}
-
-interface RespuestaApiResponse {
-  id: string
-  pregunta_id: string
-  numero_intento: number
-  confirmada_en: string
-}
-
-interface DetallePreguntaRevisionApiResponse {
-  pregunta_id: string
-  orden: number
-  texto: string
-  respondida: boolean
-  contenido_propio: Record<string, unknown> | null
-  es_correcta: boolean
-  contenido_correcto: Record<string, unknown> | null
-  opciones: string[] | null
-}
-
-interface RevisionEvaluacionApiResponse {
-  evaluacion_id: string
-  cantidad_preguntas: number
-  cantidad_correctas: number
-  cantidad_incorrectas: number
-  detalle: DetallePreguntaRevisionApiResponse[]
-}
+type RevisionEvaluacionApiResponse = Esquema<"RevisionEvaluacionResponse">
 
 function mapearActividad(actividad: ActividadApiResponse): ActividadResponse {
   return {
@@ -305,7 +228,7 @@ export async function crearActividad(
       comisiones_ids: body.comisionesIds ?? [],
       unidad_tematica: body.unidadTematica ?? null,
       tema: body.tema ?? null,
-    },
+    } satisfies Omisible<Esquema<"CrearActividadRequest">, "titulo">,
     signal,
   })
   return mapearActividad(response)
@@ -351,7 +274,7 @@ export async function modificarPeriodoDisponibilidad(
 ): Promise<ActividadResponse> {
   const response = await apiFetch<ActividadApiResponse>(`/actividades/${actividadId}/periodo`, {
     method: "PATCH",
-    body: { nueva_fecha_cierre: nuevaFechaCierre },
+    body: { nueva_fecha_cierre: nuevaFechaCierre } satisfies Esquema<"ModificarPeriodoDisponibilidadRequest">,
     signal,
   })
   return mapearActividad(response)
@@ -364,7 +287,7 @@ export async function modificarTitulo(
 ): Promise<ActividadResponse> {
   const response = await apiFetch<ActividadApiResponse>(`/actividades/${actividadId}/titulo`, {
     method: "PATCH",
-    body: { nuevo_titulo: nuevoTitulo },
+    body: { nuevo_titulo: nuevoTitulo } satisfies Esquema<"ModificarTituloRequest">,
     signal,
   })
   return mapearActividad(response)
@@ -387,7 +310,7 @@ export async function iniciarEvaluacion(
 ): Promise<EvaluacionResponse> {
   const response = await apiFetch<EvaluacionApiResponse>("/evaluaciones", {
     method: "POST",
-    body: { actividad_id: actividadId },
+    body: { actividad_id: actividadId } satisfies Esquema<"IniciarEvaluacionRequest">,
     signal,
   })
   return mapearEvaluacion(response)
@@ -401,7 +324,7 @@ export async function registrarRespuesta(
 ): Promise<RespuestaResponse> {
   const response = await apiFetch<RespuestaApiResponse>(
     `/evaluaciones/${evaluacionId}/respuestas`,
-    { method: "POST", body: { pregunta_id: preguntaId, contenido }, signal },
+    { method: "POST", body: { pregunta_id: preguntaId, contenido } satisfies Esquema<"RegistrarRespuestaRequest">, signal },
   )
   return {
     id: response.id,

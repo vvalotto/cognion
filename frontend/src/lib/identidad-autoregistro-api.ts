@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client"
+import type { Esquema } from "@/lib/api-contract"
 
 export interface UsuarioAutoregistradoResponse {
   id: string
@@ -6,12 +7,7 @@ export interface UsuarioAutoregistradoResponse {
   email: string
 }
 
-interface UsuarioAutoregistradoApiResponse {
-  id: string
-  nombre: string
-  email: string
-  tipo_perfil: string
-}
+type UsuarioAutoregistradoApiResponse = Esquema<"AutoregistroResponse">
 
 function mapearUsuarioAutoregistrado(
   response: UsuarioAutoregistradoApiResponse,
@@ -28,7 +24,7 @@ export async function autoregistrarDocente(
 ): Promise<UsuarioAutoregistradoResponse> {
   const response = await apiFetch<UsuarioAutoregistradoApiResponse>(
     "/identidad/autoregistro/docente",
-    { method: "POST", body: { nombre, email, password }, signal },
+    { method: "POST", body: { nombre, email, password } satisfies Esquema<"AutoregistrarDocenteRequest">, signal },
   )
   return mapearUsuarioAutoregistrado(response)
 }
@@ -46,15 +42,12 @@ export async function autoregistrarEstudiante(
 ): Promise<UsuarioAutoregistradoResponse> {
   const response = await apiFetch<UsuarioAutoregistradoApiResponse>(
     "/identidad/autoregistro/estudiante",
-    { method: "POST", body: { nombre, email, password, comision_id: comisionId }, signal },
+    { method: "POST", body: { nombre, email, password, comision_id: comisionId } satisfies Esquema<"AutoregistrarEstudianteRequest">, signal },
   )
   return mapearUsuarioAutoregistrado(response)
 }
 
-export interface MateriaAutoregistroResponse {
-  id: string
-  nombre: string
-}
+export type MateriaAutoregistroResponse = Esquema<"MateriaAutoregistroResponse">
 
 /**
  * Lista las materias para el selector de la pantalla de autoregistro de Estudiante
@@ -67,10 +60,7 @@ export async function listarMateriasAutoregistro(
   return apiFetch<MateriaAutoregistroResponse[]>("/identidad/autoregistro/materias", { signal })
 }
 
-export interface ComisionAutoregistroResponse {
-  id: string
-  horario: string
-}
+export type ComisionAutoregistroResponse = Esquema<"ComisionAutoregistroResponse">
 
 /**
  * Lista las comisiones activas de una materia para el mismo selector (`US-ADJ-43`). Endpoint

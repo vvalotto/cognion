@@ -10,6 +10,7 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ## [Unreleased]
 
 ### Changed
+- El frontend toma el contrato de la API de un archivo generado desde OpenAPI (`FE-01`): un campo renombrado en el backend ya no compila. Sin cambios de comportamiento.
 - **El respaldo del servidor conserva además una copia por mes durante 12 meses y puede copiarse solo fuera del servidor** (`ADR-035`). Para activar la copia externa, definí `COGNION_COPIA_DESTINO` en `.env` (guía, sección 7); `cognion.sh estado` avisa si falta. Hace falta `rsync`.
 - Documentación (`PR-03`, `DC-04`, `PR-04`): la historia queda solo en las baselines, se distingue la documentación viva de la evidencia y hay un plan vigente (`docs/rf/PLAN_v2.md`). `scripts/calidad.sh` activa el hook de push si falta.
 - Banco de Preguntas publica una interfaz para los demás contextos y Actividad Evaluativa la usa (`US-12.4.1`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento.
