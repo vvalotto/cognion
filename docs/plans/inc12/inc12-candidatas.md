@@ -390,7 +390,7 @@ Estados: *Pendiente*, *Confirmado*, *En curso*, *Cerrado*, *Descartado*, *No se 
 | `IQ-06` | Baja | | 1 | Cerrado | `scripts/calidad.sh`: corre en local lo mismo que el CI (con `--completo` suma pytest) y avisa si el hook de push no está activo; un test comprueba que no se desfase del CI. Lo usa la fase 7 de `implement-us` |
 | `FE-01` | Media | | 4 | Cerrado | Tipos generados con `openapi-typescript` desde la instantánea de OpenAPI y verificados en el CI; los pedidos y respuestas de los 8 módulos y las 3 páginas se tipan contra ellos; PR [#728](https://github.com/vvalotto/cognion/pull/728) |
 | `FE-02` | Media | I | 4 | Pendiente | |
-| `FE-03` | Media | | 4 | Pendiente | |
+| `FE-03` | Media | | 4 | Cerrado | El cliente HTTP y el canal en vivo avisan a `lib/sesion-perdida.ts` en lugar de importar el router; aviso de sesión vencida en `/login` y vuelta a la pantalla de origen con la misma cuenta; PR [#730](https://github.com/vvalotto/cognion/pull/730) |
 | `FE-04` | Media | | 4 | Pendiente | |
 | `FE-05` | Baja | | — | Pendiente | |
 | `FE-06` | Baja | I | — | Pendiente | |
