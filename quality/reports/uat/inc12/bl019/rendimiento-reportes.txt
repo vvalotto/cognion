@@ -1,0 +1,10 @@
+10800 evaluaciones, 189360 eventos. Límite: 2.0 s
+  ok     desempeno_por_comision: 0.28 s
+  ok     evolucion_de_la_comision: 0.28 s
+  ok     evolucion_de_un_estudiante: 0.04 s
+  ok     desempeno_de_un_estudiante: 0.06 s
+  ok     preguntas_falladas: 0.26 s
+  ok     error_por_tema: 0.24 s
+  ok     completitud_de_una_actividad: 0.05 s
+  info   preguntas_falladas_de_la_materia: 2.11 s
+  info   error_por_tema_de_la_materia: 2.15 s

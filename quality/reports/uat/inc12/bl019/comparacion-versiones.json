@@ -1,0 +1,11 @@
+{
+ "agregados_reconstruidos": 25,
+ "errores_de_reconstruccion": [],
+ "consultas": 93,
+ "codigos": {
+  "200": 87,
+  "422": 4,
+  "403": 2
+ },
+ "diferencias": []
+}
