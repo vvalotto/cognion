@@ -14,6 +14,8 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 - El servidor manda `Content-Security-Policy`: la página solo carga y se conecta a su propio origen (`FE-04`). El riesgo de guardar el token en el navegador queda asentado en `ADR-013`.
 
 ### Fixed
+- Una respuesta de opción múltiple con un índice mayor que 999 se rechaza con 422; antes, un número desmesurado hacía fallar la sesión en vivo con un error interno (`US-ADJ-70`).
+- El servidor de despliegue ya no publica `/api/docs` ni `/api/redoc`, que habían quedado en blanco: responden 404. `/api/openapi.json` sigue disponible y en desarrollo no cambia nada (`US-ADJ-70`).
 - Después de un `rollback`, `cognion.sh iniciar`, `migrar` y `desplegar` ya no fallan porque la base tenga una migración que la imagen vieja no trae: lo avisan y siguen.
 - Ingresar bien ya funciona al primer intento aunque antes se haya escrito mal la clave con una sesión vieja guardada.
 - La copia externa del respaldo no se da por hecha si la carpeta está en el mismo disco (disco externo desmontado), recupera las copias que hayan faltado y abandona una transferencia colgada.

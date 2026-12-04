@@ -14,6 +14,10 @@ from typing import Any, ClassVar
 from src.banco_preguntas.entities.errors import FormaDeRespuestaInvalida
 from src.banco_preguntas.entities.opcion import Opcion
 
+# Muy por encima de cualquier pregunta real y por debajo de lo que no entra en el histograma
+# (`RI-07`).
+INDICE_DE_OPCION_MAXIMO = 999
+
 
 @dataclass(frozen=True)
 class ReglaVerdaderoFalso:
@@ -52,20 +56,21 @@ class ReglaOpcionMultiple:
     opciones: tuple[Opcion, ...]
 
     def validar(self, contenido: dict[str, Any]) -> None:
-        """Levanta `FormaDeRespuestaInvalida` si no es un índice entero y no negativo.
+        """Levanta `FormaDeRespuestaInvalida` si no es un entero de 0 a `INDICE_DE_OPCION_MAXIMO`.
 
-        Un índice mayor que la cantidad de opciones se acepta (y es incorrecto): la pregunta pudo
-        editarse mientras se rendía.
+        Un índice mayor que la cantidad de opciones, hasta ese máximo, se acepta (y es
+        incorrecto): la pregunta pudo editarse mientras se rendía.
         """
         indice = contenido.get("opcion_indice")
         if (
             contenido.keys() != {"opcion_indice"}
             or not isinstance(indice, int)
             or isinstance(indice, bool)
-            or indice < 0
+            or not 0 <= indice <= INDICE_DE_OPCION_MAXIMO
         ):
             raise FormaDeRespuestaInvalida(
-                'La respuesta debe ser {"opcion_indice": entero no negativo}.'
+                'La respuesta debe ser {"opcion_indice": entero de 0 a '
+                f"{INDICE_DE_OPCION_MAXIMO}}}."
             )
 
     def es_correcta(self, contenido: dict[str, Any]) -> bool:

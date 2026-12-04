@@ -322,13 +322,13 @@ Hecha el 2026-12-03 con dos agentes sin contexto de la implementación (backend;
 
 | Id | Severidad | Hallazgo | Estado |
 |---|---|---|---|
-| `RI-01` | Alta | Después de un `rollback` a `1.0.1`, `iniciar`, `migrar` y `desplegar` fallan en la migración | Corregido en `deploy/` (rama `feature/inc-12-hallazgos-revision`); sin probar contra Docker real |
-| `RI-02` | Media | El ingreso correcto no hace nada si antes falló la clave con una sesión guardada (`FE-03`) | Corregido en el frontend (misma rama) |
-| `RI-03` | Media | La guía de actualización no reemplaza los scripts: los cambios de respaldo no llegan | Corregido en `docs/INSTALACION.md` §6 (misma rama) |
-| `RI-04` | Baja | Un disco externo desmontado pasa por copia correcta | Corregido en `respaldar.sh` (misma rama) |
-| `RI-05` | Baja | La copia externa no recupera los días fallidos ni abandona una transferencia colgada | Corregido en `respaldar.sh` (misma rama) |
-| `RI-06` | Baja | La `Content-Security-Policy` deja en blanco `/api/docs` y `/api/redoc` (`FE-04`) | Pendiente: toca `src/` (track formal) |
-| `RI-07` | Baja | Un `opcion_indice` de más de 50 cifras no entra en la columna del histograma (de antes de `1.0.1`; por lectura) | Pendiente: toca `src/` (track formal) |
+| `RI-01` | Alta | Después de un `rollback` a `1.0.1`, `iniciar`, `migrar` y `desplegar` fallan en la migración | Corregido en `deploy/`, PR [#735](https://github.com/vvalotto/cognion/pull/735); el `rollback` no se ensayó en un servidor real |
+| `RI-02` | Media | El ingreso correcto no hace nada si antes falló la clave con una sesión guardada (`FE-03`) | Corregido en el frontend, PR [#735](https://github.com/vvalotto/cognion/pull/735) |
+| `RI-03` | Media | La guía de actualización no reemplaza los scripts: los cambios de respaldo no llegan | Corregido en `docs/INSTALACION.md` §6, PR [#735](https://github.com/vvalotto/cognion/pull/735) |
+| `RI-04` | Baja | Un disco externo desmontado pasa por copia correcta | Corregido en `respaldar.sh`, PR [#735](https://github.com/vvalotto/cognion/pull/735) |
+| `RI-05` | Baja | La copia externa no recupera los días fallidos ni abandona una transferencia colgada | Corregido en `respaldar.sh`, PR [#735](https://github.com/vvalotto/cognion/pull/735) |
+| `RI-06` | Baja | La `Content-Security-Policy` deja en blanco `/api/docs` y `/api/redoc` (`FE-04`) | Corregido en `US-ADJ-70` ([#736](https://github.com/vvalotto/cognion/issues/736)): el servidor no publica esas rutas |
+| `RI-07` | Baja | Un `opcion_indice` de más de 50 cifras no entra en la columna del histograma (de antes de `1.0.1`; reproducido) | Corregido en `US-ADJ-70` ([#736](https://github.com/vvalotto/cognion/issues/736)): cota de `999` |
 
 ## Hallazgos de severidad Baja sin iteración
 
