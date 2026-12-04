@@ -12,7 +12,7 @@ from pytest_bdd import given, scenarios, then, when
 from sqlalchemy import text
 
 from src.analytics.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.app import app
 from src.identidad.entities.comision import Comision
@@ -244,7 +244,7 @@ def get_comisiones_de_materia(context):
 def invocar_puerto_in_process(context):
     async def _invocar():
         async with unidad_de_trabajo() as session:
-            port = ComisionConsultaPortInProcess(session)
+            port = crear_adaptador_de_comisiones(session)
             return await port.listar_comisiones_por_materia(context["materia_id"])
 
     context["resultado_in_process"] = run_async(_invocar())

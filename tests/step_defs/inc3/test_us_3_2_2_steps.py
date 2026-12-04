@@ -202,15 +202,15 @@ def evaluacion_suspendida(context):
 
 @given("una Evaluacion Finalizada")
 def evaluacion_finalizada(context):
-    from src.actividad_evaluativa.entities.evaluacion import (
-        EstadoEvaluacion,
-        Evaluacion,
-        PreguntaAsignada,
-    )
+    from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evaluacion
+    from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 
     pregunta_id = uuid.uuid4()
-    evaluacion = Evaluacion.crear(
-        uuid.uuid4(), uuid.uuid4(), [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)]
+    evaluacion, _ = Evaluacion.crear(
+        uuid.uuid4(),
+        uuid.uuid4(),
+        [PreguntaAsignada(pregunta_id=pregunta_id, orden=0)],
+        ahora=datetime.now(UTC),
     )
     evaluacion.estado = EstadoEvaluacion.FINALIZADA
     context["evaluacion_dominio"] = evaluacion

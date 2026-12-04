@@ -6,13 +6,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ApiError, apiFetch } from "@/lib/api-client"
+import type { Esquema } from "@/lib/api-contract"
 
-interface UsuarioResponse {
-  id: string
-  nombre: string
-  email: string
-  perfil: string
-}
+type UsuarioResponse = Esquema<"UsuarioResponse">
 
 /** Pantalla de alta de Docente (§2.6 `wireframes-identidad.md`) — consume `POST /usuarios`. */
 export function AltaDocente() {
@@ -53,7 +49,7 @@ export function AltaDocente() {
     try {
       const response = await apiFetch<UsuarioResponse>("/usuarios", {
         method: "POST",
-        body: { nombre, email, password, perfil: "docente" },
+        body: { nombre, email, password, perfil: "docente" } satisfies Esquema<"CrearUsuarioRequest">,
         signal: controladorSubmitRef.current?.signal,
       })
       void navigate("/docentes/nuevo/exito", {

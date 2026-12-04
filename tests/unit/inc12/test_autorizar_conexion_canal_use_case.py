@@ -10,8 +10,12 @@ from src.actividad_evaluativa.use_cases.autorizar_acceso_sesion_en_vivo import (
 from src.actividad_evaluativa.use_cases.autorizar_conexion_canal import (
     AutorizarConexionCanalUseCase,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeComisionConsultaPort,
     FakeEstudianteConsultaPort,
@@ -29,7 +33,7 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(10)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(c1, 5, 30)
 
     docente_c1, docente_c2 = uuid4(), uuid4()

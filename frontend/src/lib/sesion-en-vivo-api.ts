@@ -1,9 +1,10 @@
 import { apiFetch } from "@/lib/api-client"
+import type { Esquema, Refinar } from "@/lib/api-contract"
 
 export type EstadoSesionEnVivo = "en_espera" | "en_curso" | "finalizada" | "cancelada"
 
 /** Valor que manda el backend (`EstadoSesionEnVivo` de `actividad_evaluativa_en_vivo.py`). */
-type EstadoSesionEnVivoApi = "EnEspera" | "EnCurso" | "Finalizada" | "Cancelada"
+type EstadoSesionEnVivoApi = Esquema<"EstadoSesionEnVivo">
 
 const ESTADO_DESDE_API: Record<EstadoSesionEnVivoApi, EstadoSesionEnVivo> = {
   EnEspera: "en_espera",
@@ -120,96 +121,28 @@ export interface SesionEnVivoResumenResponse {
   creadaEn: string
 }
 
-interface SesionEnVivoApiResponse {
-  id: string
-  comision_id: string
-  materia_id: string
-  unidad_tematica: string | null
-  tema: string | null
-  cantidad_preguntas: number
-  tiempo_limite_por_pregunta_segundos: number
-  estado: EstadoSesionEnVivoApi
-  pregunta_actual_indice: number | null
-}
+type SesionEnVivoApiResponse = Refinar<Esquema<"SesionEnVivoResponse">, { estado: EstadoSesionEnVivoApi }>
 
-interface ParticipacionEnVivoApiResponse {
-  sesion_id: string
-  estudiante_id: string
-  unido_en: string
-}
+type ParticipacionEnVivoApiResponse = Esquema<"ParticipacionEnVivoResponse">
 
-interface RespuestaEnVivoApiResponse {
-  es_correcta: boolean
-  puntaje: number
-  puntaje_acumulado: number
-}
+type RespuestaEnVivoApiResponse = Esquema<"RespuestaEnVivoResponse">
 
-interface RespuestaCorrectaApiResponse {
-  contenido: Record<string, unknown>
-  texto: string
-  opciones: string[] | null
-}
+type RespuestaCorrectaApiResponse = Esquema<"RespuestaCorrectaResponse">
 
-interface PreguntaActualApiResponse {
-  pregunta_id: string
-  enunciado: string
-  tipo: string
-  opciones: string[] | null
-  respuesta_correcta: RespuestaCorrectaApiResponse | null
-}
+type PreguntaActualApiResponse = Esquema<"PreguntaActualResponse">
 
-interface OpcionDistribuidaApiResponse {
-  opcion: string
-  cantidad: number
-}
+type RankingItemApiResponse = Esquema<"RankingItemResponse">
 
-interface RankingItemApiResponse {
-  posicion: number
-  estudiante_id: string
-  puntaje_acumulado: number
-  nombre: string
-}
+type ResultadoPreguntaApiResponse = Esquema<"ResultadoPreguntaResponse">
 
-interface ResultadoPreguntaApiResponse {
-  distribucion: OpcionDistribuidaApiResponse[]
-  ranking: RankingItemApiResponse[]
-}
+type EstadoSesionEnVivoApiResponse = Refinar<
+  Esquema<"EstadoSesionEnVivoResponse">,
+  { estado: EstadoSesionEnVivoApi }
+>
 
-interface EstadoSesionEnVivoApiResponse {
-  estado: EstadoSesionEnVivoApi
-  comision_id: string
-  cantidad_preguntas: number
-  tiempo_limite_por_pregunta_segundos: number
-  pregunta_actual_indice: number | null
-  opciones_mostradas: boolean
-  opciones_mostradas_en: string | null
-  pregunta_actual_cerrada: boolean
-  pregunta_actual: PreguntaActualApiResponse | null
-  ya_respondio: boolean | null
-  puntaje_acumulado: number | null
-  total_participantes: number
-  cantidad_respuestas: number
-  resultado_pregunta: ResultadoPreguntaApiResponse | null
-}
+type ParticipanteApiResponse = Esquema<"ParticipanteResponse">
 
-interface ParticipanteApiResponse {
-  estudiante_id: string
-  unido_en: string
-  nombre: string
-}
-
-interface SesionEnVivoResumenApiResponse {
-  id: string
-  comision_id: string
-  materia_id: string
-  materia_nombre: string
-  cantidad_preguntas: number
-  tiempo_limite_por_pregunta_segundos: number
-  estado: EstadoSesionEnVivoApi
-  unidad_tematica: string | null
-  tema: string | null
-  creada_en: string
-}
+type SesionEnVivoResumenApiResponse = Refinar<Esquema<"SesionEnVivoResumenResponse">, { estado: EstadoSesionEnVivoApi }>
 
 function mapearSesion(sesion: SesionEnVivoApiResponse): SesionEnVivoResponse {
   return {
@@ -221,7 +154,7 @@ function mapearSesion(sesion: SesionEnVivoApiResponse): SesionEnVivoResponse {
     cantidadPreguntas: sesion.cantidad_preguntas,
     tiempoLimitePorPreguntaSegundos: sesion.tiempo_limite_por_pregunta_segundos,
     estado: mapearEstado(sesion.estado),
-    preguntaActualIndice: sesion.pregunta_actual_indice,
+    preguntaActualIndice: sesion.pregunta_actual_indice ?? null,
   }
 }
 
@@ -258,7 +191,7 @@ function mapearPreguntaActual(pregunta: PreguntaActualApiResponse): PreguntaActu
     preguntaId: pregunta.pregunta_id,
     enunciado: pregunta.enunciado,
     tipo: pregunta.tipo,
-    opciones: pregunta.opciones,
+    opciones: pregunta.opciones ?? null,
     respuestaCorrecta: pregunta.respuesta_correcta
       ? mapearRespuestaCorrecta(pregunta.respuesta_correcta)
       : null,
@@ -297,8 +230,8 @@ function mapearEstadoSesion(estado: EstadoSesionEnVivoApiResponse): EstadoSesion
     opcionesMostradasEn: estado.opciones_mostradas_en,
     preguntaActualCerrada: estado.pregunta_actual_cerrada,
     preguntaActual: estado.pregunta_actual ? mapearPreguntaActual(estado.pregunta_actual) : null,
-    yaRespondio: estado.ya_respondio,
-    puntajeAcumulado: estado.puntaje_acumulado,
+    yaRespondio: estado.ya_respondio ?? null,
+    puntajeAcumulado: estado.puntaje_acumulado ?? null,
     totalParticipantes: estado.total_participantes,
     cantidadRespuestas: estado.cantidad_respuestas,
     resultadoPregunta: estado.resultado_pregunta
@@ -346,7 +279,7 @@ export async function crearSesion(
       tiempo_limite_por_pregunta_segundos: body.tiempoLimitePorPreguntaSegundos,
       unidad_tematica: body.unidadTematica ?? null,
       tema: body.tema ?? null,
-    },
+    } satisfies Esquema<"CrearSesionEnVivoRequest">,
     signal,
   })
   return mapearSesion(response)
@@ -438,7 +371,7 @@ export async function responderPregunta(
 ): Promise<RespuestaEnVivoResponse> {
   const response = await apiFetch<RespuestaEnVivoApiResponse>(
     `/sesiones-en-vivo/${sesionId}/responder`,
-    { method: "POST", body: { pregunta_id: preguntaId, contenido }, signal },
+    { method: "POST", body: { pregunta_id: preguntaId, contenido } satisfies Esquema<"ResponderEnVivoRequest">, signal },
   )
   return mapearRespuesta(response)
 }

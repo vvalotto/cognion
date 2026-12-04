@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
@@ -10,19 +9,18 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
 )
 from src.actividad_evaluativa.entities.errors import ActividadNoExiste
 from src.actividad_evaluativa.entities.eventos import ActividadEvaluativaCerrada
+from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import (
     EvaluacionActivaQueryPort,
 )
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
+from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.materia_consulta_port import MateriaConsultaPort
 from src.actividad_evaluativa.entities.ports.notificacion_port import NotificacionPort
 from src.actividad_evaluativa.use_cases.finalizar_evaluacion import FinalizarEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE = "ActividadEvaluativaPeriodoAbierto"
 
@@ -38,6 +36,7 @@ class CerrarActividadUseCase:
         materia_consulta: MateriaConsultaPort,
         notificacion: NotificacionPort,
         autorizacion: VerificarAutorizacionComisionService,
+        reloj: Reloj,
     ) -> None:
         """Recibe el event store, el read model, el Use Case en cascada y los puertos nuevos.
 
@@ -51,6 +50,7 @@ class CerrarActividadUseCase:
         self._materia_consulta = materia_consulta
         self._notificacion = notificacion
         self._autorizacion = autorizacion
+        self._reloj = reloj
 
     async def execute(
         self, actividad_id: UUID, docente_id: UUID | None = None
@@ -71,19 +71,12 @@ class CerrarActividadUseCase:
         if not eventos:
             raise ActividadNoExiste(actividad_id)
 
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(eventos)
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
 
         await self._autorizacion.verificar_materia(docente_id, actividad.materia_id)
 
-        actividad.validar_para_cerrar()
-
-        evento = ActividadEvaluativaCerrada(actividad_id=actividad_id)
-        payload = {
-            "actividad_id": str(evento.actividad_id),
-            "ocurrido_en": evento.ocurrido_en.isoformat(),
-        }
-        await self._persistir_cierre(actividad_id, len(eventos), payload)
-        actividad.cerrada_manualmente = True
+        evento = actividad.cerrar(self._reloj.ahora())
+        await self._persistir_cierre(len(eventos), evento)
 
         resumen = await self._evaluacion_activa_query.listar_no_finalizadas()
         for item in resumen:
@@ -102,13 +95,8 @@ class CerrarActividadUseCase:
 
         return actividad
 
-    async def _persistir_cierre(
-        self, actividad_id: UUID, version: int, payload: dict[str, Any]
-    ) -> None:
-        """Envuelve `ActividadEvaluativaCerrada` y la persiste."""
+    async def _persistir_cierre(self, version: int, evento: ActividadEvaluativaCerrada) -> None:
+        """Guarda `ActividadEvaluativaCerrada`."""
         await self._event_store.append(
-            AGGREGATE_TYPE,
-            actividad_id,
-            version,
-            [EventoParaAlmacenar(event_type="ActividadEvaluativaCerrada", payload=payload)],
+            AGGREGATE_TYPE, evento.actividad_id, version, [para_almacenar(evento)]
         )

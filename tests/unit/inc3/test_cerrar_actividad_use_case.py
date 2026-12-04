@@ -21,6 +21,7 @@ from src.actividad_evaluativa.use_cases.finalizar_evaluacion import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeComisionConsultaPort,
     FakeEventStore,
@@ -42,10 +43,11 @@ def _use_case(
     return CerrarActividadUseCase(
         event_store,
         evaluacion_activa_query,
-        FinalizarEvaluacionUseCase(event_store),
+        FinalizarEvaluacionUseCase(event_store, RelojDePrueba()),
         materia_consulta or FakeMateriaConsultaPort(),
         notificacion or FakeNotificacionPort(),
         VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+        RelojDePrueba(),
     )
 
 

@@ -8,6 +8,7 @@
 #   scripts/calidad.sh --seguridad   además pip-audit y npm audit (informativos, como en el CI)
 #
 # Corre todos los pasos aunque alguno falle y al final resume cuáles fallaron. Sale con 1 si falló alguno.
+# Si el clon no tiene hooks configurados, los activa (scripts/activar_hooks.sh).
 # DesignReviewer (acoplamiento, CBO) es el que más tarde avisa: aquí corre antes de pushear, no durante el push.
 # Mantener sincronizado con `.github/workflows/ci.yml`: `tests/unit/inc12/test_calidad_script.py` lo comprueba.
 set -uo pipefail
@@ -20,7 +21,7 @@ for arg in "$@"; do
     --frontend)  hacer_backend=0 ;;
     --completo)  hacer_tests=1 ;;
     --seguridad) hacer_seguridad=1 ;;
-    -h|--ayuda|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--ayuda|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Opción desconocida: $arg (probá --ayuda)" >&2; exit 2 ;;
   esac
 done
@@ -32,20 +33,17 @@ paso() { # paso "nombre" comando...  [carpeta opcional en $CARPETA]
   if ( cd "${CARPETA:-.}" && "$@" ); then echo "✔ $nombre"; else echo "✘ $nombre"; fallaron+=("$nombre"); fi
 }
 
-ruta_hooks="$(git config --get core.hooksPath || true)"
-if [ "${ruta_hooks##*/}" != ".githooks" ]; then  # sirve la ruta relativa o la absoluta
-  echo "AVISO: el hook de push no está activo en este clon (corre DesignReviewer al pushear)."
-  echo "       Activalo una vez con: git config core.hooksPath .githooks"
-fi
+scripts/activar_hooks.sh
 
 if [ "$hacer_backend" = 1 ]; then
   paso "ruff" uv run ruff check src/
   paso "mypy" uv run mypy src/
   paso "import-linter (capas y aislamiento entre BC)" uv run lint-imports
-  paso "DesignReviewer" uv run designreviewer src/ --config pyproject.toml
+  paso "DesignReviewer (con trinquete de advertencias)" uv run python scripts/trinquete_designreviewer.py
 fi
 
 if [ "$hacer_frontend" = 1 ]; then
+  CARPETA=frontend paso "tipos de la API al día" npm run tipos:verificar
   CARPETA=frontend paso "oxlint" npm run lint
   CARPETA=frontend paso "tsc -b" npx tsc -b
   CARPETA=frontend paso "Vitest (con umbrales de cobertura)" npm run test:coverage

@@ -1,0 +1,87 @@
+{
+ "us_id": "US-ADJ-70",
+ "fecha": "2026-12-04T08:45:00",
+ "componente": "2 archivos de src/ modificados respecto de develop",
+ "metricas": {
+  "pylint": 9.88,
+  "cc_promedio": 2.25,
+  "cc_maximo_por_funcion": 3,
+  "mi_promedio": 71.35,
+  "mi_minimo": 68.62,
+  "coverage": 100.0,
+  "coverage_total": 97.18
+ },
+ "umbrales": {
+  "pylint_min": 8.0,
+  "cc_max": 10,
+  "mi_min": 20,
+  "coverage_min": 95.0
+ },
+ "codeguard": {
+  "archivos_analizados": 2,
+  "errors": 0,
+  "warnings": 21,
+  "infos": 14,
+  "checks": {
+   "Security": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+   },
+   "PEP8": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+   },
+   "Complexity": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+   },
+   "DeadCode": {
+    "errors": 0,
+    "warnings": 13,
+    "infos": 0
+   },
+   "Maintainability": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+   },
+   "Pylint": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+   },
+   "Spelling": {
+    "errors": 0,
+    "warnings": 8,
+    "infos": 0
+   },
+   "Types": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+   },
+   "UnusedImports": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+   }
+  },
+  "reporte": "quality/reports/inc12/US-ADJ-70-codeguard.json"
+ },
+ "gates": {
+  "ruff": "sin hallazgos",
+  "mypy": "sin errores",
+  "import-linter": "12 contratos en verde",
+  "designreviewer": "trinquete en verde",
+  "frontend": "oxlint, tsc -b y Vitest en verde",
+  "tests": "suite completa 3076 pasan, 1 omitido; unit y BDD afectados 1823 tras acortar líneas"
+ },
+ "estado": "APROBADO",
+ "observaciones": [
+  "La suite completa, DesignReviewer y el frontend corrieron antes de acortar las líneas largas de los dos archivos; después se repitieron ruff, mypy, import-linter y los tests unitarios y BDD afectados.",
+  "Las 21 advertencias de CodeGuard son de DeadCode (clases y métodos usados desde otros archivos) y Spelling (palabras en español): sin hallazgos de código."
+ ]
+}

@@ -14,12 +14,10 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
 from src.app import app
-from src.shared.entities.tipo_perfil import TipoPerfil
 from tests.integration.inc6._helpers import (
     correr,
     crear_estudiante,
     finalizar_sesion,
-    headers_de,
     headers_docente_de_sesion,
     iniciar_sesion,
     mostrar_opciones,
@@ -57,7 +55,9 @@ async def _cerrar(sesion_id: str) -> None:
 
 async def _avanzar(sesion_id: str):
     async with _cliente() as client:
-        return await client.post(_url(sesion_id), headers=await headers_docente_de_sesion(sesion_id))
+        return await client.post(
+            _url(sesion_id), headers=await headers_docente_de_sesion(sesion_id)
+        )
 
 
 async def _sesion_cerrada() -> tuple[str, str]:
@@ -98,7 +98,8 @@ class TestAvanzarAPIIntegration:
 
         async with _cliente() as client:
             response = await client.post(
-                _url(sesion_id, "mostrar-opciones"), headers=await headers_docente_de_sesion(sesion_id)
+                _url(sesion_id, "mostrar-opciones"),
+                headers=await headers_docente_de_sesion(sesion_id),
             )
 
         assert response.status_code == 200

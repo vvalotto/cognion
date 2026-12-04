@@ -1,0 +1,454 @@
+{
+ "desempeno_por_comision": [
+  {
+   "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
+   "nombre": "cca98428",
+   "porcentaje_aciertos_acumulado": 57.14,
+   "actividades_pendientes": 1
+  },
+  {
+   "estudiante_id": "3831b83a-ba0d-5790-bdde-6af246e733aa",
+   "nombre": "3831b83a",
+   "porcentaje_aciertos_acumulado": 66.67,
+   "actividades_pendientes": 1
+  },
+  {
+   "estudiante_id": "72f76f51-e527-56a6-875d-5d8767b72e5a",
+   "nombre": "72f76f51",
+   "porcentaje_aciertos_acumulado": null,
+   "actividades_pendientes": 1
+  },
+  {
+   "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
+   "nombre": "08c07b6c",
+   "porcentaje_aciertos_acumulado": null,
+   "actividades_pendientes": 1
+  }
+ ],
+ "evolucion_de_comision": [
+  {
+   "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+   "titulo_actividad": "Actividad 0",
+   "porcentaje_aciertos_promedio": 67.0
+  },
+  {
+   "actividad_id": "bc43af2c-ad5c-56e5-8e03-c324c8a7529d",
+   "titulo_actividad": "Actividad 1",
+   "porcentaje_aciertos_promedio": 50.0
+  }
+ ],
+ "desempeno_por_otra_comision": [
+  {
+   "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
+   "nombre": "c5ee187f",
+   "porcentaje_aciertos_acumulado": 50.0,
+   "actividades_pendientes": 1
+  },
+  {
+   "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
+   "nombre": "93486bb1",
+   "porcentaje_aciertos_acumulado": null,
+   "actividades_pendientes": 1
+  }
+ ],
+ "evolucion_de_otra_comision": [
+  {
+   "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+   "titulo_actividad": "Actividad 0",
+   "porcentaje_aciertos_promedio": 50.0
+  }
+ ],
+ "desempeno_0": {
+  "evaluaciones": [
+   {
+    "evaluacion_id": "5f2a08cc-0fa4-5d0e-82bb-4e68261e0b4e",
+    "actividad_id": "bc43af2c-ad5c-56e5-8e03-c324c8a7529d",
+    "finalizada_en": "2020-02-11 11:00:00+00:00",
+    "cantidad_correctas": 2,
+    "cantidad_incorrectas": 2
+   },
+   {
+    "evaluacion_id": "79ddbc0d-16af-573a-82b2-7a4b902bce0d",
+    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+    "finalizada_en": "2020-02-10 11:00:00+00:00",
+    "cantidad_correctas": 2,
+    "cantidad_incorrectas": 1
+   }
+  ],
+  "resumen": {
+   "total_correctas": 4,
+   "total_incorrectas": 3,
+   "porcentaje_acierto": 57,
+   "cantidad_evaluaciones": 2
+  },
+  "sesiones_en_vivo": [
+   {
+    "sesion_id": "55568e84-692c-5318-9674-79c9e9f9d766",
+    "comision_horario": "Horario 0",
+    "finalizada_en": "2020-02-28 11:00:00+00:00",
+    "cantidad_preguntas": 2,
+    "cantidad_correctas": 1,
+    "cantidad_incorrectas": 0,
+    "puntaje_final": 900,
+    "posicion": 1,
+    "total_participantes": 2
+   }
+  ]
+ },
+ "evolucion_0": [
+  {
+   "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+   "titulo_actividad": "Actividad 0",
+   "finalizada_en": "2020-02-10 11:00:00+00:00",
+   "porcentaje_acierto": 67
+  },
+  {
+   "actividad_id": "bc43af2c-ad5c-56e5-8e03-c324c8a7529d",
+   "titulo_actividad": "Actividad 1",
+   "finalizada_en": "2020-02-11 11:00:00+00:00",
+   "porcentaje_acierto": 50
+  }
+ ],
+ "desempeno_1": {
+  "evaluaciones": [
+   {
+    "evaluacion_id": "1207277a-850a-564f-9443-215bf155df6d",
+    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+    "finalizada_en": "2020-02-10 11:00:00+00:00",
+    "cantidad_correctas": 2,
+    "cantidad_incorrectas": 1
+   }
+  ],
+  "resumen": {
+   "total_correctas": 2,
+   "total_incorrectas": 1,
+   "porcentaje_acierto": 67,
+   "cantidad_evaluaciones": 1
+  },
+  "sesiones_en_vivo": [
+   {
+    "sesion_id": "55568e84-692c-5318-9674-79c9e9f9d766",
+    "comision_horario": "Horario 0",
+    "finalizada_en": "2020-02-28 11:00:00+00:00",
+    "cantidad_preguntas": 2,
+    "cantidad_correctas": 0,
+    "cantidad_incorrectas": 1,
+    "puntaje_final": 0,
+    "posicion": 2,
+    "total_participantes": 2
+   }
+  ]
+ },
+ "evolucion_1": [
+  {
+   "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+   "titulo_actividad": "Actividad 0",
+   "finalizada_en": "2020-02-10 11:00:00+00:00",
+   "porcentaje_acierto": 67
+  }
+ ],
+ "desempeno_2": {
+  "evaluaciones": [],
+  "resumen": {
+   "total_correctas": 0,
+   "total_incorrectas": 0,
+   "porcentaje_acierto": 0,
+   "cantidad_evaluaciones": 0
+  },
+  "sesiones_en_vivo": []
+ },
+ "evolucion_2": [],
+ "desempeno_3": {
+  "evaluaciones": [],
+  "resumen": {
+   "total_correctas": 0,
+   "total_incorrectas": 0,
+   "porcentaje_acierto": 0,
+   "cantidad_evaluaciones": 0
+  },
+  "sesiones_en_vivo": []
+ },
+ "evolucion_3": [],
+ "desempeno_4": {
+  "evaluaciones": [
+   {
+    "evaluacion_id": "427a115e-cb45-50a7-8940-d4d11ac92afb",
+    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+    "finalizada_en": "2020-02-10 11:00:00+00:00",
+    "cantidad_correctas": 1,
+    "cantidad_incorrectas": 1
+   }
+  ],
+  "resumen": {
+   "total_correctas": 1,
+   "total_incorrectas": 1,
+   "porcentaje_acierto": 50,
+   "cantidad_evaluaciones": 1
+  },
+  "sesiones_en_vivo": []
+ },
+ "evolucion_4": [
+  {
+   "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
+   "titulo_actividad": "Actividad 0",
+   "finalizada_en": "2020-02-10 11:00:00+00:00",
+   "porcentaje_acierto": 50
+  }
+ ],
+ "ranking_materia": [
+  {
+   "pregunta_id": "8ead515e-6597-5d1d-8b4d-236c8b242f8b",
+   "enunciado": "P2",
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 2",
+   "cantidad_presentaciones": 3,
+   "cantidad_fallos": 2,
+   "tasa_error": 0.6666666666666666
+  },
+  {
+   "pregunta_id": "58cf4d03-c7e7-5280-be45-f2abea41b578",
+   "enunciado": "P0",
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 0",
+   "cantidad_presentaciones": 4,
+   "cantidad_fallos": 2,
+   "tasa_error": 0.5
+  },
+  {
+   "pregunta_id": "b26ca890-6965-5484-9275-bcfc17f1f39d",
+   "enunciado": "P1",
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 1",
+   "cantidad_presentaciones": 3,
+   "cantidad_fallos": 1,
+   "tasa_error": 0.3333333333333333
+  },
+  {
+   "pregunta_id": "0cf30f8c-055d-5136-8b98-1fa5d791e4a9",
+   "enunciado": "P3",
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 0",
+   "cantidad_presentaciones": 2,
+   "cantidad_fallos": 0,
+   "tasa_error": 0.0
+  }
+ ],
+ "tasa_materia": [
+  {
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 2",
+   "cantidad_respuestas": 3,
+   "cantidad_incorrectas": 2,
+   "tasa_error": 0.6666666666666666
+  },
+  {
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 0",
+   "cantidad_respuestas": 4,
+   "cantidad_incorrectas": 2,
+   "tasa_error": 0.5
+  },
+  {
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 1",
+   "cantidad_respuestas": 3,
+   "cantidad_incorrectas": 1,
+   "tasa_error": 0.3333333333333333
+  },
+  {
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 0",
+   "cantidad_respuestas": 2,
+   "cantidad_incorrectas": 0,
+   "tasa_error": 0.0
+  }
+ ],
+ "ranking_comision": [
+  {
+   "pregunta_id": "8ead515e-6597-5d1d-8b4d-236c8b242f8b",
+   "enunciado": "P2",
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 2",
+   "cantidad_presentaciones": 3,
+   "cantidad_fallos": 2,
+   "tasa_error": 0.6666666666666666
+  },
+  {
+   "pregunta_id": "58cf4d03-c7e7-5280-be45-f2abea41b578",
+   "enunciado": "P0",
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 0",
+   "cantidad_presentaciones": 3,
+   "cantidad_fallos": 1,
+   "tasa_error": 0.3333333333333333
+  },
+  {
+   "pregunta_id": "b26ca890-6965-5484-9275-bcfc17f1f39d",
+   "enunciado": "P1",
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 1",
+   "cantidad_presentaciones": 3,
+   "cantidad_fallos": 1,
+   "tasa_error": 0.3333333333333333
+  },
+  {
+   "pregunta_id": "0cf30f8c-055d-5136-8b98-1fa5d791e4a9",
+   "enunciado": "P3",
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 0",
+   "cantidad_presentaciones": 1,
+   "cantidad_fallos": 0,
+   "tasa_error": 0.0
+  }
+ ],
+ "tasa_comision": [
+  {
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 2",
+   "cantidad_respuestas": 3,
+   "cantidad_incorrectas": 2,
+   "tasa_error": 0.6666666666666666
+  },
+  {
+   "unidad_tematica": "Unidad 0",
+   "tema": "Tema 0",
+   "cantidad_respuestas": 3,
+   "cantidad_incorrectas": 1,
+   "tasa_error": 0.3333333333333333
+  },
+  {
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 1",
+   "cantidad_respuestas": 3,
+   "cantidad_incorrectas": 1,
+   "tasa_error": 0.3333333333333333
+  },
+  {
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 0",
+   "cantidad_respuestas": 1,
+   "cantidad_incorrectas": 0,
+   "tasa_error": 0.0
+  }
+ ],
+ "completitud_0": {
+  "detalle": [
+   {
+    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
+    "nombre": "c5ee187f",
+    "estado": "finalizada"
+   },
+   {
+    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
+    "nombre": "93486bb1",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
+    "nombre": "cca98428",
+    "estado": "finalizada"
+   },
+   {
+    "estudiante_id": "3831b83a-ba0d-5790-bdde-6af246e733aa",
+    "nombre": "3831b83a",
+    "estado": "finalizada"
+   },
+   {
+    "estudiante_id": "72f76f51-e527-56a6-875d-5d8767b72e5a",
+    "nombre": "72f76f51",
+    "estado": "en_curso"
+   },
+   {
+    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
+    "nombre": "08c07b6c",
+    "estado": "sin_iniciar"
+   }
+  ],
+  "resumen": {
+   "finalizadas": 3,
+   "en_curso": 1,
+   "suspendidas": 0,
+   "sin_iniciar": 2
+  }
+ },
+ "completitud_1": {
+  "detalle": [
+   {
+    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
+    "nombre": "c5ee187f",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
+    "nombre": "93486bb1",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
+    "nombre": "cca98428",
+    "estado": "finalizada"
+   },
+   {
+    "estudiante_id": "3831b83a-ba0d-5790-bdde-6af246e733aa",
+    "nombre": "3831b83a",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "72f76f51-e527-56a6-875d-5d8767b72e5a",
+    "nombre": "72f76f51",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
+    "nombre": "08c07b6c",
+    "estado": "sin_iniciar"
+   }
+  ],
+  "resumen": {
+   "finalizadas": 1,
+   "en_curso": 0,
+   "suspendidas": 0,
+   "sin_iniciar": 5
+  }
+ },
+ "completitud_2": {
+  "detalle": [
+   {
+    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
+    "nombre": "c5ee187f",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
+    "nombre": "93486bb1",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
+    "nombre": "cca98428",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "3831b83a-ba0d-5790-bdde-6af246e733aa",
+    "nombre": "3831b83a",
+    "estado": "en_curso"
+   },
+   {
+    "estudiante_id": "72f76f51-e527-56a6-875d-5d8767b72e5a",
+    "nombre": "72f76f51",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
+    "nombre": "08c07b6c",
+    "estado": "sin_iniciar"
+   }
+  ],
+  "resumen": {
+   "finalizadas": 0,
+   "en_curso": 1,
+   "suspendidas": 0,
+   "sin_iniciar": 5
+  }
+ }
+}

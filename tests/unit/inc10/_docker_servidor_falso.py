@@ -53,6 +53,9 @@ def main(args: list[str]) -> int:
         return 0
     if args[:2] == ["compose", "up"] and "app" in args and os.environ.get("FAKE_LOG"):
         pass  # lo resuelve el simulador base (UP_APP con la imagen efectiva)
+    if args[:2] == ["compose", "run"] and "alembic" in args and estado.get("base_mas_nueva"):
+        sys.stderr.write("FAILED: Can't locate revision identified by 'a2b8d4f61c09'\n")
+        return 255
     return _docker_falso.main(args)
 
 

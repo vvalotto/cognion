@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -17,18 +16,17 @@ from src.actividad_evaluativa.entities.errors import (
     SesionNoExiste,
 )
 from src.actividad_evaluativa.entities.eventos_en_vivo import RespuestaEnVivoRegistrada
+from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
+from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
 from src.actividad_evaluativa.entities.ports.proyecciones_en_vivo_port import (
     ProyeccionesEnVivoPort,
     ProyeccionesEnVivoQueryPort,
 )
 from src.actividad_evaluativa.entities.puntaje_en_vivo import calcular_puntaje
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
 AGGREGATE_TYPE_PARTICIPACION = "ParticipacionEnVivo"
@@ -41,27 +39,6 @@ class ResultadoRespuestaEnVivo:
     es_correcta: bool
     puntaje: int
     puntaje_acumulado: int
-
-
-def _opcion_de(contenido: dict[str, Any]) -> str:
-    """Clave de la opción para el histograma: índice (opción múltiple) o verdadero/falso."""
-    if "opcion_indice" in contenido:
-        return str(contenido["opcion_indice"])
-    return "verdadero" if contenido.get("valor") else "falso"
-
-
-def _payload(evento: RespuestaEnVivoRegistrada) -> dict[str, Any]:
-    """Arma el payload persistido de `RespuestaEnVivoRegistrada`."""
-    return {
-        "sesion_id": str(evento.sesion_id),
-        "estudiante_id": str(evento.estudiante_id),
-        "pregunta_id": str(evento.pregunta_id),
-        "contenido": evento.contenido,
-        "es_correcta": evento.es_correcta,
-        "tiempo_respuesta_segundos": evento.tiempo_respuesta_segundos,
-        "puntaje": evento.puntaje,
-        "ocurrido_en": evento.ocurrido_en.isoformat(),
-    }
 
 
 def _mensaje_conteo(pregunta_actual_indice: int | None, cantidad: int) -> dict[str, Any]:
@@ -79,18 +56,18 @@ async def _corregir(
     pregunta_id: UUID,
     contenido: dict[str, Any],
     tiempo: float,
-) -> tuple[bool, int]:
-    """Corrige la respuesta contra Banco de Preguntas y calcula su puntaje (RF-10)."""
-    es_correcta = await pregunta_consulta.evaluar_correccion(pregunta_id, contenido)
+) -> tuple[bool, str, int]:
+    """Corrige contra Banco de Preguntas: acierto, clave del histograma y puntaje (RF-10)."""
+    correccion = await pregunta_consulta.corregir(pregunta_id, contenido)
     niveles = await pregunta_consulta.obtener_niveles(pregunta_id)
     puntaje = calcular_puntaje(
-        es_correcta,
+        correccion.es_correcta,
         tiempo,
         sesion.tiempo_limite_por_pregunta_segundos,
         niveles.dificultad,
         niveles.importancia,
     )
-    return es_correcta, puntaje
+    return correccion.es_correcta, correccion.clave_de_histograma, puntaje
 
 
 async def _persistir(
@@ -99,6 +76,7 @@ async def _persistir(
     participacion: ParticipacionEnVivo,
     largo_stream: int,
     evento: RespuestaEnVivoRegistrada,
+    opcion: str,
 ) -> None:
     """Escribe la proyección (sin commit) y el evento; el `append` confirma ambos juntos.
 
@@ -109,7 +87,7 @@ async def _persistir(
         evento.sesion_id,
         evento.estudiante_id,
         evento.pregunta_id,
-        _opcion_de(evento.contenido),
+        opcion,
         evento.puntaje,
     )
     try:
@@ -117,7 +95,7 @@ async def _persistir(
             AGGREGATE_TYPE_PARTICIPACION,
             participacion.id,
             largo_stream,
-            [EventoParaAlmacenar(event_type="RespuestaEnVivoRegistrada", payload=_payload(evento))],
+            [para_almacenar(evento)],
         )
     except ConcurrenciaOptimistaError as exc:
         await proyecciones.descartar_pendientes()
@@ -134,6 +112,7 @@ class ResponderPreguntaEnVivoUseCase:
         proyecciones: ProyeccionesEnVivoPort,
         proyecciones_query: ProyeccionesEnVivoQueryPort,
         canal: CanalTiempoRealPort,
+        reloj: Reloj,
     ) -> None:
         """Recibe el event store, la consulta de preguntas, las proyecciones y el canal en vivo."""
         self._event_store = event_store
@@ -141,6 +120,7 @@ class ResponderPreguntaEnVivoUseCase:
         self._proyecciones = proyecciones
         self._proyecciones_query = proyecciones_query
         self._canal = canal
+        self._reloj = reloj
 
     async def execute(
         self,
@@ -153,21 +133,26 @@ class ResponderPreguntaEnVivoUseCase:
 
         Levanta `SesionNoExiste`, `ParticipacionNoExiste` y los rechazos de
         `validar_para_responder` (`SesionNoEnCurso`, `PreguntaNoActual`, `PreguntaYaCerrada`,
-        `OpcionesNoMostradasTodavia`, `TiempoAgotado`) y `RespuestaYaRegistrada` (INV-AEV-07,
+        `OpcionesNoMostradasTodavia`, `TiempoAgotado`), `RespuestaConFormaInvalida` (se revisa
+        después del estado de la sesión) y `RespuestaYaRegistrada` (INV-AEV-07,
         incluido el doble envío concurrente, que resuelve el chequeo optimista del stream).
         Proyecciones y evento se confirman juntos; el broadcast va después y es best-effort.
         """
         sesion, participacion, largo_stream = await self._cargar(sesion_id, estudiante_id)
-        tiempo = sesion.validar_para_responder(pregunta_id, datetime.now(UTC))
+        ahora = self._reloj.ahora()
+        tiempo = sesion.validar_para_responder(pregunta_id, ahora)
         participacion.validar_para_responder(pregunta_id)
 
-        es_correcta, puntaje = await _corregir(
+        es_correcta, opcion, puntaje = await _corregir(
             self._pregunta_consulta, sesion, pregunta_id, contenido, tiempo
         )
-        respuesta = participacion.responder(pregunta_id, contenido, es_correcta, tiempo, puntaje)
-        evento = RespuestaEnVivoRegistrada.desde_respuesta(participacion, respuesta)
+        evento = participacion.responder(
+            pregunta_id, contenido, es_correcta, tiempo, puntaje, ahora
+        )
 
-        await _persistir(self._event_store, self._proyecciones, participacion, largo_stream, evento)
+        await _persistir(
+            self._event_store, self._proyecciones, participacion, largo_stream, evento, opcion
+        )
         cantidad = await self._proyecciones_query.cantidad_respuestas(sesion_id, pregunta_id)
         await self._canal.publicar(
             sesion_id, _mensaje_conteo(sesion.pregunta_actual_indice, cantidad)
@@ -190,7 +175,7 @@ class ResponderPreguntaEnVivoUseCase:
         if not eventos:
             raise ParticipacionNoExiste(sesion_id, estudiante_id)
         return (
-            ActividadEvaluativaEnVivo.reconstruir(eventos_sesion),
-            ParticipacionEnVivo.reconstruir(eventos),
+            ActividadEvaluativaEnVivo.reconstruir(historia(eventos_sesion)),
+            ParticipacionEnVivo.reconstruir(historia(eventos)),
             len(eventos),
         )

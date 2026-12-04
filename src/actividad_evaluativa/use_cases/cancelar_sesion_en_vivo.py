@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
@@ -11,17 +10,11 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
 from src.actividad_evaluativa.entities.errors import (
     ComisionNoAutorizada,
     ConcurrenciaOptimistaError,
-    SesionNoExiste,
 )
-from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoCancelada
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
-
-AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
+from src.shared.entities.ports.reloj import Reloj
 
 
 class CancelarSesionEnVivoUseCase:
@@ -29,14 +22,16 @@ class CancelarSesionEnVivoUseCase:
 
     def __init__(
         self,
-        event_store: EventStorePort,
+        sesiones: SesionesEnVivo,
         canal: CanalTiempoRealPort,
         comision_consulta: ComisionConsultaPort,
+        reloj: Reloj,
     ) -> None:
-        """Recibe el event store, el canal en vivo y el puerto de Comisión."""
-        self._event_store = event_store
+        """Recibe el acceso a las sesiones, el canal en vivo y el puerto de Comisión."""
+        self._sesiones = sesiones
         self._canal = canal
         self._comision_consulta = comision_consulta
+        self._reloj = reloj
 
     async def execute(
         self, sesion_id: UUID, docente_id: UUID | None = None
@@ -62,30 +57,12 @@ class CancelarSesionEnVivoUseCase:
         self, sesion_id: UUID, docente_id: UUID | None
     ) -> ActividadEvaluativaEnVivo:
         """Carga el stream, valida y agrega `SesionEnVivoCancelada`."""
-        eventos = await self._event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
-        if not eventos:
-            raise SesionNoExiste(sesion_id)
-
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion, version = await self._sesiones.cargar(sesion_id)
         if docente_id is not None and not await self._comision_consulta.esta_asignado_a_comision(
             docente_id, sesion.comision_id
         ):
             raise ComisionNoAutorizada(sesion.comision_id)
 
-        sesion.cancelar()
-        evento = SesionEnVivoCancelada.desde_sesion(sesion, datetime.now(UTC))
-        await self._event_store.append(
-            AGGREGATE_TYPE_SESION,
-            sesion_id,
-            len(eventos),
-            [
-                EventoParaAlmacenar(
-                    event_type="SesionEnVivoCancelada",
-                    payload={
-                        "sesion_id": str(evento.sesion_id),
-                        "ocurrido_en": evento.ocurrido_en.isoformat(),
-                    },
-                )
-            ],
-        )
+        evento = sesion.cancelar(self._reloj.ahora())
+        await self._sesiones.guardar(sesion_id, version, evento)
         return sesion

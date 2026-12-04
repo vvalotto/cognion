@@ -17,7 +17,7 @@ from src.banco_preguntas.frameworks.repositories.materia_repository import (
 )
 from src.identidad.frameworks.db.models import ComisionModel
 from src.shared.frameworks.db import unidad_de_trabajo
-from tests.step_defs.inc1._auth_headers import admin_headers, docente_headers
+from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/inc2/US-2.1.2-comision-materia-port.feature")
 
@@ -248,11 +248,12 @@ def revisar_imports(modulos_identidad):
 
 @then("ningún módulo de src/identidad/ importa directamente src/banco_preguntas/")
 def valida_sin_imports_directos(imports_banco_preguntas):
-    permitido = {"materia_port_in_process.py"}
-    violaciones = [f for f in imports_banco_preguntas if f.name not in permitido]
-    assert violaciones == [], f"Imports directos no permitidos: {violaciones}"
+    # `US-12.4.3`: el adaptador que importaba Banco pasó a `src/composicion/`; Identidad ya no importa nada de Banco.
+    assert (
+        imports_banco_preguntas == []
+    ), f"Imports directos no permitidos: {imports_banco_preguntas}"
 
 
 @then("la única comunicación es a través de src/identidad/entities/ports/materia_port.py")
 def valida_unico_punto_de_comunicacion(imports_banco_preguntas):
-    assert {f.name for f in imports_banco_preguntas} == {"materia_port_in_process.py"}
+    assert {f.name for f in imports_banco_preguntas} == set()

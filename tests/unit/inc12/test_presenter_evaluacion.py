@@ -1,9 +1,14 @@
 """Tests unitarios de `presentar_evaluacion` — enriquecimiento con el contenido de las preguntas (`US-3.4.6`, `US-12.2.4`)."""
 
+from datetime import UTC, datetime
 from uuid import uuid4
 
-from src.actividad_evaluativa.entities.evaluacion import Evaluacion, PreguntaAsignada, Respuesta
+from src.actividad_evaluativa.entities.evaluacion import (
+    Evaluacion,
+    Respuesta,
+)
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import ContenidoPregunta
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.actividad_evaluativa.interface_adapters.controllers._contenido_de_evaluacion import (
     contenidos_de,
 )
@@ -15,7 +20,9 @@ from tests.unit.inc3._fakes import FakePreguntaConsultaPort
 
 def _evaluacion(preguntas_asignadas: list[PreguntaAsignada]) -> Evaluacion:
     actividad_id, estudiante_id = uuid4(), uuid4()
-    return Evaluacion.crear(actividad_id, estudiante_id, preguntas_asignadas)
+    return Evaluacion.crear(
+        actividad_id, estudiante_id, preguntas_asignadas, ahora=datetime.now(UTC)
+    )[0]
 
 
 async def _a_response(evaluacion: Evaluacion, pregunta_consulta: FakePreguntaConsultaPort):
@@ -28,7 +35,9 @@ class TestPresentarEvaluacion:
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=pregunta_id, orden=0)])
         pregunta_consulta = FakePreguntaConsultaPort()
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto="¿Cuál es un principio SOLID?", opciones=["Responsabilidad única", "Otra"]
+            texto="¿Cuál es un principio SOLID?",
+            opciones=["Responsabilidad única", "Otra"],
+            tipo="opcion_multiple",
         )
 
         response = await _a_response(evaluacion, pregunta_consulta)
@@ -44,7 +53,9 @@ class TestPresentarEvaluacion:
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=pregunta_id, orden=0)])
         pregunta_consulta = FakePreguntaConsultaPort()
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto="Python es un lenguaje tipado dinámicamente.", opciones=None
+            texto="Python es un lenguaje tipado dinámicamente.",
+            opciones=None,
+            tipo="verdadero_falso",
         )
 
         response = await _a_response(evaluacion, pregunta_consulta)
@@ -57,7 +68,7 @@ class TestPresentarEvaluacion:
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=pregunta_id, orden=0)])
         pregunta_consulta = FakePreguntaConsultaPort()
         pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
-            texto="Enunciado", opciones=["Opción A", "Opción B"]
+            texto="Enunciado", opciones=["Opción A", "Opción B"], tipo="opcion_multiple"
         )
 
         response = await _a_response(evaluacion, pregunta_consulta)
@@ -87,6 +98,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=True,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -104,6 +116,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
         evaluacion.respuestas.append(
@@ -113,6 +126,7 @@ class TestPresentarEvaluacion:
                 numero_intento=2,
                 contenido={"opcion_indice": 1},
                 es_correcta=True,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -137,6 +151,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -157,6 +172,7 @@ class TestPresentarEvaluacion:
                 numero_intento=1,
                 contenido={"opcion_indice": 0},
                 es_correcta=False,
+                confirmada_en=datetime.now(UTC),
             )
         )
         evaluacion.respuestas.append(
@@ -166,6 +182,7 @@ class TestPresentarEvaluacion:
                 numero_intento=2,
                 contenido={"opcion_indice": 1},
                 es_correcta=True,
+                confirmada_en=datetime.now(UTC),
             )
         )
 
@@ -181,6 +198,7 @@ class TestPresentarEvaluacion:
             numero_intento=1,
             contenido={"valor": True},
             es_correcta=True,
+            confirmada_en=datetime.now(UTC),
         )
         evaluacion = _evaluacion([PreguntaAsignada(pregunta_id=respuesta.pregunta_id, orden=0)])
         evaluacion.respuestas.append(respuesta)

@@ -9,6 +9,46 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+Versión estable de calidad de diseño (Incremento 12, Iteraciones 3 y 4, `BL-019`). **No agrega funcionalidad.** Incluye una migración de base de datos y
+cambios de comportamiento que se detallan abajo. Para actualizar desde `1.0.1`, seguí la sección 6 de `docs/INSTALACION.md`: también hay que reemplazar los scripts de
+`deploy/servidor/`. Probada con UAT de regresión; **todavía no se usó en una clase real** ni se ensayó en un servidor con dominio y certificado.
+
+### Security
+- Dependencias del frontend actualizadas: `react-router` 8.5.3 (dos alertas altas), `minimatch` 11.0.10 (una alta, solo de desarrollo), `react` y `react-dom` 19.3.1 y `tailwind-merge` 3.7.1.
+- El servidor manda `Content-Security-Policy`: la página solo carga y se conecta a su propio origen (`FE-04`). El riesgo de guardar el token en el navegador queda asentado en `ADR-013`.
+
+### Fixed
+- Una respuesta de opción múltiple con un índice mayor que 999 se rechaza con 422; antes, un número desmesurado hacía fallar la sesión en vivo con un error interno (`US-ADJ-70`).
+- El servidor de despliegue ya no publica `/api/docs` ni `/api/redoc`, que habían quedado en blanco: responden 404. `/api/openapi.json` sigue disponible y en desarrollo no cambia nada (`US-ADJ-70`).
+- Después de un `rollback`, `cognion.sh iniciar`, `migrar` y `desplegar` ya no fallan porque la base tenga una migración que la imagen vieja no trae: lo avisan y siguen.
+- Ingresar bien ya funciona al primer intento aunque antes se haya escrito mal la clave con una sesión vieja guardada.
+- La copia externa del respaldo no se da por hecha si la carpeta está en el mismo disco (disco externo desmontado), recupera las copias que hayan faltado y abandona una transferencia colgada.
+- La guía de instalación explica que al actualizar hay que reemplazar también los scripts de `deploy/servidor/` (sección 6).
+- Una actividad sin título ya no aparece en blanco en los reportes de desempeño ni en el gráfico de evolución: figura como «Actividad del…», con su fecha de apertura.
+- Cuando la sesión vence, la pantalla de ingreso lo avisa y, al volver a entrar con la misma cuenta, se regresa a donde se estaba (`FE-03`).
+
+### Changed
+- La carga de datos de las pantallas tiene un hook propio (`useConsulta`, `FE-02`); lo usan el alta y los dos detalles de comisión, y el resto se migra al tocarlo. Sin cambios de comportamiento.
+- El frontend toma el contrato de la API de un archivo generado desde OpenAPI (`FE-01`): un campo renombrado en el backend ya no compila. Sin cambios de comportamiento.
+- **El respaldo del servidor conserva además una copia por mes durante 12 meses y puede copiarse solo fuera del servidor** (`ADR-035`). Para activar la copia externa, definí `COGNION_COPIA_DESTINO` en `.env` (guía, sección 7); `cognion.sh estado` avisa si falta. Hace falta `rsync`.
+- Documentación (`PR-03`, `DC-04`, `PR-04`): la historia queda solo en las baselines, se distingue la documentación viva de la evidencia y hay un plan vigente (`docs/rf/PLAN_v2.md`). `scripts/calidad.sh` activa el hook de push si falta.
+- Banco de Preguntas publica una interfaz para los demás contextos y Actividad Evaluativa la usa (`US-12.4.1`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento.
+- Identidad publica su interfaz de comisiones y cuentas, y Actividad Evaluativa, Analytics y Banco de Preguntas la usan (`US-12.4.2`, hallazgos `AC-01` e `IM-07`). Sin cambios de comportamiento: lo que cada docente y estudiante puede ver no cambia.
+- Los tests nuevos se ubican por contexto y capa y no por incremento (`VT-04`): hay un script que responde qué tests cubren qué, un marcador de pytest para la historia y una guarda que impide crear archivos nuevos en las carpetas `incN/`.
+- Las advertencias de DesignReviewer ya no pueden subir (trinquete en el push y en el CI, `IQ-02`; con los umbrales de método largo y Demeter ajustados bajan de 361 a 166), y ArchitectAnalyst sale del cierre de baseline por informar solo alarmas falsas (`IQ-03`).
+- Las dependencias entre contextos van en un solo sentido: Actividad Evaluativa y Notificaciones publican su interfaz, y las tres conexiones que iban al revés (materias, evaluaciones y comisiones) se registran desde `src/composicion/` al armarse la aplicación (`US-12.4.3`, hallazgos `AC-01` y `AC-02`). Sin cambios de comportamiento.
+- **Los reportes de desempeño responden en menos de un segundo aunque haya años de historial** (`US-12.4.4`, hallazgo `AC-03`): con 10.800 evaluaciones guardadas, los dos
+  reportes de comisión pasaban de 60 s y quedan en 0,3 s. Devuelven lo mismo que antes. Sin migración.
+- **Una respuesta que no tiene la forma de su pregunta se rechaza con 422** (`US-12.3.3`, hallazgo `DM-05`), igual en período abierto y en vivo: antes período abierto la
+  guardaba como incorrecta y consumía un intento. Se rechazan también claves de más. El cuerpo del 422 pasa a ser un texto (antes, en vivo y para índices negativos, una lista).
+  Lo que depende del tipo de pregunta pasa a Banco de Preguntas.
+- **Cada evento guardado lleva la versión de su esquema** (`US-12.3.1`, hallazgo `DM-02`): columna `events.schema_version`. **Hay una migración**; los eventos
+  existentes quedan en la versión 1 sin que se reescriban sus datos. La versión anterior de la aplicación puede seguir escribiendo sobre la base migrada.
+- **Los eventos son tipos que cada agregado emite y aplica, con un solo instante por hecho** (`US-12.3.2`, hallazgos `DM-01`, `DM-03` y `DM-06`): las formas
+  guardadas no cambian. La lectura pasa a ser estricta: un evento guardado al que le falte un campo, salvo los agregados con el tiempo, da error en lugar de leerse a medias.
+
 ## [1.0.1] - 2026-11-28
 
 Versión de calidad de diseño (Incremento 12, Iteraciones 1 y 2, `BL-018`). **No agrega funcionalidad**: corrige tres comportamientos de seguridad y

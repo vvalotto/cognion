@@ -12,6 +12,9 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+VERSION_INICIAL = 1
+"""Versión de esquema de todas las formas de evento anteriores a que se versionaran (`ADR-002`)."""
+
 
 @dataclass(frozen=True)
 class EventoParaAlmacenar:
@@ -19,6 +22,10 @@ class EventoParaAlmacenar:
 
     event_type: str
     payload: dict[str, Any]
+    schema_version: int = VERSION_INICIAL
+    """Versión de la forma de `payload`; se guarda junto al evento."""
+    ocurrido_en: datetime | None = None
+    """Instante del hecho; el event store lo guarda en `occurred_at` (si falta, usa el actual)."""
 
 
 @dataclass(frozen=True)
@@ -29,6 +36,8 @@ class EventoAlmacenado:
     event_type: str
     payload: dict[str, Any]
     occurred_at: datetime
+    schema_version: int = VERSION_INICIAL
+    """Versión de la forma con la que se escribió `payload`."""
 
 
 class EventStorePort(ABC):

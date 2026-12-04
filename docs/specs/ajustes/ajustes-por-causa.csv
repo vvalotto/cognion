@@ -1,0 +1,64 @@
+id,incremento,iteracion,causa,motivo
+US-ADJ-01,SP-ADJ,SP-ADJ-01,ux,pantallas distintas del prototipo aprobado
+US-ADJ-02,SP-ADJ,SP-ADJ-01,ux,el wireframe pedía una lista y se implementó texto libre
+US-ADJ-03,SP-ADJ,SP-ADJ-01,mejora,paginado pedido al cargar un banco real
+US-ADJ-04,SP-ADJ,SP-ADJ-01,ux,pantallas distintas del prototipo aprobado
+US-ADJ-05,SP-ADJ,SP-ADJ-01,mejora,paginado de cuentas pedido explícitamente
+US-ADJ-06,SP-ADJ,SP-ADJ-01,ux,el prototipo mostraba el nombre y la pantalla el rol
+US-ADJ-07,Inc6-ADJ,Inc6-ADJ-01,ux,el prototipo mostraba el nombre de la comisión y la pantalla un identificador
+US-ADJ-08,Inc6-ADJ,Inc6-ADJ-01,ux,faltaba el aviso de comisión que tenía el prototipo
+US-ADJ-09,Inc3,Inc3-Iter4,integracion,"comparación de fechas con y sin zona horaria, visible contra la base real"
+US-ADJ-10,Inc3,Inc3-Iter4,mejora,"editar el título, no previsto en el wireframe"
+US-ADJ-11,Inc3,Inc3-Iter4,especificacion,faltaba rechazar la actividad cerrada manualmente
+US-ADJ-12,Inc3,Inc3-Iter4,especificacion,revisitar una pregunta respondida no estaba especificado
+US-ADJ-13,Inc3-ADJ,Inc3-ADJ-01,integracion,falso positivo de una herramienta de calidad
+US-ADJ-14,Inc3-ADJ,Inc3-ADJ-01,mejora,reorganización de carpetas
+US-ADJ-15,Inc3-ADJ,Inc3-ADJ-01,integracion,configuración errónea de la ruta de cobertura
+US-ADJ-16,Inc3-ADJ,Inc3-ADJ-01,regresion,la cobertura global del frontend bajó del umbral
+US-ADJ-17,Inc3-ADJ,Inc3-ADJ-01,mejora,refactor de diseño
+US-ADJ-18,Inc3-ADJ,Inc3-ADJ-01,mejora,refactor de diseño
+US-ADJ-19,Inc3-ADJ,Inc3-ADJ-01,integracion,la herramienta de capas no detectaba violaciones
+US-ADJ-20,Inc3-ADJ,Inc3-ADJ-01,integracion,condición de carrera expuesta al actualizar una dependencia
+US-ADJ-23,Inc4-ADJ,Inc4-ADJ-Iter1a,especificacion,ninguna historia pedía la pantalla de comisiones (HITO-9)
+US-ADJ-24,Inc4-ADJ,Inc4-ADJ-Iter1a,especificacion,pantalla que ninguna historia pedía (HITO-9)
+US-ADJ-25,Inc4-ADJ,Inc4-ADJ-Iter1a,especificacion,pantalla que ninguna historia pedía (HITO-9)
+US-ADJ-26,Inc4-ADJ,Inc4-ADJ-Iter1a,especificacion,pantalla que ninguna historia pedía (HITO-9)
+US-ADJ-27,Inc4-ADJ,Inc4-ADJ-Iter1b,especificacion,portal de entrada sin especificar (HITO-9)
+US-ADJ-28,Inc4-ADJ,Inc4-ADJ-Iter1b,especificacion,portal de entrada sin especificar (HITO-9)
+US-ADJ-29,Inc4-ADJ,Inc4-ADJ-Iter1b,especificacion,portal de entrada sin especificar (HITO-9)
+US-ADJ-30,Inc4-ADJ,Inc4-ADJ-Iter1b,especificacion,portal de entrada sin especificar (HITO-9)
+US-ADJ-35,Inc5-ADJ,Inc5-ADJ-Iter1,mejora,mostrar y ocultar la contraseña
+US-ADJ-36,Inc5-ADJ,Inc5-ADJ-Iter1,mejora,política de contraseñas ampliada; de paso corrigió dos comandos que no la aplicaban
+US-ADJ-37,Inc5-ADJ,Inc5-ADJ-Iter1,ux,cambiar contraseña y cerrar sesión no se encontraban
+US-ADJ-38,Inc5-ADJ,Inc5-ADJ-Iter2,mejora,"recuperación de contraseña, funcionalidad nueva"
+US-ADJ-39,Inc5-ADJ,Inc5-ADJ-Iter2,mejora,"recuperación de contraseña, funcionalidad nueva"
+US-ADJ-40,Inc5-ADJ,Inc5-ADJ-Iter2,mejora,"recuperación de contraseña, funcionalidad nueva"
+US-ADJ-41,Inc5-ADJ,Inc5-ADJ-Iter3,mejora,"autoregistro, funcionalidad nueva"
+US-ADJ-42,Inc5-ADJ,Inc5-ADJ-Iter3,mejora,"autoregistro, funcionalidad nueva"
+US-ADJ-43,Inc5-ADJ,Inc5-ADJ-Iter3,mejora,"autoregistro, funcionalidad nueva"
+US-ADJ-44,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-45,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-46,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-47,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-48,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-49,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-50,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-51,Inc5-ADJ,Inc5-ADJ-Iter4,mejora,"consultas del docente, requerimiento nuevo"
+US-ADJ-53,Inc6,Inc6-ajustes,integracion,suite de frontend inestable al correr completa
+US-ADJ-54,Inc6,Inc6-ajustes,integracion,suite de frontend inestable al correr completa
+US-ADJ-55,Inc6,Inc6-ajustes,integracion,suite de frontend inestable al correr completa
+US-ADJ-56,Inc6-ADJ,Inc6-ADJ-01,especificacion,el desempeño no incluía las sesiones en vivo
+US-ADJ-57,Inc6-ADJ,Inc6-ADJ-01,especificacion,faltaba limitar al docente a sus materias
+US-ADJ-58,Inc6-ADJ,Inc6-ADJ-01,especificacion,faltaban transiciones de la sesión en vivo
+US-ADJ-59,Inc7-ADJ,Inc7-ADJ-01,especificacion,una cuenta deshabilitada podía iniciar sesión
+US-ADJ-60,Inc7-ADJ,Inc7-ADJ-01,especificacion,faltaba garantizar un administrador operativo
+US-ADJ-61,Inc7-ADJ,Inc7-ADJ-01,especificacion,faltaba cómo ve el estudiante una actividad cerrada
+US-ADJ-62,Inc7-ADJ,Inc7-ADJ-01,especificacion,faltaba que recuperar la contraseña desbloquee
+US-ADJ-63,Inc9,Inc9-Iter1,integracion,el hash bloqueaba el servidor bajo carga real
+US-ADJ-64,Inc8,Inc8-Iter8,integracion,configuración de logging en la instalación
+US-ADJ-65,Inc8,Inc8-Iter8,mejora,pedir la contraseña dos veces
+US-ADJ-66,Inc8,Inc8-Iter8,integracion,no se validaba el certificado del servidor de email
+US-ADJ-67,Inc9,Inc9-Iter2,especificacion,el link individual no servía para compartir con la clase
+US-ADJ-68,Inc9,Inc9-Iter1,integracion,el log de acceso guardaba el token
+US-ADJ-69,Inc9,Inc9-Iter2,mejora,"aviso antes del bloqueo, decidido tras una observación"
+US-ADJ-70,Inc12,Inc12-Iter4,integracion,"la política de contenido dejó en blanco la documentación y faltaba una cota"

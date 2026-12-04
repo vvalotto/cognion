@@ -11,6 +11,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
 from src.actividad_evaluativa.entities.errors import SesionNoExiste
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
@@ -26,7 +27,6 @@ from src.actividad_evaluativa.entities.ports.proyecciones_en_vivo_port import (
     ProyeccionesEnVivoQueryPort,
 )
 from src.actividad_evaluativa.use_cases._resolucion_nombres import resolver_nombres
-from src.actividad_evaluativa.use_cases.pregunta_presentada import tipo_de_pregunta
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
 AGGREGATE_TYPE_PARTICIPACION = "ParticipacionEnVivo"
@@ -91,7 +91,7 @@ async def _pregunta_actual(
     return PreguntaActualVista(
         pregunta_id=pregunta_id,
         enunciado=contenido.texto,
-        tipo=tipo_de_pregunta(contenido),
+        tipo=contenido.tipo,
         opciones=contenido.opciones if sesion.opciones_mostradas else None,
         respuesta_correcta=correcta,
     )
@@ -107,7 +107,7 @@ async def _avance_del_estudiante(
     eventos = await event_store.load(AGGREGATE_TYPE_PARTICIPACION, participacion_id)
     if not eventos:
         return False, 0
-    participacion = ParticipacionEnVivo.reconstruir(eventos)
+    participacion = ParticipacionEnVivo.reconstruir(historia(eventos))
     actual = (
         sesion.pregunta_actual().pregunta_id if sesion.pregunta_actual_indice is not None else None
     )
@@ -175,7 +175,7 @@ class ObtenerEstadoSesionUseCase:
         if not eventos:
             raise SesionNoExiste(sesion_id)
 
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
         pregunta = await _pregunta_actual(sesion, self._pregunta_consulta)
         total_participantes = len(await self._participantes.listar(sesion_id))
         cantidad_respuestas = await _cantidad_respuestas(sesion, self._proyecciones)

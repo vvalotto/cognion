@@ -13,13 +13,13 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess,
+    crear_adaptador_de_estudiantes,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
-    PreguntaConsultaPortInProcess,
+    crear_adaptador_de_preguntas,
 )
 from src.actividad_evaluativa.frameworks.dependencies import get_connection_manager
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
@@ -31,12 +31,16 @@ from src.actividad_evaluativa.frameworks.repositories.proyecciones_en_vivo_repos
 from src.actividad_evaluativa.frameworks.websockets.websocket_canal_tiempo_real import (
     WebSocketCanalTiempoReal,
 )
-from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import CerrarPreguntaActualUseCase
+from src.actividad_evaluativa.use_cases.cerrar_pregunta_actual import (
+    CerrarPreguntaActualUseCase,
+)
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
 from src.app import app
 from src.shared.frameworks.db import SessionLocal
+from tests._reloj import RelojDePrueba
 from tests.integration.inc6._helpers import (
     cerrar_pregunta_actual,
     crear_estudiante,
@@ -305,12 +309,13 @@ def se_mide_el_cierre(context, veces):
     async def _medir() -> float:
         async with SessionLocal() as session:
             use_case = CerrarPreguntaActualUseCase(
-                SQLAlchemyEventStore(session),
+                SesionesEnVivo(SQLAlchemyEventStore(session)),
                 SQLAlchemyProyeccionesEnVivoQuery(session),
-                PreguntaConsultaPortInProcess(session),
+                crear_adaptador_de_preguntas(session),
                 WebSocketCanalTiempoReal(get_connection_manager()),
-                EstudianteConsultaPortInProcess(session),
-                VerificarAutorizacionComisionService(ComisionConsultaPortInProcess(session)),
+                crear_adaptador_de_estudiantes(session),
+                VerificarAutorizacionComisionService(crear_adaptador_de_comisiones(session)),
+                RelojDePrueba(),
             )
             inicio = time.perf_counter()
             await use_case.execute(uuid.UUID(context["sesion_id"]))

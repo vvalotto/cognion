@@ -16,6 +16,7 @@ class TestEvaluacionDesempenoResumen:
     def test_es_inmutable(self):
         resumen = EvaluacionDesempenoResumen(
             evaluacion_id=uuid4(),
+            estudiante_id=uuid4(),
             actividad_id=uuid4(),
             materia_id=uuid4(),
             finalizada_en=datetime(2026, 1, 1, tzinfo=UTC),
@@ -29,6 +30,7 @@ class TestEvaluacionDesempenoResumen:
     def test_conserva_los_conteos_recibidos(self):
         resumen = EvaluacionDesempenoResumen(
             evaluacion_id=uuid4(),
+            estudiante_id=uuid4(),
             actividad_id=uuid4(),
             materia_id=uuid4(),
             finalizada_en=datetime(2026, 1, 1, tzinfo=UTC),

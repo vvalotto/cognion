@@ -210,6 +210,11 @@
     border-color: var(--success-border);
     color: #14532d;
   }
+  .alert.info {
+    background: #eef6fc;
+    border-color: #bcd9ee;
+    color: var(--primary-dark);
+  }
   .alert .icon { flex-shrink: 0; font-size: 16px; line-height: 1; }
   .alert .body strong { display: block; margin-bottom: 2px; }
 
@@ -367,6 +372,8 @@
   <button data-target="login" class="active">1. Login</button>
   <button data-target="login-error">1b. Login — error</button>
   <button data-target="login-aviso">1c. Login — te queda 1 intento (US-ADJ-69)</button>
+  <button data-target="login-sesion-vencida">1d. Login — sesión vencida (FE-03)</button>
+  <button data-target="sesion-vencida-vuelta">1e. Después de reingresar (FE-03)</button>
   <button data-target="registro">2. Registro (link válido)</button>
   <button data-target="registro-requisitos">2a. Registro — contraseña incompleta (#605)</button>
   <button data-target="registro-error">2b. Registro — link no válido (US-ADJ-67)</button>
@@ -483,6 +490,66 @@
         <input type="password" id="li3-pass" value="xxxxxxxx" />
       </div>
       <button class="btn" onclick="go('login')">Ingresar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 1d. LOGIN - sesión vencida (FE-03, Inc.12 It.4): aparece solo cuando el servidor rechaza una sesión que estaba
+     abierta (401 o cierre del canal en vivo). No aparece al cerrar sesión a mano, al entrar sin sesión ni con una
+     contraseña incorrecta. Es informativo, no un error: por eso no usa el rojo. -->
+<section class="screen" id="login-sesion-vencida">
+  <div class="center-wrap">
+    <div class="card">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cognión">
+            <circle cx="22" cy="22" r="22" fill="#1d75b5"/>
+            <path d="M8 19c3-3 6-3 9 0s6 3 9 0 6-3 9 0" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M8 26c3-3 6-3 9 0s6 3 9 0 6-3 9 0" stroke="#53aa74" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="name">Cognión</div>
+        <div class="sub">Evaluación universitaria</div>
+      </div>
+      <h1 class="title">Iniciar sesión</h1>
+      <p class="subtitle">Ingresá con tu email y contraseña</p>
+
+      <div class="alert info" role="status">
+        <span class="icon">ⓘ</span>
+        <div class="body">
+          <strong>Tu sesión venció</strong>
+          Ingresá de nuevo para volver a la pantalla donde estabas.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="li4-email">Email</label>
+        <input type="email" id="li4-email" placeholder="nombre@fiuner.edu.ar" />
+      </div>
+      <div class="field">
+        <label for="li4-pass">Contraseña</label>
+        <input type="password" id="li4-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn" onclick="go('sesion-vencida-vuelta')">Ingresar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 1e. Ilustración del recorrido: no es una pantalla nueva. Quien reingresa con la misma cuenta cae donde estaba. -->
+<section class="screen" id="sesion-vencida-vuelta">
+  <div class="center-wrap">
+    <div class="card">
+      <h1 class="title">La pantalla donde estabas</h1>
+      <p class="subtitle">Ejemplo: Mis actividades → Parcial 1 → Rendir</p>
+      <div class="alert info">
+        <span class="icon">ⓘ</span>
+        <div class="body">
+          <strong>Nota del prototipo (no se muestra en la aplicación)</strong>
+          Con la misma cuenta se vuelve a la pantalla anterior. Con otra cuenta, o después de cerrar sesión a mano,
+          se va a Inicio. Lo escrito en un formulario sin guardar no se recupera.
+        </div>
+      </div>
+      <button class="btn" onclick="go('login-sesion-vencida')">Ver de nuevo el aviso</button>
     </div>
   </div>
 </section>

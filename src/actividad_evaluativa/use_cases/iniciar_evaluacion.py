@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import random
-from datetime import UTC, datetime
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
@@ -16,15 +15,13 @@ from src.actividad_evaluativa.entities.errors import (
     FueraDePeriodo,
 )
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-from src.actividad_evaluativa.entities.eventos import EvaluacionIniciada
+from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
 )
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
+from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
+from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
@@ -38,11 +35,13 @@ class IniciarEvaluacionUseCase:
         estudiante_consulta: EstudianteConsultaPort,
         pregunta_consulta: PreguntaConsultaPort,
         event_store: EventStorePort,
+        reloj: Reloj,
     ) -> None:
         """Recibe los puertos de consulta a Identidad/Banco de Preguntas y el event store."""
         self._estudiante_consulta = estudiante_consulta
         self._pregunta_consulta = pregunta_consulta
         self._event_store = event_store
+        self._reloj = reloj
 
     async def execute(self, actividad_id: UUID, estudiante_id: UUID) -> tuple[Evaluacion, bool]:
         """Inicia la evaluación, o retoma la existente sin generar un set nuevo (INV-AE-05/06).
@@ -62,20 +61,20 @@ class IniciarEvaluacionUseCase:
         if not eventos_actividad:
             raise ActividadNoExiste(actividad_id)
 
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(eventos_actividad)
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos_actividad))
         materia_id = actividad.materia_id
         fecha_apertura = actividad.fecha_apertura
         fecha_cierre = actividad.fecha_cierre
         cantidad_preguntas = actividad.cantidad_preguntas
 
-        ahora = datetime.now(UTC)
+        ahora = self._reloj.ahora()
         if ahora < fecha_apertura or ahora > fecha_cierre or actividad.cerrada_manualmente:
             raise FueraDePeriodo(actividad_id, ahora)
 
         evaluacion_id = Evaluacion.id_para(actividad_id, estudiante_id)
         eventos_evaluacion = await self._event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         if eventos_evaluacion:
-            return Evaluacion.reconstruir(eventos_evaluacion), False
+            return Evaluacion.reconstruir(historia(eventos_evaluacion)), False
 
         ids_disponibles = await self._pregunta_consulta.listar_ids_activas_por_materia(
             materia_id, actividad.unidad_tematica, actividad.tema
@@ -83,30 +82,12 @@ class IniciarEvaluacionUseCase:
         muestra = random.sample(ids_disponibles, k=cantidad_preguntas)
         preguntas_asignadas = Evaluacion.armar_preguntas_asignadas(muestra)
 
-        evaluacion = Evaluacion.crear(actividad_id, estudiante_id, preguntas_asignadas)
-        evento = EvaluacionIniciada(
-            evaluacion_id=evaluacion.id,
-            actividad_id=actividad_id,
-            estudiante_id=estudiante_id,
-            preguntas_asignadas=preguntas_asignadas,
+        evaluacion, evento = Evaluacion.crear(
+            actividad_id, estudiante_id, preguntas_asignadas, ahora
         )
-
-        payload = {
-            "evaluacion_id": str(evento.evaluacion_id),
-            "actividad_id": str(evento.actividad_id),
-            "estudiante_id": str(evento.estudiante_id),
-            "preguntas_asignadas": [
-                {"pregunta_id": str(p.pregunta_id), "orden": p.orden}
-                for p in evento.preguntas_asignadas
-            ],
-            "ocurrido_en": evento.ocurrido_en.isoformat(),
-        }
         try:
             await self._event_store.append(
-                AGGREGATE_TYPE_EVALUACION,
-                evaluacion.id,
-                0,
-                [EventoParaAlmacenar(event_type="EvaluacionIniciada", payload=payload)],
+                AGGREGATE_TYPE_EVALUACION, evaluacion.id, 0, [para_almacenar(evento)]
             )
         except ConcurrenciaOptimistaError:
             # Otra invocación concurrente (mismo Estudiante, misma Actividad) ganó la carrera
@@ -116,6 +97,6 @@ class IniciarEvaluacionUseCase:
             eventos_evaluacion = await self._event_store.load(
                 AGGREGATE_TYPE_EVALUACION, evaluacion.id
             )
-            return Evaluacion.reconstruir(eventos_evaluacion), False
+            return Evaluacion.reconstruir(historia(eventos_evaluacion)), False
 
         return evaluacion, True

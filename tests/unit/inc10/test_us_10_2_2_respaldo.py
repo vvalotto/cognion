@@ -43,7 +43,9 @@ class TestRespaldar:
             (destino / f"cognion-{fecha}.dump").write_bytes(b"PGDMP-viejo")
             (destino / f"cognion-{fecha}.dump.sha256").write_text("x")
 
-        r = correr(tmp_path, carpeta, "respaldar.sh", COGNION_RESPALDOS_N=2)
+        r = correr(
+            tmp_path, carpeta, "respaldar.sh", COGNION_RESPALDOS_N=2, COGNION_RESPALDOS_MESES=0
+        )
 
         assert r.returncode == 0, r.stderr
         nombres = [p.name for p in _dumps(carpeta)]

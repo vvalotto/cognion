@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client"
+import type { Esquema } from "@/lib/api-contract"
 
 export interface EvaluacionDesempenoResponse {
   evaluacionId: string
@@ -89,94 +90,19 @@ export interface CompletitudPorActividadResponse {
   resumen: CompletitudResumenResponse
 }
 
-interface EvaluacionDesempenoApiResponse {
-  evaluacion_id: string
-  actividad_id: string
-  finalizada_en: string
-  cantidad_correctas: number
-  cantidad_incorrectas: number
-}
+type DesempenoEstudianteApiResponse = Esquema<"DesempenoEstudianteResponse">
 
-interface ResumenDesempenoApiResponse {
-  total_correctas: number
-  total_incorrectas: number
-  porcentaje_acierto: number
-  cantidad_evaluaciones: number
-}
+type TasaErrorTemaApiResponse = Esquema<"TasaErrorTemaResponse">
 
-interface SesionEnVivoDesempenoApiResponse {
-  sesion_id: string
-  comision_horario: string
-  finalizada_en: string
-  cantidad_preguntas: number
-  cantidad_correctas: number
-  cantidad_incorrectas: number
-  puntaje_final: number
-  posicion: number
-  total_participantes: number
-}
+type DesempenoComisionFilaApiResponse = Esquema<"DesempenoComisionFilaResponse">
 
-interface DesempenoEstudianteApiResponse {
-  evaluaciones: EvaluacionDesempenoApiResponse[]
-  resumen: ResumenDesempenoApiResponse
-  sesiones_en_vivo: SesionEnVivoDesempenoApiResponse[]
-}
+type EvolucionTemporalPuntoApiResponse = Esquema<"EvolucionTemporalPuntoResponse">
 
-interface TasaErrorTemaApiResponse {
-  unidad_tematica: string
-  tema: string
-  cantidad_respuestas: number
-  cantidad_incorrectas: number
-  tasa_error: number
-}
+type EvolucionTemporalComisionPuntoApiResponse = Esquema<"EvolucionTemporalComisionPuntoResponse">
 
-interface DesempenoComisionFilaApiResponse {
-  estudiante_id: string
-  nombre: string
-  porcentaje_aciertos_acumulado: number | null
-  actividades_pendientes: number
-}
+type CompletitudPorActividadApiResponse = Esquema<"CompletitudPorActividadResponse">
 
-interface EvolucionTemporalPuntoApiResponse {
-  actividad_id: string
-  titulo_actividad: string
-  finalizada_en: string
-  porcentaje_acierto: number
-}
-
-interface EvolucionTemporalComisionPuntoApiResponse {
-  actividad_id: string
-  titulo_actividad: string
-  porcentaje_aciertos_promedio: number
-}
-
-interface CompletitudFilaApiResponse {
-  estudiante_id: string
-  nombre: string
-  estado: string
-}
-
-interface CompletitudResumenApiResponse {
-  finalizadas: number
-  en_curso: number
-  suspendidas: number
-  sin_iniciar: number
-}
-
-interface CompletitudPorActividadApiResponse {
-  detalle: CompletitudFilaApiResponse[]
-  resumen: CompletitudResumenApiResponse
-}
-
-interface RankingPreguntaFalladaApiResponse {
-  pregunta_id: string
-  enunciado: string
-  unidad_tematica: string
-  tema: string
-  cantidad_presentaciones: number
-  cantidad_fallos: number
-  tasa_error: number
-}
+type RankingPreguntaFalladaApiResponse = Esquema<"RankingPreguntaFalladaResponse">
 
 function mapearDesempenoEstudiante(
   response: DesempenoEstudianteApiResponse,

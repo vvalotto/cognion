@@ -19,6 +19,7 @@ Casos de uso de `src/identidad/use_cases/` y `src/actividad_evaluativa/use_cases
 
 ## Reglas comunes de los flujos de Actividad Evaluativa
 
+0. **El agregado emite; el caso de uso persiste.** El caso de uso toma la hora una vez (puerto `Reloj`), se la pasa a la operación del agregado y guarda el evento que ésta devuelve; el event store usa ese mismo instante en `occurred_at` (`US-12.3.2`).
 1. **Se guarda el evento y recién después se publica.** El caso de uso persiste el evento (y, en el modo en vivo, los read models) en la misma transacción y después avisa por el canal o por Notificaciones. Si el aviso falla, no se revierte lo guardado: el canal y el correo son *best-effort*.
 2. **Concurrencia optimista.** La tabla `events` tiene la restricción única `uq_events_stream_sequence` sobre `(aggregate_type, aggregate_id, sequence_number)`. Dos comandos simultáneos sobre el mismo agregado: gana uno y el otro recibe `ConcurrenciaOptimistaError`, que el caso de uso traduce a un error de dominio (por ejemplo, `OpcionesYaMostradas`, `PreguntaActualNoCerrada`, `SesionYaFinalizada`).
 3. **Autorización por comisión.** Los comandos del docente exigen que esté asignado a la comisión de la sesión o de la actividad (`ComisionNoAutorizada`, 403); el administrador no tiene chequeo.
@@ -230,6 +231,7 @@ sequenceDiagram
 - El set de preguntas se **fija al crear** la sesión: todos reciben el mismo (RF-08). Se puede cancelar (`sesion_cancelada`) hasta finalizar.
 - Iniciar exige al menos un participante (`SinParticipantes`). Se puede entrar con la sesión ya iniciada (unión tardía), no con la finalizada.
 - Responder valida: pregunta actual, opciones mostradas, pregunta no cerrada, tiempo y una sola respuesta por estudiante (el doble envío concurrente lo resuelve el chequeo optimista).
+- La **forma** de la respuesta la valida Banco al corregir, después del estado de la sesión (422 si no es la del tipo de la pregunta, sin registrar nada), igual que en período abierto; Banco decide también la clave del histograma (`US-12.3.3`).
 - **El ranking se actualiza al responder**, en la misma transacción que el evento; cerrar la pregunta no calcula nada pesado, solo lee lo acumulado (rendimiento con 60 estudiantes).
 - Puntaje: `1000 × FactorTiempo × FactorDificultad × FactorImportancia` (0 si es incorrecta), ranking por suma simple (`puntaje_en_vivo.py`, spike de RF-10).
 - El WebSocket autentica con el JWT en la URL y, desde `US-12.1.1`, comprueba que el usuario pertenezca a la comisión de la sesión (docente asignado, estudiante de la comisión o administrador); docente y estudiante comparten el canal de lectura. Un handshake rechazado llega al navegador como cierre `1006`, no `1008`; el cliente consulta el estado por HTTP y, si recibe `401`, vuelve al login (`#605`).

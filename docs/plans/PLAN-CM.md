@@ -347,7 +347,8 @@ mitad de incremento.
 ### CHANGELOG.md
 
 `CHANGELOG.md` (raíz del repo) es distinto de la retrospectiva de baseline: la retrospectiva
-es interna/técnica (qué funcionó, qué ajustar); el CHANGELOG es de cara a quien usa o lee el
+es interna/técnica (qué funcionó, qué ajustar) y es la única fuente de la historia del
+proyecto (`DC-04`); el CHANGELOG, con entradas cortas, es de cara a quien usa, instala o lee el
 proyecto desde afuera (qué cambió, en qué versión). Formato
 [Keep a Changelog](https://keepachangelog.com/es/1.0.0/) +
 [Semantic Versioning](https://semver.org/lang/es/):
@@ -477,7 +478,8 @@ que AtaraxiaDive lo hace en su §5.
 | Frontend (§4) | ESLint | Manual o CI | A definir |
 | Cierre de Incremento | DesignReviewer manual + verificación UX si aplica (§5) | Manual | Confirmar 0 CRITICAL + prototipo implementado |
 | UAT (flujo end-to-end del incremento) | Dos capas, entorno propio o staging según el momento — ver `PROCEDIMIENTO-UAT.md` | Manual | Debe aprobar antes de dar el incremento por cerrado |
-| Cierre de Baseline | ArchitectAnalyst | **Siempre manual** — el valor está en la lectura consciente del reporte, no en automatizarlo | Informa tendencias, no bloquea |
+| Push / PR (backend) | Trinquete de advertencias de DesignReviewer (`IQ-02`) | Automático (pre-push y CI) | Sí, si sube el total o un tipo de advertencia |
+| Cierre de Baseline | — | ArchitectAnalyst salió del cierre (`IQ-03`): solo informaba alarmas falsas por un bug upstream; ver `WORKFLOW-DESARROLLO.md` §7 | — |
 
 Notas operativas (lecciones ya pagadas en el proyecto de referencia, aplican igual acá):
 

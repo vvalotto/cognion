@@ -30,7 +30,7 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._resumenes = resumenes
 
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_id, materia_id
+        self, estudiante_ids, materia_id
     ) -> list[EvaluacionDesempenoResumen]:
         return self._resumenes
 
@@ -89,6 +89,7 @@ def _resumen(
 ) -> EvaluacionDesempenoResumen:
     return EvaluacionDesempenoResumen(
         evaluacion_id=uuid4(),
+        estudiante_id=uuid4(),
         actividad_id=uuid4(),
         materia_id=uuid4(),
         finalizada_en=finalizada_en,
@@ -190,8 +191,8 @@ class TestObtenerDesempenoEstudianteUseCase:
         recibidos: dict[str, object] = {}
 
         class _PuertoQueRegistraLlamada(EvaluacionDesempenoConsultaPort):
-            async def listar_evaluaciones_finalizadas(self, estudiante_id, materia_id):
-                recibidos["estudiante_id"] = estudiante_id
+            async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
+                recibidos["estudiante_ids"] = estudiante_ids
                 recibidos["materia_id"] = materia_id
                 return []
 
@@ -217,7 +218,7 @@ class TestObtenerDesempenoEstudianteUseCase:
         )
         await use_case.execute(estudiante_id, materia_id)
 
-        assert recibidos["estudiante_id"] == estudiante_id
+        assert recibidos["estudiante_ids"] == [estudiante_id]
         assert recibidos["materia_id"] == materia_id
 
     @pytest.mark.asyncio

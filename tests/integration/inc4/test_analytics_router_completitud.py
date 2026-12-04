@@ -15,7 +15,6 @@ from uuid import uuid4
 
 from httpx import ASGITransport, AsyncClient
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
@@ -31,6 +30,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
 
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
@@ -71,7 +71,7 @@ async def _actividad_creada(
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCreada",
                 payload={
                     "actividad_id": str(actividad_id),
@@ -100,7 +100,7 @@ async def _iniciar_evaluacion(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionIniciada",
                 payload={
                     "evaluacion_id": str(evaluacion_id),
@@ -121,7 +121,7 @@ async def _suspender(store: SQLAlchemyEventStore, evaluacion_id) -> None:
         evaluacion_id,
         1,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionSuspendida",
                 payload={"evaluacion_id": str(evaluacion_id), "actor": "estudiante"},
             )
@@ -135,7 +135,7 @@ async def _finalizar(store: SQLAlchemyEventStore, evaluacion_id) -> None:
         evaluacion_id,
         1,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionFinalizada",
                 payload={"evaluacion_id": str(evaluacion_id), "actor": "estudiante"},
             )

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import uuid
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -11,12 +10,10 @@ from pytest_bdd import given, scenarios, then, when
 from sqlalchemy import text
 
 from src.app import app
-from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
 from tests.integration.inc6._helpers import (
     cerrar_pregunta_actual,
     crear_estudiante,
-    headers_de,
     headers_docente_de_sesion,
     iniciar_sesion,
     mostrar_opciones,

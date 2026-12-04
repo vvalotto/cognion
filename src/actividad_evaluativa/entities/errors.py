@@ -62,6 +62,10 @@ class MateriaNoAutorizada(NoAutorizado):
         super().__init__(f"No tenés ninguna Comisión asignada en la materia '{materia_id}'.")
 
 
+class RespuestaConFormaInvalida(ReglaViolada):
+    """La respuesta no tiene la forma de su pregunta; el mensaje lo da Banco (`US-12.3.3`)."""
+
+
 class PreguntasInsuficientes(ReglaViolada):
     """`cantidad_preguntas` excede las `PreguntaPlantilla` activas de la materia (INV-AE-01)."""
 

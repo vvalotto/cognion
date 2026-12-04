@@ -15,6 +15,10 @@ from src.banco_preguntas.entities.errors import (
 from src.banco_preguntas.entities.importancia import Importancia
 from src.banco_preguntas.entities.metadatos_pregunta import MetadatosPregunta
 from src.banco_preguntas.entities.opcion import Opcion
+from src.banco_preguntas.entities.regla_de_respuesta import (
+    ReglaOpcionMultiple,
+    ReglaVerdaderoFalso,
+)
 
 
 def _validar_opciones(opciones: list[Opcion]) -> None:
@@ -77,6 +81,11 @@ class PreguntaPlantillaVerdaderoFalso:
     def importancia_valor(self) -> str:
         """Delegado a `metadatos.importancia_valor` — profundidad 1 en la gateway (`US-ADJ-18`)."""
         return self.metadatos.importancia_valor
+
+    @property
+    def regla(self) -> ReglaVerdaderoFalso:
+        """Cómo se responde esta pregunta (`US-12.3.3`)."""
+        return ReglaVerdaderoFalso(self.respuesta_correcta)
 
     @staticmethod
     def crear(
@@ -159,6 +168,11 @@ class PreguntaPlantillaOpcionMultiple:
     def importancia_valor(self) -> str:
         """Delegado a `metadatos.importancia_valor` — profundidad 1 en la gateway (`US-ADJ-18`)."""
         return self.metadatos.importancia_valor
+
+    @property
+    def regla(self) -> ReglaOpcionMultiple:
+        """Cómo se responde esta pregunta (`US-12.3.3`)."""
+        return ReglaOpcionMultiple(tuple(self.opciones))
 
     @staticmethod
     def crear(

@@ -1,0 +1,14 @@
+{
+  "nota": "Tope de advertencias de DesignReviewer (IQ-02). Solo baja: se actualiza con `python scripts/trinquete_designreviewer.py --bajar`. Subirlo es una decisión que se escribe acá con su motivo.",
+  "fijado": "2026-12-02",
+  "total": 166,
+  "por_analizador": {
+    "DataClumpsAnalyzer": 31,
+    "FanOutAnalyzer": 3,
+    "FeatureEnvyAnalyzer": 17,
+    "LCOMAnalyzer": 13,
+    "LongMethodAnalyzer": 12,
+    "LongParameterListAnalyzer": 35,
+    "PrimitiveObsessionAnalyzer": 55
+  }
+}

@@ -16,9 +16,7 @@ from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
-from src.notificaciones.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
-)
+from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 
@@ -48,7 +46,7 @@ class TestComisionConsultaPortInProcess:
         await usuario_repo.guardar(estudiante_solo_a)
         await session.commit()
 
-        notificaciones_port = ComisionConsultaPortInProcess(session)
+        notificaciones_port = COMISIONES.obtener(session)
         resultado = await notificaciones_port.listar_destinatarios([comision_a.id, comision_b.id])
 
         assert len(resultado) == 2
@@ -77,7 +75,7 @@ class TestComisionConsultaPortInProcess:
         await comision_repo.actualizar(comision_inactiva)
         await session.commit()
 
-        notificaciones_port = ComisionConsultaPortInProcess(session)
+        notificaciones_port = COMISIONES.obtener(session)
         resultado = await notificaciones_port.listar_comisiones_por_materia(materia_id)
 
         assert set(resultado) == {c.id for c in comisiones}
@@ -94,7 +92,7 @@ class TestComisionConsultaPortInProcess:
         await comision_repo.guardar(comision)
         await session.commit()
 
-        notificaciones_port = ComisionConsultaPortInProcess(session)
+        notificaciones_port = COMISIONES.obtener(session)
         resultado = await notificaciones_port.listar_destinatarios([comision.id])
 
         assert resultado == []

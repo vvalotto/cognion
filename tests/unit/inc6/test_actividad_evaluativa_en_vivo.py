@@ -1,5 +1,6 @@
 """Tests unitarios del aggregate `ActividadEvaluativaEnVivo` y su evento (US-6.1.2)."""
 
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -7,13 +8,20 @@ import pytest
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
     EstadoSesionEnVivo,
+    aplicar_evento,
 )
+from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import (
     ComisionNoExiste,
     TiempoLimiteInvalido,
 )
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoCreada
+from src.actividad_evaluativa.entities.eventos_en_vivo import (
+    SesionEnVivoCreada,
+    SiguientePreguntaPresentada,
+)
+from src.actividad_evaluativa.entities.eventos_registro import historia
+from tests._eventos import completo
 
 
 def _preguntas(cantidad: int = 3):
@@ -25,7 +33,9 @@ class TestCrear:
         comision_id, materia_id = uuid4(), uuid4()
         preguntas = _preguntas()
 
-        sesion = ActividadEvaluativaEnVivo.crear(comision_id, materia_id, preguntas, 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            comision_id, materia_id, preguntas, 30, ahora=datetime.now(UTC)
+        )
 
         assert sesion.comision_id == comision_id
         assert sesion.materia_id == materia_id
@@ -37,16 +47,22 @@ class TestCrear:
         assert sesion.pregunta_actual_cerrada is False
 
     def test_unidad_y_tema_vacios_se_normalizan_a_none(self):
-        sesion = ActividadEvaluativaEnVivo.crear(
-            uuid4(), uuid4(), _preguntas(), 30, unidad_tematica="", tema=""
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, unidad_tematica="", tema="", ahora=datetime.now(UTC)
         )
 
         assert sesion.unidad_tematica is None
         assert sesion.tema is None
 
     def test_conserva_unidad_y_tema(self):
-        sesion = ActividadEvaluativaEnVivo.crear(
-            uuid4(), uuid4(), _preguntas(), 30, unidad_tematica="U1", tema="T1"
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(),
+            uuid4(),
+            _preguntas(),
+            30,
+            unidad_tematica="U1",
+            tema="T1",
+            ahora=datetime.now(UTC),
         )
 
         assert sesion.unidad_tematica == "U1"
@@ -55,23 +71,29 @@ class TestCrear:
     @pytest.mark.parametrize("tiempo", [0, -5])
     def test_rechaza_tiempo_limite_no_positivo(self, tiempo):
         with pytest.raises(TiempoLimiteInvalido):
-            ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), tiempo)
+            ActividadEvaluativaEnVivo.crear(
+                uuid4(), uuid4(), _preguntas(), tiempo, ahora=datetime.now(UTC)
+            )[0]
 
     def test_cada_sesion_tiene_id_propio(self):
-        a = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        b = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        a, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        b, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
         assert a.id != b.id
 
 
 class TestSesionEnVivoCreada:
-    def test_desde_sesion_copia_los_campos(self):
-        sesion = ActividadEvaluativaEnVivo.crear(
-            uuid4(), uuid4(), _preguntas(), 45, unidad_tematica="U1", tema="T1"
+    def test_crear_emite_el_evento_con_los_campos(self):
+        ahora = datetime.now(UTC)
+        sesion, evento = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 45, unidad_tematica="U1", tema="T1", ahora=ahora
         )
 
-        evento = SesionEnVivoCreada.desde_sesion(sesion)
-
+        assert isinstance(evento, SesionEnVivoCreada)
         assert evento.sesion_id == sesion.id
         assert evento.comision_id == sesion.comision_id
         assert evento.materia_id == sesion.materia_id
@@ -79,6 +101,7 @@ class TestSesionEnVivoCreada:
         assert evento.tiempo_limite_por_pregunta_segundos == 45
         assert evento.unidad_tematica == "U1"
         assert evento.tema == "T1"
+        assert evento.ocurrido_en == ahora
 
 
 class TestErrores:
@@ -113,31 +136,36 @@ def _evento_creada(sesion):
             "tiempo_limite_por_pregunta_segundos": sesion.tiempo_limite_por_pregunta_segundos,
             "unidad_tematica": sesion.unidad_tematica,
             "tema": sesion.tema,
+            "ocurrido_en": datetime.now(UTC).isoformat(),
         },
         occurred_at=None,
     )
 
 
 def _evento(tipo: str, secuencia: int, payload: dict | None = None):
-    from datetime import UTC, datetime
-
     from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 
     return EventoAlmacenado(
         sequence_number=secuencia,
         event_type=tipo,
-        payload=payload or {},
+        payload=completo(payload),
         occurred_at=datetime.now(UTC),
     )
 
 
 class TestReconstruir:
     def test_reconstruye_la_sesion_recien_creada(self):
-        original = ActividadEvaluativaEnVivo.crear(
-            uuid4(), uuid4(), _preguntas(4), 45, unidad_tematica="U1", tema="T1"
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(),
+            uuid4(),
+            _preguntas(4),
+            45,
+            unidad_tematica="U1",
+            tema="T1",
+            ahora=datetime.now(UTC),
         )
 
-        sesion = ActividadEvaluativaEnVivo.reconstruir([_evento_creada(original)])
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia([_evento_creada(original)]))
 
         assert sesion.id == original.id
         assert sesion.comision_id == original.comision_id
@@ -149,32 +177,40 @@ class TestReconstruir:
         assert sesion.estado == EstadoSesionEnVivo.EN_ESPERA
 
     def test_iniciada_pasa_a_en_curso(self):
-        original = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            [_evento_creada(original), _evento("SesionEnVivoIniciada", 2)]
+            historia([_evento_creada(original), _evento("SesionEnVivoIniciada", 2)])
         )
 
         assert sesion.estado == EstadoSesionEnVivo.EN_CURSO
 
     def test_finalizada_pasa_a_finalizada(self):
-        original = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            [
-                _evento_creada(original),
-                _evento("SesionEnVivoIniciada", 2),
-                _evento("SesionEnVivoFinalizada", 3),
-            ]
+            historia(
+                [
+                    _evento_creada(original),
+                    _evento("SesionEnVivoIniciada", 2),
+                    _evento("SesionEnVivoFinalizada", 3),
+                ]
+            )
         )
 
         assert sesion.estado == EstadoSesionEnVivo.FINALIZADA
 
     def test_ignora_los_event_type_sin_efecto_sobre_el_estado(self):
-        original = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            [_evento_creada(original), _evento("PreguntaEnVivoCerrada", 2)]
+            historia([_evento_creada(original), _evento("PreguntaEnVivoCerrada", 2)])
         )
 
         assert sesion.estado == EstadoSesionEnVivo.EN_ESPERA
@@ -182,7 +218,9 @@ class TestReconstruir:
 
 class TestValidarParaUnirse:
     def test_admite_en_espera_y_en_curso(self):
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         sesion.validar_para_unirse()
 
         sesion.estado = EstadoSesionEnVivo.EN_CURSO
@@ -191,7 +229,9 @@ class TestValidarParaUnirse:
     def test_rechaza_finalizada(self):
         from src.actividad_evaluativa.entities.errors import SesionYaFinalizada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         sesion.estado = EstadoSesionEnVivo.FINALIZADA
 
         with pytest.raises(SesionYaFinalizada):
@@ -201,9 +241,11 @@ class TestValidarParaUnirse:
 class TestIniciar:
     def test_pasa_a_en_curso_con_la_primera_pregunta_actual(self):
         preguntas = _preguntas(3)
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), preguntas, 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), preguntas, 30, ahora=datetime.now(UTC)
+        )
 
-        sesion.iniciar()
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         assert sesion.estado == EstadoSesionEnVivo.EN_CURSO
         assert sesion.pregunta_actual_indice == 0
@@ -215,26 +257,32 @@ class TestIniciar:
     def test_rechaza_si_ya_no_esta_en_espera(self, estado):
         from src.actividad_evaluativa.entities.errors import SesionYaIniciada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         sesion.estado = estado
 
         with pytest.raises(SesionYaIniciada):
-            sesion.iniciar()
+            ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
 
     def test_no_muta_si_se_rechaza(self):
         from src.actividad_evaluativa.entities.errors import SesionYaIniciada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         sesion.estado = EstadoSesionEnVivo.FINALIZADA
 
         with pytest.raises(SesionYaIniciada):
-            sesion.iniciar()
+            ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         assert sesion.estado == EstadoSesionEnVivo.FINALIZADA
         assert sesion.pregunta_actual_indice is None
 
     def test_pregunta_actual_sin_iniciar_levanta(self):
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
         with pytest.raises(ValueError):
             sesion.pregunta_actual()
@@ -242,29 +290,33 @@ class TestIniciar:
 
 class TestReconstruirConInicioReal:
     def test_toma_la_pregunta_actual_del_payload(self):
-        from datetime import UTC, datetime
-
         from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 
-        original = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(4), 30)
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(4), 30, ahora=datetime.now(UTC)
+        )
         iniciada = EventoAlmacenado(
             sequence_number=2,
             event_type="SesionEnVivoIniciada",
-            payload={"sesion_id": str(original.id), "pregunta_actual_indice": 0},
+            payload=completo({"sesion_id": str(original.id), "pregunta_actual_indice": 0}),
             occurred_at=datetime.now(UTC),
         )
 
-        sesion = ActividadEvaluativaEnVivo.reconstruir([_evento_creada(original), iniciada])
+        sesion = ActividadEvaluativaEnVivo.reconstruir(
+            historia([_evento_creada(original), iniciada])
+        )
 
         assert sesion.estado == EstadoSesionEnVivo.EN_CURSO
         assert sesion.pregunta_actual_indice == 0
         assert sesion.pregunta_actual() == original.preguntas[0]
 
     def test_payload_minimo_sembrado_asume_la_primera_pregunta(self):
-        original = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            [_evento_creada(original), _evento("SesionEnVivoIniciada", 2)]
+            historia([_evento_creada(original), _evento("SesionEnVivoIniciada", 2)])
         )
 
         assert sesion.pregunta_actual_indice == 0
@@ -272,17 +324,17 @@ class TestReconstruirConInicioReal:
 
 class TestMostrarOpciones:
     def _en_curso(self):
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.iniciar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
         return sesion
 
     def test_marca_las_opciones_y_registra_el_instante(self):
-        from datetime import UTC, datetime
-
         sesion = self._en_curso()
         ahora = datetime.now(UTC)
 
-        sesion.mostrar_opciones(ahora)
+        ConduccionDePregunta(sesion).mostrar_opciones(None, ahora)
 
         assert sesion.opciones_mostradas is True
         assert sesion.opciones_mostradas_en == ahora
@@ -291,15 +343,15 @@ class TestMostrarOpciones:
         "estado", [EstadoSesionEnVivo.EN_ESPERA, EstadoSesionEnVivo.FINALIZADA]
     )
     def test_rechaza_si_no_esta_en_curso(self, estado):
-        from datetime import UTC, datetime
-
         from src.actividad_evaluativa.entities.errors import SesionNoEnCurso
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         sesion.estado = estado
 
         with pytest.raises(SesionNoEnCurso):
-            sesion.mostrar_opciones(datetime.now(UTC))
+            ConduccionDePregunta(sesion).mostrar_opciones(None, datetime.now(UTC))
 
         assert sesion.opciones_mostradas is False
         assert sesion.opciones_mostradas_en is None
@@ -311,25 +363,27 @@ class TestMostrarOpciones:
 
         sesion = self._en_curso()
         primero = datetime.now(UTC)
-        sesion.mostrar_opciones(primero)
+        ConduccionDePregunta(sesion).mostrar_opciones(None, primero)
 
         with pytest.raises(OpcionesYaMostradas):
-            sesion.mostrar_opciones(primero + timedelta(seconds=5))
+            ConduccionDePregunta(sesion).mostrar_opciones(None, primero + timedelta(seconds=5))
 
         assert sesion.opciones_mostradas_en == primero
 
     def test_reconstruir_aplica_el_evento_de_opciones_mostradas(self):
-        from datetime import UTC, datetime
-
-        original = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         ocurrido = datetime.now(UTC)
 
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            [
-                _evento_creada(original),
-                _evento("SesionEnVivoIniciada", 2),
-                _evento("OpcionesEnVivoMostradas", 3, {"ocurrido_en": ocurrido.isoformat()}),
-            ]
+            historia(
+                [
+                    _evento_creada(original),
+                    _evento("SesionEnVivoIniciada", 2),
+                    _evento("OpcionesEnVivoMostradas", 3, {"ocurrido_en": ocurrido.isoformat()}),
+                ]
+            )
         )
 
         assert sesion.opciones_mostradas is True
@@ -337,37 +391,34 @@ class TestMostrarOpciones:
 
 
 class TestEventoOpcionesMostradas:
-    def test_desde_sesion_toma_la_pregunta_actual(self):
-        from datetime import UTC, datetime
-
-        from src.actividad_evaluativa.entities.eventos_en_vivo import OpcionesEnVivoMostradas
-
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.iniciar()
+    def test_el_evento_toma_la_pregunta_actual(self):
         ahora = datetime.now(UTC)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30, ahora=ahora)
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", ahora)
 
-        evento = OpcionesEnVivoMostradas.desde_sesion(sesion, ["a", "b"], ahora)
+        evento = ConduccionDePregunta(sesion).mostrar_opciones(["a", "b"], ahora)
 
         assert evento.sesion_id == sesion.id
         assert evento.pregunta_actual_indice == 0
         assert evento.pregunta_id == sesion.pregunta_actual().pregunta_id
         assert evento.opciones == ["a", "b"]
         assert evento.ocurrido_en == ahora
+        assert sesion.opciones_mostradas_en == ahora
 
 
 class TestCerrarPregunta:
     def _con_opciones_mostradas(self):
-        from datetime import UTC, datetime
-
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.iniciar()
-        sesion.mostrar_opciones(datetime.now(UTC))
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
+        ConduccionDePregunta(sesion).mostrar_opciones(None, datetime.now(UTC))
         return sesion
 
     def test_marca_la_pregunta_como_cerrada(self):
         sesion = self._con_opciones_mostradas()
 
-        sesion.cerrar_pregunta()
+        ConduccionDePregunta(sesion).cerrar_pregunta(datetime.now(UTC))
 
         assert sesion.pregunta_actual_cerrada is True
 
@@ -377,22 +428,26 @@ class TestCerrarPregunta:
     def test_rechaza_si_no_esta_en_curso(self, estado):
         from src.actividad_evaluativa.entities.errors import SesionNoEnCurso
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         sesion.estado = estado
 
         with pytest.raises(SesionNoEnCurso):
-            sesion.cerrar_pregunta()
+            ConduccionDePregunta(sesion).cerrar_pregunta(datetime.now(UTC))
 
         assert sesion.pregunta_actual_cerrada is False
 
     def test_rechaza_si_las_opciones_no_se_mostraron(self):
         from src.actividad_evaluativa.entities.errors import OpcionesNoMostradasTodavia
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.iniciar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         with pytest.raises(OpcionesNoMostradasTodavia):
-            sesion.cerrar_pregunta()
+            ConduccionDePregunta(sesion).cerrar_pregunta(datetime.now(UTC))
 
         assert sesion.pregunta_actual_cerrada is False
 
@@ -400,20 +455,16 @@ class TestCerrarPregunta:
         from src.actividad_evaluativa.entities.errors import PreguntaYaCerrada
 
         sesion = self._con_opciones_mostradas()
-        sesion.cerrar_pregunta()
+        ConduccionDePregunta(sesion).cerrar_pregunta(datetime.now(UTC))
 
         with pytest.raises(PreguntaYaCerrada):
-            sesion.cerrar_pregunta()
+            ConduccionDePregunta(sesion).cerrar_pregunta(datetime.now(UTC))
 
     def test_evento_toma_la_pregunta_actual(self):
-        from datetime import UTC, datetime
-
-        from src.actividad_evaluativa.entities.eventos_en_vivo import PreguntaEnVivoCerrada
-
         sesion = self._con_opciones_mostradas()
         ahora = datetime.now(UTC)
 
-        evento = PreguntaEnVivoCerrada.desde_sesion(sesion, ahora)
+        evento = ConduccionDePregunta(sesion).cerrar_pregunta(ahora)
 
         assert evento.sesion_id == sesion.id
         assert evento.pregunta_actual_indice == 0
@@ -423,19 +474,19 @@ class TestCerrarPregunta:
 
 class TestAvanzar:
     def _cerrada(self, cantidad: int = 3, indice: int = 0):
-        from datetime import UTC, datetime
-
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(cantidad), 30)
-        sesion.iniciar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(cantidad), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
         sesion.pregunta_actual_indice = indice
-        sesion.mostrar_opciones(datetime.now(UTC))
-        sesion.cerrar_pregunta()
+        ConduccionDePregunta(sesion).mostrar_opciones(None, datetime.now(UTC))
+        ConduccionDePregunta(sesion).cerrar_pregunta(datetime.now(UTC))
         return sesion
 
     def test_pasa_a_la_siguiente_con_el_estado_inicial(self):
         sesion = self._cerrada()
 
-        sesion.avanzar()
+        ConduccionDePregunta(sesion).avanzar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         assert sesion.pregunta_actual_indice == 1
         assert sesion.opciones_mostradas is False
@@ -445,7 +496,7 @@ class TestAvanzar:
     def test_avanza_hasta_la_ultima_pregunta(self):
         sesion = self._cerrada(cantidad=5, indice=3)
 
-        sesion.avanzar()
+        ConduccionDePregunta(sesion).avanzar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         assert sesion.pregunta_actual_indice == 4
 
@@ -459,21 +510,21 @@ class TestAvanzar:
         sesion.estado = estado
 
         with pytest.raises(SesionNoEnCurso):
-            sesion.avanzar()
+            ConduccionDePregunta(sesion).avanzar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         assert sesion.pregunta_actual_indice == 0
 
     def test_rechaza_si_la_pregunta_no_fue_cerrada_sin_mutar(self):
-        from datetime import UTC, datetime
-
         from src.actividad_evaluativa.entities.errors import PreguntaActualNoCerrada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.iniciar()
-        sesion.mostrar_opciones(datetime.now(UTC))
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
+        ConduccionDePregunta(sesion).mostrar_opciones(None, datetime.now(UTC))
 
         with pytest.raises(PreguntaActualNoCerrada):
-            sesion.avanzar()
+            ConduccionDePregunta(sesion).avanzar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         assert sesion.pregunta_actual_indice == 0
         assert sesion.opciones_mostradas is True
@@ -484,18 +535,17 @@ class TestAvanzar:
         sesion = self._cerrada(cantidad=3, indice=2)
 
         with pytest.raises(NoQuedanPreguntas):
-            sesion.avanzar()
+            ConduccionDePregunta(sesion).avanzar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         assert sesion.pregunta_actual_indice == 2
         assert sesion.pregunta_actual_cerrada is True
 
     def test_evento_toma_la_nueva_pregunta_actual(self):
-        from src.actividad_evaluativa.entities.eventos_en_vivo import SiguientePreguntaPresentada
-
         sesion = self._cerrada()
-        sesion.avanzar()
 
-        evento = SiguientePreguntaPresentada.desde_sesion(sesion, "Enunciado 2", "opcion_multiple")
+        evento = ConduccionDePregunta(sesion).avanzar(
+            "Enunciado 2", "opcion_multiple", datetime.now(UTC)
+        )
 
         assert evento.sesion_id == sesion.id
         assert evento.pregunta_actual_indice == 1
@@ -504,20 +554,18 @@ class TestAvanzar:
         assert evento.tipo == "opcion_multiple"
 
     def test_reconstruir_aplica_el_evento_y_resetea_el_estado_de_la_pregunta(self):
-        from datetime import UTC, datetime
-        from types import SimpleNamespace
-
         sesion = self._cerrada()
         sesion.opciones_mostradas_en = datetime.now(UTC)
-        evento = SimpleNamespace(
-            event_type="SiguientePreguntaPresentada", payload={"pregunta_actual_indice": 1}
+        evento = SiguientePreguntaPresentada(
+            sesion_id=sesion.id,
+            pregunta_actual_indice=1,
+            pregunta_id=sesion.preguntas[1].pregunta_id,
+            enunciado="x",
+            tipo="verdadero_falso",
+            ocurrido_en=datetime.now(UTC),
         )
 
-        from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
-            _aplicar_evento,
-        )
-
-        _aplicar_evento(sesion, evento)  # type: ignore[arg-type]
+        aplicar_evento(sesion, evento)
 
         assert sesion.pregunta_actual_indice == 1
         assert sesion.opciones_mostradas is False
@@ -529,9 +577,11 @@ class TestCancelar:
     """`cancelar()` e INV-AEV-10 (`US-ADJ-58`)."""
 
     def test_en_espera_pasa_a_cancelada(self):
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
-        sesion.cancelar()
+        sesion.cancelar(datetime.now(UTC))
 
         assert sesion.estado == EstadoSesionEnVivo.CANCELADA
 
@@ -539,49 +589,59 @@ class TestCancelar:
     def test_rechaza_si_ya_se_inicio(self, estado):
         from src.actividad_evaluativa.entities.errors import SesionYaIniciada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
         sesion.estado = estado
 
         with pytest.raises(SesionYaIniciada):
-            sesion.cancelar()
+            sesion.cancelar(datetime.now(UTC))
 
         assert sesion.estado == estado
 
     def test_rechaza_cancelar_dos_veces(self):
         from src.actividad_evaluativa.entities.errors import SesionYaCancelada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.cancelar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        sesion.cancelar(datetime.now(UTC))
 
         with pytest.raises(SesionYaCancelada):
-            sesion.cancelar()
+            sesion.cancelar(datetime.now(UTC))
 
     def test_cancelada_rechaza_unirse_e_iniciar(self):
         from src.actividad_evaluativa.entities.errors import SesionYaCancelada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.cancelar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        sesion.cancelar(datetime.now(UTC))
 
         with pytest.raises(SesionYaCancelada):
             sesion.validar_para_unirse()
         with pytest.raises(SesionYaCancelada):
-            sesion.iniciar()
+            ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
         assert sesion.pregunta_actual_indice is None
 
     def test_cancelada_no_se_finaliza(self):
         from src.actividad_evaluativa.entities.errors import SesionNoEnCurso
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
-        sesion.cancelar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
+        sesion.cancelar(datetime.now(UTC))
 
         with pytest.raises(SesionNoEnCurso):
-            sesion.finalizar()
+            sesion.finalizar(datetime.now(UTC))
 
     def test_reconstruir_aplica_la_cancelacion(self):
-        original = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(), 30)
+        original, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(), 30, ahora=datetime.now(UTC)
+        )
 
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            [_evento_creada(original), _evento("SesionEnVivoCancelada", 2)]
+            historia([_evento_creada(original), _evento("SesionEnVivoCancelada", 2)])
         )
 
         assert sesion.estado == EstadoSesionEnVivo.CANCELADA
@@ -591,22 +651,24 @@ class TestFinalizarEnCualquierEtapa:
     """INV-AEV-03 modificado (`US-ADJ-58`): finalizar no exige la pregunta cerrada."""
 
     def test_finaliza_sin_opciones_mostradas(self):
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(4), 30)
-        sesion.iniciar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(4), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
 
-        sesion.finalizar()
+        sesion.finalizar(datetime.now(UTC))
 
         assert sesion.estado == EstadoSesionEnVivo.FINALIZADA
         assert sesion.pregunta_actual_cerrada is False
 
     def test_finaliza_con_las_opciones_a_la_vista(self):
-        from datetime import UTC, datetime
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(4), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
+        ConduccionDePregunta(sesion).mostrar_opciones(None, datetime.now(UTC))
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(4), 30)
-        sesion.iniciar()
-        sesion.mostrar_opciones(datetime.now(UTC))
-
-        sesion.finalizar()
+        sesion.finalizar(datetime.now(UTC))
 
         assert sesion.estado == EstadoSesionEnVivo.FINALIZADA
         assert sesion.pregunta_actual_cerrada is False
@@ -614,8 +676,10 @@ class TestFinalizarEnCualquierEtapa:
     def test_avanzar_sigue_exigiendo_la_pregunta_cerrada(self):
         from src.actividad_evaluativa.entities.errors import PreguntaActualNoCerrada
 
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), _preguntas(4), 30)
-        sesion.iniciar()
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), _preguntas(4), 30, ahora=datetime.now(UTC)
+        )
+        ConduccionDePregunta(sesion).iniciar("enunciado", "verdadero_falso", datetime.now(UTC))
 
         with pytest.raises(PreguntaActualNoCerrada):
-            sesion.avanzar()
+            ConduccionDePregunta(sesion).avanzar("enunciado", "verdadero_falso", datetime.now(UTC))

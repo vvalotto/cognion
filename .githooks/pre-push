@@ -1,5 +1,5 @@
 #!/bin/bash
-# Bloquea el push si DesignReviewer detecta violaciones CRITICAL.
-# IMPORTANTE: siempre pasar --config pyproject.toml — sin él se usan umbrales genéricos.
+# Bloquea el push si DesignReviewer detecta violaciones CRITICAL o si suben las advertencias (trinquete, IQ-02).
+# El script ya pasa --config pyproject.toml a DesignReviewer: sin él se usan umbrales genéricos.
 set -e
-uv run designreviewer src/ --config pyproject.toml
+uv run python scripts/trinquete_designreviewer.py

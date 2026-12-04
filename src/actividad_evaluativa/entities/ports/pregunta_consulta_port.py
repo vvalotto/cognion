@@ -17,15 +17,24 @@ from src.actividad_evaluativa.entities.puntaje_en_vivo import NivelesDePregunta
 
 @dataclass(frozen=True)
 class ContenidoPregunta:
-    """Texto y opciones de una `PreguntaPlantilla`, sin exponer la respuesta correcta.
+    """Texto, opciones y tipo de una `PreguntaPlantilla`, sin exponer la respuesta correcta.
 
-    `opciones` es `None` para Verdadero/Falso (no tiene lista de opciones) y una lista de
-    textos, en el orden original de la pregunta, para Opción Múltiple — sin marcar cuál es
-    correcta (INV-AE hot spot "sin feedback de corrección", `US-3.4.6`).
+    `opciones` es `None` si el tipo no tiene lista de opciones (Verdadero/Falso) y, si la tiene,
+    los textos en el orden original de la pregunta — sin marcar cuál es correcta (INV-AE hot spot
+    "sin feedback de corrección", `US-3.4.6`). `tipo` lo dice Banco de Preguntas (`US-12.3.3`).
     """
 
     texto: str
     opciones: list[str] | None
+    tipo: str
+
+
+@dataclass(frozen=True)
+class Correccion:
+    """Resultado de corregir una respuesta: acierto y clave con la que cuenta en el histograma."""
+
+    es_correcta: bool
+    clave_de_histograma: str
 
 
 @dataclass(frozen=True)
@@ -72,8 +81,10 @@ class PreguntaConsultaPort(ABC):
         """
 
     @abstractmethod
-    async def evaluar_correccion(self, pregunta_id: UUID, contenido: dict[str, Any]) -> bool:
-        """Calcula si `contenido` es la respuesta correcta de `pregunta_id` (INV-AE-10).
+    async def corregir(self, pregunta_id: UUID, contenido: dict[str, Any]) -> Correccion:
+        """Valida la forma de `contenido` y lo corrige contra `pregunta_id` (INV-AE-10).
+
+        Levanta `RespuestaConFormaInvalida` si la forma no es la del tipo de la pregunta.
 
         Compara contra el estado vigente de la `PreguntaPlantilla` en el momento de la
         llamada — el resultado se persiste de inmediato y queda inmutable a ediciones
@@ -85,7 +96,7 @@ class PreguntaConsultaPort(ABC):
         """Devuelve el texto y la respuesta correcta vigente de `pregunta_id` (RF-13).
 
         Usado por `ObtenerRevisionEvaluacion` (`US-3.2.3`) — a diferencia de
-        `evaluar_correccion`, que solo informa `bool`, la revisión necesita mostrarle al
+        `corregir`, que solo informa `bool`, la revisión necesita mostrarle al
         estudiante cuál era la respuesta correcta cuando falló o no respondió. `opciones`
         permite además resolver el texto de la respuesta propia del estudiante (`US-3.4.7`).
         """

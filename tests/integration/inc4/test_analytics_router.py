@@ -14,7 +14,6 @@ from uuid import uuid4
 
 from httpx import ASGITransport, AsyncClient
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
@@ -33,6 +32,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
 
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
@@ -102,7 +102,7 @@ async def _crear_sesion_en_vivo(
         sesion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="SesionEnVivoCreada",
                 payload={
                     "sesion_id": str(sesion_id),
@@ -126,7 +126,7 @@ async def _finalizar_sesion_en_vivo(
         sesion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="SesionEnVivoFinalizada", payload={"sesion_id": str(sesion_id)}
             )
         ],
@@ -143,7 +143,7 @@ async def _unir_y_responder_en_vivo(
         participacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EstudianteUnido",
                 payload={
                     "sesion_id": str(sesion_id),
@@ -158,7 +158,7 @@ async def _unir_y_responder_en_vivo(
         participacion_id,
         1,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="RespuestaEnVivoRegistrada",
                 payload={
                     "pregunta_id": str(uuid4()),
@@ -182,7 +182,7 @@ async def _crear_actividad(store: SQLAlchemyEventStore, actividad_id, materia_id
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCreada",
                 payload={"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
             )
@@ -198,7 +198,7 @@ async def _iniciar_evaluacion(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionIniciada",
                 payload={
                     "evaluacion_id": str(evaluacion_id),
@@ -222,7 +222,7 @@ async def _registrar_respuesta(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="RespuestaRegistrada",
                 payload={
                     "respuesta_id": str(uuid4()),
@@ -246,7 +246,7 @@ async def _finalizar_evaluacion(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionFinalizada",
                 payload={"evaluacion_id": str(evaluacion_id), "actor": "estudiante"},
             )

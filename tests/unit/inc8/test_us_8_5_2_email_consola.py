@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from src.identidad.entities.usuario import Docente, Usuario
 from src.identidad.frameworks.adapters.canal_recuperacion_port_in_process import (
-    CanalRecuperacionPortInProcess,
+    crear_canal_de_recuperacion,
 )
 from src.identidad.use_cases.solicitar_recuperacion_password import (
     SolicitarRecuperacionPasswordUseCase,
@@ -101,7 +101,7 @@ async def test_recuperacion_en_modo_consola_deja_el_link_en_el_log(
         )
     )
     use_case = SolicitarRecuperacionPasswordUseCase(
-        usuario_repo, token_repo, CanalRecuperacionPortInProcess()
+        usuario_repo, token_repo, crear_canal_de_recuperacion()
     )
     with (
         patch("src.shared.frameworks.smtp.smtplib.SMTP") as smtp,

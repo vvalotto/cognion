@@ -19,10 +19,13 @@ from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_co
 from src.actividad_evaluativa.use_cases.cancelar_sesion_en_vivo import (
     CancelarSesionEnVivoUseCase,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
     IniciarSesionEnVivoUseCase,
 )
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
     AGGREGATE_TYPE_PARTICIPACION,
     AGGREGATE_TYPE_SESION,
@@ -31,6 +34,8 @@ from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -54,7 +59,7 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(10)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 5, 30)
 
     estudiantes = FakeEstudianteConsultaPort()
@@ -66,6 +71,7 @@ async def _escenario():
         FakeParticipantesSesionQueryPort(event_store),
         canal,
         proyecciones,
+        RelojDePrueba(),
     )
     return use_case, event_store, estudiantes, canal, sesion
 
@@ -81,7 +87,7 @@ async def _sembrar_evento_de_sesion(event_store, sesion_id, tipo: str, secuencia
         [
             EventoParaAlmacenar(
                 event_type=tipo,
-                payload={"sesion_id": str(sesion_id), "ocurrido_en": datetime.now(UTC).isoformat()},
+                payload=completo({"sesion_id": str(sesion_id)}),
             )
         ],
     )
@@ -176,7 +182,7 @@ class TestIdempotencia:
         use_case, event_store, estudiantes, _, sesion = await _escenario()
         estudiante_id = uuid4()
         estudiantes.estudiantes.add(estudiante_id)
-        ganadora = ParticipacionEnVivo.unirse(sesion.id, estudiante_id)
+        ganadora, _ = ParticipacionEnVivo.unirse(sesion.id, estudiante_id, datetime.now(UTC))
 
         original_append = event_store.append
 
@@ -248,14 +254,18 @@ class TestSesionesEnVivoControllerUnirse:
         estudiante_id = uuid4()
         estudiantes.estudiantes.add(estudiante_id)
         iniciar = IniciarSesionEnVivoUseCase(
-            FakeEventStore(),
+            SesionesEnVivo(FakeEventStore()),
             FakePreguntaConsultaPort(),
             FakeCanalTiempoReal(),
             FakeParticipantesAlMenosUno(),
             VerificarAutorizacionComisionService(FakeComisionConsultaPort()),
+            RelojDePrueba(),
         )
         cancelar = CancelarSesionEnVivoUseCase(
-            FakeEventStore(), FakeCanalTiempoReal(), FakeComisionConsultaPort()
+            SesionesEnVivo(FakeEventStore()),
+            FakeCanalTiempoReal(),
+            FakeComisionConsultaPort(),
+            RelojDePrueba(),
         )
         controller = SesionesEnVivoController(_crear_sesion_stub(), use_case, iniciar, cancelar)
 
@@ -268,7 +278,10 @@ class TestSesionesEnVivoControllerUnirse:
 def _crear_sesion_stub() -> CrearSesionEnVivoUseCase:
     """El controller exige ambos use cases; este test solo ejercita `unirse`."""
     return CrearSesionEnVivoUseCase(
-        FakeComisionConsultaPort(), FakePreguntaConsultaPort(), FakeEventStore()
+        FakeComisionConsultaPort(),
+        FakePreguntaConsultaPort(),
+        SesionesEnVivo(FakeEventStore()),
+        RelojDePrueba(),
     )
 
 

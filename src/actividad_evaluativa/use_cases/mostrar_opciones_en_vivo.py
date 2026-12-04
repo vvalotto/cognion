@@ -2,40 +2,24 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
+from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import (
     ComisionNoAutorizada,
     ConcurrenciaOptimistaError,
     OpcionesYaMostradas,
-    SesionNoExiste,
 )
 from src.actividad_evaluativa.entities.eventos_en_vivo import OpcionesEnVivoMostradas
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import (
-    EventoParaAlmacenar,
-    EventStorePort,
-)
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
-
-AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
-
-
-def _payload(evento: OpcionesEnVivoMostradas) -> dict[str, Any]:
-    """Arma el payload persistido de `OpcionesEnVivoMostradas` (sin la opción correcta)."""
-    return {
-        "sesion_id": str(evento.sesion_id),
-        "pregunta_actual_indice": evento.pregunta_actual_indice,
-        "pregunta_id": str(evento.pregunta_id),
-        "opciones": evento.opciones,
-        "ocurrido_en": evento.ocurrido_en.isoformat(),
-    }
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
+from src.shared.entities.ports.reloj import Reloj
 
 
 def _mensaje_opciones(
@@ -56,16 +40,18 @@ class MostrarOpcionesEnVivoUseCase:
 
     def __init__(
         self,
-        event_store: EventStorePort,
+        sesiones: SesionesEnVivo,
         pregunta_consulta: PreguntaConsultaPort,
         canal: CanalTiempoRealPort,
         comision_consulta: ComisionConsultaPort,
+        reloj: Reloj,
     ) -> None:
-        """Recibe el event store, la consulta de preguntas de Banco, el canal y Comisión."""
-        self._event_store = event_store
+        """Recibe el acceso a las sesiones, la consulta de preguntas, el canal y Comisión."""
+        self._sesiones = sesiones
         self._pregunta_consulta = pregunta_consulta
         self._canal = canal
         self._comision_consulta = comision_consulta
+        self._reloj = reloj
 
     async def execute(
         self, sesion_id: UUID, docente_id: UUID | None = None
@@ -78,35 +64,23 @@ class MostrarOpcionesEnVivoUseCase:
         simultáneos, que el chequeo optimista del event store resuelve dejando ganar a uno).
         Publica recién después de persistir; el canal es best-effort.
         """
-        eventos = await self._event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
-        if not eventos:
-            raise SesionNoExiste(sesion_id)
-
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion, version = await self._sesiones.cargar(sesion_id)
         if docente_id is not None and not await self._comision_consulta.esta_asignado_a_comision(
             docente_id, sesion.comision_id
         ):
             raise ComisionNoAutorizada(sesion.comision_id)
 
-        ahora = datetime.now(UTC)
-        sesion.mostrar_opciones(ahora)
+        ahora = self._reloj.ahora()
+        conduccion = ConduccionDePregunta(sesion)
+        conduccion.validar_para_mostrar_opciones()
 
         contenido = await self._pregunta_consulta.obtener_contenido(
             sesion.pregunta_actual().pregunta_id
         )
-        evento = OpcionesEnVivoMostradas.desde_sesion(sesion, contenido.opciones, ahora)
+        evento = conduccion.mostrar_opciones(contenido.opciones, ahora)
 
         try:
-            await self._event_store.append(
-                AGGREGATE_TYPE_SESION,
-                sesion_id,
-                len(eventos),
-                [
-                    EventoParaAlmacenar(
-                        event_type="OpcionesEnVivoMostradas", payload=_payload(evento)
-                    )
-                ],
-            )
+            await self._sesiones.guardar(sesion_id, version, evento)
         except ConcurrenciaOptimistaError as exc:
             raise OpcionesYaMostradas(sesion_id) from exc
 

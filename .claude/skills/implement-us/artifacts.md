@@ -38,6 +38,7 @@ Cada fase que genera o consume un artefacto debe referenciar este mapa en lugar 
 |-----------|------|-------------|--------------|
 | Archivo de contexto | `docs/plans/{US_ID}-context.md` | Fase 0 | Fases 1–9 |
 | Feature BDD | `tests/features/{US_ID}-{nombre}.feature` | Fase 1 | Fase 6 |
+<!-- En este proyecto (`VT-04`) los tests nuevos no van en `tests/<nivel>/incN/`: van en `tests/<nivel>/<contexto>/<capa>/` o `tests/<nivel>/transversal/`, con `pytest.mark.historia("US-N.M.K")`. Ver `tests/README.md`. -->
 | Plan de implementación | `docs/plans/{US_ID}-plan.md` | Fase 2 | Fases 3, 9 |
 | Reporte Pylint | `quality/reports/{US_ID}-pylint.json` | Fase 7 | Fase 9 |
 | Reporte CC | `quality/reports/{US_ID}-cc.json` | Fase 7 | Fase 9 |

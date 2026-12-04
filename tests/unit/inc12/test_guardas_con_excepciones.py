@@ -81,7 +81,34 @@ GATEWAYS_QUE_IMPORTAN_MODELOS: list[str] = []
 IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
     "Capas dentro de cada BC: entities <- use_cases <- interface_adapters <- frameworks": [],
     "Aislamiento entre BC: solo frameworks/adapters puede importar de otro BC (ADR-006)": [
-        "src.*.frameworks.adapters.** -> src.**"
+        # `ADR-026`, definitivas.
+        "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
+        "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.evaluacion",
+        "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.eventos_registro",
+        "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.ports.event_store_port",
+        "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process -> src.actividad_evaluativa.frameworks.db.models",
+        "src.analytics.frameworks.adapters.pregunta_metadato_consulta_port_in_process -> src.banco_preguntas.frameworks.db.models",
+        "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
+        "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.eventos_registro",
+        "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.participacion_en_vivo",
+        "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.ports.event_store_port",
+        "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.frameworks.db.models",
+        # `ADR-033`: interfaces publicadas.
+        "src.*.frameworks.adapters.** -> src.banco_preguntas.publico",
+        "src.*.frameworks.adapters.** -> src.identidad.publico",
+        "src.*.frameworks.adapters.** -> src.notificaciones.publico",
+    ],
+    "ADR-033: orden entre contextos": [],
+    "ADR-033: ningún contexto importa la composición": [],
+    "ADR-033: la composición solo importa interfaces públicas y los puertos que conecta": [
+        "src.composicion.** -> src.actividad_evaluativa.publico",
+        "src.composicion.** -> src.banco_preguntas.publico",
+        "src.composicion.** -> src.identidad.publico",
+        "src.composicion.** -> src.identidad.entities.ports.evaluacion_consulta_port",
+        "src.composicion.** -> src.identidad.entities.ports.materia_port",
+        "src.composicion.** -> src.identidad.frameworks.conexiones",
+        "src.composicion.** -> src.notificaciones.entities.ports.comision_consulta_port",
+        "src.composicion.** -> src.notificaciones.frameworks.conexiones",
     ],
     "ADR-030: los repositorios de Identidad no importan de otro contexto": [],
     "ADR-030: los repositorios de Banco de Preguntas no importan de otro contexto": [],

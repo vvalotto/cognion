@@ -22,10 +22,11 @@ La columna **Estado** es lo importante. *Cumple* significa que hay un mecanismo 
 | **Seguridad.** Control de acceso por rol | `require_rol` en cada ruta, más la asignación del docente a la comisión o a la materia | `40` (§1), `10`, `11`, `12`, `13` | Tablas de rutas y roles de las vistas de componentes; tests de roles por US | **Cumple** (verificable por revisión de la API, como pide el escenario) |
 | **Usabilidad 1.** Dispositivos y navegadores | Frontend responsive (Tailwind, shadcn/ui) | `40` (§7), `docs/design/ux/` | Verificado con un viewport emulado de 375 px; un celular real solo abrió el login | **Parcial**: sin prueba en celulares ni en los cuatro navegadores |
 | **Usabilidad 2.** Legibilidad de la proyección en el aula | Criterios de tamaño y contraste definidos en el diseño de UX (fuente de la pregunta ≥ 40 px a 1080p) | `40` (§7), `docs/design/ux/wireframes-actividad-evaluativa-en-vivo.md` §1.1 | El criterio quedó definido; no hay medición en un aula real | **Parcial**: definido, no verificado en el aula |
-| **Mantenibilidad.** Nuevo tipo de pregunta en ≤ 1 día sin tocar sesiones, puntaje ni analytics | Hay dos tipos hoy (verdadero/falso y opción múltiple) como clases distintas de `PreguntaPlantilla` | `11`, `12` | Ninguna: el ítem sigue abierto en `RNF_v1.md` | **No verificado**: el adaptador de preguntas de Actividad Evaluativa conoce las clases concretas, así que un tipo nuevo probablemente lo toque |
+| **Mantenibilidad.** Nuevo tipo de pregunta en ≤ 1 día sin tocar sesiones, puntaje ni analytics | Lo que depende del tipo está en las reglas de respuesta de Banco (`US-12.3.3`); Actividad Evaluativa trata la respuesta como un valor opaco | `11`, `12` | Spike repetido el 2026-11-29: 0 archivos de Actividad Evaluativa, puntaje y analytics (`docs/plans/inc12/inc12-spike-aq01.md`); guarda `tests/unit/inc12/test_guarda_de_tipos_de_pregunta.py` | **Parcial**: se cumple en el backend; el frontend depende del tipo y el plazo de un día no se midió |
+| **Rendimiento con historial** (`ADR-032`, agregado al RNF). Reporte de una comisión de 60 en menos de 2 s con 10.800 evaluaciones | Lectura de eventos filtrada en la base, una por reporte | `13` | `scripts/medir_reportes_analytics.py` (2026-11-30, Mac de desarrollo, solo lectura y cálculo): 0,05 a 0,32 s; guarda en `tests/integration/inc12/` | **Cumple** en la medición local; sin medir en el servidor previsto |
 | **Observabilidad.** Diagnóstico post-incidente: errores, conexiones y actividad como eventos | Los eventos de Actividad Evaluativa se guardan en `events`; logs con formato `json` opcional y tokens enmascarados; salud sin autenticación | `40` (§3, §4), `12`, `24c` | Tests de logging y de salud | **Parcial**: la actividad queda como eventos y los errores en el log; **los inicios de sesión (`SesionIniciada`) y las conexiones no se registran** (el caso de uso devuelve el evento y el router lo descarta) |
-| **Administrabilidad 1.** Un push a `main` despliega solo | El CD construye la imagen en cada push a `main` y publica imagen y Release solo con un tag; **no despliega a ningún servidor** | `50` (§5), `60` | `.github/workflows/cd.yml` | **No cumple como está escrito**: instalar o actualizar es una acción del operador (`cognion.sh desplegar`); el despliegue automático quedó pendiente de la decisión de infraestructura |
-| **Administrabilidad 2.** Backup automático mensual con retención de 12 meses | `respaldar.sh`: `pg_dump` verificado, `sha256`, rotación de 30 copias; el operador lo programa y lo copia fuera del servidor | `60` (respaldo), `ADR-022` | `tests/unit/inc10/test_us_10_2_2_respaldo.py` | **No cumple como está escrito**: no hay automatización ni retención de 12 meses garantizadas por la herramienta |
+| **Administrabilidad 1** (según `ADR-035`). Actualizar es un solo comando que respalda antes; menos de 10 min en total y 2 sin servicio; vuelve sola si no arranca | `cognion.sh desplegar`; el CD construye y publica, no despliega | `50` (§5), `60`, `ADR-035` | Smoke del CI contra Docker real en `localhost`; `tests/unit/inc8/test_us_8_6_4_despliegue.py` | **Parcial**: el mecanismo está; los tiempos no se midieron en un servidor real (#624) |
+| **Administrabilidad 2** (según `ADR-035`). Respaldo diario, 30 copias más una por mes durante 12 meses, y copia fuera del servidor | `respaldar.sh` (rotación y `rsync`), `cron`, avisos en `cognion.sh estado` | `60` (respaldo), `ADR-035` | `tests/unit/transversal/test_respaldo_del_servidor.py` | **Parcial**: probado con `docker` simulado y una carpeta como destino; sin probar contra una máquina remota real |
 
 ## Restricciones técnicas del `RNF_v1.md`
 
@@ -38,14 +39,14 @@ La columna **Estado** es lo importante. *Cumple* significa que hay un mecanismo 
 | Infraestructura pendiente de decisión | Sigue pendiente; hay tres variantes de instalación (`60`) |
 
 ## Resumen
-De 11 escenarios: **4 cumplen** (rendimiento, período abierto, confiabilidad y seguridad), **4 son parciales** (caída en vivo, dispositivos, proyección y observabilidad), **1 no está verificado** (mantenibilidad) y **2 no cumplen como están escritos** (despliegue automático y backup mensual). Estas dos últimas están acompañadas por una decisión de infraestructura que sigue abierta.
+De 11 escenarios: **4 cumplen** (rendimiento, período abierto, confiabilidad y seguridad), **6 son parciales** (caída en vivo, dispositivos, proyección, observabilidad y los dos de administrabilidad, renegociados en `ADR-035`) y **1 no está verificado** (mantenibilidad).
 
 ## Cómo verificar esta vista contra el código
 Cada fila nombra su evidencia. Para repetirla: `GET /api/health` en una instalación, `quality/reports/uat/inc6/rendimiento-cierre.json`, los features de `tests/features/inc3/`, y `.github/workflows/cd.yml`.
 
 ## Cuándo hay que actualizarla
-Un escenario de `RNF_v1.md` nuevo o modificado; una decisión de infraestructura (despliegue automático, respaldo mensual); una medición nueva (carga, celular real, aula).
+Un escenario de `RNF_v1.md` nuevo o modificado; una decisión de infraestructura; una medición nueva (carga, celular real, aula, tiempos de actualización).
 
 ## Sin verificar
 - ⚠ Las filas "Parcial" y "No verificado" indican lo que falta probar; no se ejecutó ninguna prueba nueva en esta fase.
-- ⚠ El estado se evaluó contra el texto de `RNF_v1.md`; los escenarios no se renegociaron.
+- ⚠ El estado se evaluó contra el texto de `RNF_v1.md`, salvo los dos de administrabilidad, que se evalúan contra `ADR-035`.

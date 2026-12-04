@@ -222,7 +222,7 @@ def llamar_listar_evaluaciones_finalizadas(context):
         async with SessionLocal() as session:
             adapter = EvaluacionDesempenoConsultaPortInProcess(session)
             return await adapter.listar_evaluaciones_finalizadas(
-                context["estudiante_id"], context["materia_id"]
+                [context["estudiante_id"]], context["materia_id"]
             )
 
     context["resultado"] = run_async(_call())
@@ -234,7 +234,7 @@ def llamar_listar_evaluaciones_finalizadas_materia_de_la_evaluacion(context):
         async with SessionLocal() as session:
             adapter = EvaluacionDesempenoConsultaPortInProcess(session)
             return await adapter.listar_evaluaciones_finalizadas(
-                context["estudiante_id"], context["materia_id"]
+                [context["estudiante_id"]], context["materia_id"]
             )
 
     context["resultado"] = run_async(_call())

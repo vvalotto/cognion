@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api-client"
 import { obtenerUsuarioId } from "@/lib/session"
+import type { Esquema, Refinar } from "@/lib/api-contract"
 
 export interface ComisionResumenResponse {
   id: string
@@ -8,17 +9,9 @@ export interface ComisionResumenResponse {
   activa: boolean
 }
 
-interface ComisionResumenApiResponse {
-  id: string
-  horario: string
-  docentes_asignados: string[]
-  activa: boolean
-}
+type ComisionResumenApiResponse = Esquema<"ComisionResumenResponse">
 
-export interface EstudianteResumenResponse {
-  id: string
-  nombre: string
-}
+export type EstudianteResumenResponse = Esquema<"EstudianteResumenResponse">
 
 /**
  * Cliente API de consulta de comisiones/estudiantes (`US-4.2.2`, consumido por
@@ -69,9 +62,7 @@ export async function listarEstudiantesDeComision(
   })
 }
 
-interface ComisionResponse {
-  id: string
-}
+type ComisionResponse = Esquema<"ComisionResponse">
 
 /**
  * Crea una comisión (`US-ADJ-24`) — `administrador_id` se resuelve del JWT de la sesión
@@ -87,8 +78,9 @@ export async function crearComision(
     body: {
       materia_id: materiaId,
       horario,
-      administrador_id: obtenerUsuarioId(),
-    },
+      // Sin sesión no hay id: el backend lo rechaza con 422, igual que con `null`.
+      administrador_id: obtenerUsuarioId() ?? "",
+    } satisfies Esquema<"CrearComisionRequest">,
     signal,
   })
 }
@@ -101,14 +93,7 @@ export interface ComisionDetalleResponse {
   activa: boolean
 }
 
-interface ComisionDetalleApiResponse {
-  id: string
-  materia_id: string
-  horario: string
-  administrador_id: string
-  docentes_asignados: string[]
-  activa: boolean
-}
+type ComisionDetalleApiResponse = Esquema<"ComisionResponse">
 
 function mapearDetalle(response: ComisionDetalleApiResponse): ComisionDetalleResponse {
   return {
@@ -139,7 +124,7 @@ export async function asignarDocente(
 ): Promise<ComisionDetalleResponse> {
   const response = await apiFetch<ComisionDetalleApiResponse>(
     `/comisiones/${comisionId}/docentes`,
-    { method: "POST", body: { docente_id: docenteId }, signal },
+    { method: "POST", body: { docente_id: docenteId } satisfies Esquema<"AsignarDocenteRequest">, signal },
   )
   return mapearDetalle(response)
 }
@@ -161,7 +146,7 @@ export async function editarComision(
 ): Promise<ComisionDetalleResponse> {
   const response = await apiFetch<ComisionDetalleApiResponse>(`/comisiones/${comisionId}`, {
     method: "PATCH",
-    body: { horario },
+    body: { horario } satisfies Esquema<"EditarComisionRequest">,
     signal,
   })
   return mapearDetalle(response)
@@ -175,13 +160,7 @@ export interface InvitacionResponse {
   token: string
 }
 
-interface InvitacionApiResponse {
-  id: string
-  comision_id: string
-  docente_id: string
-  expira_en: string
-  token: string
-}
+type InvitacionApiResponse = Esquema<"InvitacionResponse">
 
 /**
  * Genera una invitación para que el Docente comparta el link manualmente (`US-ADJ-26`) — sin
@@ -194,7 +173,7 @@ export async function generarInvitacion(
 ): Promise<InvitacionResponse> {
   const response = await apiFetch<InvitacionApiResponse>(
     `/comisiones/${comisionId}/invitaciones`,
-    { method: "POST", body: { docente_id: docenteId }, signal },
+    { method: "POST", body: { docente_id: docenteId } satisfies Esquema<"GenerarInvitacionRequest">, signal },
   )
   return {
     id: response.id,
@@ -226,21 +205,9 @@ export interface InvitacionGrupalEstado {
   usos: number
 }
 
-interface InvitacionGrupalEstadoApiResponse {
-  id: string
-  estado: EstadoInvitacionGrupal
-  token: string | null
-  generada_en: string
-  expira_en: string
-  usos: number
-}
+type InvitacionGrupalEstadoApiResponse = Refinar<Esquema<"InvitacionGrupalEstadoResponse">, { estado: EstadoInvitacionGrupal }>
 
-interface InvitacionGrupalApiResponse {
-  id: string
-  comision_id: string
-  expira_en: string
-  token: string
-}
+type InvitacionGrupalApiResponse = Esquema<"InvitacionGrupalResponse">
 
 function mapearEstadoInvitacionGrupal(r: InvitacionGrupalEstadoApiResponse): InvitacionGrupalEstado {
   return {
@@ -261,7 +228,7 @@ export async function generarInvitacionGrupal(
 ): Promise<InvitacionGrupalEstado> {
   const response = await apiFetch<InvitacionGrupalApiResponse>(
     `/comisiones/${comisionId}/invitaciones-grupales`,
-    { method: "POST", body: { duracion_minutos: duracionMinutos }, signal },
+    { method: "POST", body: { duracion_minutos: duracionMinutos } satisfies Esquema<"GenerarInvitacionGrupalRequest">, signal },
   )
   return {
     id: response.id,

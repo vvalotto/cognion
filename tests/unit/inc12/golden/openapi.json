@@ -2502,7 +2502,7 @@
     "type": "object"
    },
    "ResponderEnVivoRequest": {
-    "description": "Body de la respuesta a una pregunta en vivo — `estudiante_id` sale del JWT (`US-6.2.4`).\n\n`contenido` debe ser exactamente `{\"opcion_indice\": int}` (opción múltiple) o\n`{\"valor\": bool}` (Verdadero/Falso), el mismo shape que `Respuesta.contenido`.",
+    "description": "Body de la respuesta a una pregunta en vivo — `estudiante_id` sale del JWT (`US-6.2.4`).\n\nLa forma de `contenido` depende del tipo de la pregunta y la valida Banco de Preguntas\n(`US-12.3.3`); es la misma que la de `Respuesta.contenido`.",
     "properties": {
      "contenido": {
       "additionalProperties": true,
@@ -3087,7 +3087,7 @@
  },
  "info": {
   "title": "Cognion",
-  "version": "1.0.1"
+  "version": "1.1.0"
  },
  "openapi": "3.1.0",
  "paths": {

@@ -28,6 +28,7 @@ No reemplaza a `docs/rf/ARQ_v1.md` (arquitectura inicial, histórica) ni a `docs
 | C4-2 Contenedores | `02-container-view.md` | ¿Qué procesos y almacenes hay? |
 | Catálogo de BC | `03-bounded-contexts.md` | ¿Cómo se parte el dominio? |
 | C4-3 Componentes | `10-componentes-identidad.md`, `11-componentes-banco-preguntas.md`, `12-componentes-actividad-evaluativa.md`, `13-componentes-analytics.md`, `14-componentes-notificaciones.md` | ¿Cómo está armado cada BC por dentro? |
+| Diagramas por BC (interactivos) | `bc/index.html` (se regeneran con `python scripts/diagramas_bc.py`; `.github/workflows/paginas.yml` las publica en <https://vvalotto.github.io/cognion/>) | ¿Qué pieza llama a cuál dentro de cada BC? |
 | Mapa de contexto | `20-context-map-integrations.md` | ¿Cómo se relacionan los BC y por qué puertos? |
 | Datos | `24-modelo-datos-postgresql.md`, `24a`, `24b`, `24c` | ¿Qué tablas hay y quién las escribe? |
 | Runtime | `30-runtime-interactions.md` | ¿Qué pasa en los flujos críticos? |

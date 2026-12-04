@@ -1,0 +1,3 @@
+# Este frontend no se formatea con prettier (PR-04): `--write` reescribe archivos enteros.
+# Validar con `tsc -b` y `oxlint`.
+*

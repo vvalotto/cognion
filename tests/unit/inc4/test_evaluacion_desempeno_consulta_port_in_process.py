@@ -30,6 +30,7 @@ def _evento(
         event_type=event_type,
         payload=payload,
         occurred_at=occurred_at or datetime(2026, 1, 1, tzinfo=UTC),
+        schema_version=1,
     )
 
 
@@ -237,40 +238,34 @@ class TestEstadosPorEstudiante:
         actividad_id, estudiante_id = uuid4(), uuid4()
         streams = [_stream_evaluacion(actividad_id, estudiante_id)]
 
-        estados = _estados_por_estudiante(streams, actividad_id, {str(estudiante_id)})
+        estados = _estados_por_estudiante(streams, {str(estudiante_id)})
 
         assert estados == {estudiante_id: "en_curso"}
 
     def test_estado_finalizada(self):
         actividad_id, estudiante_id = uuid4(), uuid4()
         eventos_siguientes = [
-            EventoModel(
-                aggregate_type="Evaluacion",
-                aggregate_id=uuid4(),
-                sequence_number=2,
-                event_type="EvaluacionFinalizada",
-                payload={"actor": "estudiante"},
-                occurred_at=datetime(2026, 1, 2, tzinfo=UTC),
+            _evento(
+                uuid4(),
+                "EvaluacionFinalizada",
+                {
+                    "evaluacion_id": str(uuid4()),
+                    "actor": "estudiante",
+                    "ocurrido_en": datetime(2026, 1, 2, tzinfo=UTC).isoformat(),
+                },
+                2,
             )
         ]
         streams = [_stream_evaluacion(actividad_id, estudiante_id, eventos_siguientes)]
 
-        estados = _estados_por_estudiante(streams, actividad_id, {str(estudiante_id)})
+        estados = _estados_por_estudiante(streams, {str(estudiante_id)})
 
         assert estados == {estudiante_id: "finalizada"}
-
-    def test_ignora_streams_de_otra_actividad(self):
-        actividad_id, otra_actividad_id, estudiante_id = uuid4(), uuid4(), uuid4()
-        streams = [_stream_evaluacion(otra_actividad_id, estudiante_id)]
-
-        estados = _estados_por_estudiante(streams, actividad_id, {str(estudiante_id)})
-
-        assert estados == {}
 
     def test_ignora_estudiantes_fuera_del_filtro(self):
         actividad_id, estudiante_id = uuid4(), uuid4()
         streams = [_stream_evaluacion(actividad_id, estudiante_id)]
 
-        estados = _estados_por_estudiante(streams, actividad_id, {str(uuid4())})
+        estados = _estados_por_estudiante(streams, {str(uuid4())})
 
         assert estados == {}

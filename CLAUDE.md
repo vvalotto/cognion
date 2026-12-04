@@ -21,23 +21,24 @@ Documentos de definición (no se modifican retroactivamente):
 
 ## Estado actual
 
-> Historial detallado de cada incremento, US y UAT (incrementos 0 a 8): `docs/historial/ESTADO-HISTORICO.md`. Evidencia por baseline: `.cm/baselines/BL-NNN-*.md`; por US: `docs/reports/incN/`.
+> La historia del proyecto está solo en las baselines (`.cm/baselines/BL-NNN-*.md`); evidencia por US en `docs/reports/incN/`. `docs/historial/ESTADO-HISTORICO.md` quedó congelado. Qué documentación es viva y cuál es evidencia: `docs/inventario/DOCUMENTATION-MAP.md` §5.
 
-**Última baseline: `BL-018` (2026-11-28, `v1.0.1`)** — Incremento 12 (Calidad de diseño), Iteraciones 1 y 2. Sin funcionalidad nueva, pero con tres cambios de comportamiento declarados: el canal y las operaciones de la sesión en vivo solo admiten a la comisión (`US-12.1.1`, `12.1.2`), el token dura 8 horas (`US-12.1.3`; un `.env` que fije `ACCESS_TOKEN_EXPIRE_MINUTES` lo pisa) y la operación queda endurecida (respaldo programado, imagen sin privilegios). Por dentro: unidad de trabajo, errores con categoría, repositorios en `frameworks/repositories/`, presentadores y pool de conexiones (`ADR-028` a `ADR-031`, `ADR-018` enmendado). Suite 2831 tests, cobertura 96.72 %, 9 contratos de `import-linter`, `max_cbo = 12`; UAT de regresión sin hallazgos 🔴 (`quality/reports/uat/inc12/`). **No verificado:** el servidor con dominio, certificado y firewall (Issue #624; el smoke del CI usa Docker real en `localhost`), celular real, una falla intermitente de integración que no se identificó y las secuencias de runtime. Antes: `BL-017` (2026-11-13, documental: `docs/architecture/`, sin tag), `BL-016` (Incremento 10, `v1.0.0`) y `BL-015` (`v0.10.0`, sin UAT formal).
+**Última baseline: `BL-019` (2026-12-04, `v1.1.0`)** — Incremento 12 (Calidad de diseño), Iteraciones 3 y 4 y transversales; incremento cerrado. Sin funcionalidad nueva; cambios de comportamiento en el `CHANGELOG` (respuesta mal formada → 422; `/api/docs` y `/api/redoc` no se publican en el servidor; una migración). Por dentro: eventos tipados y versionados, interfaz pública por contexto (`ADR-033`), lectura acotada de Analytics (`ADR-032`), actualización y respaldo del servidor (`ADR-035`). Suite 3076 tests, cobertura 97.18 %, 12 contratos de `import-linter`; UAT de regresión sin hallazgos 🔴 (`quality/reports/uat/inc12/bl019/`). **Pendiente del criterio de versión estable:** uso en una clase real o ensayo completo (decisión de Víctor: más adelante). **No verificado:** servidor con dominio, certificado y firewall (Issue #624; destino previsto: un servidor de la Facultad), celular real. Antes: `BL-018` (2026-11-28, `v1.0.1`), `BL-017` (documental, sin tag), `BL-016` (Incremento 10, `v1.0.0`).
 
 **Alcance funcional:** Incrementos 0 a 6 y sus ajustes (3-ADJ a 7-ADJ) cerrados y mergeados a `main`. RF-01 a RF-06, RF-08 a RF-17 y RF-19 a RF-25 en **Validado** (matriz en `docs/traceability/matrix.md`). Quedan en alcance v1 sin implementar: **RF-07** (importación desde PDF, Incremento 7 Iteración 2 — falta decidir con Víctor el spike parseo automático vs. asistido) y **RF-18** (KPIs históricos, diferido sin incremento).
 
 **Despliegue:** (Incremento 10, cerrado en `BL-016`) paquete de instalación por versión con `deploy/servidor/` para Linux con Docker y guía única `docs/INSTALACION.md`. Antes: primera versión instalable y operable local en la Mac de Víctor (`docs/plans/DESPLIEGUE-LOCAL.md`, `ENTORNO=local`). Despliegue de prueba en una VM `e2-micro` de GCP con la cuenta personal de Víctor (`ADR-025`, `docs/plans/DESPLIEGUE-GCP.md`, scripts en `deploy/gcp/`): verificado una vez y destruido el 2026-10-24 por costo; se retoma con `v0.9.1`. Las Iteraciones 2 y 3 del Incremento 8 (CD, staging, backup, observabilidad) siguen en standby a la espera del convenio institucional con Google; 17 Issues en el [Milestone diferido](https://github.com/vvalotto/cognion/milestone/17). Pendientes de operación: costo real de la IP pública, backup a Cloud Storage, runbook.
 
-**Congelación funcional (decisión de Víctor, 2026-11-15):** no entra funcionalidad nueva a `develop` hasta tener una versión estable con las mejoras de la revisión de diseño (`docs/revision-diseno-2026-11/`). El **Incremento 12 — Calidad de diseño** se ejecuta antes que el 11 (Mejoras funcionales, #616 a #619, postergado): proceso en `docs/plans/inc12/inc12-proceso.md`, alcance y seguimiento por hallazgo en `docs/plans/inc12/inc12-candidatas.md`. Iteraciones 1 y 2 cerradas en `BL-018` (`v1.0.1`, 2026-11-28); siguen las Iteraciones 3 y 4 (`BL-019`, `v1.1.0`; Milestone 21).
+**Congelación funcional (decisión de Víctor, 2026-11-15):** no entra funcionalidad nueva a `develop` hasta tener una versión estable con las mejoras de la revisión de diseño (`docs/revision-diseno-2026-11/`). El **Incremento 12 — Calidad de diseño** se ejecuta antes que el 11 (Mejoras funcionales, #616 a #619, postergado): proceso en `docs/plans/inc12/inc12-proceso.md`, alcance y seguimiento por hallazgo en `docs/plans/inc12/inc12-candidatas.md`. Cerrado en `BL-018` (`v1.0.1`) y `BL-019` (`v1.1.0`, 2026-12-04). **La congelación sigue vigente** hasta cumplir el criterio 4 de versión estable o hasta que Víctor decida otra cosa.
 
 **Reglas operativas vigentes:**
 - Los tests de integración y BDD vacían la base a la que apunte `DATABASE_URL`: usar siempre una base descartable inline (`DATABASE_URL=... pytest ...`), nunca la de desarrollo. `tests/conftest.py` corta la corrida (exit 4) si el nombre de la base no termina en `_test`. `tests/unit/` no toca la base.
 - Antes de cerrar una baseline: UAT (Capa 1 + Capa 2) y verificación en navegador real; Vitest con `fetch` mockeado no ve CORS, cascada CSS ni `AbortSignal`.
 - **Los repositorios de Identidad y Banco hacen `flush()`, no `commit()`:** confirma la unidad de trabajo del request (`SessionDep` de `shared/frameworks/db.py`, `ADR-028`) al terminar bien o ante un error controlado, y revierte ante una falla técnica. Un test o script que escriba por un repositorio debe usar `unidad_de_trabajo()` o hacer `commit()`; si no, no queda nada guardado. El event store de Actividad Evaluativa sigue confirmando solo.
 - **El motor de base se arma desde la configuración** (`crear_motor`, `ADR-018` enmendado): pool de conexiones en ejecución y `NullPool` en los tests (`tests/conftest.py` fija `DB_POOL=nula`; un script que corra operaciones en loops distintos debe hacer lo mismo). La aplicación es **un solo proceso** (`IM-05`): no se agregan `--workers` ni réplicas; una guarda lo verifica.
-- Frontend: validar con `tsc -b` (no `--noEmit` solo) y `oxlint`; nunca `prettier --write`.
-- El pre-push (`DesignReviewer`/`CBOAnalyzer`) es el único gate que mide acoplamiento; el umbral es `max_cbo = 12` (`US-12.2.6`, medido sin atajos: no se sube sin actualizar `MAX_CBO_DECLARADO` en `tests/unit/inc12/test_umbral_de_cbo.py`). Un controller o use case cerca del umbral puede bloquear recién al pushear: se separa por responsabilidad command/query, no moviendo código ni tipando `object` para esquivar la métrica (una guarda de test lo vigila). Para enterarse antes: `scripts/calidad.sh` corre en local lo mismo que el CI (ruff, mypy, import-linter, DesignReviewer y el frontend; `--completo` suma pytest, `--seguridad` suma `pip-audit` y `npm audit`) y avisa si el hook de push no está activo en el clon.
+- Si cambia la API: regenerar la instantánea `tests/unit/inc12/golden/openapi.json` y correr `npm run tipos` en `frontend/` (`FE-01`; el CI falla si `api-schema.d.ts` quedó atrasado). Los tipos de la red salen de ahí, no se escriben a mano.
+- Frontend: validar con `tsc -b` (no `--noEmit` solo) y `oxlint` (sin prettier: lo excluye `.prettierignore`).
+- El pre-push (`DesignReviewer`/`CBOAnalyzer`) es el único gate que mide acoplamiento; el umbral es `max_cbo = 12` (`US-12.2.6`, medido sin atajos: no se sube sin actualizar `MAX_CBO_DECLARADO` en `tests/unit/inc12/test_umbral_de_cbo.py`). Un controller o use case cerca del umbral puede bloquear recién al pushear: se separa por responsabilidad command/query, no moviendo código ni tipando `object` para esquivar la métrica (una guarda de test lo vigila). Para enterarse antes: `scripts/calidad.sh` corre en local lo mismo que el CI (ruff, mypy, import-linter, DesignReviewer y el frontend; `--completo` suma pytest, `--seguridad` suma `pip-audit` y `npm audit`) y activa el hook de push si el clon no lo tiene.
 
 **Higiene de repositorio** (relevamiento del 2026-09-30): cerrada; sin ramas ni PR abandonados conocidos.
 
@@ -68,7 +69,7 @@ referenciar `clean-architecture-bc`.
 
 ## Estructura del repositorio
 
-Se deriva con `ls`; mapa documental en `docs/inventario/DOCUMENTATION-MAP.md`. Convenciones no obvias: backend en `src/<bc>/` con 4 capas, frontend en `frontend/`, tests por incremento en `tests/{unit,integration,features,uat}/incN/`, evidencia de calidad en `quality/reports/`, baselines en `.cm/baselines/`.
+Se deriva con `ls`; mapa documental en `docs/inventario/DOCUMENTATION-MAP.md`. Convenciones no obvias: backend en `src/<bc>/` con 4 capas, frontend en `frontend/`, los tests existentes están en `tests/{unit,integration,features,uat}/incN/` y los nuevos van en `tests/<nivel>/<contexto>/<capa>/` o `tests/<nivel>/transversal/` (`tests/README.md`; una guarda impide crear archivos nuevos en `incN/`; `scripts/indice_de_tests.py` dice qué tests cubren qué), evidencia de calidad en `quality/reports/`, baselines en `.cm/baselines/`.
 
 ---
 
@@ -84,7 +85,7 @@ src/<bc>/
 └── frameworks/         → FastAPI, SQLAlchemy, WebSockets — implementa puertos
 ```
 
-**Regla de imports:** las capas internas nunca importan capas externas. Comunicación entre BCs: el BC consumidor define un puerto en su `entities/ports/` y lo implementa un adaptador en su `frameworks/adapters/`; ese adaptador es el único lugar donde se importa de otro BC, y lo hace contra los internos del proveedor (gateways, casos de uso), porque ningún BC publica una interfaz propia (hallazgo `AC-01`, sin resolver). Fuera de `frameworks/adapters/`, nunca imports entre BCs. `shared/` es la única excepción transversal: puede tener las 4 capas (`entities/`, `use_cases/`, `interface_adapters/`, `frameworks/`) cuando el contenido es genuinamente transversal — sin lógica de negocio de un BC específico — no solo `entities/` (`ADR-017` para `shared/frameworks/db.py`, `ADR-019` para JWT/RBAC en `shared/entities/`+`frameworks/security/`+`interface_adapters/security/`). Cada BC sigue armando su propio composition root en `frameworks/dependencies.py`, importando de `shared` — nunca de otro BC.
+**Regla de imports:** las capas internas nunca importan capas externas. Comunicación entre BCs: el BC consumidor define un puerto en su `entities/ports/` y lo implementa un adaptador en su `frameworks/adapters/`; ese adaptador es el único lugar donde se importa de otro BC, y debe hacerlo contra la interfaz del proveedor, `src/<bc>/publico.py` (`ADR-033`). Cada contexto proveedor la publica (Banco, Identidad, Actividad Evaluativa y Notificaciones) salvo la lectura de datos de Analytics, que `ADR-026` acepta. Las dependencias siguen el orden `analytics → actividad_evaluativa → banco_preguntas → identidad → notificaciones`; las tres que iban al revés (materias y evaluaciones en Identidad, comisiones en Notificaciones) las declara el consumidor en `frameworks/conexiones.py` y las registra `src/composicion/` desde `src/app.py` (`ADR-033`; un contrato impide que un contexto la importe). Fuera de `frameworks/adapters/`, nunca imports entre BCs. `shared/` es la única excepción transversal: puede tener las 4 capas (`entities/`, `use_cases/`, `interface_adapters/`, `frameworks/`) cuando el contenido es genuinamente transversal — sin lógica de negocio de un BC específico — no solo `entities/` (`ADR-017` para `shared/frameworks/db.py`, `ADR-019` para JWT/RBAC en `shared/entities/`+`frameworks/security/`+`interface_adapters/security/`). Cada BC sigue armando su propio composition root en `frameworks/dependencies.py`, importando de `shared` — nunca de otro BC.
 
 **Estas reglas las hace cumplir `import-linter` en el CI** (`uv run lint-imports`, contratos en `[tool.importlinter]` de `pyproject.toml`): capas dentro de cada BC, solo `frameworks/adapters/` importa de otro BC, `shared` no importa de ningún BC, y solo Analytics lee los modelos ORM de otro BC (`ADR-026`; las tres excepciones que quedaban, #600 a #602, se migraron en la Iteración 4 del Incremento 9 y ya no figuran en `ignore_imports`). Todo repositorio SQL vive en `src/<bc>/frameworks/repositories/` (`US-12.2.3`): el contrato de capas ya no tiene excepciones y tres contratos más (Identidad, Banco y Actividad Evaluativa) les prohíben importar de otro contexto. Los errores de dominio heredan de una categoría de `shared/entities/errors.py` y un único manejador (`ADR-029`) los traduce a HTTP: los routers no importan errores (contrato de `import-linter`) salvo 4 traducciones locales. Los controllers presentan: devuelven un tipo de salida armado en `interface_adapters/presenters/` (`ADR-031`) y los routers no importan entidades ni puertos del dominio (otro contrato; quedan tres enums de entrada declarados). Un test fija las listas de excepciones que quedan (los `commit()`, los `raise HTTPException` de los routers y los `ignore_imports`): no pueden crecer, y las historias de la Iteración 2 las vacían (`tests/unit/inc12/test_guardas_con_excepciones.py`).
 
@@ -97,7 +98,7 @@ Referencia completa: `docs/plans/WORKFLOW-DESARROLLO.md`. Referencia de polític
 ### Jerarquía de trabajo
 
 ```
-Incremento (PLAN_v1.md definía 0–6; el proyecto llegó al 10 y sigue con el 12) → Baseline (BL-NNN) + tag git (vX.Y.Z) + Milestone GitHub
+Incremento (plan vigente: docs/rf/PLAN_v2.md) → Baseline (BL-NNN) + tag git (vX.Y.Z) + Milestone GitHub
   └── Iteración
         └── US-IEDD (US-N.M.K) → GitHub Issue + docs/specs/incN/US-N.M.K.md + feature branch + /implement-us
 ```
@@ -156,16 +157,15 @@ el merge es a la rama default.
 |-------|-------------|------|---------|
 | Commit backend | mypy (`src/` completo) | Pre-commit automático | Sí |
 | Commit backend | CodeGuard | Pre-commit automático | No — solo advierte |
-| Push backend | DesignReviewer | Pre-push automático | Sí, si CRITICAL |
+| Push backend | DesignReviewer + trinquete de advertencias (`scripts/trinquete_designreviewer.py`) | Pre-push automático | Sí, si CRITICAL o si suben las advertencias |
 | Push/PR a develop | lint + import-linter + tests + DesignReviewer | GitHub Actions CI | Sí |
 | Merge/tag a main | build Docker; con tag, publicación en GHCR y GitHub Release (no despliega) | GitHub Actions CD | Sí |
 | Cierre de Incremento | DesignReviewer manual + verificación UX | Manual | 0 CRITICAL requerido |
 | UAT | Tests funcionales (Capa 1 + Capa 2) | Manual | Debe aprobar antes de merge a main |
-| Cierre de Baseline | ArchitectAnalyst | **Siempre manual** | No bloquea — informa tendencias |
 
 **Notas operativas críticas:**
-- `designreviewer` **siempre** con `--config pyproject.toml` — sin el flag usa defaults genéricos que no reflejan el proyecto.
-- El hook `.githooks/pre-push` **no se activa solo al clonar** — requiere `git config core.hooksPath .githooks` una vez por clon.
+- DesignReviewer se corre con `scripts/calidad.sh --backend`, que ya pasa la configuración del proyecto.
+- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 166, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
 - Umbrales de `[tool.designreviewer]` se calibran **al inicio de cada Incremento completo**, no US por US.
 - El check de tipos integrado en CodeGuard (`software_limpio`) invoca mypy sin `--cache-dir`
   y con timeout de 10s — en corridas en frío puede superar ese tiempo y el check queda mudo
@@ -173,19 +173,7 @@ el merge es a la rama default.
   reportado: `vvalotto/software_limpio#70`. Mientras se corrige ahí, el hook `mypy` dedicado
   (arriba, sobre `src/` completo, mismo comando que CI) es la fuente de verdad local para
   tipos — bloquea el commit si hay errores reales.
-- **"Zone of Pain" de `ArchitectAnalyst` — falso positivo aceptado permanentemente** (`US-ADJ-13`; causa raíz en `US-ADJ-19`, bug upstream [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77): `Ca=Ce=0` para todo el proyecto). No proponer "recalibrar" sin leer antes `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`.
-- **`architectanalyst` siempre con `--config pyproject.toml`** (detectado en `BL-012`): sin ese flag no lee
-  `[tool.architectanalyst]` y busca `src/coverage.json` (el default) en vez de `../coverage.json` — el
-  `CoverageAnalyzer` avisa "no se encontró coverage.json" aunque el archivo exista en la raíz. Con el flag
-  reporta el % real. Mismo criterio que `designreviewer`.
-- **Orden obligatorio al cerrar baseline: generar `coverage.json` antes de correr
-  `architectanalyst`** (`US-ADJ-15`): `CoverageAnalyzer` busca el reporte relativo al `PATH`
-  posicional del CLI (`src/` en este proyecto), no a la raíz del repo — con
-  `coverage_report_path = "../coverage.json"` (ya configurado) resuelve correctamente contra
-  `coverage.json` en la raíz, pero solo si ese archivo ya existe. Generarlo primero con
-  `pytest --cov=src --cov-report=json` desde la raíz; si no, `CoverageAnalyzer` reporta warning
-  de archivo no encontrado en vez del porcentaje real de cobertura.
-- **`LayerViolationsAnalyzer` no es confiable** (mismo bug upstream #77, `US-ADJ-19`): nunca detecta violaciones. La regla de imports entre capas y entre BC la hace cumplir **`import-linter`** (`uv run lint-imports`, Issue #497), que falla en el CI y tiene probada una violación sembrada por contrato (`tests/unit/inc9/test_guarda_arquitectura.py`). Detalle de la herramienta anterior en `docs/specs/ajustes/US-ADJ-19.md`.
+- **`ArchitectAnalyst` está fuera del cierre de baseline** (`IQ-03`, 2026-12-02): hoy solo informa ruido (9 críticas «Zone of Pain», 8 avisos de cohesión relacional y 5 de God Package que son el mismo bug upstream [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77): `Ca=Ce=0`), y lo útil —cobertura y capas— ya lo hacen el CI y `import-linter`. La configuración queda en `pyproject.toml` por si se corrige upstream; si se reincorpora, siempre con `--config pyproject.toml` y generando `coverage.json` antes (`pytest --cov=src --cov-report=json`). Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` tampoco detecta nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
 
 ---
 
@@ -241,8 +229,8 @@ Decidir el track **antes de codear**:
 - **Infraestructura definitiva** (ARQ_v1.md) — **en standby desde 2026-10-17**: depende de si se puede usar
   el convenio de la Universidad con Google (ver bloque del Incremento 8 y `ADR-021`, en revisión). Texto
   anterior: Fly.io confirmado para testing; producción
-  pendiente de decisión institucional (nube vs. servidor FIUNER) y del mecanismo de backup
-  asociado (`RNF_v1.md` Escenario 2 — mensual, retención 12 meses). Cambio de estrategia
+  pendiente de decisión institucional (nube vs. servidor FIUNER). El respaldo y la actualización
+  del servidor ya están decididos en `ADR-035`. Cambio de estrategia
   2026-08-24 (`docs/rf/PLAN_v1.md` revisión 2026-08-24): los Incrementos 3 a 7 corren con datos
   de prueba/locales, no datos reales de estudiantes — esta decisión se resuelve recién en la
   última iteración antes de la prueba funcional de validación previa al despliegue real, no

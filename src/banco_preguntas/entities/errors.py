@@ -70,3 +70,7 @@ class PreguntaYaEliminada(Conflicto):
         """Guarda el id de la pregunta ya eliminada y arma el mensaje de la excepción."""
         self.pregunta_id = pregunta_id
         super().__init__(f"La pregunta '{pregunta_id}' ya fue eliminada.")
+
+
+class FormaDeRespuestaInvalida(ReglaViolada):
+    """La respuesta no tiene la forma que pide el tipo de su pregunta (`US-12.3.3`)."""

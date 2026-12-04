@@ -174,6 +174,11 @@ regla de reingreso").
       → La spec DEBE incluir el campo `## Fuente de verdad UX` con referencias a los
         artefactos consultados. Una spec de frontend sin ese campo no está completa.
    c. Crear docs/specs/incN/US-N.M.K.md con la especificación US-IEDD completa
+      → Un ajuste (`docs/specs/ajustes/US-ADJ-NN.md`) lleva además su fila en
+        `docs/specs/ajustes/ajustes-por-causa.csv` con la causa: `especificacion` (faltaba o estaba
+        mal una regla o una pantalla), `ux` (no sigue el diseño aprobado o no se puede usar),
+        `integracion` (falla al juntar piezas, en el entorno o en las herramientas), `regresion`
+        (andaba y se rompió) o `mejora` (no corrige un defecto). Sin la fila, el CI falla.
    d. Actualizar docs/traceability/matrix.md: la(s) fila(s) RF cubiertas por esta US pasan de
       Planificado a Especificado, completando la columna US-IEDD con su ID
 4. Las US quedan en estado "backlog" hasta iniciar su Incremento
@@ -349,12 +354,14 @@ Instancia operativa del **gate de cierre** (`docs/iedd/05-Fases-y-Gates.md` §3.
 
 ```
 1. Todo el Incremento cerrado en develop — Milestone al 100%
-2. Correr ArchitectAnalyst manualmente:
-   architectanalyst src/ --sprint-id BL-NNN --format json \
-     > quality/reports/architectanalyst/BL-NNN-arquitectura.json
-   → Leer y analizar el reporte antes de continuar
-   → Copiar también a .cm/baselines/BL-NNN-arquitectura.json
+2. Bajar el tope de advertencias de DesignReviewer si mejoró:
+   python scripts/trinquete_designreviewer.py --bajar
+   → Commitear quality/designreviewer-limite.json y anotar el total en la baseline
+   (ArchitectAnalyst ya no forma parte del cierre: `IQ-03`, ver la nota de abajo)
 3. Registrar métricas en .cm/baselines/BL-NNN.md (formato en PLAN-CM.md §7)
+   → Regenerar las métricas del proceso: python3 scripts/metricas_de_proceso.py
+     (escribe quality/reports/metricas/) y anotar en la baseline la mediana del incremento
+     y sus ajustes por causa
 4. UAT — flujo DoD de punta a punta según `PROCEDIMIENTO-UAT.md`:
    a. Diseñar pruebas en quality/reports/uat/incN/design.md
    b. Clasificar cada hallazgo antes de resolverlo (§6 paso 7 de este documento;
@@ -373,12 +380,21 @@ Instancia operativa del **gate de cierre** (`docs/iedd/05-Fases-y-Gates.md` §3.
      automático + verificación de healthcheck (PLAN-CM.md §11) — no se dispara desde develop
 6. Tag: git tag v0.N.0 (MINOR — cierre de incremento; ver semántica completa en PLAN-CM.md §11)
    — cerrar Milestone en GitHub
-7. Actualizar CHANGELOG.md con la entrada de esta versión (PLAN-CM.md §7)
+7. Actualizar CHANGELOG.md con la entrada de esta versión (PLAN-CM.md §7): entradas cortas,
+   para quien instala
 8. Retrospectiva documentada en BL-NNN.md
+9. Revisar la documentación viva (lista en docs/inventario/DOCUMENTATION-MAP.md §5): actualizar
+   el mapa, correr /docs-audit y corregir lo que contradiga al código
 ```
 
-**ArchitectAnalyst es siempre manual** — su valor está en la lectura consciente del reporte
-antes de cerrar el Baseline, no en la automatización (PLAN-CM.md §10).
+**La historia del proyecto se escribe una sola vez, en la baseline** (`DC-04`). La matriz de
+trazabilidad cambia sus filas y la línea de última baseline, sin acumular entradas en el
+encabezado; `docs/historial/ESTADO-HISTORICO.md` está congelado.
+
+**ArchitectAnalyst salió del cierre de baseline** (`IQ-03`, 2026-12-02): sus métricas de distancia,
+inestabilidad y cohesión dependen de un bug upstream (`software_limpio#77`) y solo producen alarmas
+falsas; las capas y los contextos los hace cumplir `import-linter` en cada PR, la cobertura la exige el
+CI y las advertencias de diseño las limita el trinquete (`IQ-02`). Se reincorpora si se corrige la herramienta.
 
 ---
 
@@ -394,7 +410,7 @@ Ver tabla completa en `PLAN-CM.md` §10. Resumen operativo:
 | Cierre de Incremento | DesignReviewer manual | Manual, después del último merge | Confirmar cero CRITICAL |
 | Cierre de Incremento con UX | Verificación de prototipo | Manual | Implementación debe seguir el diseño aprobado |
 | UAT | Tests funcionales | Manual, antes de merge a main | Capa 1 + Capa 2 aprobadas |
-| Cierre de Baseline | ArchitectAnalyst | Manual, antes de merge a main | Informa tendencias |
+| Push / PR | Trinquete de advertencias de DesignReviewer | Pre-push y CI | Bloquea si sube el total o un tipo |
 
 > **Importante:** siempre pasar `--config pyproject.toml` al correr DesignReviewer
 > manualmente. Sin él se usan defaults del sistema (CBO=5, WMC=20) que no reflejan la

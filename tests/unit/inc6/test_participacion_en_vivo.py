@@ -3,8 +3,9 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import SesionNoExiste, SesionYaFinalizada
-from src.actividad_evaluativa.entities.eventos_en_vivo import EstudianteUnido
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 
@@ -34,7 +35,7 @@ class TestUnirse:
     def test_crea_participacion_sin_respuestas(self):
         sesion_id, estudiante_id = uuid4(), uuid4()
 
-        participacion = ParticipacionEnVivo.unirse(sesion_id, estudiante_id)
+        participacion, _ = ParticipacionEnVivo.unirse(sesion_id, estudiante_id, datetime.now(UTC))
 
         assert participacion.id == ParticipacionEnVivo.id_para(sesion_id, estudiante_id)
         assert participacion.sesion_id == sesion_id
@@ -58,7 +59,7 @@ class TestReconstruir:
             occurred_at=unido_en,
         )
 
-        participacion = ParticipacionEnVivo.reconstruir([evento])
+        participacion = ParticipacionEnVivo.reconstruir(historia([evento]))
 
         assert participacion.id == ParticipacionEnVivo.id_para(sesion_id, estudiante_id)
         assert participacion.sesion_id == sesion_id
@@ -67,14 +68,14 @@ class TestReconstruir:
 
 
 class TestEstudianteUnido:
-    def test_desde_participacion_copia_los_campos(self):
-        participacion = ParticipacionEnVivo.unirse(uuid4(), uuid4())
+    def test_unirse_emite_el_evento_con_los_campos(self):
+        sesion_id, estudiante_id, ahora = uuid4(), uuid4(), datetime.now(UTC)
 
-        evento = EstudianteUnido.desde_participacion(participacion)
+        participacion, evento = ParticipacionEnVivo.unirse(sesion_id, estudiante_id, ahora)
 
-        assert evento.sesion_id == participacion.sesion_id
-        assert evento.estudiante_id == participacion.estudiante_id
-        assert evento.unido_en == participacion.unido_en
+        assert evento.sesion_id == sesion_id
+        assert evento.estudiante_id == estudiante_id
+        assert evento.unido_en == ahora == participacion.unido_en
 
 
 class TestErrores:
@@ -113,14 +114,13 @@ class TestSesionEnVivoIniciada:
             ActividadEvaluativaEnVivo,
         )
         from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-        from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoIniciada
 
         preguntas = Evaluacion.armar_preguntas_asignadas([uuid4(), uuid4()])
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), preguntas, 30)
-        sesion.iniciar()
-
-        evento = SesionEnVivoIniciada.desde_sesion(
-            sesion, "¿Qué es un aggregate?", "opcion_multiple"
+        sesion, _ = ActividadEvaluativaEnVivo.crear(
+            uuid4(), uuid4(), preguntas, 30, ahora=datetime.now(UTC)
+        )
+        evento = ConduccionDePregunta(sesion).iniciar(
+            "¿Qué es un aggregate?", "opcion_multiple", datetime.now(UTC)
         )
 
         assert evento.sesion_id == sesion.id
@@ -128,18 +128,3 @@ class TestSesionEnVivoIniciada:
         assert evento.pregunta_id == preguntas[0].pregunta_id
         assert evento.enunciado == "¿Qué es un aggregate?"
         assert evento.tipo == "opcion_multiple"
-
-    def test_desde_sesion_sin_iniciar_levanta(self):
-        import pytest
-
-        from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
-            ActividadEvaluativaEnVivo,
-        )
-        from src.actividad_evaluativa.entities.evaluacion import Evaluacion
-        from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoIniciada
-
-        preguntas = Evaluacion.armar_preguntas_asignadas([uuid4()])
-        sesion = ActividadEvaluativaEnVivo.crear(uuid4(), uuid4(), preguntas, 30)
-
-        with pytest.raises(ValueError):
-            SesionEnVivoIniciada.desde_sesion(sesion, "x", "verdadero_falso")

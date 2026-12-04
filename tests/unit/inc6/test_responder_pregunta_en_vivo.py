@@ -15,13 +15,13 @@ from src.actividad_evaluativa.entities.errors import (
     ParticipacionNoExiste,
     PreguntaNoActual,
     PreguntaYaCerrada,
+    RespuestaConFormaInvalida,
     RespuestaYaRegistrada,
     SesionNoEnCurso,
     SesionNoExiste,
     TiempoAgotado,
 )
-from src.actividad_evaluativa.entities.evaluacion import PreguntaAsignada
-from src.actividad_evaluativa.entities.eventos_en_vivo import RespuestaEnVivoRegistrada
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import (
     ParticipacionEnVivo,
     RespuestaEnVivo,
@@ -31,6 +31,7 @@ from src.actividad_evaluativa.entities.ports.event_store_port import (
     EventoParaAlmacenar,
 )
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import ContenidoPregunta
+from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
 from src.actividad_evaluativa.entities.puntaje_en_vivo import NivelesDePregunta, NivelPregunta
 from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (
     ParticipacionesEnVivoController,
@@ -38,19 +39,25 @@ from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_
 from src.actividad_evaluativa.interface_adapters.presenters.sesion_en_vivo_presenter import (
     RespuestaEnVivoSalida,
 )
-from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
-from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import IniciarSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import (
+    CrearSesionEnVivoUseCase,
+)
+from src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo import (
+    IniciarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo import (
     AGGREGATE_TYPE_PARTICIPACION,
     AGGREGATE_TYPE_SESION,
     ResponderPreguntaEnVivoUseCase,
     ResultadoRespuestaEnVivo,
-    _opcion_de,
 )
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import UnirseASesionEnVivoUseCase
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
+from tests._eventos import completo
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -153,32 +160,39 @@ class TestReconstruirPreguntaCerrada:
                     {"pregunta_id": str(p.pregunta_id), "orden": p.orden} for p in sesion.preguntas
                 ],
                 "tiempo_limite_por_pregunta_segundos": LIMITE,
+                "ocurrido_en": ahora.isoformat(),
             },
             ahora,
         )
-        cerrada = EventoAlmacenado(2, "PreguntaEnVivoCerrada", {}, ahora)
+        cerrada = EventoAlmacenado(2, "PreguntaEnVivoCerrada", completo(), ahora)
 
-        assert ActividadEvaluativaEnVivo.reconstruir([creada, cerrada]).pregunta_actual_cerrada
+        assert ActividadEvaluativaEnVivo.reconstruir(
+            historia([creada, cerrada])
+        ).pregunta_actual_cerrada
 
 
 class TestParticipacionResponder:
     def test_registra_la_respuesta_y_suma_el_puntaje(self):
-        participacion = ParticipacionEnVivo.unirse(uuid4(), uuid4())
+        participacion, _ = ParticipacionEnVivo.unirse(uuid4(), uuid4(), datetime.now(UTC))
         p1, p2 = uuid4(), uuid4()
 
-        participacion.responder(p1, {"opcion_indice": 1}, True, 3.0, 1200)
-        participacion.responder(p2, {"valor": False}, False, 4.0, 0)
+        participacion.responder(p1, {"opcion_indice": 1}, True, 3.0, 1200, datetime.now(UTC))
+        participacion.responder(p2, {"valor": False}, False, 4.0, 0, datetime.now(UTC))
 
         assert len(participacion.respuestas) == 2
         assert participacion.puntaje_acumulado == 1200
 
     def test_un_solo_intento_por_pregunta(self):
-        participacion = ParticipacionEnVivo.unirse(uuid4(), uuid4())
+        participacion, _ = ParticipacionEnVivo.unirse(uuid4(), uuid4(), datetime.now(UTC))
         pregunta_id = uuid4()
-        participacion.responder(pregunta_id, {"opcion_indice": 0}, True, 1.0, 1000)
+        participacion.responder(
+            pregunta_id, {"opcion_indice": 0}, True, 1.0, 1000, datetime.now(UTC)
+        )
 
         with pytest.raises(RespuestaYaRegistrada):
-            participacion.responder(pregunta_id, {"opcion_indice": 1}, False, 2.0, 0)
+            participacion.responder(
+                pregunta_id, {"opcion_indice": 1}, False, 2.0, 0, datetime.now(UTC)
+            )
 
         assert participacion.puntaje_acumulado == 1000
         assert len(participacion.respuestas) == 1
@@ -200,50 +214,45 @@ class TestParticipacionResponder:
             EventoAlmacenado(
                 2,
                 "RespuestaEnVivoRegistrada",
-                {
-                    "pregunta_id": str(pregunta_id),
-                    "contenido": {"valor": True},
-                    "es_correcta": True,
-                    "tiempo_respuesta_segundos": 2.5,
-                    "puntaje": 1500,
-                },
+                completo(
+                    {
+                        "estudiante_id": str(estudiante_id),
+                        "pregunta_id": str(pregunta_id),
+                        "contenido": {"valor": True},
+                        "es_correcta": True,
+                        "tiempo_respuesta_segundos": 2.5,
+                        "puntaje": 1500,
+                    }
+                ),
                 ahora,
             ),
         ]
 
-        participacion = ParticipacionEnVivo.reconstruir(eventos)
+        participacion = ParticipacionEnVivo.reconstruir(historia(eventos))
 
         assert participacion.respuestas == [
             RespuestaEnVivo(pregunta_id, {"valor": True}, True, 2.5, 1500)
         ]
         assert participacion.puntaje_acumulado == 1500
 
-    def test_evento_desde_respuesta_copia_los_campos(self):
-        participacion = ParticipacionEnVivo.unirse(uuid4(), uuid4())
+    def test_responder_emite_el_evento_con_los_campos(self):
+        ahora = datetime.now(UTC)
+        participacion, _ = ParticipacionEnVivo.unirse(uuid4(), uuid4(), ahora)
         pregunta_id = uuid4()
-        respuesta = participacion.responder(pregunta_id, {"opcion_indice": 2}, True, 3.0, 900)
 
-        evento = RespuestaEnVivoRegistrada.desde_respuesta(participacion, respuesta)
+        evento = participacion.responder(pregunta_id, {"opcion_indice": 2}, True, 3.0, 900, ahora)
 
-        assert (evento.sesion_id, evento.estudiante_id) == (
-            participacion.sesion_id,
-            participacion.estudiante_id,
-        )
-        assert (evento.pregunta_id, evento.contenido, evento.es_correcta) == (
-            pregunta_id,
-            {"opcion_indice": 2},
+        assert evento.sesion_id == participacion.sesion_id
+        assert evento.estudiante_id == participacion.estudiante_id
+        assert evento.pregunta_id == pregunta_id
+        assert evento.contenido == {"opcion_indice": 2}
+        assert (evento.es_correcta, evento.tiempo_respuesta_segundos, evento.puntaje) == (
             True,
+            3.0,
+            900,
         )
-        assert (evento.tiempo_respuesta_segundos, evento.puntaje) == (3.0, 900)
-
-
-class TestOpcionDe:
-    def test_opcion_multiple_usa_el_indice(self):
-        assert _opcion_de({"opcion_indice": 2}) == "2"
-
-    def test_verdadero_falso(self):
-        assert _opcion_de({"valor": True}) == "verdadero"
-        assert _opcion_de({"valor": False}) == "falso"
+        assert evento.ocurrido_en == ahora
+        assert participacion.puntaje_acumulado == 900
 
 
 async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
@@ -258,7 +267,9 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     ids = [uuid4() for _ in range(6)]
     pregunta_consulta.ids_activas[materia_id] = ids
     for i, pregunta_id in enumerate(ids):
-        pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(f"P{i}", ["A", "B"])
+        pregunta_consulta.contenidos[pregunta_id] = ContenidoPregunta(
+            f"P{i}", ["A", "B"], tipo="opcion_multiple"
+        )
     event_store = FakeEventStore()
     canal = FakeCanalTiempoReal()
     proyecciones = FakeProyeccionesEnVivo()
@@ -266,14 +277,15 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     estudiantes.estudiantes.add(estudiante_id)
 
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, event_store
+        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 3, LIMITE)
     await IniciarSesionEnVivoUseCase(
-        event_store,
+        SesionesEnVivo(event_store),
         pregunta_consulta,
         canal,
         FakeParticipantesAlMenosUno(),
         VerificarAutorizacionComisionService(comision_consulta),
+        RelojDePrueba(),
     ).execute(sesion.id)
     pregunta_actual = sesion.preguntas[0].pregunta_id
     if mostrar is not None:
@@ -302,10 +314,11 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
             FakeParticipantesSesionQueryPort(event_store),
             canal,
             proyecciones,
+            RelojDePrueba(),
         ).execute(sesion.id, estudiante_id)
     canal.publicados.clear()
     use_case = ResponderPreguntaEnVivoUseCase(
-        event_store, pregunta_consulta, proyecciones, proyecciones, canal
+        event_store, pregunta_consulta, proyecciones, proyecciones, canal, RelojDePrueba()
     )
     return use_case, event_store, canal, proyecciones, pregunta_consulta, sesion, estudiante_id
 
@@ -338,6 +351,21 @@ class TestResponderUseCase:
                 },
             )
         ]
+
+    async def test_una_forma_invalida_no_cambia_el_histograma_ni_el_puntaje(self):
+        use_case, store, canal, proy, consulta, sesion, est = await _escenario()
+        pregunta_id = sesion.preguntas[0].pregunta_id
+        consulta.formas_invalidas.add(pregunta_id)
+
+        with pytest.raises(RespuestaConFormaInvalida):
+            await use_case.execute(sesion.id, est, pregunta_id, {"opcion_indice": 0})
+
+        eventos = await store.load(
+            AGGREGATE_TYPE_PARTICIPACION, ParticipacionEnVivo.id_para(sesion.id, est)
+        )
+        assert [e.event_type for e in eventos] == ["EstudianteUnido"]
+        assert not proy.conteos and not proy.puntajes.get((sesion.id, est))
+        assert canal.publicados == []
 
     async def test_respuesta_incorrecta_puntua_cero(self):
         use_case, _, _, proy, _, sesion, est = await _escenario()

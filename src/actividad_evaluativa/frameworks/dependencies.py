@@ -18,19 +18,19 @@ from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import Canal
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
-    ComisionConsultaPortInProcess,
+    crear_adaptador_de_comisiones,
 )
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
-    EstudianteConsultaPortInProcess,
+    crear_adaptador_de_estudiantes,
 )
 from src.actividad_evaluativa.frameworks.adapters.materia_consulta_port_in_process import (
-    MateriaConsultaPortInProcess,
+    crear_adaptador_de_materias,
 )
 from src.actividad_evaluativa.frameworks.adapters.notificacion_port_in_process import (
-    NotificacionPortInProcess,
+    crear_adaptador_de_notificaciones,
 )
 from src.actividad_evaluativa.frameworks.adapters.pregunta_consulta_port_in_process import (
-    PreguntaConsultaPortInProcess,
+    crear_adaptador_de_preguntas,
 )
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
@@ -148,6 +148,7 @@ from src.actividad_evaluativa.use_cases.registrar_respuesta import RegistrarResp
 from src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo import (
     ResponderPreguntaEnVivoUseCase,
 )
+from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.actividad_evaluativa.use_cases.suspender_evaluacion import SuspenderEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.unirse_a_sesion_en_vivo import (
     UnirseASesionEnVivoUseCase,
@@ -163,6 +164,7 @@ from src.shared.entities.jwt import JWTPayload
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionDep, SessionLocal
+from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
@@ -175,36 +177,42 @@ def get_event_store(session: SessionDep) -> EventStorePort:
 
 def get_actividades_controller(session: SessionDep) -> ActividadesController:
     """Arma el `ActividadesController` con sus dependencias concretas."""
-    materia_consulta = MateriaConsultaPortInProcess(session)
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    materia_consulta = crear_adaptador_de_materias(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     evaluacion_activa_query = SQLAlchemyEvaluacionActivaQueryRepository(session)
-    notificacion = NotificacionPortInProcess(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    notificacion = crear_adaptador_de_notificaciones(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     return ActividadesController(
         CrearActividadPeriodoAbiertoUseCase(
-            materia_consulta, pregunta_consulta, event_store, notificacion, autorizacion
+            materia_consulta,
+            pregunta_consulta,
+            event_store,
+            notificacion,
+            autorizacion,
+            RelojDelSistema(),
         ),
         ModificarPeriodoDisponibilidadUseCase(
-            event_store, evaluacion_activa_query, comision_consulta
+            event_store, evaluacion_activa_query, comision_consulta, RelojDelSistema()
         ),
         CerrarActividadUseCase(
             event_store,
             evaluacion_activa_query,
-            FinalizarEvaluacionUseCase(event_store),
+            FinalizarEvaluacionUseCase(event_store, RelojDelSistema()),
             materia_consulta,
             notificacion,
             autorizacion,
+            RelojDelSistema(),
         ),
-        ModificarTituloActividadUseCase(event_store, comision_consulta),
+        ModificarTituloActividadUseCase(event_store, comision_consulta, RelojDelSistema()),
     )
 
 
 def get_actividades_query_controller(session: SessionDep) -> ActividadesQueryController:
     """Arma el `ActividadesQueryController` (consultas de solo lectura) con sus dependencias."""
     actividad_query = SQLAlchemyActividadQueryRepository(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     return ActividadesQueryController(
         ListarActividadesUseCase(actividad_query, comision_consulta),
         ObtenerActividadUseCase(actividad_query, comision_consulta),
@@ -215,7 +223,7 @@ def get_actividades_estudiante_controller(session: SessionDep) -> ActividadesEst
     """Arma el `ActividadesEstudianteController` con sus dependencias concretas (`US-3.4.5`)."""
     actividad_query = SQLAlchemyActividadQueryRepository(session)
     evaluacion_query = SQLAlchemyEvaluacionEstudianteQueryRepository(session)
-    estudiante_consulta = EstudianteConsultaPortInProcess(session)
+    estudiante_consulta = crear_adaptador_de_estudiantes(session)
     return ActividadesEstudianteController(
         ListarActividadesVisiblesUseCase(actividad_query, evaluacion_query, estudiante_consulta)
     )
@@ -246,31 +254,33 @@ no esta dependency."""
 
 def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
     """Arma el `EvaluacionesController` con sus dependencias concretas."""
-    estudiante_consulta = EstudianteConsultaPortInProcess(session)
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    estudiante_consulta = crear_adaptador_de_estudiantes(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesController(
-        IniciarEvaluacionUseCase(estudiante_consulta, pregunta_consulta, event_store),
-        RegistrarRespuestaUseCase(pregunta_consulta, event_store),
+        IniciarEvaluacionUseCase(
+            estudiante_consulta, pregunta_consulta, event_store, RelojDelSistema()
+        ),
+        RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDelSistema()),
         pregunta_consulta,
     )
 
 
 def get_evaluaciones_estado_controller(session: SessionDep) -> EvaluacionesEstadoController:
     """Arma el `EvaluacionesEstadoController` (suspender, reanudar, finalizar) con sus dependencias."""
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesEstadoController(
-        SuspenderEvaluacionUseCase(event_store),
-        ReanudarEvaluacionUseCase(event_store),
-        FinalizarEvaluacionUseCase(event_store),
+        SuspenderEvaluacionUseCase(event_store, RelojDelSistema()),
+        ReanudarEvaluacionUseCase(event_store, RelojDelSistema()),
+        FinalizarEvaluacionUseCase(event_store, RelojDelSistema()),
         pregunta_consulta,
     )
 
 
 def get_revision_controller(session: SessionDep) -> RevisionController:
     """Arma el `RevisionController` con sus dependencias concretas."""
-    pregunta_consulta = PreguntaConsultaPortInProcess(session)
+    pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return RevisionController(ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store))
 
@@ -290,9 +300,10 @@ def build_verificar_vencimientos_use_case(session: AsyncSession) -> VerificarVen
     return VerificarVencimientosUseCase(
         evaluacion_activa_query,
         event_store,
-        SuspenderEvaluacionUseCase(event_store),
-        FinalizarEvaluacionUseCase(event_store),
+        SuspenderEvaluacionUseCase(event_store, RelojDelSistema()),
+        FinalizarEvaluacionUseCase(event_store, RelojDelSistema()),
         umbral_inactividad,
+        RelojDelSistema(),
     )
 
 
@@ -315,15 +326,15 @@ def get_canal_tiempo_real() -> CanalTiempoRealPort:
 
 def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
     """Provee `ComisionConsultaPort` (Actividad Evaluativa → Identidad, `US-6.1.1`)."""
-    return ComisionConsultaPortInProcess(session)
+    return crear_adaptador_de_comisiones(session)
 
 
 def armar_autorizar_acceso_sesion(session: AsyncSession) -> AutorizarAccesoSesionEnVivoUseCase:
     """Arma el caso de uso con la regla de pertenencia a la comisión de la sesión (`US-12.1.2`)."""
     return AutorizarAccesoSesionEnVivoUseCase(
         SQLAlchemyEventStore(session),
-        ComisionConsultaPortInProcess(session),
-        EstudianteConsultaPortInProcess(session),
+        crear_adaptador_de_comisiones(session),
+        crear_adaptador_de_estudiantes(session),
     )
 
 
@@ -368,63 +379,75 @@ async def autorizar_acceso_sesion(
 def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoController:
     """Arma el `SesionesEnVivoController` (`US-6.1.2` a `6.1.4`, `US-ADJ-58`)."""
     event_store = SQLAlchemyEventStore(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     return SesionesEnVivoController(
         CrearSesionEnVivoUseCase(
             comision_consulta,
-            PreguntaConsultaPortInProcess(session),
-            event_store,
+            crear_adaptador_de_preguntas(session),
+            SesionesEnVivo(event_store),
+            RelojDelSistema(),
         ),
         UnirseASesionEnVivoUseCase(
-            EstudianteConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
             event_store,
             SQLAlchemyParticipantesSesionQueryRepository(session),
             get_canal_tiempo_real(),
             SQLAlchemyProyeccionesEnVivo(session),
+            RelojDelSistema(),
         ),
         IniciarSesionEnVivoUseCase(
-            event_store,
-            PreguntaConsultaPortInProcess(session),
+            SesionesEnVivo(event_store),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
             SQLAlchemyParticipantesSesionQueryRepository(session),
             VerificarAutorizacionComisionService(comision_consulta),
+            RelojDelSistema(),
         ),
-        CancelarSesionEnVivoUseCase(event_store, get_canal_tiempo_real(), comision_consulta),
+        CancelarSesionEnVivoUseCase(
+            SesionesEnVivo(event_store),
+            get_canal_tiempo_real(),
+            comision_consulta,
+            RelojDelSistema(),
+        ),
     )
 
 
 def get_conduccion_en_vivo_controller(session: SessionDep) -> ConduccionEnVivoController:
     """Arma el `ConduccionEnVivoController` con sus dependencias (`US-6.2.2` a `US-6.2.7`)."""
     event_store = SQLAlchemyEventStore(session)
-    comision_consulta = ComisionConsultaPortInProcess(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     return ConduccionEnVivoController(
         MostrarOpcionesEnVivoUseCase(
-            event_store,
-            PreguntaConsultaPortInProcess(session),
+            SesionesEnVivo(event_store),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
             comision_consulta,
+            RelojDelSistema(),
         ),
         CerrarPreguntaActualUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             SQLAlchemyProyeccionesEnVivoQuery(session),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
-            EstudianteConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
             autorizacion,
+            RelojDelSistema(),
         ),
         AvanzarSiguientePreguntaUseCase(
-            event_store,
-            PreguntaConsultaPortInProcess(session),
+            SesionesEnVivo(event_store),
+            crear_adaptador_de_preguntas(session),
             get_canal_tiempo_real(),
             comision_consulta,
+            RelojDelSistema(),
         ),
         FinalizarSesionEnVivoUseCase(
-            event_store,
+            SesionesEnVivo(event_store),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             get_canal_tiempo_real(),
-            EstudianteConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
             autorizacion,
+            RelojDelSistema(),
         ),
     )
 
@@ -435,21 +458,21 @@ def get_sesiones_en_vivo_query_controller(session: SessionDep) -> SesionesEnVivo
     return SesionesEnVivoQueryController(
         ObtenerEstadoSesionUseCase(
             event_store,
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             SQLAlchemyParticipantesSesionQueryRepository(session),
-            EstudianteConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
         ),
         ListarParticipantesUseCase(
             event_store,
             SQLAlchemyParticipantesSesionQueryRepository(session),
-            EstudianteConsultaPortInProcess(session),
-            ComisionConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
+            crear_adaptador_de_comisiones(session),
         ),
         ObtenerRankingUseCase(
             event_store,
             SQLAlchemyProyeccionesEnVivoQuery(session),
-            EstudianteConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
         ),
     )
 
@@ -460,9 +483,9 @@ def get_sesiones_en_vivo_listado_controller(
     """Arma el `SesionesEnVivoListadoController`, separado del `...QueryController` (`US-6.3.2`)."""
     return SesionesEnVivoListadoController(
         ListarSesionesEnVivoUseCase(
-            EstudianteConsultaPortInProcess(session),
+            crear_adaptador_de_estudiantes(session),
             SQLAlchemySesionesEnVivoQueryRepository(session),
-            MateriaConsultaPortInProcess(session),
+            crear_adaptador_de_materias(session),
         )
     )
 
@@ -472,9 +495,10 @@ def get_participaciones_en_vivo_controller(session: SessionDep) -> Participacion
     return ParticipacionesEnVivoController(
         ResponderPreguntaEnVivoUseCase(
             SQLAlchemyEventStore(session),
-            PreguntaConsultaPortInProcess(session),
+            crear_adaptador_de_preguntas(session),
             SQLAlchemyProyeccionesEnVivo(session),
             SQLAlchemyProyeccionesEnVivoQuery(session),
             get_canal_tiempo_real(),
+            RelojDelSistema(),
         )
     )

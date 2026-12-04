@@ -5,7 +5,10 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID
 
-from src.actividad_evaluativa.entities.errors import ConcurrenciaOptimistaError
+from src.actividad_evaluativa.entities.errors import (
+    ConcurrenciaOptimistaError,
+    RespuestaConFormaInvalida,
+)
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
@@ -22,6 +25,7 @@ from src.actividad_evaluativa.entities.ports.materia_consulta_port import (
 from src.actividad_evaluativa.entities.ports.notificacion_port import NotificacionPort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import (
     ContenidoPregunta,
+    Correccion,
     DetalleCorreccionPregunta,
     PreguntaConsultaPort,
 )
@@ -114,6 +118,7 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
         self.conteos_por_unidad_tema: dict[tuple[UUID, str, str], int] = {}
         self.ids_activas_por_unidad_tema: dict[tuple[UUID, str, str], list[UUID]] = {}
         self.correcciones: dict[UUID, bool] = {}
+        self.formas_invalidas: set[UUID] = set()
         self.detalles: dict[UUID, DetalleCorreccionPregunta] = {}
         self.contenidos: dict[UUID, ContenidoPregunta] = {}
         self.niveles: dict[UUID, NivelesDePregunta] = {}
@@ -140,9 +145,15 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
             return list(self.ids_activas_por_tema.get((materia_id, tema), []))
         return list(self.ids_activas.get(materia_id, []))
 
-    async def evaluar_correccion(self, pregunta_id: UUID, contenido: dict) -> bool:
-        """Devuelve la corrección precargada para la pregunta, o `False` si no se precargó."""
-        return self.correcciones.get(pregunta_id, False)
+    async def corregir(self, pregunta_id: UUID, contenido: dict) -> Correccion:
+        """Corrección precargada (o `False`) y la clave; rechaza las de `formas_invalidas`."""
+        if pregunta_id in self.formas_invalidas:
+            raise RespuestaConFormaInvalida("forma inválida")
+        if "opcion_indice" in contenido:
+            clave = str(contenido["opcion_indice"])
+        else:
+            clave = "verdadero" if contenido.get("valor") else "falso"
+        return Correccion(self.correcciones.get(pregunta_id, False), clave)
 
     async def obtener_detalle_correccion(self, pregunta_id: UUID) -> DetalleCorreccionPregunta:
         """Devuelve el detalle precargado para la pregunta, o uno vacío si no se precargó."""
@@ -153,7 +164,9 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
 
     async def obtener_contenido(self, pregunta_id: UUID) -> ContenidoPregunta:
         """Devuelve el contenido precargado para la pregunta, o uno vacío si no se precargó."""
-        return self.contenidos.get(pregunta_id, ContenidoPregunta(texto="", opciones=None))
+        return self.contenidos.get(
+            pregunta_id, ContenidoPregunta(texto="", opciones=None, tipo="verdadero_falso")
+        )
 
     async def obtener_niveles(self, pregunta_id: UUID) -> NivelesDePregunta:
         """Devuelve los niveles precargados, o `BAJO`/`BAJO` si no se precargó nada."""
@@ -246,7 +259,8 @@ class FakeEventStore(EventStorePort):
                     sequence_number=len(stream) + 1,
                     event_type=evento.event_type,
                     payload=evento.payload,
-                    occurred_at=datetime.now(UTC),
+                    occurred_at=evento.ocurrido_en or datetime.now(UTC),
+                    schema_version=evento.schema_version,
                 )
             )
 

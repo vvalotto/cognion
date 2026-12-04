@@ -86,6 +86,10 @@ jobs:
         run: npm ci
         working-directory: frontend
 
+      - name: Tipos de la API al día (FE-01)
+        run: npm run tipos:verificar
+        working-directory: frontend
+
       - name: Lint (oxlint)
         run: npm run lint
         working-directory: frontend
@@ -169,7 +173,7 @@ jobs:
         run: uv sync --all-groups --frozen
 
       - name: DesignReviewer
-        run: uv run designreviewer src/ --config pyproject.toml
+        run: uv run python scripts/trinquete_designreviewer.py
 
   # Circuitos de la sesión en vivo de punta a punta en un navegador real (VT-02, Issue #665). Levanta el backend y el
   # frontend en modo desarrollo (`StrictMode` activo, US-ADJ-20), como lo hace `frontend/playwright.config.ts`.

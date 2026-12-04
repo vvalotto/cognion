@@ -4,7 +4,7 @@ from src.banco_preguntas.entities.materia import Materia
 from src.banco_preguntas.frameworks.repositories.materia_repository import (
     SQLAlchemyMateriaRepository,
 )
-from src.identidad.frameworks.adapters.materia_port_in_process import MateriaPortInProcess
+from src.identidad.frameworks.conexiones import MATERIAS
 
 
 class TestMateriaPortInProcessIntegration:
@@ -14,7 +14,7 @@ class TestMateriaPortInProcessIntegration:
         await materia_repo.guardar(materia)
         await session.commit()
 
-        puerto = MateriaPortInProcess(session)
+        puerto = MATERIAS.obtener(session)
         resultado = await puerto.obtener(materia.id)
 
         assert resultado is not None
@@ -22,6 +22,6 @@ class TestMateriaPortInProcessIntegration:
         assert resultado.nombre == materia.nombre
 
     async def test_obtener_materia_inexistente_retorna_none(self, session):
-        puerto = MateriaPortInProcess(session)
+        puerto = MATERIAS.obtener(session)
 
         assert await puerto.obtener(uuid.uuid4()) is None

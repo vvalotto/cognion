@@ -3,11 +3,13 @@ from uuid import uuid4
 import pytest
 
 from src.actividad_evaluativa.entities.errors import ActividadNoExiste
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
+from src.actividad_evaluativa.entities.eventos import ActividadEvaluativaCerrada
+from src.actividad_evaluativa.entities.eventos_registro import para_almacenar
 from src.actividad_evaluativa.use_cases.modificar_periodo_disponibilidad import AGGREGATE_TYPE
 from src.actividad_evaluativa.use_cases.modificar_titulo_actividad import (
     ModificarTituloActividadUseCase,
 )
+from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import FakeComisionConsultaPort, FakeEventStore
 from tests.unit.inc3.test_modificar_periodo_disponibilidad_use_case import _crear_actividad, _fechas
 
@@ -17,7 +19,9 @@ class TestModificarTituloActividadUseCase:
         event_store = FakeEventStore()
         apertura, cierre = _fechas()
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
-        use_case = ModificarTituloActividadUseCase(event_store, FakeComisionConsultaPort())
+        use_case = ModificarTituloActividadUseCase(
+            event_store, FakeComisionConsultaPort(), RelojDePrueba()
+        )
 
         actividad = await use_case.execute(actividad_id, "Parcial 1 (final)")
 
@@ -34,9 +38,15 @@ class TestModificarTituloActividadUseCase:
             AGGREGATE_TYPE,
             actividad_id,
             1,
-            [EventoParaAlmacenar(event_type="ActividadEvaluativaCerrada", payload={})],
+            [
+                para_almacenar(
+                    ActividadEvaluativaCerrada(actividad_id=actividad_id, ocurrido_en=apertura)
+                )
+            ],
         )
-        use_case = ModificarTituloActividadUseCase(event_store, FakeComisionConsultaPort())
+        use_case = ModificarTituloActividadUseCase(
+            event_store, FakeComisionConsultaPort(), RelojDePrueba()
+        )
 
         actividad = await use_case.execute(actividad_id, "Título corregido")
 
@@ -45,7 +55,9 @@ class TestModificarTituloActividadUseCase:
 
     async def test_rechaza_actividad_inexistente(self):
         event_store = FakeEventStore()
-        use_case = ModificarTituloActividadUseCase(event_store, FakeComisionConsultaPort())
+        use_case = ModificarTituloActividadUseCase(
+            event_store, FakeComisionConsultaPort(), RelojDePrueba()
+        )
 
         with pytest.raises(ActividadNoExiste):
             await use_case.execute(uuid4(), "Título")
@@ -54,7 +66,9 @@ class TestModificarTituloActividadUseCase:
         event_store = FakeEventStore()
         apertura, cierre = _fechas()
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
-        use_case = ModificarTituloActividadUseCase(event_store, FakeComisionConsultaPort())
+        use_case = ModificarTituloActividadUseCase(
+            event_store, FakeComisionConsultaPort(), RelojDePrueba()
+        )
 
         actividad = await use_case.execute(actividad_id, "")
 

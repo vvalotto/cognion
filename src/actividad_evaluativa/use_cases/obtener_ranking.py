@@ -10,6 +10,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     EstadoSesionEnVivo,
 )
 from src.actividad_evaluativa.entities.errors import RankingNoDisponible, SesionNoExiste
+from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
 )
@@ -45,7 +46,7 @@ class ObtenerRankingUseCase:
         eventos = await self._event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
         if not eventos:
             raise SesionNoExiste(sesion_id)
-        sesion = ActividadEvaluativaEnVivo.reconstruir(eventos)
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
         if es_estudiante and sesion.estado != EstadoSesionEnVivo.FINALIZADA:
             raise RankingNoDisponible(sesion_id)
         ranking = await self._proyecciones.ranking(sesion_id)

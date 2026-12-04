@@ -8,7 +8,9 @@ A diferencia de Identidad y Banco de Preguntas, este BC no persiste el estado fi
 aggregates (`ActividadEvaluativaPeriodoAbierto`, `Evaluacion`) como filas — persiste **la
 secuencia de eventos de dominio que los produjo**. El estado se reconstruye en memoria
 haciendo replay del stream completo (`Evaluacion.reconstruir()`,
-`ActividadEvaluativaPeriodoAbierto.reconstruir()`), no se lee directo de una tabla.
+`ActividadEvaluativaPeriodoAbierto.reconstruir()`), no se lee directo de una tabla. Las filas
+se traducen a eventos tipados en `entities/eventos_registro.py`; la lectura es estricta: salvo los
+campos agregados con el tiempo, un payload incompleto es un error (`US-12.3.2`).
 
 Es el primer BC del sistema con Event Sourcing (`ADR-002`) y el primero con Unit of Work por
 Use Case (`ADR-009`).
@@ -24,6 +26,7 @@ Use Case (`ADR-009`).
 | `event_type` | Tipo de evento (`ActividadEvaluativaCreada`, `EvaluacionIniciada`, etc.) |
 | `payload` | JSONB con los datos del evento |
 | `occurred_at` | Timestamp de ocurrencia |
+| `schema_version` | Versión de la forma del `payload` (`ADR-002`, `US-12.3.1`). Obligatoria; vale 1 por defecto, la versión de todas las formas actuales |
 
 **Constraint clave:** `UNIQUE (aggregate_type, aggregate_id, sequence_number)`
 (`uq_events_stream_sequence`). Sostiene dos cosas a la vez:
@@ -99,6 +102,7 @@ erDiagram
         string event_type
         jsonb payload
         datetime occurred_at
+        int schema_version
     }
 ```
 

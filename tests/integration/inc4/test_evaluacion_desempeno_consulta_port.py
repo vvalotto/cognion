@@ -11,13 +11,13 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
 )
 from src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process import (
     EvaluacionDesempenoConsultaPortInProcess,
 )
+from tests._eventos import evento_completo
 
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
 AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
@@ -29,7 +29,7 @@ async def _crear_actividad(store: SQLAlchemyEventStore, actividad_id, materia_id
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCreada",
                 payload={"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
             )
@@ -49,7 +49,7 @@ async def _crear_actividad_completa(
 
     A diferencia de `_crear_actividad` (solo `actividad_id`/`materia_id`, suficiente para
     `_materia_por_actividad`), `listar_actividades_abiertas` (`US-ADJ-44`) reconstruye la
-    entidad completa con `ActividadEvaluativaPeriodoAbierto.reconstruir()` — necesita todos los
+    entidad completa con `ActividadEvaluativaPeriodoAbierto.reconstruir(historia())` — necesita todos los
     campos obligatorios del evento real.
     """
     await store.append(
@@ -57,7 +57,7 @@ async def _crear_actividad_completa(
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCreada",
                 payload={
                     "actividad_id": str(actividad_id),
@@ -85,7 +85,7 @@ async def _modificar_titulo(
         actividad_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="TituloActividadModificado",
                 payload={"actividad_id": str(actividad_id), "nuevo_titulo": nuevo_titulo},
             )
@@ -99,7 +99,7 @@ async def _cerrar_actividad(store: SQLAlchemyEventStore, actividad_id, expected_
         actividad_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCerrada",
                 payload={"actividad_id": str(actividad_id), "actor": "docente"},
             )
@@ -115,7 +115,7 @@ async def _iniciar_evaluacion(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionIniciada",
                 payload={
                     "evaluacion_id": str(evaluacion_id),
@@ -141,7 +141,7 @@ async def _registrar_respuesta(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="RespuestaRegistrada",
                 payload={
                     "respuesta_id": str(uuid4()),
@@ -161,7 +161,7 @@ async def _iniciar_evaluacion_completa(
     store: SQLAlchemyEventStore, evaluacion_id, actividad_id, estudiante_id
 ) -> int:
     """Payload completo de `EvaluacionIniciada` — `listar_estados_de_actividad` (`US-ADJ-47`)
-    reconstruye la entidad completa con `Evaluacion.reconstruir()`, a diferencia de
+    reconstruye la entidad completa con `Evaluacion.reconstruir(historia())`, a diferencia de
     `_iniciar_evaluacion` (suficiente para leer el payload crudo directamente).
     """
     await store.append(
@@ -169,7 +169,7 @@ async def _iniciar_evaluacion_completa(
         evaluacion_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionIniciada",
                 payload={
                     "evaluacion_id": str(evaluacion_id),
@@ -192,7 +192,7 @@ async def _finalizar_evaluacion(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionFinalizada",
                 payload={"evaluacion_id": str(evaluacion_id), "actor": actor},
             )
@@ -337,7 +337,7 @@ class TestListarEvaluacionesFinalizadas:
             seq = await _registrar_respuesta(store, evaluacion_2, seq, uuid4(), False)
         await _finalizar_evaluacion(store, evaluacion_2, seq)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_id)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_id)
 
         assert len(resultado) == 2
         por_id = {r.evaluacion_id: r for r in resultado}
@@ -366,7 +366,7 @@ class TestListarEvaluacionesFinalizadas:
         seq = await _iniciar_evaluacion(store, evaluacion_id, actividad_id, estudiante_id)
         await _registrar_respuesta(store, evaluacion_id, seq, uuid4(), True)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_id)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_id)
 
         assert resultado == []
 
@@ -386,7 +386,7 @@ class TestListarEvaluacionesFinalizadas:
         )
         await _finalizar_evaluacion(store, evaluacion_id, seq)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_id)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_id)
 
         assert len(resultado) == 1
         assert (resultado[0].cantidad_correctas, resultado[0].cantidad_incorrectas) == (1, 0)
@@ -408,14 +408,14 @@ class TestListarEvaluacionesFinalizadas:
         seq = await _iniciar_evaluacion(store, evaluacion_y, actividad_y, estudiante_id)
         await _finalizar_evaluacion(store, evaluacion_y, seq)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(estudiante_id, materia_x)
+        resultado = await adapter.listar_evaluaciones_finalizadas([estudiante_id], materia_x)
 
         assert [r.evaluacion_id for r in resultado] == [evaluacion_x]
 
     async def test_estudiante_sin_evaluaciones_finalizadas_devuelve_lista_vacia(self, session):
         adapter = EvaluacionDesempenoConsultaPortInProcess(session)
 
-        resultado = await adapter.listar_evaluaciones_finalizadas(uuid4(), uuid4())
+        resultado = await adapter.listar_evaluaciones_finalizadas([uuid4()], uuid4())
 
         assert resultado == []
 
@@ -575,7 +575,7 @@ async def _suspender_evaluacion(
         evaluacion_id,
         expected_seq,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="EvaluacionSuspendida",
                 payload={"evaluacion_id": str(evaluacion_id), "actor": "sistema"},
             )

@@ -2,7 +2,7 @@
 
 > Estado documental: vigente
 > Fuente de verdad para: jerarquía documental y autoridad por tema
-> Última actualización: 2026-09-07 (rev. /docs-audit)
+> Última actualización: 2026-12-02 (`DC-04`, `PR-03`)
 
 ## 1. Propósito
 
@@ -35,9 +35,11 @@ duplicarla en detalle. Orden general de precedencia (ya declarado en `CLAUDE.md`
 | Propósito del ensayo IEDD | `docs/iedd/04-Hipotesis_Ensayo_IA_Ingenieria_Human_In_The_Loop.md` | `CLAUDE.md`, `docs/aprendizajes/HITO-*.md` | La explicación completa vive en `iedd/`, no en el README. |
 | Estado operativo actual | `CLAUDE.md` | `README.md`, `docs/traceability/matrix.md`, `.cm/baselines/` | `CLAUDE.md` resume y enlaza evidencia — no la reproduce. |
 | Estado validado por baseline | `.cm/baselines/` | `CLAUDE.md`, `README.md` | Las baselines mandan sobre cierres formales de incremento. |
+| Historia del proyecto | `.cm/baselines/` | `docs/historial/ESTADO-HISTORICO.md` (congelado), `docs/reports/` | La historia se escribe una sola vez, en la baseline. Documentación viva y evidencia: `DOCUMENTATION-MAP.md` §5. |
 | Workflow vigente de desarrollo | `docs/plans/WORKFLOW-DESARROLLO.md` | `CLAUDE.md`, `docs/plans/PLAN-CM.md` | Si hay diferencia entre `CLAUDE.md` y el workflow, manda el workflow. |
 | Política de gestión de configuración | `docs/plans/PLAN-CM.md` | `docs/plans/WORKFLOW-DESARROLLO.md` | El workflow ejecuta la política; no la redefine. |
-| Plan de incrementos | `docs/rf/PLAN_v1.md` | `docs/traceability/matrix.md` | Documento histórico de elicitación — no se reescribe retroactivamente; los ajustes de proceso viven en `WORKFLOW-DESARROLLO.md`. |
+| Plan vigente | `docs/rf/PLAN_v2.md` | `docs/traceability/matrix.md`, `docs/plans/incN/` | Qué es `1.x` y qué sigue. |
+| Plan original de incrementos | `docs/rf/PLAN_v1.md` | `docs/traceability/matrix.md` | Documento histórico de elicitación — no se reescribe retroactivamente; los ajustes de proceso viven en `WORKFLOW-DESARROLLO.md`. |
 | Requerimientos funcionales | `docs/rf/RF_v1.md` | `docs/traceability/matrix.md` | Catálogo base — histórico, no se modifica retroactivamente. |
 | Atributos de calidad / RNF | `docs/rf/RNF_v1.md` | `docs/rf/ARQ_v1.md`, quality reports | Fuente de escenarios de calidad y medidas acordadas. |
 | Borradores de elicitación RNF | `docs/rf/RNF_v1.md` | `docs/rf/escenarios-calidad-draft.md`, `docs/rf/sesion-rnf.md` | Documentos de trabajo previos al RNF ratificado — no se usan como fuente vigente, se conservan como evidencia del proceso de elicitación. |
@@ -53,6 +55,7 @@ duplicarla en detalle. Orden general de precedencia (ya declarado en `CLAUDE.md`
 | Trazabilidad | `docs/traceability/matrix.md` | specs US-IEDD, baselines | Debe distinguir estados de madurez (backlog / en curso / cerrado). |
 | Especificaciones US-IEDD | `docs/specs/incN/` | `docs/traceability/matrix.md` | Fuente de especificación detallada; input de `/implement-us`. |
 | Especificaciones de ajuste (US-ADJ) | `docs/specs/ajustes/US-ADJ-NN.md` | `docs/aprendizajes/HITO-*.md`, `docs/plans/PLAN-CM.md` §14 | Hallazgos de UAT resueltos como US-IEDD aparte, diferidos (agrupados en un `SP-ADJ`, `PLAN-CM.md` §12) o resueltos de inmediato en la misma iteración — ver `PLAN-CM.md` §14. |
+| Causa de cada ajuste y métricas del proceso | `docs/specs/ajustes/ajustes-por-causa.csv` | `quality/reports/metricas/` (generado por `scripts/metricas_de_proceso.py`) | El CSV se edita a mano; los reportes no. |
 | US candidatas / planes de incremento | `docs/plans/incN/` | `CLAUDE.md`, specs US-IEDD | Documento de trabajo — se marca cerrado una vez aprobadas las US. |
 | Aprendizajes metodológicos | `docs/aprendizajes/HITO-*.md` | baselines, `docs/iedd/` | Evidencia del ensayo IEDD; no se reescriben salvo corrección editorial. |
 | Reportes de cierre de US | `docs/reports/` | `docs/traceability/matrix.md` | Evidencia de cierre de `/implement-us`. |
