@@ -61,3 +61,4 @@ US-ADJ-66,Inc8,Inc8-Iter8,integracion,no se validaba el certificado del servidor
 US-ADJ-67,Inc9,Inc9-Iter2,especificacion,el link individual no servía para compartir con la clase
 US-ADJ-68,Inc9,Inc9-Iter1,integracion,el log de acceso guardaba el token
 US-ADJ-69,Inc9,Inc9-Iter2,mejora,"aviso antes del bloqueo, decidido tras una observación"
+US-ADJ-70,Inc12,Inc12-Iter4,integracion,"la política de contenido dejó en blanco la documentación y faltaba una cota"

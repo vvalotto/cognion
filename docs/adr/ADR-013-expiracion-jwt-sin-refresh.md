@@ -63,6 +63,7 @@ Lo acotan:
 - La aplicación no carga scripts ni otros recursos de terceros.
 - React escapa el texto que cargan los usuarios (enunciados, nombres) y el código propio no usa `dangerouslySetInnerHTML`.
 - El servidor de despliegue (`src/servidor.py`) manda `Content-Security-Policy`: solo se carga y se conecta al propio origen, sin código en línea ni `eval`. Va en la aplicación y no en Caddy para que llegue con la imagen a un servidor ya instalado (`cognion.sh desplegar` no cambia el `Caddyfile`) y cubra también la instalación local y la de GCP.
+- Ese mismo servidor no publica `/api/docs` ni `/api/redoc`, que cargan código de un tercero (`US-ADJ-70`).
 - El token vence.
 
 **Límite:** la política no protege contra una dependencia comprometida que venga dentro del propio script; solo le dificulta enviar el token a otro origen.
