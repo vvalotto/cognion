@@ -3,8 +3,8 @@
 **Estado: aprobado por Víctor el 2026-11-15. Iteración 1 cerrada el 2026-11-18; Iteración 2 cerrada el 2026-11-28 (9 Issues, #665 a #673). Ambas cerraron en `BL-018` / `v1.0.1`** (Milestone [21](https://github.com/vvalotto/cognion/milestone/21)): cerrados los 7 Issues (#645 a #649, #654 y #658); `IQ-05` e `IQ-06` se hicieron en el PR #662 sin Issue propio. Los Issues de las demás iteraciones se crean al abrirlas, después de su paso de confirmar.
 **Origen:** [`docs/revision-diseno-2026-11/`](../../revision-diseno-2026-11/README.md), 60 hallazgos sobre la `1.0.0` (11 de severidad Alta, 35 Media, 14 Baja).
 **Proceso:** [`inc12-proceso.md`](inc12-proceso.md).
-**Cierre previsto:** `BL-018` con `v1.0.1` (Iteraciones 1 y 2) y `BL-019` con `v1.1.0` (Iteraciones 3 y 4).
-**Política:** sin funcionalidad nueva ni cambios visibles para el usuario. Congelación funcional hasta `v1.1.0` estable; el Incremento 11 (#616 a #619) espera y pasa a apuntar a `v1.2.0`.
+**Cierre:** `BL-018` con `v1.0.1` (Iteraciones 1 y 2) y [`BL-019`](../../../.cm/baselines/BL-019-incremento-12-calidad-de-diseno-v1-1-0.md) con `v1.1.0` (Iteraciones 3 y 4 y transversales, 2026-12-04), con el criterio 4 de versión estable (uso en clase) pendiente por decisión de Víctor.
+**Política:** sin funcionalidad nueva ni cambios visibles para el usuario. Congelación funcional hasta `v1.1.0` estable (sigue vigente: falta el criterio 4); el Incremento 11 (#616 a #619) espera y pasa a apuntar a `v1.2.0`.
 
 ## Alcance
 

@@ -20,8 +20,8 @@ cambios. Este documento solo dice dónde está el proyecto respecto de ese plan 
 |---|---|---|---|
 | `1.0.0` | `BL-016` | Release instalable | Publicada |
 | `1.0.1` | `BL-018` | Incremento 12, Iteraciones 1 y 2: calidad de diseño | Publicada |
-| `1.1.0` | `BL-019` | Incremento 12, Iteraciones 3 y 4, y transversales | En curso |
-| `1.2.0` | — | Incremento 11: mejoras funcionales ([#616](https://github.com/vvalotto/cognion/issues/616) a [#619](https://github.com/vvalotto/cognion/issues/619)) | Espera a `1.1.0` |
+| `1.1.0` | `BL-019` | Incremento 12, Iteraciones 3 y 4, y transversales | Publicada; falta su uso en una clase real |
+| `1.2.0` | — | Incremento 11: mejoras funcionales ([#616](https://github.com/vvalotto/cognion/issues/616) a [#619](https://github.com/vvalotto/cognion/issues/619)) | Espera a que `1.1.0` esté estable |
 
 Hay congelación funcional hasta que `1.1.0` esté estable.
 

@@ -9,6 +9,12 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+Versión estable de calidad de diseño (Incremento 12, Iteraciones 3 y 4, `BL-019`). **No agrega funcionalidad.** Incluye una migración de base de datos y
+cambios de comportamiento que se detallan abajo. Para actualizar desde `1.0.1`, seguí la sección 6 de `docs/INSTALACION.md`: también hay que reemplazar los scripts de
+`deploy/servidor/`. Probada con UAT de regresión; **todavía no se usó en una clase real** ni se ensayó en un servidor con dominio y certificado.
+
 ### Security
 - Dependencias del frontend actualizadas: `react-router` 8.5.3 (dos alertas altas), `minimatch` 11.0.10 (una alta, solo de desarrollo), `react` y `react-dom` 19.3.1 y `tailwind-merge` 3.7.1.
 - El servidor manda `Content-Security-Policy`: la página solo carga y se conecta a su propio origen (`FE-04`). El riesgo de guardar el token en el navegador queda asentado en `ADR-013`.

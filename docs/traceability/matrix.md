@@ -3,8 +3,8 @@
 > Estado documental: vigente
 > Fuente de verdad para: trazabilidad RF → BC → Incremento → US-IEDD → estado, y escenarios de
 > calidad (RNF) → BC/alcance → Incremento → estado
-> Última actualización: 2026-11-28
-> Última baseline: [`BL-018`](../../.cm/baselines/BL-018-incremento-12-calidad-de-diseno-v1-0-1.md) (`v1.0.1`)
+> Última actualización: 2026-12-04
+> Última baseline: [`BL-019`](../../.cm/baselines/BL-019-incremento-12-calidad-de-diseno-v1-1-0.md) (`v1.1.0`)
 > Este documento muestra solo el estado actual. La historia de los cambios de estado está en las
 > [baselines](../../.cm/baselines/).
 > Jerarquía de autoridad: `docs/plans/PLAN-CM.md` §6
