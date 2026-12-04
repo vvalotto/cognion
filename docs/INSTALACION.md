@@ -67,7 +67,9 @@ defecto, `local`, es el que se probó.
 5. Respaldo y restauración: `scripts/local/respaldar.sh` (guarda en `~/CognionRespaldos`) y `scripts/local/restaurar.sh <archivo>` (ensayo; con
    `--sobre-local` reemplaza la base, pide escribir `RESTAURAR` y exige detener antes el servidor).
 6. Actualizar: `scripts/local/detener.sh`, respaldar, descomprimir la versión nueva, `uv sync` y volver a ejecutar `levantar.sh --fondo` (reutiliza la
-   base y su `.env.local`: copiá este último a la carpeta nueva; aplica las migraciones y no toca los datos).
+   base y su `.env.local`: copiá este último a la carpeta nueva; aplica las migraciones y no toca los datos). Para volver a la versión anterior
+   después de una que trajo migraciones, el `levantar.sh` de la carpeta vieja falla al migrar: hay que restaurar el respaldo hecho antes de actualizar
+   (`scripts/local/restaurar.sh <archivo> --sobre-local`).
 
 El detalle (red del aula, emails, diagnóstico) está en `docs/plans/DESPLIEGUE-LOCAL.md` del código fuente.
 
@@ -78,14 +80,30 @@ verificaciones: `docs/plans/DESPLIEGUE-GCP.md` y `ADR-025`, en el código fuente
 
 ## 6. Actualizar y volver atrás (camino A)
 
+Una versión nueva trae la imagen **y los scripts**. `desplegar` cambia solo la imagen, así que primero se actualizan los scripts de la carpeta
+instalada (la que tiene tu `.env` y tus `respaldos/`). Con el paquete nuevo descargado al lado de la instalación, reemplazando `X.Y.Z` por la versión:
+
 ```bash
-./cognion.sh desplegar ghcr.io/vvalotto/cognion:v1.0.1
+tar xzf cognion-X.Y.Z-instalacion.tar.gz
 ```
-Es un solo comando, pensado para terminar en menos de 10 minutos con menos de 2 sin servicio (`ADR-035`; sin medir en un servidor real). Baja la imagen, **hace un respaldo**, aplica las migraciones con la imagen nueva (la vieja sigue sirviendo), reemplaza la aplicación y espera a que
+```bash
+cp -R cognion-X.Y.Z/deploy/servidor/. <carpeta-instalada>/deploy/servidor/
+```
+```bash
+cd <carpeta-instalada>/deploy/servidor && ./cognion.sh desplegar ghcr.io/vvalotto/cognion:vX.Y.Z
+```
+
+La copia no toca `.env` ni `respaldos/`, que no vienen en el paquete; si editaste a mano `docker-compose.yml` o `Caddyfile`, guardalos antes.
+Si falta este paso, los cambios de los scripts (por ejemplo, la copia externa de los respaldos) no llegan.
+
+`desplegar` es un solo comando, pensado para terminar en menos de 10 minutos con menos de 2 sin servicio (`ADR-035`; sin medir en un servidor real). Baja la imagen, **hace un respaldo**, aplica las migraciones con la imagen nueva (la vieja sigue sirviendo), reemplaza la aplicación y espera a que
 `/api/health` responda. Si la versión nueva no responde, vuelve sola a la anterior. Si el respaldo falla, no se toca nada.
 
 `./cognion.sh rollback` vuelve a la versión anterior **solo en la imagen**: las migraciones ya aplicadas no se deshacen. Si una migración nueva dañó
 datos, hay que restaurar el respaldo hecho justo antes (sección 7).
+
+Después de volver atrás, la base conoce migraciones que la imagen vieja no trae: `iniciar`, `migrar` y `desplegar` lo avisan y siguen sin migrar.
+Esto lo hacen los scripts actualizados: **no restaures los scripts viejos** al volver a una imagen anterior.
 
 ## 7. Respaldo y restauración (camino A)
 
@@ -99,10 +117,11 @@ datos, hay que restaurar el respaldo hecho justo antes (sección 7).
   si no hay ninguno o si el respaldo diario no está programado. Miralo después de un corte de luz o de un cambio de servidor.
 - **Configurá la copia fuera del servidor:** si el disco se rompe, se pierden la base y también las copias que estén en él. Agregá en `.env`
   `COGNION_COPIA_DESTINO=usuario@equipo:/carpeta` (otra máquina por SSH) o la carpeta de un disco montado. Después de cada respaldo se copian el
-  archivo y su `sha256` con `rsync`.
+  respaldo y su `sha256` con `rsync`, junto con los anteriores que todavía no estén en el destino.
   1. Por SSH, el usuario del `cron` necesita una clave **sin contraseña** hacia el destino (`ssh-keygen` y `ssh-copy-id usuario@equipo`). Entrá una
      vez a mano para aceptar la huella del equipo. El equipo de destino también necesita `rsync`.
-  2. La carpeta de destino tiene que existir: no se crea, para no escribir en el disco local si el externo no está montado.
+  2. La carpeta de destino tiene que existir (no se crea) y estar en un disco distinto del de los respaldos: así un disco externo desmontado no
+     pasa por una copia hecha. Una transferencia sin avance se abandona a los 300 segundos (`COGNION_COPIA_ESPERA`).
   3. Probá con `./cognion.sh respaldar`: tiene que decir `Copia externa en: …`. `./cognion.sh estado` avisa si no hay destino configurado o si la
      última copia tiene más de 36 horas. Si la copia falla, el respaldo local queda igual y el aviso va a `respaldos/respaldar.log`.
   4. **En el destino nunca se borra nada**, así un problema del servidor no alcanza a esas copias: se acumula una por día (más las de cada

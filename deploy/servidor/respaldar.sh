@@ -9,6 +9,8 @@
 #   COGNION_RESPALDOS_MESES  meses de los que además se conserva la primera copia (por defecto 12; ADR-035)
 #   COGNION_COPIA_DESTINO    destino de rsync fuera del servidor: usuario@equipo:/carpeta o una carpeta montada
 #                            (del entorno o de .env). En el destino nunca se borra nada.
+#                            Una carpeta del mismo disco que los respaldos no cuenta (COGNION_COPIA_MISMO_DISCO=si lo permite).
+#   COGNION_COPIA_ESPERA     segundos sin avance tras los que rsync abandona (por defecto 300)
 #
 # Si algo falla no queda ningún archivo a medias. `./cognion.sh desplegar` lo ejecuta antes de migrar y se aborta si falla.
 # Configurá el destino externo: un disco roto se lleva la base y también las copias que estén en él.
@@ -59,17 +61,29 @@ for viejo in $SOBRAN; do rm -f "$viejo" "$viejo.sha256"; done
 echo "Respaldo listo: $ARCHIVO ($(du -h "$ARCHIVO" | cut -f1))"
 echo "Conservados: $(ls -1 "$DESTINO"/cognion-*.dump | wc -l | tr -d ' ') (últimos $CONSERVAR y uno por mes durante $MESES meses)"
 
+# Número del dispositivo donde está una carpeta (GNU stat y, si no, BSD).
+disco_de() { stat -c %d "$1" 2>/dev/null || stat -f %d "$1"; }
 # Copia fuera del servidor (ADR-035). Sin --delete: un problema acá no puede borrar las copias de afuera.
 copiar_afuera() {
   command -v rsync >/dev/null 2>&1 || { echo "  Falta rsync en el servidor." >&2; return 1; }
   case "$EXTERNO" in
     *:*) ;;
-    *) [ -d "$EXTERNO" ] || { echo "  La carpeta $EXTERNO no existe (¿el disco está montado?)." >&2; return 1; } ;;
+    *)
+      [ -d "$EXTERNO" ] || { echo "  La carpeta $EXTERNO no existe (¿el disco está montado?)." >&2; return 1; }
+      # Un disco desmontado deja su punto de montaje como una carpeta común del disco local.
+      if [ "${COGNION_COPIA_MISMO_DISCO:-}" != "si" ] && [ "$(disco_de "$EXTERNO")" = "$(disco_de "$DESTINO")" ]; then
+        echo "  $EXTERNO está en el mismo disco que los respaldos (¿el disco externo está montado?)." >&2
+        return 1
+      fi
+      ;;
   esac
   local destino="$EXTERNO"
   case "$destino" in *:|*/) ;; *) destino="$destino/" ;; esac
   # Sin preguntas por terminal: desde el cron una contraseña dejaría la copia colgada.
-  RSYNC_RSH="${RSYNC_RSH:-ssh -o BatchMode=yes -o ConnectTimeout=30}" rsync -t "$ARCHIVO" "$ARCHIVO.sha256" "$destino"
+  # Van todos los que haya: rsync saltea los que ya están y así se recuperan los días en que la copia falló.
+  # --timeout corta una transferencia colgada, que si no frenaría el despliegue.
+  RSYNC_RSH="${RSYNC_RSH:-ssh -o BatchMode=yes -o ConnectTimeout=30}" \
+    rsync -t --timeout="${COGNION_COPIA_ESPERA:-300}" "$DESTINO"/cognion-*.dump "$DESTINO"/cognion-*.dump.sha256 "$destino"
 }
 if [ -n "$EXTERNO" ]; then
   if copiar_afuera; then
