@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from src.app import app as app_de_desarrollo
 from src.servidor import POLITICA_DE_CONTENIDO, crear_servidor
 
 pytestmark = pytest.mark.historia("FE-04")
@@ -50,3 +51,20 @@ def test_la_pagina_del_build_no_necesita_codigo_en_linea() -> None:
 
     assert "<style" not in html
     assert all("src=" in trozo.split(">")[0] for trozo in html.split("<script")[1:])
+
+
+@pytest.mark.historia("US-ADJ-70")
+@pytest.mark.parametrize(
+    "ruta", ["/api/docs", "/api/docs/", "/api/redoc", "/api/docs/oauth2-redirect"]
+)
+def test_el_servidor_no_publica_la_documentacion_interactiva(tmp_path: Path, ruta: str) -> None:
+    """La documentación carga código de un CDN que la política bloquea (`RI-06`)."""
+    cliente = TestClient(crear_servidor(tmp_path))
+
+    assert cliente.get(ruta).status_code == 404
+
+
+@pytest.mark.historia("US-ADJ-70")
+def test_la_documentacion_sigue_en_desarrollo() -> None:
+    """`src.app`, la aplicación sin el servidor de despliegue, no cambia."""
+    assert TestClient(app_de_desarrollo).get("/docs").status_code == 200
