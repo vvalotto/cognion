@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Archivo de preguntas de Cognión, versión 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "preguntas"],
+  "properties": {
+    "version": { "const": 1 },
+    "preguntas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/pregunta" }
+    }
+  },
+  "$defs": {
+    "enunciado": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "etiqueta": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "nivel": { "enum": ["alto", "medio", "bajo"] },
+    "opcion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texto", "es_correcta"],
+      "properties": {
+        "texto": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "es_correcta": { "type": "boolean" }
+      }
+    },
+    "pregunta": {
+      "type": "object",
+      "required": ["tipo"],
+      "properties": { "tipo": { "enum": ["opcion_multiple", "verdadero_falso"] } },
+      "allOf": [
+        {
+          "if": { "properties": { "tipo": { "const": "opcion_multiple" } } },
+          "then": { "$ref": "#/$defs/opcion_multiple" }
+        },
+        {
+          "if": { "properties": { "tipo": { "const": "verdadero_falso" } } },
+          "then": { "$ref": "#/$defs/verdadero_falso" }
+        }
+      ]
+    },
+    "opcion_multiple": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo", "texto", "unidad_tematica", "tema", "dificultad", "importancia", "opciones"],
+      "properties": {
+        "tipo": { "const": "opcion_multiple" },
+        "texto": { "$ref": "#/$defs/enunciado" },
+        "unidad_tematica": { "$ref": "#/$defs/etiqueta" },
+        "tema": { "$ref": "#/$defs/etiqueta" },
+        "dificultad": { "$ref": "#/$defs/nivel" },
+        "importancia": { "$ref": "#/$defs/nivel" },
+        "opciones": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/opcion" },
+          "contains": { "type": "object", "properties": { "es_correcta": { "const": true } }, "required": ["es_correcta"] },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    "verdadero_falso": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo", "texto", "unidad_tematica", "tema", "dificultad", "importancia", "respuesta_correcta"],
+      "properties": {
+        "tipo": { "const": "verdadero_falso" },
+        "texto": { "$ref": "#/$defs/enunciado" },
+        "unidad_tematica": { "$ref": "#/$defs/etiqueta" },
+        "tema": { "$ref": "#/$defs/etiqueta" },
+        "dificultad": { "$ref": "#/$defs/nivel" },
+        "importancia": { "$ref": "#/$defs/nivel" },
+        "respuesta_correcta": { "type": "boolean" }
+      }
+    }
+  }
+}

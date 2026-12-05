@@ -54,6 +54,7 @@ function renderBanco() {
       <Routes>
         <Route path="/materias/:materiaId/banco" element={<Banco />} />
         <Route path="/materias/:materiaId/banco/preguntas/nueva" element={<p>Nueva pregunta</p>} />
+        <Route path="/materias/:materiaId/banco/importar" element={<p>Pantalla de importación</p>} />
         <Route
           path="/materias/:materiaId/banco/preguntas/:preguntaId/editar"
           element={<p>Editar pregunta</p>}
@@ -75,6 +76,18 @@ describe("Banco", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     cleanup()
+  })
+
+  it("lleva a la importación desde JSON", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, materiaResponse))
+      .mockResolvedValueOnce(jsonResponse(200, paginado(preguntasResponse)))
+      .mockResolvedValueOnce(jsonResponse(200, paginado(preguntasResponse)))
+
+    renderBanco()
+    await userEvent.click(await screen.findByRole("button", { name: "Importar desde JSON" }))
+
+    expect(screen.getByText("Pantalla de importación")).toBeInTheDocument()
   })
 
   it("muestra todas las preguntas activas de la materia sin filtros", async () => {

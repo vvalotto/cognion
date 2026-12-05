@@ -65,6 +65,7 @@ automático — sin pantalla propia para crear el banco, no hay decisión que to
 | Tabla | Columnas: texto de la pregunta (truncado), tipo (tag), unidad/tema, dificultad (tag por color), importancia (tag por color), acciones |
 | Acciones por fila | "Editar" (`#editar-pregunta`), "Eliminar" (`#eliminar-pregunta`) |
 | Acción primaria | "+ Nueva pregunta" → `#nueva-pregunta-tipo` |
+| Acción secundaria (`US-MF-01`) | "Importar desde JSON" → §2.9 |
 | Solo preguntas activas | Preguntas dadas de baja (INV-BP-04) no aparecen en esta tabla |
 | Paginación (`US-ADJ-03`) | Debajo de la tabla: números de página + "Anterior"/"Siguiente", mismo lenguaje visual que el resto de los controles (bordes/radios de `US-ADJ-01`). Tamaño de página fijo (20), ordenado por fecha de creación. Cambiar cualquier filtro vuelve a la página 1. Si el banco tiene 20 preguntas o menos, los controles no se muestran (o se muestran deshabilitados). |
 
@@ -147,6 +148,45 @@ diferenciados (§4 de `BC-banco-preguntas-modelo.md`), sin formulario único.
 | Acción primaria | "Sí, eliminar" (destructivo) |
 | Acción secundaria | "Cancelar" |
 
+### 2.9 Importar preguntas desde JSON (`US-MF-01`)
+
+> Estado de esta sección: **vigente** — aprobada por Víctor el 2026-12-05.
+> Prototipo aprobado por Víctor el 2026-12-05:
+> `docs/design/ux/prototipos/banco-preguntas-importar-json.html`.
+> Decisiones y formato del archivo: `docs/plans/mejoras-v1.2.0/plan.md` §4.1.
+
+Se entra desde el banco de una materia, que es la materia de destino. La usan los mismos perfiles, con la
+misma autorización, que la carga manual. Nada se guarda hasta confirmar; salir de la pantalla descarta la
+vista previa.
+
+| Estado | Cuándo | Contenido | Acciones |
+|---|---|---|---|
+| Elegir archivo | Al entrar | Materia de destino, selector de archivo `.json`, límite de 200 preguntas, mención del skill que lo genera y enlace "Ver el formato", que descarga un archivo de ejemplo | "Elegir archivo…", "Cancelar" |
+| Validando | Archivo elegido | Indicador de espera | — |
+| Archivo rechazado | No es un JSON válido, `version` falta o no es `1`, no trae preguntas o trae más de 200 | Nombre del archivo y un solo motivo | "Subir otro archivo", "Cancelar" |
+| Con errores | Una o más preguntas no cumplen las reglas | Totales y tabla con número de pregunta (posición en el archivo, desde 1), enunciado, campo y problema; todos los errores a la vez. No hay forma de confirmar | "Subir otro archivo", "Cancelar" |
+| Vista previa | Sin errores y con al menos una pregunta nueva | Ver abajo | "Importar N preguntas", "Descartar" |
+| Todas duplicadas | Sin errores y ninguna nueva | Aviso y lista desplegable de las duplicadas | "Volver al banco", "Subir otro archivo" |
+| Importado | Confirmación correcta | Cuántas se agregaron, cuántas se omitieron y total activo del banco | "Volver al banco", "Importar otro archivo" |
+| Falla al validar o importar | Error de red o del servidor | Mensaje; no se importa nada | Reintentar o cancelar |
+
+**Vista previa, de arriba hacia abajo**
+
+1. Materia de destino, destacada.
+2. Contadores: se importan, duplicadas que se omiten, errores (0).
+3. Aviso de unidades y temas nuevos, solo si los hay: lista los pares unidad › tema que ninguna pregunta
+   activa del banco usa. No bloquea.
+4. Preguntas que se importan, en el orden del archivo, cada una desplegable: enunciado, tipo, unidad, tema,
+   dificultad, importancia y, al desplegar, las opciones con la correcta marcada. La primera aparece
+   abierta. La marca "nuevo" señala la unidad o el tema nuevo.
+5. Duplicadas, solo si las hay: número, enunciado y motivo ("Ya está en el banco" o "Repite la pregunta N
+   del archivo").
+
+Al confirmar, el servidor vuelve a validar. Si entretanto cambió el banco, el estado "Importado" informa lo
+que realmente se agregó y se omitió.
+
+En pantallas angostas las tablas scrollean horizontalmente (§3).
+
 ---
 
 ## 3. Responsive
@@ -169,7 +209,7 @@ de las pantallas de sesión en vivo (Incremento 6), no de estas pantallas de ges
   Incremento 3, BC Sesiones.
 - Gestión de cuentas por Administrador (RF-03) — Iteración 2 de este mismo incremento, BC
   Identidad.
-- Importación desde PDF (RF-07) — pospuesto al Incremento 7.
+- Importación desde PDF (RF-07) — reemplazada por la importación desde JSON (§2.9).
 - Pantalla dedicada para el error de nombre de materia duplicado — se resuelve como validación
   inline en `#nueva-materia`, sin pantalla propia (mismo criterio de simplicidad que otros
   errores de formulario en Identidad).

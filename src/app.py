@@ -24,6 +24,7 @@ from src.actividad_evaluativa.frameworks.dependencies import (
 )
 from src.analytics.frameworks.api.analytics_router import router as analytics_router
 from src.banco_preguntas.frameworks.api.bancos_router import router as bancos_router
+from src.banco_preguntas.frameworks.api.importacion_router import router as importacion_router
 from src.banco_preguntas.frameworks.api.materias_router import router as materias_router
 from src.banco_preguntas.frameworks.api.preguntas_router import router as preguntas_router
 from src.composicion import conectar_contextos
@@ -136,6 +137,7 @@ app.include_router(recuperacion_password_router)
 app.include_router(auth_router)
 app.include_router(materias_router)
 app.include_router(preguntas_router)
+app.include_router(importacion_router)
 app.include_router(bancos_router)
 app.include_router(actividades_router)
 app.include_router(evaluaciones_router)
