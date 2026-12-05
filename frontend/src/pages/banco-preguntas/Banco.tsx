@@ -130,9 +130,14 @@ export function Banco() {
             {total} pregunta{total === 1 ? "" : "s"} activa{total === 1 ? "" : "s"} en el banco
           </p>
         </div>
-        <Button onClick={() => navigate(`/materias/${materiaId}/banco/preguntas/nueva`)}>
-          + Nueva pregunta
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => navigate(`/materias/${materiaId}/banco/importar`)}>
+            Importar desde JSON
+          </Button>
+          <Button onClick={() => navigate(`/materias/${materiaId}/banco/preguntas/nueva`)}>
+            + Nueva pregunta
+          </Button>
+        </div>
       </div>
 
       <Card className="mt-4">

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "preguntas": [
+    {
+      "tipo": "opcion_multiple",
+      "texto": "¿Cuál de las siguientes es una actividad de verificación?",
+      "unidad_tematica": "Calidad de software",
+      "tema": "Verificación y validación",
+      "dificultad": "medio",
+      "importancia": "alto",
+      "opciones": [
+        { "texto": "Revisión de código", "es_correcta": true },
+        { "texto": "Prueba de aceptación con el cliente", "es_correcta": false },
+        { "texto": "Relevamiento de requerimientos", "es_correcta": false }
+      ]
+    },
+    {
+      "tipo": "verdadero_falso",
+      "texto": "Una prueba unitaria necesita la base de datos en ejecución.",
+      "unidad_tematica": "Calidad de software",
+      "tema": "Pruebas",
+      "dificultad": "bajo",
+      "importancia": "medio",
+      "respuesta_correcta": false
+    }
+  ]
+}

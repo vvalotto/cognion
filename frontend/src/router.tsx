@@ -34,6 +34,7 @@ import { RankingPreguntasFalladas } from "@/pages/analytics/RankingPreguntasFall
 import { EditarPregunta } from "@/pages/banco-preguntas/EditarPregunta"
 import { EditarTituloActividad } from "@/pages/actividad-evaluativa/EditarTituloActividad"
 import { EliminarPregunta } from "@/pages/banco-preguntas/EliminarPregunta"
+import { ImportarPreguntas } from "@/pages/banco-preguntas/ImportarPreguntas"
 import { EvaluacionSuspendida } from "@/pages/actividad-evaluativa/EvaluacionSuspendida"
 import { ExtenderPlazo } from "@/pages/actividad-evaluativa/ExtenderPlazo"
 import { FueraDePeriodo } from "@/pages/actividad-evaluativa/FueraDePeriodo"
@@ -197,6 +198,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="docente">
             <Banco />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/materias/:materiaId/banco/importar",
+        element: (
+          <RequireRole rol="docente">
+            <ImportarPreguntas />
           </RequireRole>
         ),
       },
