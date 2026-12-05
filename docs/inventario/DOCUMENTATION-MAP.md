@@ -57,7 +57,8 @@ Código y tests › baselines (`.cm/baselines/`) › ADRs (`docs/adr/`) › matr
 | Guía de despliegue local | `docs/plans/DESPLIEGUE-LOCAL.md` | Instalar, arrancar, respaldar y diagnosticar Cognión en una máquina propia expuesta a la red local. |
 | Despliegue de prueba en GCP | `docs/plans/DESPLIEGUE-GCP.md` | Plan de instalación y prueba manual en una VM; los scripts vigentes están en `deploy/gcp/`. Nube en pausa. |
 | Revisión de calidad de diseño | `docs/revision-diseno-2026-11/` | Informe de 60 hallazgos sobre la `1.0.0`, por vistas (conformidad, contextos, dominio, implementación, calidad, tests, instrumentos, frontend, despliegue, proceso, documentación) y plan priorizado. Foto del 2026-11-14. |
-| Incremento 12 — Calidad de diseño | `docs/plans/inc12/` | Proceso del incremento y seguimiento por hallazgo; congelación funcional hasta `v1.1.0` estable. |
+| Incremento 12 — Calidad de diseño | `docs/plans/inc12/` | Proceso del incremento y seguimiento por hallazgo. Cerrado en `BL-019`. |
+| Plan de mejoras funcionales sobre `v1.1.0` | `docs/plans/mejoras-v1.2.0/` | Alcance, revisión de impacto, orden y criterio de cierre de las mejoras que salen en `v1.2.0`. |
 | Plan vigente | `docs/rf/PLAN_v2.md` | Versiones `1.x` y lo que sigue. |
 | Plan original | `docs/rf/PLAN_v1.md` | Los 7 incrementos y su orden por riesgo (histórico). |
 | Material didáctico | `docs/didactica/` | Material de clase armado a partir del proyecto. |
