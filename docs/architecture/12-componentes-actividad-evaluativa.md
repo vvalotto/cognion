@@ -83,9 +83,9 @@ flowchart TB
 | entities/ports | `EventStorePort`, `ProyeccionesEnVivoPort`, `CanalTiempoRealPort` | Event store, read models del ranking y difusión |
 | entities/ports | `MateriaConsultaPort`, `PreguntaConsultaPort`, `ComisionConsultaPort`, `EstudianteConsultaPort`, `NotificacionPort` | Cruces hacia Banco, Identidad y Notificaciones |
 | entities/ports | `ActividadQueryPort`, `EvaluacionActivaQueryPort`, `EvaluacionEstudianteQueryPort`, `EstudianteEvaluacionesQueryPort`, `ParticipantesSesionQueryPort`, `SesionesEnVivoQueryPort` | Consultas de solo lectura (CQRS) |
-| use_cases | `crear_actividad_periodo_abierto`, `modificar_periodo_disponibilidad`, `modificar_titulo_actividad`, `cerrar_actividad`, `listar_actividades[_visibles]`, `obtener_actividad` | Actividades de período abierto |
+| use_cases | `crear_actividad_periodo_abierto`, `modificar_periodo_disponibilidad`, `modificar_titulo_actividad`, `cerrar_actividad`, `eliminar_actividad` (`US-MF-02`), `listar_actividades[_visibles]`, `obtener_actividad` | Actividades de período abierto |
 | use_cases | `iniciar_evaluacion`, `registrar_respuesta`, `suspender_evaluacion`, `reanudar_evaluacion`, `finalizar_evaluacion`, `obtener_revision_evaluacion` | Intento del estudiante |
-| use_cases | `crear_sesion_en_vivo`, `iniciar_sesion_en_vivo`, `unirse_a_sesion_en_vivo`, `mostrar_opciones_en_vivo`, `responder_pregunta_en_vivo`, `cerrar_pregunta_actual`, `avanzar_siguiente_pregunta`, `finalizar_sesion_en_vivo`, `cancelar_sesion_en_vivo`, `obtener_ranking`, `obtener_estado_sesion`, `autorizar_acceso_sesion_en_vivo`, `autorizar_conexion_canal`, `listar_participantes`, `listar_sesiones_en_vivo` | Sesión en vivo |
+| use_cases | `crear_sesion_en_vivo`, `eliminar_sesion_en_vivo` (`US-MF-02`), `iniciar_sesion_en_vivo`, `unirse_a_sesion_en_vivo`, `mostrar_opciones_en_vivo`, `responder_pregunta_en_vivo`, `cerrar_pregunta_actual`, `avanzar_siguiente_pregunta`, `finalizar_sesion_en_vivo`, `cancelar_sesion_en_vivo`, `obtener_ranking`, `obtener_estado_sesion`, `autorizar_acceso_sesion_en_vivo`, `autorizar_conexion_canal`, `listar_participantes`, `listar_sesiones_en_vivo` | Sesión en vivo |
 | use_cases | `verificar_vencimientos`, `verificar_autorizacion_comision` | Cierre automático por vencimiento; el docente debe estar asignado |
 | use_cases | `sesiones_en_vivo` | Carga y guarda el stream de una sesión, compartido por sus siete casos de uso de conducción. Los casos de uso que emiten eventos toman la hora del puerto `Reloj` (`shared/`) |
 | interface_adapters | 12 controllers y 3 presenters (`actividad`, `evaluacion`, `sesion_en_vivo`) | Delegan en casos de uso y devuelven tipos de salida; `EvaluacionesController` y `EvaluacionesEstadoController` enriquecen la evaluación con el contenido de sus preguntas (`ADR-031`) |
@@ -103,6 +103,7 @@ Bajo `/api`.
 | `POST /evaluaciones`, `POST /evaluaciones/{id}/{respuestas,suspender,reanudar,finalizar}` | Estudiante |
 | `GET /evaluaciones/{id}/revision` | Estudiante o docente |
 | `POST /sesiones-en-vivo`, `…/{id}/{iniciar,cancelar,mostrar-opciones,cerrar-pregunta,avanzar,finalizar}`, `GET …/{id}/participantes` | Docente |
+| `POST /actividades/{id}/eliminar`, `POST /sesiones-en-vivo/{id}/eliminar` (`US-MF-02`) | Docente |
 | `POST /sesiones-en-vivo/{id}/{unirse,responder}` | Estudiante; `unirse` exige además pertenecer a la comisión de la sesión (`US-12.1.2`, 403) |
 | `GET /sesiones-en-vivo`, `GET …/{id}`, `GET …/{id}/ranking` | Estudiante o docente; `…/{id}` y `…/{id}/ranking` exigen además pertenecer a la comisión de la sesión (`US-12.1.2`, 403; 404 si no existe) |
 | `WebSocket /sesiones-en-vivo/{id}/canal?token=…` | JWT válido y pertenencia a la comisión de la sesión (`US-12.1.1`): docente asignado a ella, estudiante de ella o administrador; si no, cierre `1008`. Docente y estudiante comparten el canal de lectura |

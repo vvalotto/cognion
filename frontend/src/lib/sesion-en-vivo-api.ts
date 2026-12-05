@@ -352,6 +352,11 @@ export async function cancelarSesion(
   return mapearSesion(response)
 }
 
+/** Elimina una sesión que nunca se inició (`US-MF-02`); 422 si ya se inició. */
+export async function eliminarSesion(sesionId: string, signal?: AbortSignal): Promise<void> {
+  await apiFetch<void>(`/sesiones-en-vivo/${sesionId}/eliminar`, { method: "POST", signal })
+}
+
 export async function unirseASesion(
   sesionId: string,
   signal?: AbortSignal,

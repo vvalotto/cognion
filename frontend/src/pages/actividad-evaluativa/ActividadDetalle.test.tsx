@@ -162,4 +162,31 @@ describe("ActividadDetalle", () => {
 
     expect(await screen.findByRole("button", { name: "Ver completitud" })).toBeInTheDocument()
   })
+
+  it("ofrece eliminar solo si ningún estudiante la inició", async () => {
+    mockObtenerActividad({
+      cantidad_evaluaciones_activas: 0,
+      cantidad_evaluaciones_finalizadas: 0,
+      estado: "cerrada",
+      cerrada_manualmente: true,
+    })
+    mockListarMaterias()
+
+    renderActividadDetalle()
+
+    expect(await screen.findByRole("button", { name: "Eliminar actividad" })).toBeVisible()
+    expect(screen.getByText("Disponible porque ningún estudiante la inició.")).toBeVisible()
+  })
+
+  it("explica por qué no se puede eliminar una actividad ya iniciada", async () => {
+    mockObtenerActividad()
+    mockListarMaterias()
+
+    renderActividadDetalle()
+
+    expect(
+      await screen.findByText("No se puede eliminar: ya hay estudiantes que la iniciaron."),
+    ).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Eliminar actividad" })).not.toBeInTheDocument()
+  })
 })

@@ -73,6 +73,9 @@ from src.actividad_evaluativa.interface_adapters.controllers.canal_en_vivo_contr
 from src.actividad_evaluativa.interface_adapters.controllers.conduccion_en_vivo_controller import (
     ConduccionEnVivoController,
 )
+from src.actividad_evaluativa.interface_adapters.controllers.eliminacion_controller import (
+    EliminacionController,
+)
 from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_controller import (
     EvaluacionesController,
 )
@@ -114,6 +117,10 @@ from src.actividad_evaluativa.use_cases.crear_actividad_periodo_abierto import (
     CrearActividadPeriodoAbiertoUseCase,
 )
 from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.eliminar_actividad import EliminarActividadUseCase
+from src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo import (
+    EliminarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.finalizar_evaluacion import FinalizarEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.finalizar_sesion_en_vivo import (
     FinalizarSesionEnVivoUseCase,
@@ -206,6 +213,28 @@ def get_actividades_controller(session: SessionDep) -> ActividadesController:
             RelojDelSistema(),
         ),
         ModificarTituloActividadUseCase(event_store, comision_consulta, RelojDelSistema()),
+    )
+
+
+def get_eliminacion_controller(session: SessionDep) -> EliminacionController:
+    """Arma el `EliminacionController` de los dos tipos de actividad (`US-MF-02`)."""
+    event_store = SQLAlchemyEventStore(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
+    return EliminacionController(
+        EliminarActividadUseCase(
+            event_store,
+            SQLAlchemyActividadQueryRepository(session),
+            crear_adaptador_de_materias(session),
+            crear_adaptador_de_notificaciones(session),
+            VerificarAutorizacionComisionService(comision_consulta),
+            RelojDelSistema(),
+        ),
+        EliminarSesionEnVivoUseCase(
+            SesionesEnVivo(event_store),
+            get_canal_tiempo_real(),
+            comision_consulta,
+            RelojDelSistema(),
+        ),
     )
 
 

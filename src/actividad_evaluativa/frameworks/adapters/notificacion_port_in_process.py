@@ -55,6 +55,19 @@ class NotificacionPortInProcess(NotificacionPort):
             actividad_id, materia_id, materia_nombre, titulo, comisiones_ids
         )
 
+    async def notificar_eliminacion(
+        self,
+        actividad_id: UUID,
+        materia_id: UUID,
+        materia_nombre: str,
+        titulo: str,
+        comisiones_ids: list[UUID],
+    ) -> None:
+        """Delega en los avisos de Notificaciones — ver ahí el manejo de fallos de envío."""
+        await self._avisos.avisar_eliminacion(
+            actividad_id, materia_id, materia_nombre, titulo, comisiones_ids
+        )
+
 
 def crear_adaptador_de_notificaciones(session: AsyncSession) -> NotificacionPortInProcess:
     """Arma el adaptador con la interfaz de Notificaciones sobre `session`."""

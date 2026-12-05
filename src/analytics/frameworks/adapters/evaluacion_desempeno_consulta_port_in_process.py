@@ -20,7 +20,7 @@ from itertools import groupby
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, String, cast, select
+from sqlalchemy import ColumnElement, Select, String, cast, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
@@ -40,6 +40,7 @@ from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
 AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
 EVENT_TYPE_INICIADA = "EvaluacionIniciada"
+EVENT_TYPE_ACTIVIDAD_ELIMINADA = "ActividadEvaluativaEliminada"
 EVENT_TYPE_FINALIZADA = "EvaluacionFinalizada"
 EVENT_TYPE_RESPUESTA = "RespuestaRegistrada"
 _ESTADO_A_TEXTO = {
@@ -219,6 +220,9 @@ async def _materia_por_actividad(
 ) -> dict[UUID, UUID]:
     """Resuelve `materia_id` de cada `actividad_id` leyendo el primer evento de su stream.
 
+    Una actividad eliminada no figura en el resultado (`US-MF-02`): trae en la misma consulta su
+    evento de eliminación.
+
     `materia_id` no cambia después de creada la actividad — no hace falta replay completo.
     Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo.
     """
@@ -228,12 +232,22 @@ async def _materia_por_actividad(
         select(EventoModel).where(
             EventoModel.aggregate_type == AGGREGATE_TYPE_ACTIVIDAD,
             EventoModel.aggregate_id.in_(actividad_ids),
-            EventoModel.sequence_number == 1,
+            or_(
+                EventoModel.sequence_number == 1,
+                EventoModel.event_type == EVENT_TYPE_ACTIVIDAD_ELIMINADA,
+            ),
         )
     )
+    modelos = resultado.scalars().all()
+    eliminadas = {
+        modelo.aggregate_id
+        for modelo in modelos
+        if modelo.event_type == EVENT_TYPE_ACTIVIDAD_ELIMINADA
+    }
     return {
         modelo.aggregate_id: UUID(modelo.payload["materia_id"])
-        for modelo in resultado.scalars().all()
+        for modelo in modelos
+        if modelo.aggregate_id not in eliminadas
     }
 
 
@@ -260,7 +274,9 @@ def _resumenes_filtrados(
 def _resumen_de_stream(
     eventos: list[EventoModel], materia_por_actividad: dict[UUID, UUID]
 ) -> EvaluacionDesempenoResumen | None:
-    """Deriva el resumen de un stream de los estudiantes consultados, o `None` si no finalizó.
+    """Resumen de un stream de los estudiantes consultados.
+
+    `None` si no finalizó o si su actividad fue eliminada.
 
     Función de módulo (no método) — no depende de estado de la instancia, mismo criterio que
     `_stream_califica_para_materia`/`_respuestas_vigentes_de_stream` (mantener el WMC de
@@ -269,7 +285,7 @@ def _resumen_de_stream(
     evento_finalizada = next(
         (evento for evento in eventos if evento.event_type == EVENT_TYPE_FINALIZADA), None
     )
-    if evento_finalizada is None:
+    if evento_finalizada is None or _actividad_de(eventos) not in materia_por_actividad:
         return None
 
     primero = eventos[0]
@@ -354,11 +370,7 @@ async def _streams_actividad_de_materia(
         )
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
-    modelos = resultado.scalars().all()
-    return [
-        [_a_evento_almacenado(evento) for evento in grupo_iter]
-        for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id)
-    ]
+    return _streams_vigentes(list(resultado.scalars().all()))
 
 
 async def _streams_de_actividades(
@@ -378,10 +390,16 @@ async def _streams_de_actividades(
         )
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
-    modelos = resultado.scalars().all()
+    return _streams_vigentes(list(resultado.scalars().all()))
+
+
+def _streams_vigentes(modelos: list[EventoModel]) -> list[list[EventoAlmacenado]]:
+    """Agrupa por actividad y omite las eliminadas (`US-MF-02`), antes de reconstruirlas."""
+    streams = [list(grupo) for _, grupo in groupby(modelos, key=lambda modelo: modelo.aggregate_id)]
     return [
-        [_a_evento_almacenado(evento) for evento in grupo_iter]
-        for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id)
+        [_a_evento_almacenado(evento) for evento in stream]
+        for stream in streams
+        if all(evento.event_type != EVENT_TYPE_ACTIVIDAD_ELIMINADA for evento in stream)
     ]
 
 

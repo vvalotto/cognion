@@ -11,6 +11,7 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ### Added
 - **El docente puede importar preguntas al banco desde un archivo JSON** (`US-MF-01`, `RF-07` según `ADR-036`): botón «Importar desde JSON» en el banco, vista previa antes de guardar, errores por pregunta (con errores no se guarda ninguna), aviso y omisión de las repetidas, y aviso de unidades y temas nuevos. Hasta 200 preguntas por archivo; sin migración.
+- **El docente puede eliminar una actividad que nadie inició** (`US-MF-02`): una actividad de período abierto sin evaluaciones (programada, en curso, cerrada o vencida) o una sesión en vivo en espera o cancelada. Deja de verse en todas las pantallas y estadísticas y no se puede restaurar. En período abierto no terminado se puede avisar por correo a los estudiantes (casilla desmarcada); quienes esperan en una sala ven que la sesión se canceló. Sin migración.
 - Skill `generar-preguntas` (en `.claude/skills/`), que arma el archivo a partir de material del docente, con su JSON Schema; «Ver el formato» descarga un archivo de ejemplo.
 
 ## [1.1.0] - 2026-12-04

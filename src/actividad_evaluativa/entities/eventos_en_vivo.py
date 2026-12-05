@@ -8,6 +8,7 @@ from typing import Any
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.eventos_base import (
+    HechoSinDatos,
     preguntas_a_payload,
     preguntas_desde_payload,
 )
@@ -260,62 +261,20 @@ class PreguntaEnVivoCerrada:
 
 
 @dataclass(frozen=True, kw_only=True)
-class SesionEnVivoFinalizada:
+class SesionEnVivoFinalizada(HechoSinDatos):
     """El Docente dio por terminada la sesión (`US-6.2.7`).
 
     Payload mínimo: el ranking final no se persiste, vive en el read model.
     """
 
     sesion_id: UUID
-    ocurrido_en: datetime
-
-    @property
-    def instante(self) -> datetime:
-        """Momento en que ocurrió el hecho."""
-        return self.ocurrido_en
-
-    def a_payload(self) -> dict[str, Any]:
-        """Forma persistida del evento (versión 1)."""
-        return {
-            "sesion_id": str(self.sesion_id),
-            "ocurrido_en": self.ocurrido_en.isoformat(),
-        }
-
-    @classmethod
-    def desde_payload(cls, payload: dict[str, Any]) -> SesionEnVivoFinalizada:
-        """Inverso de `a_payload`."""
-        return cls(
-            sesion_id=UUID(payload["sesion_id"]),
-            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
-class SesionEnVivoCancelada:
+class SesionEnVivoCancelada(HechoSinDatos):
     """El Docente descartó una sesión que nunca se inició (`US-ADJ-58`, INV-AEV-10)."""
 
     sesion_id: UUID
-    ocurrido_en: datetime
-
-    @property
-    def instante(self) -> datetime:
-        """Momento en que ocurrió el hecho."""
-        return self.ocurrido_en
-
-    def a_payload(self) -> dict[str, Any]:
-        """Forma persistida del evento (versión 1)."""
-        return {
-            "sesion_id": str(self.sesion_id),
-            "ocurrido_en": self.ocurrido_en.isoformat(),
-        }
-
-    @classmethod
-    def desde_payload(cls, payload: dict[str, Any]) -> SesionEnVivoCancelada:
-        """Inverso de `a_payload`."""
-        return cls(
-            sesion_id=UUID(payload["sesion_id"]),
-            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -362,3 +321,10 @@ class RespuestaEnVivoRegistrada:
             puntaje=payload["puntaje"],
             ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SesionEnVivoEliminada(HechoSinDatos):
+    """El Docente eliminó una sesión que nunca se inició: terminal (`US-MF-02`)."""
+
+    sesion_id: UUID

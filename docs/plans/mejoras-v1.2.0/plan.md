@@ -25,7 +25,7 @@ Decisiones de Víctor del 2026-12-05:
 | Historia propuesta | Issue | Mejora | Contextos | ADR | Migración |
 |---|---|---|---|---|---|
 | `US-MF-01` | [#616](https://github.com/vvalotto/cognion/issues/616) | Importar preguntas desde un archivo JSON | Banco de Preguntas | Sí (reemplaza `RF-07`) | No |
-| `US-MF-02` | [#617](https://github.com/vvalotto/cognion/issues/617) | Eliminar actividades no iniciadas | Actividad Evaluativa | No | No |
+| `US-MF-02` | [#617](https://github.com/vvalotto/cognion/issues/617) | Eliminar actividades no iniciadas | Actividad Evaluativa, Notificaciones | No | No |
 | `US-MF-03` | [#618](https://github.com/vvalotto/cognion/issues/618) | Exportar a PDF la evaluación propia | Actividad Evaluativa | Sí (generación de PDF) | No |
 | `US-MF-04` | [#619](https://github.com/vvalotto/cognion/issues/619) | Cerrar y reabrir una comisión, con reporte PDF | Identidad, Actividad Evaluativa, Analytics, Notificaciones | Sí (cierre; revisa `ADR-034`) | Sí |
 
@@ -114,9 +114,10 @@ Un campo desconocido es un error.
 
 ### 4.2 `US-MF-02` — Eliminar actividades no iniciadas
 
-**Sigue vigente**, y toca más de lo que dice el Issue.
+**Sigue vigente**, y toca más de lo que dice el Issue: entran las sesiones en vivo y un aviso por correo.
 
-- El borrado lógico es un evento nuevo, `ActividadEvaluativaEliminada`, en el stream de la actividad.
+- El borrado lógico es un evento nuevo en el stream de la actividad (`ActividadEvaluativaEliminada`) y otro en
+  el de la sesión en vivo.
 - El stream se lee en varios casos de uso (iniciar, reanudar, responder, modificar, cerrar, verificar
   vencimientos), en el repositorio de consultas y en el adaptador de Analytics. Todos deben tratar una
   actividad eliminada como inexistente o no visible.
@@ -126,12 +127,20 @@ Un campo desconocido es un error.
 - Las sesiones en vivo no iniciadas ya se pueden cancelar (`US-ADJ-58`).
 - Al crear una actividad se avisa por correo a los estudiantes: al eliminarla ya fueron notificados.
 
-| Decisión pendiente | Propuesta |
+**Decisiones cerradas con Víctor (2026-12-05):**
+
+| Tema | Decisión |
 |---|---|
-| ¿Entran las sesiones en vivo? | No: alcanza con la cancelación existente |
-| ¿Quién puede eliminar? | Los mismos docentes que hoy pueden cerrarla |
-| ¿Se avisa a los estudiantes? | No |
-| ¿Se resuelve la carrera? | Evaluar en la spec: resolverla o aceptarla por escrito |
+| Qué se puede eliminar | Toda actividad creada y no iniciada, porque no aporta información y genera ruido. Período abierto sin ninguna evaluación (futura, vigente, cerrada o vencida) y sesión en vivo cancelada o sin iniciar |
+| Qué no | Período abierto con alguna evaluación; sesión en vivo iniciada o finalizada, aunque nadie haya respondido |
+| Sesión sin iniciar con estudiantes en la sala | Se elimina directo; ven el aviso de sesión cancelada |
+| Cancelar y eliminar | Son acciones distintas y conviven: cancelar es no seguir con la sesión actual; eliminar es hacerla desaparecer |
+| Quién | Los permisos de hoy: período abierto como al cerrar; sesión en vivo como al cancelar |
+| Aviso por correo | Casilla al eliminar, desmarcada, solo en período abierto futuro o vigente. En cerradas, vencidas y sesiones en vivo no aparece |
+| Iniciar y eliminar a la vez (período abierto) | Se acepta: la evaluación queda sin efecto y no se ve en ninguna lista ni estadística; al intentar responder se informa que la actividad no existe |
+
+El borrado es lógico: la aplicación no ofrece restaurar. En las sesiones en vivo iniciar y eliminar escriben en
+el mismo stream, así que la concurrencia optimista ya resuelve la coincidencia.
 
 ### 4.3 `US-MF-03` — Exportar a PDF la evaluación propia
 
@@ -185,11 +194,12 @@ Un campo desconocido es un error.
 | Etapa | Historias | Por qué | Se prueba |
 |---|---|---|---|
 | 1 | `US-MF-01` | Aislada, y permite cargar el banco antes de cursar | Importar un archivo real |
-| 2 | `US-MF-02` | Chica, solo Actividad Evaluativa | Eliminar y verificar que desaparece en todas las vistas |
+| 2 | `US-MF-02` | Chica, sin migración | Eliminar y verificar que desaparece en todas las vistas |
 | 3 | `US-MF-03`, `US-MF-04` | Comparten la generación de PDF; la primera la introduce | Los dos PDF juntos |
 
 **Avance:** `US-MF-01` implementada (2026-12-05): [reporte](../../reports/mejoras-v1.2.0/US-MF-01-report.md). Para
 `BL-020` queda actualizar `README.md` y `docs/INSTALACION.md`, que todavía dan la importación por no incluida.
+`US-MF-02` implementada (2026-12-05): [reporte](../../reports/mejoras-v1.2.0/US-MF-02-report.md).
 
 Cada historia sigue el mismo ciclo: decisiones cerradas → prototipo y wireframes aprobados (gate UX) → ADR si
 corresponde → spec → `/implement-us` → PR a `develop`.

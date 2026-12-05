@@ -66,9 +66,10 @@ function mockMateriaYActividades(
   }
 }
 
-function renderActividades() {
+function renderActividades(state?: unknown) {
+  const pathname = `/actividad-evaluativa/materias/${MATERIA_ID}/actividades`
   return render(
-    <MemoryRouter initialEntries={[`/actividad-evaluativa/materias/${MATERIA_ID}/actividades`]}>
+    <MemoryRouter initialEntries={[{ pathname, state }]}>
       <Routes>
         <Route
           path="/actividad-evaluativa/materias/:materiaId/actividades"
@@ -199,4 +200,16 @@ describe("Actividades", () => {
       await screen.findByText("No hay actividades cerradas para esta materia."),
     ).toBeInTheDocument()
   })
+
+  it.each([
+    [false, "Se eliminó «Parcial 1»."],
+    [true, "Se eliminó «Parcial 1». Se avisó a los estudiantes por correo."],
+  ])("al volver de eliminar (avisada: %s) dice qué se hizo", async (avisada, texto) => {
+    mockMateriaYActividades([])
+
+    renderActividades({ eliminada: "Parcial 1", avisada })
+
+    expect(await screen.findByRole("status")).toHaveTextContent(texto)
+  })
 })
+

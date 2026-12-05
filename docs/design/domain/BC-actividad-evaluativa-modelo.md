@@ -947,7 +947,23 @@ primera ronda, ambas con impacto en el modelo, no solo en la UI:**
   creación de sesión — el spike RF-10 ya cerró que el campo es obligatorio sin default a nivel
   de dominio (`docs/plans/inc6/inc6-candidatas.md`).
 
-## 18. Próximo paso
+## 18. Eliminar una actividad que nadie inició (`US-MF-02`, 2026-12-05)
+
+| Comando | Actor | Aggregate | Evento | Rechazos |
+|---|---|---|---|---|
+| `EliminarActividad(actividad_id, avisar_estudiantes)` | Docente | `ActividadEvaluativaPeriodoAbierto` | `ActividadEvaluativaEliminada` | `ActividadNoExiste`, `DocenteNoAutorizado`, `ActividadConEvaluaciones` |
+| `EliminarSesionEnVivo(sesion_id)` | Docente | `ActividadEvaluativaEnVivo` | `SesionEnVivoEliminada` | `SesionNoExiste`, `ComisionNoAutorizada`, `SesionYaIniciada` |
+
+- Una actividad o sesión **eliminada no existe**: `reconstruir` la rechaza y los lectores que recorren muchos
+  streams la omiten. No hay restaurar ni se borran eventos.
+- Se elimina un período abierto sin ninguna `Evaluacion`, en cualquier estado, y una sesión `EnEspera` o
+  `Cancelada`. Cancelar y eliminar son acciones distintas.
+- `ActividadEvaluativaEliminada` avisa por correo solo si se pidió y la actividad no está cerrada ni vencida.
+  `SesionEnVivoEliminada` difunde `sesion_cancelada` a la sala.
+- Aceptado: si un estudiante inicia en el mismo instante en que se elimina un período abierto, queda una
+  evaluación sin efecto.
+
+## 19. Próximo paso
 
 **Ampliación de `US-ADJ-58` (`Incremento 6-ADJ`, 2026-09-27):** comando `CancelarSesionEnVivo`, evento
 `SesionEnVivoCancelada`, estado `Cancelada`, INV-AEV-10 e INV-AEV-11 nuevos e INV-AEV-03

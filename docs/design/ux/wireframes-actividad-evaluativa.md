@@ -212,3 +212,44 @@ Iteración 1; a nivel UX es el mismo punto de entrada).
 - Portal de desempeño histórico del estudiante (RF-15) — Incremento 4.
 - Listado nominal de estudiantes por actividad, con su estado individual — no lo pide RF-11/RF-11b; el conteo agregado en `#doc-detalle-actividad` alcanza.
 - Configuración del `UMBRAL_INACTIVIDAD` y la cadencia del `VerificadorDeVencimientos` — parámetros de infraestructura, no de UX (`BC-actividad-evaluativa-modelo.md` §8, "pendiente de definir en la spec de implementación").
+
+---
+
+## 6. Ampliaciones de `US-MF-02`: eliminar una actividad no iniciada
+
+Aprobado el 2026-12-05 con el prototipo
+[`actividad-evaluativa-eliminar.html`](prototipos/actividad-evaluativa-eliminar.html) (pantallas 1 a 8).
+La parte de sesiones en vivo está en
+[`wireframes-actividad-evaluativa-en-vivo.md`](wireframes-actividad-evaluativa-en-vivo.md) §9.
+
+### 6.1 Detalle de actividad (`#doc-detalle-actividad`, modificada)
+
+| Caso | Qué se muestra |
+|---|---|
+| Sin ninguna evaluación (programada, en curso, cerrada o vencida) | Botón «Eliminar actividad» (borde rojo) al final, con «Disponible porque ningún estudiante la inició.» |
+| Con alguna evaluación | Sin botón. Si hay otras acciones, debajo de ellas: «No se puede eliminar: ya hay estudiantes que la iniciaron.» |
+
+La lista de actividades y sus filtros no cambian.
+
+### 6.2 Confirmar eliminación (`#doc-eliminar-actividad`, nueva)
+
+Pantalla completa, como la de cerrar.
+
+| Elemento | Detalle |
+|---|---|
+| Título | «¿Eliminar esta actividad?», con el nombre debajo |
+| Alerta roja | «No se puede deshacer desde la aplicación» / «La actividad deja de verse para vos y para los estudiantes.» |
+| Casilla (solo si no está cerrada ni vencida) | «Avisar a los estudiantes por correo», **desmarcada**, con «Les llegó un correo cuando se creó. Si no marcás la casilla, no se envía nada.» |
+| Acciones | «Sí, eliminar actividad» (rojo) y «Cancelar», que vuelve al detalle |
+| Rechazo | Si alguien la inició mientras tanto: «No se puede eliminar: un estudiante ya la inició.» y «Volver a la actividad» |
+
+### 6.3 Lista después de eliminar
+
+Vuelve a la lista de actividades de la materia con el aviso «Se eliminó «{título}».», y si se marcó la casilla,
+«Se avisó a los estudiantes por correo.».
+
+### 6.4 Correo
+
+Asunto «Actividad eliminada: {título}». Cuerpo: «Se eliminó la siguiente actividad de evaluación. No hace falta
+que la rindas.», materia y título. Mismos destinatarios que el correo de apertura.
+

@@ -16,16 +16,18 @@ from src.notificaciones.frameworks.adapters.smtp_canal_envio import SmtpCanalEnv
 from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.notificaciones.use_cases.notificar_apertura import NotificarAperturaUseCase
 from src.notificaciones.use_cases.notificar_cierre import NotificarCierreUseCase
+from src.notificaciones.use_cases.notificar_eliminacion import NotificarEliminacionUseCase
 
 
 class AvisosDeNotificaciones:
-    """Avisos de apertura y de cierre de una actividad de período abierto a su comisión."""
+    """Avisos de apertura, cierre y eliminación de una actividad de período abierto."""
 
     def __init__(self, session: AsyncSession) -> None:
         """Usa la sesión del consumidor para resolver los destinatarios."""
         canal = SmtpCanalEnvio()
         self._apertura = NotificarAperturaUseCase(COMISIONES.obtener(session), canal)
         self._cierre = NotificarCierreUseCase(COMISIONES.obtener(session), canal)
+        self._eliminacion = NotificarEliminacionUseCase(COMISIONES.obtener(session), canal)
 
     async def avisar_apertura(
         self,
@@ -58,6 +60,19 @@ class AvisosDeNotificaciones:
     ) -> None:
         """Avisa por email a los estudiantes que la actividad cerró; nunca lanza."""
         await self._cierre.execute(actividad_id, materia_id, materia_nombre, titulo, comisiones_ids)
+
+    async def avisar_eliminacion(
+        self,
+        actividad_id: UUID,
+        materia_id: UUID,
+        materia_nombre: str,
+        titulo: str,
+        comisiones_ids: list[UUID],
+    ) -> None:
+        """Avisa por email a los estudiantes que la actividad se eliminó; nunca lanza."""
+        await self._eliminacion.execute(
+            actividad_id, materia_id, materia_nombre, titulo, comisiones_ids
+        )
 
 
 class EmailsDeNotificaciones:

@@ -35,6 +35,7 @@ AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
 AGGREGATE_TYPE_PARTICIPACION = "ParticipacionEnVivo"
 EVENT_TYPE_ESTUDIANTE_UNIDO = "EstudianteUnido"
 EVENT_TYPE_SESION_FINALIZADA = "SesionEnVivoFinalizada"
+EVENT_TYPE_SESION_ELIMINADA = "SesionEnVivoEliminada"
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,8 @@ async def _sesiones_finalizadas(
     sesiones: dict[UUID, _SesionFinalizada] = {}
     for aggregate_id, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
         modelos_stream = list(grupo_iter)
+        if any(modelo.event_type == EVENT_TYPE_SESION_ELIMINADA for modelo in modelos_stream):
+            continue  # `US-MF-02`: una sesión eliminada no se puede reconstruir
         sesion = ActividadEvaluativaEnVivo.reconstruir(
             historia([_a_evento_almacenado(modelo) for modelo in modelos_stream])
         )

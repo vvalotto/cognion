@@ -215,7 +215,18 @@ export function SalaEsperaDocente() {
         >
           Cancelar sesión
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => void navigate(`/sesiones-en-vivo/${sesionId}/eliminar`)}
+        >
+          Eliminar sesión
+        </Button>
       </div>
+      <p className="mt-1 text-right text-xs text-muted-foreground">
+        Cancelar: no se sigue con la sesión y queda en la lista. Eliminar: desaparece.
+      </p>
     </div>
   )
 }
