@@ -1153,6 +1153,37 @@
     "title": "Dificultad",
     "type": "string"
    },
+   "DuplicadaResponse": {
+    "description": "Una pregunta que se omite.",
+    "properties": {
+     "enunciado": {
+      "title": "Enunciado",
+      "type": "string"
+     },
+     "posicion": {
+      "title": "Posicion",
+      "type": "integer"
+     },
+     "posicion_original": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Posicion Original"
+     }
+    },
+    "required": [
+     "posicion",
+     "enunciado",
+     "posicion_original"
+    ],
+    "title": "DuplicadaResponse",
+    "type": "object"
+   },
    "EditarComisionRequest": {
     "description": "Body de la request de corrección del horario de una comisión existente.",
     "properties": {
@@ -1267,6 +1298,42 @@
      "importancia"
     ],
     "title": "EditarPreguntaRequest",
+    "type": "object"
+   },
+   "ErrorImportacionResponse": {
+    "description": "Un problema de una pregunta del archivo.",
+    "properties": {
+     "campo": {
+      "title": "Campo",
+      "type": "string"
+     },
+     "enunciado": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Enunciado"
+     },
+     "posicion": {
+      "title": "Posicion",
+      "type": "integer"
+     },
+     "problema": {
+      "title": "Problema",
+      "type": "string"
+     }
+    },
+    "required": [
+     "posicion",
+     "enunciado",
+     "campo",
+     "problema"
+    ],
+    "title": "ErrorImportacionResponse",
     "type": "object"
    },
    "EstadoSesionEnVivo": {
@@ -1625,6 +1692,51 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "ImportacionRequest": {
+    "description": "Body de la vista previa y de la importación.\n\n`archivo` es el contenido del JSON tal cual: se valida después, para informar los errores de\ntodas las preguntas en lugar de cortar en el primer `422`.",
+    "properties": {
+     "archivo": {
+      "additionalProperties": true,
+      "title": "Archivo",
+      "type": "object"
+     },
+     "banco_id": {
+      "format": "uuid",
+      "title": "Banco Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "banco_id",
+     "archivo"
+    ],
+    "title": "ImportacionRequest",
+    "type": "object"
+   },
+   "ImportacionResponse": {
+    "description": "Resultado de la importación.",
+    "properties": {
+     "agregadas": {
+      "title": "Agregadas",
+      "type": "integer"
+     },
+     "omitidas": {
+      "title": "Omitidas",
+      "type": "integer"
+     },
+     "total_activas": {
+      "title": "Total Activas",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "agregadas",
+     "omitidas",
+     "total_activas"
+    ],
+    "title": "ImportacionResponse",
     "type": "object"
    },
    "Importancia": {
@@ -2037,6 +2149,25 @@
     "title": "OpcionSchema",
     "type": "object"
    },
+   "ParNuevoResponse": {
+    "description": "Una unidad y tema que el banco todavía no usa.",
+    "properties": {
+     "tema": {
+      "title": "Tema",
+      "type": "string"
+     },
+     "unidad_tematica": {
+      "title": "Unidad Tematica",
+      "type": "string"
+     }
+    },
+    "required": [
+     "unidad_tematica",
+     "tema"
+    ],
+    "title": "ParNuevoResponse",
+    "type": "object"
+   },
    "ParticipacionEnVivoResponse": {
     "description": "Confirmación de unión de un Estudiante a una sesión en vivo (`US-6.1.3`).",
     "properties": {
@@ -2236,6 +2367,70 @@
     "title": "PreguntaOpcionMultipleResponse",
     "type": "object"
    },
+   "PreguntaPrevisualizadaResponse": {
+    "description": "Una pregunta que se importaría.",
+    "properties": {
+     "dificultad": {
+      "$ref": "#/components/schemas/Dificultad"
+     },
+     "importancia": {
+      "$ref": "#/components/schemas/Importancia"
+     },
+     "opciones": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/OpcionSchema"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opciones"
+     },
+     "posicion": {
+      "title": "Posicion",
+      "type": "integer"
+     },
+     "respuesta_correcta": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Respuesta Correcta"
+     },
+     "tema": {
+      "title": "Tema",
+      "type": "string"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     },
+     "unidad_tematica": {
+      "title": "Unidad Tematica",
+      "type": "string"
+     }
+    },
+    "required": [
+     "posicion",
+     "texto",
+     "unidad_tematica",
+     "tema",
+     "dificultad",
+     "importancia",
+     "opciones",
+     "respuesta_correcta"
+    ],
+    "title": "PreguntaPrevisualizadaResponse",
+    "type": "object"
+   },
    "PreguntaVerdaderoFalsoResponse": {
     "description": "Representación de una pregunta Verdadero/Falso devuelta por la API.",
     "properties": {
@@ -2392,6 +2587,25 @@
      "tasa_error"
     ],
     "title": "RankingPreguntaFalladaResponse",
+    "type": "object"
+   },
+   "RechazoResponse": {
+    "description": "Por qué no se pudo leer el archivo.",
+    "properties": {
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "motivo",
+     "mensaje"
+    ],
+    "title": "RechazoResponse",
     "type": "object"
    },
    "RegistrarEstudianteRequest": {
@@ -3075,6 +3289,63 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "VistaPreviaImportacionResponse": {
+    "description": "Resultado de la vista previa.",
+    "properties": {
+     "a_importar": {
+      "items": {
+       "$ref": "#/components/schemas/PreguntaPrevisualizadaResponse"
+      },
+      "title": "A Importar",
+      "type": "array"
+     },
+     "duplicadas": {
+      "items": {
+       "$ref": "#/components/schemas/DuplicadaResponse"
+      },
+      "title": "Duplicadas",
+      "type": "array"
+     },
+     "errores": {
+      "items": {
+       "$ref": "#/components/schemas/ErrorImportacionResponse"
+      },
+      "title": "Errores",
+      "type": "array"
+     },
+     "pares_nuevos": {
+      "items": {
+       "$ref": "#/components/schemas/ParNuevoResponse"
+      },
+      "title": "Pares Nuevos",
+      "type": "array"
+     },
+     "rechazo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RechazoResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rechazo",
+     "total",
+     "errores",
+     "a_importar",
+     "duplicadas",
+     "pares_nuevos"
+    ],
+    "title": "VistaPreviaImportacionResponse",
     "type": "object"
    }
   },
@@ -5736,6 +6007,100 @@
     "summary": "Listar Comisiones Por Materia",
     "tags": [
      "identidad"
+    ]
+   }
+  },
+  "/preguntas/importacion": {
+   "post": {
+    "description": "Importa las preguntas nuevas del archivo; las duplicadas se omiten.\n\nResponde 422 si el archivo se rechaza o alguna pregunta tiene errores (no se guarda\nninguna), 404 si el banco no existe y 403 como la vista previa.",
+    "operationId": "importar_preguntas_preguntas_importacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImportacionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImportacionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Importar Preguntas",
+    "tags": [
+     "banco_preguntas"
+    ]
+   }
+  },
+  "/preguntas/importacion/vista-previa": {
+   "post": {
+    "description": "Dice qué se importaría, sin escribir.\n\nResponde 200 también si el archivo se rechaza o tiene errores, 404 si el banco no existe y\n403 si el Docente no tiene ninguna Comisión asignada en la materia del banco.",
+    "operationId": "previsualizar_importacion_preguntas_importacion_vista_previa_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImportacionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VistaPreviaImportacionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Previsualizar Importacion",
+    "tags": [
+     "banco_preguntas"
     ]
    }
   },

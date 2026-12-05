@@ -1096,6 +1096,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/preguntas/importacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importar Preguntas
+         * @description Importa las preguntas nuevas del archivo; las duplicadas se omiten.
+         *
+         *     Responde 422 si el archivo se rechaza o alguna pregunta tiene errores (no se guarda
+         *     ninguna), 404 si el banco no existe y 403 como la vista previa.
+         */
+        post: operations["importar_preguntas_preguntas_importacion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/preguntas/importacion/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Previsualizar Importacion
+         * @description Dice qué se importaría, sin escribir.
+         *
+         *     Responde 200 también si el archivo se rechaza o tiene errores, 404 si el banco no existe y
+         *     403 si el Docente no tiene ninguna Comisión asignada en la materia del banco.
+         */
+        post: operations["previsualizar_importacion_preguntas_importacion_vista_previa_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/preguntas/opcion-multiple": {
         parameters: {
             query?: never;
@@ -2140,6 +2186,18 @@ export interface components {
          */
         Dificultad: "alto" | "medio" | "bajo";
         /**
+         * DuplicadaResponse
+         * @description Una pregunta que se omite.
+         */
+        DuplicadaResponse: {
+            /** Enunciado */
+            enunciado: string;
+            /** Posicion */
+            posicion: number;
+            /** Posicion Original */
+            posicion_original: number | null;
+        };
+        /**
          * EditarComisionRequest
          * @description Body de la request de corrección del horario de una comisión existente.
          */
@@ -2185,6 +2243,20 @@ export interface components {
             texto: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * ErrorImportacionResponse
+         * @description Un problema de una pregunta del archivo.
+         */
+        ErrorImportacionResponse: {
+            /** Campo */
+            campo: string;
+            /** Enunciado */
+            enunciado: string | null;
+            /** Posicion */
+            posicion: number;
+            /** Problema */
+            problema: string;
         };
         /**
          * EstadoSesionEnVivo
@@ -2376,6 +2448,36 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * ImportacionRequest
+         * @description Body de la vista previa y de la importación.
+         *
+         *     `archivo` es el contenido del JSON tal cual: se valida después, para informar los errores de
+         *     todas las preguntas en lugar de cortar en el primer `422`.
+         */
+        ImportacionRequest: {
+            /** Archivo */
+            archivo: {
+                [key: string]: unknown;
+            };
+            /**
+             * Banco Id
+             * Format: uuid
+             */
+            banco_id: string;
+        };
+        /**
+         * ImportacionResponse
+         * @description Resultado de la importación.
+         */
+        ImportacionResponse: {
+            /** Agregadas */
+            agregadas: number;
+            /** Omitidas */
+            omitidas: number;
+            /** Total Activas */
+            total_activas: number;
         };
         /**
          * Importancia
@@ -2635,6 +2737,16 @@ export interface components {
             texto: string;
         };
         /**
+         * ParNuevoResponse
+         * @description Una unidad y tema que el banco todavía no usa.
+         */
+        ParNuevoResponse: {
+            /** Tema */
+            tema: string;
+            /** Unidad Tematica */
+            unidad_tematica: string;
+        };
+        /**
          * ParticipacionEnVivoResponse
          * @description Confirmación de unión de un Estudiante a una sesión en vivo (`US-6.1.3`).
          */
@@ -2741,6 +2853,26 @@ export interface components {
             unidad_tematica: string;
         };
         /**
+         * PreguntaPrevisualizadaResponse
+         * @description Una pregunta que se importaría.
+         */
+        PreguntaPrevisualizadaResponse: {
+            dificultad: components["schemas"]["Dificultad"];
+            importancia: components["schemas"]["Importancia"];
+            /** Opciones */
+            opciones: components["schemas"]["OpcionSchema"][] | null;
+            /** Posicion */
+            posicion: number;
+            /** Respuesta Correcta */
+            respuesta_correcta: boolean | null;
+            /** Tema */
+            tema: string;
+            /** Texto */
+            texto: string;
+            /** Unidad Tematica */
+            unidad_tematica: string;
+        };
+        /**
          * PreguntaVerdaderoFalsoResponse
          * @description Representación de una pregunta Verdadero/Falso devuelta por la API.
          */
@@ -2817,6 +2949,16 @@ export interface components {
             tema: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * RechazoResponse
+         * @description Por qué no se pudo leer el archivo.
+         */
+        RechazoResponse: {
+            /** Mensaje */
+            mensaje: string;
+            /** Motivo */
+            motivo: string;
         };
         /**
          * RegistrarEstudianteRequest
@@ -3179,6 +3321,23 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * VistaPreviaImportacionResponse
+         * @description Resultado de la vista previa.
+         */
+        VistaPreviaImportacionResponse: {
+            /** A Importar */
+            a_importar: components["schemas"]["PreguntaPrevisualizadaResponse"][];
+            /** Duplicadas */
+            duplicadas: components["schemas"]["DuplicadaResponse"][];
+            /** Errores */
+            errores: components["schemas"]["ErrorImportacionResponse"][];
+            /** Pares Nuevos */
+            pares_nuevos: components["schemas"]["ParNuevoResponse"][];
+            rechazo: components["schemas"]["RechazoResponse"] | null;
+            /** Total */
+            total: number;
         };
     };
     responses: never;
@@ -4783,6 +4942,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComisionResumenResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    importar_preguntas_preguntas_importacion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportacionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportacionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previsualizar_importacion_preguntas_importacion_vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportacionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaPreviaImportacionResponse"];
                 };
             };
             /** @description Validation Error */

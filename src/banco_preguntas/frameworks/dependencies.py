@@ -17,6 +17,9 @@ from src.banco_preguntas.frameworks.repositories.pregunta_repository import (
 from src.banco_preguntas.interface_adapters.controllers.bancos_controller import (
     BancosController,
 )
+from src.banco_preguntas.interface_adapters.controllers.importacion_controller import (
+    ImportacionController,
+)
 from src.banco_preguntas.interface_adapters.controllers.materias_controller import (
     MateriasController,
 )
@@ -25,6 +28,9 @@ from src.banco_preguntas.interface_adapters.controllers.preguntas_controller imp
 )
 from src.banco_preguntas.interface_adapters.controllers.preguntas_edicion_controller import (
     PreguntasEdicionController,
+)
+from src.banco_preguntas.interface_adapters.controllers.vista_previa_importacion_controller import (
+    VistaPreviaImportacionController,
 )
 from src.banco_preguntas.use_cases.activar_materia import ActivarMateriaUseCase
 from src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple import (
@@ -39,7 +45,11 @@ from src.banco_preguntas.use_cases.editar_pregunta import EditarPreguntaUseCase
 from src.banco_preguntas.use_cases.eliminar_materia import EliminarMateriaUseCase
 from src.banco_preguntas.use_cases.eliminar_pregunta import EliminarPreguntaUseCase
 from src.banco_preguntas.use_cases.filtrar_banco import FiltrarBancoUseCase
+from src.banco_preguntas.use_cases.importar_preguntas import ImportarPreguntasUseCase
 from src.banco_preguntas.use_cases.listar_materias import ListarMateriasUseCase
+from src.banco_preguntas.use_cases.previsualizar_importacion import (
+    PrevisualizarImportacionUseCase,
+)
 from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
     VerificarAutorizacionMateriaService,
 )
@@ -95,6 +105,31 @@ def get_bancos_controller(session: SessionDep) -> BancosController:
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
     comision_consulta = crear_adaptador_de_comisiones(session)
     return BancosController(FiltrarBancoUseCase(banco_repo, pregunta_repo, comision_consulta))
+
+
+def _previsualizar_importacion(session: SessionDep) -> PrevisualizarImportacionUseCase:
+    """El análisis de la importación, que comparten la vista previa y la confirmación."""
+    return PrevisualizarImportacionUseCase(
+        SQLAlchemyBancoRepository(session),
+        SQLAlchemyPreguntaRepository(session),
+        crear_adaptador_de_comisiones(session),
+    )
+
+
+def get_vista_previa_importacion_controller(
+    session: SessionDep,
+) -> VistaPreviaImportacionController:
+    """Arma el controller de la vista previa de una importación."""
+    return VistaPreviaImportacionController(_previsualizar_importacion(session))
+
+
+def get_importacion_controller(session: SessionDep) -> ImportacionController:
+    """Arma el `ImportacionController` con sus dependencias concretas."""
+    return ImportacionController(
+        ImportarPreguntasUseCase(
+            _previsualizar_importacion(session), SQLAlchemyPreguntaRepository(session)
+        )
+    )
 
 
 def get_jwt_issuer() -> JWTIssuerPort:

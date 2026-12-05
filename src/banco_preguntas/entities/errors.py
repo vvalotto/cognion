@@ -74,3 +74,7 @@ class PreguntaYaEliminada(Conflicto):
 
 class FormaDeRespuestaInvalida(ReglaViolada):
     """La respuesta no tiene la forma que pide el tipo de su pregunta (`US-12.3.3`)."""
+
+
+class ImportacionInvalida(ReglaViolada):
+    """Se intentó importar un archivo rechazado o con preguntas inválidas (`US-MF-01`)."""
