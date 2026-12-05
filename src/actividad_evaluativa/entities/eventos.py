@@ -8,6 +8,7 @@ from typing import Any
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.eventos_base import (
+    HechoSinDatos,
     preguntas_a_payload,
     preguntas_desde_payload,
 )
@@ -147,7 +148,7 @@ class TituloActividadModificado:
 
 
 @dataclass(frozen=True, kw_only=True)
-class ActividadEvaluativaCerrada:
+class ActividadEvaluativaCerrada(HechoSinDatos):
     """Se cerró manualmente una actividad — terminal (INV-AE-04b, `US-3.3.2`).
 
     Tercer evento posible del stream de `ActividadEvaluativaPeriodoAbierto`. A diferencia de
@@ -156,27 +157,6 @@ class ActividadEvaluativaCerrada:
     """
 
     actividad_id: UUID
-    ocurrido_en: datetime
-
-    @property
-    def instante(self) -> datetime:
-        """Momento en que ocurrió el hecho."""
-        return self.ocurrido_en
-
-    def a_payload(self) -> dict[str, Any]:
-        """Forma persistida del evento (versión 1)."""
-        return {
-            "actividad_id": str(self.actividad_id),
-            "ocurrido_en": self.ocurrido_en.isoformat(),
-        }
-
-    @classmethod
-    def desde_payload(cls, payload: dict[str, Any]) -> ActividadEvaluativaCerrada:
-        """Inverso de `a_payload`."""
-        return cls(
-            actividad_id=UUID(payload["actividad_id"]),
-            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -304,31 +284,10 @@ class EvaluacionSuspendida:
 
 
 @dataclass(frozen=True, kw_only=True)
-class EvaluacionReanudada:
+class EvaluacionReanudada(HechoSinDatos):
     """Se retomó una `Evaluacion` `Suspendida` — vuelve a `EnCurso`, mismo set y `respuestas`."""
 
     evaluacion_id: UUID
-    ocurrido_en: datetime
-
-    @property
-    def instante(self) -> datetime:
-        """Momento en que ocurrió el hecho."""
-        return self.ocurrido_en
-
-    def a_payload(self) -> dict[str, Any]:
-        """Forma persistida del evento (versión 1)."""
-        return {
-            "evaluacion_id": str(self.evaluacion_id),
-            "ocurrido_en": self.ocurrido_en.isoformat(),
-        }
-
-    @classmethod
-    def desde_payload(cls, payload: dict[str, Any]) -> EvaluacionReanudada:
-        """Inverso de `a_payload`."""
-        return cls(
-            evaluacion_id=UUID(payload["evaluacion_id"]),
-            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -365,3 +324,10 @@ class EvaluacionFinalizada:
             actor=payload["actor"],
             ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ActividadEvaluativaEliminada(HechoSinDatos):
+    """El Docente eliminó una actividad que nadie inició: terminal (`US-MF-02`)."""
+
+    actividad_id: UUID

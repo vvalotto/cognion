@@ -445,3 +445,15 @@ class SinParticipantes(ReglaViolada):
         super().__init__(
             f"La sesión en vivo '{sesion_id}' no tiene participantes: no se puede iniciar."
         )
+
+
+class ActividadConEvaluaciones(ReglaViolada):
+    """No se puede eliminar una actividad que algún estudiante ya inició (`US-MF-02`)."""
+
+    def __init__(self, actividad_id: object) -> None:
+        """Guarda el id de la actividad y arma el mensaje de la excepción."""
+        self.actividad_id = actividad_id
+        super().__init__(
+            f"No se puede eliminar la actividad '{actividad_id}': ya hay estudiantes que la "
+            "iniciaron."
+        )

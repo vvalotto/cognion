@@ -22,6 +22,7 @@ from src.actividad_evaluativa.entities.ports.sesiones_en_vivo_query_port import 
 from src.actividad_evaluativa.frameworks.db.models import EventoModel
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
+_EVENT_TYPE_ELIMINADA = "SesionEnVivoEliminada"
 
 _ESTADO_POR_EVENTO = {
     "SesionEnVivoIniciada": EstadoSesionEnVivo.EN_CURSO,
@@ -50,7 +51,10 @@ class SQLAlchemySesionesEnVivoQueryRepository(SesionesEnVivoQueryPort):
 
         resumenes = []
         for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
-            resumen = _resumen_de_stream(list(grupo_iter))
+            eventos = list(grupo_iter)
+            if any(evento.event_type == _EVENT_TYPE_ELIMINADA for evento in eventos):
+                continue
+            resumen = _resumen_de_stream(eventos)
             if resumen.comision_id == comision_id and resumen.estado in estados:
                 resumenes.append(resumen)
         resumenes.sort(key=lambda resumen: resumen.creada_en, reverse=True)

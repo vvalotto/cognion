@@ -351,3 +351,9 @@ class ResultadoPreguntaResponse(BaseModel):
 
     distribucion: list[OpcionDistribuidaResponse]
     ranking: list[RankingItemResponse]
+
+
+class EliminarActividadRequest(BaseModel):
+    """Pedido de eliminación de una actividad de período abierto (`US-MF-02`)."""
+
+    avisar_estudiantes: bool = False

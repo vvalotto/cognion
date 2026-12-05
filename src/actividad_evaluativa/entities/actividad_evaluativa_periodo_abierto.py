@@ -19,6 +19,7 @@ from src.actividad_evaluativa.entities.eventos import (
     TituloActividadModificado,
 )
 from src.actividad_evaluativa.entities.eventos_base import EventoDeDominio
+from src.actividad_evaluativa.entities.vigencia import rechazar_actividad_eliminada
 
 
 @dataclass
@@ -99,9 +100,13 @@ class ActividadEvaluativaPeriodoAbierto:
 
         El primer evento es siempre `ActividadEvaluativaCreada`; los siguientes se aplican con la
         misma función que usa cada operación al emitirlos.
+
+        Levanta `ActividadNoExiste` si la actividad fue eliminada (`US-MF-02`): quien lee muchas
+        actividades a la vez las descarta antes con `vigencia.fue_eliminada`.
         """
         primero = eventos[0]
         assert isinstance(primero, ActividadEvaluativaCreada)
+        rechazar_actividad_eliminada(eventos, primero.actividad_id)
         actividad = _desde_creacion(primero)
         for evento in eventos[1:]:
             _aplicar_evento(actividad, evento)

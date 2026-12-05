@@ -21,6 +21,7 @@ from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import
     EvaluacionActivaResumen,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
+from src.actividad_evaluativa.entities.vigencia import fue_eliminada
 from src.actividad_evaluativa.use_cases.finalizar_evaluacion import FinalizarEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.suspender_evaluacion import SuspenderEvaluacionUseCase
 from src.shared.entities.ports.reloj import Reloj
@@ -65,7 +66,7 @@ class VerificarVencimientosUseCase:
         """
         resumen = await self._evaluacion_activa_query.listar_no_finalizadas()
         ahora = self._reloj.ahora()
-        cache_fecha_cierre: dict[UUID, datetime] = {}
+        cache_fecha_cierre: dict[UUID, datetime | None] = {}
 
         suspendidas = await self._aplicar_regla_inactividad(resumen, ahora)
         finalizadas = await self._aplicar_regla_vencimiento(resumen, ahora, cache_fecha_cierre)
@@ -92,13 +93,13 @@ class VerificarVencimientosUseCase:
         self,
         resumen: list[EvaluacionActivaResumen],
         ahora: datetime,
-        cache_fecha_cierre: dict[UUID, datetime],
+        cache_fecha_cierre: dict[UUID, datetime | None],
     ) -> int:
         """Regla 2: finaliza toda `Evaluacion` `EnCurso`/`Suspendida` de una actividad vencida."""
         contador = 0
         for item in resumen:
             fecha_cierre = await self._fecha_cierre_de(item.actividad_id, cache_fecha_cierre)
-            if fecha_cierre >= ahora:
+            if fecha_cierre is None or fecha_cierre >= ahora:
                 continue
             resultado = await self._finalizar_evaluacion.execute(
                 item.evaluacion_id, actor="sistema"
@@ -108,17 +109,25 @@ class VerificarVencimientosUseCase:
         return contador
 
     async def _fecha_cierre_de(
-        self, actividad_id: UUID, cache_fecha_cierre: dict[UUID, datetime]
-    ) -> datetime:
+        self, actividad_id: UUID, cache_fecha_cierre: dict[UUID, datetime | None]
+    ) -> datetime | None:
         """Lee `fecha_cierre` vigente del stream de la actividad, cacheado por corrida.
 
         Reconstruye el stream completo (`US-3.3.1` agrega `PeriodoDisponibilidadModificado`
         como segundo evento posible) — leer solo el primero, como hasta antes de `US-3.3.1`,
         ignoraría una extensión/acortamiento del plazo aplicado después de crear la actividad.
+
+        `None` si la actividad fue eliminada (`US-MF-02`): una evaluación que quedó suelta no se
+        finaliza ni corta la corrida.
         """
         if actividad_id in cache_fecha_cierre:
             return cache_fecha_cierre[actividad_id]
         eventos = await self._event_store.load(AGGREGATE_TYPE_ACTIVIDAD, actividad_id)
-        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
-        cache_fecha_cierre[actividad_id] = actividad.fecha_cierre
-        return actividad.fecha_cierre
+        sucedido = historia(eventos)
+        fecha_cierre = (
+            None
+            if fue_eliminada(sucedido)
+            else ActividadEvaluativaPeriodoAbierto.reconstruir(sucedido).fecha_cierre
+        )
+        cache_fecha_cierre[actividad_id] = fecha_cierre
+        return fecha_cierre
