@@ -1,0 +1,178 @@
+# Plan de mejoras funcionales sobre `v1.1.0`
+
+> Estado documental: **vigente** — aprobado por Víctor el 2026-12-05. Las propuestas de las tablas de la
+> sección 4 no son decisiones: cada una se confirma antes de especificar su historia
+> Fuente de verdad para: alcance, revisión de impacto, orden y criterio de cierre de estas mejoras
+> Línea base de partida: [`BL-019`](../../../.cm/baselines/BL-019-incremento-12-calidad-de-diseno-v1-1-0.md) (`v1.1.0`)
+> Línea base de salida prevista: `BL-020` (`v1.2.0`)
+
+## 1. Encuadre
+
+Decisiones de Víctor del 2026-12-05:
+
+1. **`v1.1.0` se declara estable** y queda fija como línea base de partida. Con esto termina la congelación
+   funcional. El criterio 4 de versión estable del [proceso del Incremento 12](../inc12/inc12-proceso.md)
+   (uso en una clase real o ensayo completo) no tiene registro de haberse cumplido: la declaración es una
+   decisión, no una verificación.
+2. **Esto no es un incremento del plan original.** Es un plan de mejoras acotado sobre una línea base. Los
+   Issues se escribieron antes de la adecuación arquitectónica: valen como necesidad, y su impacto se revisa
+   acá contra el código actual.
+3. **Alcance:** las cuatro mejoras funcionales. El [#624](https://github.com/vvalotto/cognion/issues/624)
+   (servidor real) queda afuera.
+
+## 2. Alcance
+
+| Historia propuesta | Issue | Mejora | Contextos | ADR | Migración |
+|---|---|---|---|---|---|
+| `US-MF-01` | [#616](https://github.com/vvalotto/cognion/issues/616) | Importar preguntas desde un archivo JSON | Banco de Preguntas | Sí (reemplaza `RF-07`) | No |
+| `US-MF-02` | [#617](https://github.com/vvalotto/cognion/issues/617) | Eliminar actividades no iniciadas | Actividad Evaluativa | No | No |
+| `US-MF-03` | [#618](https://github.com/vvalotto/cognion/issues/618) | Exportar a PDF la evaluación propia | Actividad Evaluativa | Sí (generación de PDF) | No |
+| `US-MF-04` | [#619](https://github.com/vvalotto/cognion/issues/619) | Cerrar y reabrir una comisión, con reporte PDF | Identidad, Actividad Evaluativa, Analytics, Notificaciones | Sí (cierre; revisa `ADR-034`) | Sí |
+
+**Fuera de alcance:** #624, `RF-18`, la infraestructura definitiva (Incremento 8, Iteraciones 2 y 3) y
+cualquier mejora que no esté en la tabla. Un pedido nuevo se anota como Issue y no entra en este plan.
+
+## 3. Reglas de arquitectura que condicionan las cuatro
+
+| Regla | Qué implica |
+|---|---|
+| Interfaz pública y orden entre contextos (`ADR-033`) | Un contexto pide datos a otro por un puerto propio y `publico.py`; el orden es `analytics → actividad_evaluativa → banco_preguntas → identidad → notificaciones` |
+| Eventos tipados y versionados | Un evento nuevo se declara y se registra; los guardados no se reescriben |
+| Unidad de trabajo por request (`ADR-028`) | Identidad y Banco no hacen `commit()`; el event store confirma solo |
+| Errores por categoría y presentadores (`ADR-029`, `ADR-031`) | Los routers no traducen errores ni conocen entidades |
+| Tipos generados de la API (`FE-01`) | Todo cambio de API regenera la instantánea y los tipos del frontend |
+| Un solo proceso (`IM-05`) | Generar un PDF no puede bloquear el loop: hay sesiones en vivo en el mismo proceso |
+| Guardas de calidad | `max_cbo = 12`, trinquete de DesignReviewer y listas de excepciones que no crecen |
+
+Los umbrales de calidad se mantienen como están en `v1.1.0`.
+
+## 4. Revisión de cada mejora contra el código actual
+
+### 4.1 `US-MF-01` — Importar preguntas desde JSON
+
+**Sigue vigente** como está pedida. Es la más aislada: todo queda dentro de Banco de Preguntas.
+
+- La autorización por materia ya existe (`VerificarAutorizacionMateriaService`).
+- La importación en un solo request queda atómica por la unidad de trabajo, sin código adicional.
+- La validación de cada pregunta ya está en las entidades; la vista previa debe usar esas mismas reglas y no
+  una copia.
+- El proyecto no incluye `python-multipart`. El navegador puede leer el archivo y enviarlo como JSON, sin
+  dependencia nueva.
+- No encontré un límite de tamaño de request en `deploy/servidor/`: el límite lo fija el esquema.
+
+| Decisión pendiente | Propuesta |
+|---|---|
+| ¿La materia viene en el archivo o se elige en pantalla? | Se elige en pantalla; si el archivo la nombra y no coincide, es error |
+| Criterio de duplicado | Mismo enunciado normalizado (espacios y mayúsculas), contra las preguntas activas del banco y dentro del archivo |
+| Límite por archivo | 200 preguntas |
+| Estructura del JSON | Se acuerda primero, con un ejemplo, y se fija en un JSON Schema versionado |
+
+### 4.2 `US-MF-02` — Eliminar actividades no iniciadas
+
+**Sigue vigente**, y toca más de lo que dice el Issue.
+
+- El borrado lógico es un evento nuevo, `ActividadEvaluativaEliminada`, en el stream de la actividad.
+- El stream se lee en varios casos de uso (iniciar, reanudar, responder, modificar, cerrar, verificar
+  vencimientos), en el repositorio de consultas y en el adaptador de Analytics. Todos deben tratar una
+  actividad eliminada como inexistente o no visible.
+- **Carrera:** iniciar una evaluación escribe en el stream de la evaluación y eliminar escribe en el de la
+  actividad, así que la concurrencia optimista no detecta que ocurran a la vez.
+- Las actividades con fecha futura ya se muestran como `todavia_no_abrio`: no hace falta un estado nuevo.
+- Las sesiones en vivo no iniciadas ya se pueden cancelar (`US-ADJ-58`).
+- Al crear una actividad se avisa por correo a los estudiantes: al eliminarla ya fueron notificados.
+
+| Decisión pendiente | Propuesta |
+|---|---|
+| ¿Entran las sesiones en vivo? | No: alcanza con la cancelación existente |
+| ¿Quién puede eliminar? | Los mismos docentes que hoy pueden cerrarla |
+| ¿Se avisa a los estudiantes? | No |
+| ¿Se resuelve la carrera? | Evaluar en la spec: resolverla o aceptarla por escrito |
+
+### 4.3 `US-MF-03` — Exportar a PDF la evaluación propia
+
+**Sigue vigente**; buena parte ya está hecha.
+
+- La revisión de una evaluación (`ObtenerRevisionEvaluacionUseCase`) ya exige que esté finalizada y que sea
+  del estudiante, y muestra la respuesta correcta solo si falló o no respondió, que es la regla pedida.
+- Faltan para el documento la fecha de finalización y los datos del estudiante; estos últimos se piden a
+  Identidad por el puerto.
+- La duda del Issue sobre «varios intentos de una actividad» no aplica: hay una evaluación por estudiante y
+  actividad, y los intentos son por pregunta (vale la última respuesta).
+- No hay librería de PDF en `pyproject.toml`. La comparte con `US-MF-04`.
+
+| Decisión pendiente | Propuesta |
+|---|---|
+| Cómo se genera el PDF (ADR) | En el servidor, con una librería sin dependencias de sistema; comparar al menos con la impresión desde el navegador y medir memoria e imagen Docker |
+| ¿Qué es «el puntaje»? | Correctas sobre total, como en la revisión |
+| ¿Lleva identificador de verificación? | Solo el identificador de la evaluación impreso, sin mecanismo de verificación |
+
+### 4.4 `US-MF-04` — Cierre y reapertura de comisión, con reporte
+
+**Sigue vigente**; es la mayor y la de más riesgo.
+
+- **Dónde vive el cierre:** en `Comision`, en Identidad. Actividad Evaluativa lo consulta por su puerto, en
+  la dirección permitida.
+- **`ADR-034`** prevé volver a evaluar si se separa la estructura académica cuando un requerimiento agregue un
+  concepto como la cursada. El cierre puede serlo: la evaluación se hace y queda registrada.
+- **No es `activa`:** ese atributo es la baja lógica. «Cerrada» es un estado distinto y necesita migración.
+- **Actividades de toda la materia:** una actividad sin comisiones indicadas vale para todas. El bloqueo se
+  aplica al estudiante de la comisión cerrada, no a la actividad.
+- **Puntos a bloquear:** crear actividad o sesión en vivo para la comisión, iniciar evaluación y unirse a
+  una sesión.
+- **Avisos:** Notificaciones obtiene los destinatarios desde Identidad; hay que decidir si una comisión
+  cerrada los recibe.
+- **Reporte:** reúne estudiantes, actividades y puntajes de toda una comisión. Por el orden entre contextos y
+  la lectura ya aceptada (`ADR-026`, `ADR-032`), corresponde a Analytics. Hay que ver cuánto sirve de lo que
+  ya calcula por comisión y respetar su escenario de rendimiento.
+- Un estudiante tiene una sola comisión: si cambia, el reporte lo toma por la actual.
+
+| Decisión pendiente | Propuesta |
+|---|---|
+| Resultado final (promedio) | Provisorio y marcado como tal: las no realizadas cuentan 0 |
+| ¿Entran las sesiones en vivo en el reporte? | Sin propuesta: definir |
+| Evaluaciones en curso al cerrar | No se puede cerrar mientras haya alguna |
+| ¿El estudiante sigue viendo sus resultados? | Sí |
+| ¿La reapertura registra un motivo? | No; sí quién y cuándo |
+| ¿Se parte en dos historias (cierre y reporte)? | Decidir al especificar |
+
+## 5. Orden de ejecución
+
+| Etapa | Historias | Por qué | Se prueba |
+|---|---|---|---|
+| 1 | `US-MF-01` | Aislada, y permite cargar el banco antes de cursar | Importar un archivo real |
+| 2 | `US-MF-02` | Chica, solo Actividad Evaluativa | Eliminar y verificar que desaparece en todas las vistas |
+| 3 | `US-MF-03`, `US-MF-04` | Comparten la generación de PDF; la primera la introduce | Los dos PDF juntos |
+
+Cada historia sigue el mismo ciclo: decisiones cerradas → prototipo y wireframes aprobados (gate UX) → ADR si
+corresponde → spec → `/implement-us` → PR a `develop`.
+
+## 6. Criterio de cierre
+
+1. Las historias que sigan en el alcance están mergeadas; la que se descarte queda registrada con su motivo.
+2. Suite completa, contratos de `import-linter` y guardas en verde, sin excepciones nuevas.
+3. UAT de las mejoras (Capa 1 y Capa 2) y de regresión, en navegador real.
+4. Matriz de trazabilidad, `CHANGELOG` y documentación viva actualizados.
+5. `BL-020` registrada y `v1.2.0` publicada.
+
+## 7. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| `US-MF-04` crece al especificarla | Cerrar sus decisiones antes del prototipo; admitir partirla en dos |
+| La librería de PDF pesa en memoria o en la imagen | Medirlo en el ADR, antes de implementar |
+| Una actividad eliminada sigue apareciendo en algún lector | Test por cada lector del stream |
+| La actualización de una instalación existente falla por la migración | Respaldo y ensayo según `ADR-035` |
+
+## 8. Ajustes a hacer cuando se apruebe
+
+| Dónde | Cambio |
+|---|---|
+| [`PLAN_v2.md`](../../rf/PLAN_v2.md) | `v1.2.0` pasa a ser este plan; se quita la congelación |
+| `CLAUDE.md` | Estado actual: `v1.1.0` estable, plan en curso, sin congelación |
+| `docs/inventario/DOCUMENTATION-MAP.md` | Sumar `docs/plans/mejoras-v1.2.0/` |
+| Issues #616 a #619 | Renombrar a `US-MF-NN` y enlazar este plan |
+| Milestone «Incremento 11 — Mejoras funcionales» y etiqueta `incremento-11` | Renombrar el Milestone a «Mejoras funcionales v1.2.0»; reemplazar la etiqueta |
+| Rutas de las historias | `docs/specs/mejoras-v1.2.0/`, `docs/reports/mejoras-v1.2.0/`; ramas `feature/US-MF-NN-…` |
+
+Las baselines y documentos anteriores que mencionan el «Incremento 11» son evidencia y no se modifican.
+La numeración `US-MF-NN` y las rutas son una propuesta: hay que confirmar que `/implement-us` las acepta.
