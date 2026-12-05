@@ -43,7 +43,8 @@ entre la vista previa y la confirmación no hay tablas temporales ni migración.
 
 ## Impacto en Configuración
 
-- Sin dependencias nuevas en `pyproject.toml` ni en `frontend/package.json`.
+- Sin dependencias nuevas de ejecución, ni en `pyproject.toml` ni en `frontend/package.json`. Se suma `jsonschema` solo en
+  el grupo de desarrollo, para el test que compara el esquema con el servidor.
 - Archivos nuevos: el skill y su esquema en `.claude/skills/`, y un archivo de ejemplo que sirve el frontend.
 - Cambia la API: se regeneran la instantánea de OpenAPI y los tipos del frontend.
 - `docs/traceability/matrix.md`: la fila de `RF-07` referencia este ADR. `RF_v1.md` no se modifica.

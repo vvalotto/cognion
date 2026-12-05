@@ -188,6 +188,9 @@ Un campo desconocido es un error.
 | 2 | `US-MF-02` | Chica, solo Actividad Evaluativa | Eliminar y verificar que desaparece en todas las vistas |
 | 3 | `US-MF-03`, `US-MF-04` | Comparten la generación de PDF; la primera la introduce | Los dos PDF juntos |
 
+**Avance:** `US-MF-01` implementada (2026-12-05): [reporte](../../reports/mejoras-v1.2.0/US-MF-01-report.md). Para
+`BL-020` queda actualizar `README.md` y `docs/INSTALACION.md`, que todavía dan la importación por no incluida.
+
 Cada historia sigue el mismo ciclo: decisiones cerradas → prototipo y wireframes aprobados (gate UX) → ADR si
 corresponde → spec → `/implement-us` → PR a `develop`.
 

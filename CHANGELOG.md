@@ -9,6 +9,10 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Added
+- **El docente puede importar preguntas al banco desde un archivo JSON** (`US-MF-01`, `RF-07` según `ADR-036`): botón «Importar desde JSON» en el banco, vista previa antes de guardar, errores por pregunta (con errores no se guarda ninguna), aviso y omisión de las repetidas, y aviso de unidades y temas nuevos. Hasta 200 preguntas por archivo; sin migración.
+- Skill `generar-preguntas` (en `.claude/skills/`), que arma el archivo a partir de material del docente, con su JSON Schema; «Ver el formato» descarga un archivo de ejemplo.
+
 ## [1.1.0] - 2026-12-04
 
 Versión estable de calidad de diseño (Incremento 12, Iteraciones 3 y 4, `BL-019`). **No agrega funcionalidad.** Incluye una migración de base de datos y
