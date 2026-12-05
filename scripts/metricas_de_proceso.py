@@ -37,6 +37,11 @@ MINUTOS_DE_UNA_JORNADA = 8 * 60
 OTRA_ITERACION = {f"US-1.1.{n}": "Inc1-Iter2" for n in range(6, 10)}
 
 
+# El plan de mejoras sobre `v1.1.0` (`US-MF-NN`) no es un incremento: se agrupa aparte, al final.
+ETIQUETA_MEJORAS = "Mejoras"
+GRUPO_MEJORAS = 99
+
+
 def leer_ajustes(raiz: Path) -> dict[str, dict[str, str]]:
     """La tabla de ajustes por causa, una fila por `US-ADJ-NN`.
 
@@ -65,6 +70,8 @@ def ubicar(us_id: str, ajustes: dict[str, dict[str, str]]) -> tuple[str, str]:
     """Incremento e iteración de una historia."""
     if us_id in ajustes:
         return ajustes[us_id]["incremento"], ajustes[us_id]["iteracion"]
+    if re.fullmatch(r"US-MF-\d+", us_id):
+        return ETIQUETA_MEJORAS, "Mejoras-v1.2.0"
     partes = re.fullmatch(r"US-(\d+)\.(\d+)\.\d+", us_id)
     if partes is None:
         raise ValueError(f"{us_id}: no se puede deducir su incremento")
@@ -124,6 +131,8 @@ def numero_de_incremento(etiqueta: str) -> int:
     """El incremento al que pertenece una etiqueta (`SP-ADJ` fue el ajuste del 2)."""
     if etiqueta == "SP-ADJ":
         return 2
+    if etiqueta == ETIQUETA_MEJORAS:
+        return GRUPO_MEJORAS
     partes = re.match(r"Inc(\d+)", etiqueta)
     if partes is None:
         raise ValueError(f"Etiqueta de incremento desconocida: {etiqueta!r}")
@@ -204,7 +213,7 @@ def informe(historias: list[dict[str, Any]], por_incremento: list[dict[str, Any]
             ["Incremento", "Historias medidas", "Mediana (min)", "Total (h)", "Parciales"],
             [
                 [
-                    numero,
+                    ETIQUETA_MEJORAS if numero == GRUPO_MEJORAS else numero,
                     len(grupo),
                     resumir(grupo)["median"],
                     resumir(grupo)["total_h"],
