@@ -51,6 +51,7 @@ sin tabla propia ni esquema distinto (`ADR-015`).
 | 2 (opcional) | `PeriodoDisponibilidadModificado` | `US-3.3.1` |
 | 3 (opcional) | `ActividadEvaluativaCerrada` | `US-3.3.2` |
 | 4 (opcional) | `TituloActividadModificado` | `US-ADJ-10` |
+| — (terminal, sin evaluaciones) | `ActividadEvaluativaEliminada` | `US-MF-02` |
 
 ### `Evaluacion`
 
@@ -73,6 +74,7 @@ sin tabla propia ni esquema distinto (`ADR-015`).
 | N (repetible) | `SiguientePreguntaPresentada` | `US-6.2.6` |
 | — (terminal, alternativo) | `SesionEnVivoFinalizada` | `US-6.2.7` |
 | — (terminal, alternativo, solo desde `EnEspera`) | `SesionEnVivoCancelada` | `US-ADJ-58` |
+| — (terminal, solo desde `EnEspera` o `Cancelada`) | `SesionEnVivoEliminada` | `US-MF-02` |
 
 ### `ParticipacionEnVivo`
 

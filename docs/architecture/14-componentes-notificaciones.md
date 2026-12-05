@@ -70,7 +70,7 @@ flowchart TB
 
 | Capa | Elemento | Responsabilidad | Archivo |
 |---|---|---|---|
-| use_cases | `NotificarAperturaUseCase`, `NotificarCierreUseCase` | Armar y enviar el aviso a los destinatarios de las comisiones de la materia | `use_cases/` |
+| use_cases | `NotificarAperturaUseCase`, `NotificarCierreUseCase`, `NotificarEliminacionUseCase` (`US-MF-02`) | Armar y enviar el aviso a los destinatarios de las comisiones de la materia | `use_cases/` |
 | entities/ports | `CanalEnvioPort` | Enviar un mensaje por un canal | `entities/ports/canal_envio_port.py` |
 | entities/ports | `ComisionConsultaPort` (+ `DestinatarioNotificacion`) | Listar comisiones y destinatarios de una materia | `entities/ports/comision_consulta_port.py` |
 | frameworks | `SmtpCanalEnvio` | Implementa el canal con `smtplib` (cuenta global o por materia, `ADR-023`) | `frameworks/adapters/smtp_canal_envio.py` |
@@ -90,7 +90,7 @@ El correo de invitación de Identidad **no pasa por este BC**: usa su propio ada
 `ADR-006` (llamada directa Actividad Evaluativa → Notificaciones), `ADR-023` (cuenta SMTP por materia), `ADR-012`.
 
 ## Restricciones y calidad
-- Un fallo de envío **no interrumpe** la apertura ni el cierre: cada destinatario se envía dentro de su propio `try/except`, el error se registra en el log (`warning` con el destinatario) y se sigue con el siguiente (`notificar_apertura.py`, `notificar_cierre.py`). No hay reintentos ni cola.
+- Un fallo de envío **no interrumpe** la apertura ni el cierre (ni la eliminación): cada destinatario se envía dentro de su propio `try/except`, el error se registra en el log (`warning` con el destinatario) y se sigue con el siguiente (`notificar_apertura.py`, `notificar_cierre.py`). No hay reintentos ni cola.
 - En `ENTORNO=staging` o `produccion` la aplicación no arranca con SMTP local ni con `EMAIL_MODO=consola`.
 
 ## Cómo verificar esta vista contra el código
