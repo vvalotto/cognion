@@ -60,12 +60,57 @@ Los umbrales de calidad se mantienen como están en `v1.1.0`.
   dependencia nueva.
 - No encontré un límite de tamaño de request en `deploy/servidor/`: el límite lo fija el esquema.
 
-| Decisión pendiente | Propuesta |
+**Decisiones cerradas con Víctor (2026-12-05):**
+
+| Tema | Decisión |
 |---|---|
-| ¿La materia viene en el archivo o se elige en pantalla? | Se elige en pantalla; si el archivo la nombra y no coincide, es error |
-| Criterio de duplicado | Mismo enunciado normalizado (espacios y mayúsculas), contra las preguntas activas del banco y dentro del archivo |
-| Límite por archivo | 200 preguntas |
-| Estructura del JSON | Se acuerda primero, con un ejemplo, y se fija en un JSON Schema versionado |
+| Materia de destino | La define la pantalla: se importa desde el banco de una materia y el archivo no la nombra |
+| Duplicado | Coinciden el enunciado y el conjunto de opciones (en cualquier orden), sin distinguir mayúsculas ni espacios de más; en verdadero/falso, el enunciado. Se compara contra las preguntas activas del banco y dentro del archivo. Tildes y puntuación sí cuentan |
+| Qué pasa con un duplicado | Se avisa en la vista previa y se omite; no bloquea. Si todas son duplicadas no hay nada para confirmar. Los demás errores bloquean la importación completa |
+| Límite | 200 preguntas por archivo; si lo supera, se rechaza entero |
+| Formato | El del ejemplo |
+
+```json
+{
+  "version": 1,
+  "preguntas": [
+    {
+      "tipo": "opcion_multiple",
+      "texto": "¿Cuál de las siguientes es una actividad de verificación?",
+      "unidad_tematica": "Calidad de software",
+      "tema": "Verificación y validación",
+      "dificultad": "medio",
+      "importancia": "alto",
+      "opciones": [
+        { "texto": "Revisión de código", "es_correcta": true },
+        { "texto": "Prueba de aceptación con el cliente", "es_correcta": false }
+      ]
+    },
+    {
+      "tipo": "verdadero_falso",
+      "texto": "Una prueba unitaria necesita la base de datos en ejecución.",
+      "unidad_tematica": "Calidad de software",
+      "tema": "Pruebas",
+      "dificultad": "bajo",
+      "importancia": "medio",
+      "respuesta_correcta": false
+    }
+  ]
+}
+```
+
+| Campo | Regla |
+|---|---|
+| `version` | Obligatorio, `1` |
+| `preguntas` | De 1 a 200 |
+| `tipo` | `opcion_multiple` o `verdadero_falso` |
+| `texto` | Obligatorio, hasta 2000 caracteres |
+| `unidad_tematica`, `tema` | Obligatorios en cada pregunta, hasta 200 caracteres |
+| `dificultad`, `importancia` | Obligatorios, sin valor por defecto: `alto`, `medio` o `bajo` |
+| `opciones` | Solo en opción múltiple: al menos 2 y exactamente una correcta; cada una con `texto` de hasta 500 caracteres y `es_correcta` |
+| `respuesta_correcta` | Solo en verdadero/falso: `true` o `false` |
+
+Un campo desconocido es un error.
 
 ### 4.2 `US-MF-02` — Eliminar actividades no iniciadas
 
