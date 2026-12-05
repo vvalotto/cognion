@@ -293,6 +293,19 @@ export async function modificarTitulo(
   return mapearActividad(response)
 }
 
+/** Elimina una actividad sin evaluaciones (`US-MF-02`); 422 si alguien ya la inició. */
+export async function eliminarActividad(
+  actividadId: string,
+  avisarEstudiantes: boolean,
+  signal?: AbortSignal,
+): Promise<void> {
+  await apiFetch<void>(`/actividades/${actividadId}/eliminar`, {
+    method: "POST",
+    body: { avisar_estudiantes: avisarEstudiantes } satisfies Esquema<"EliminarActividadRequest">,
+    signal,
+  })
+}
+
 export async function cerrarActividad(
   actividadId: string,
   signal?: AbortSignal,

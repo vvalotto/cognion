@@ -191,7 +191,7 @@ export function ComisionDetalleDocente() {
 
       {sesionesActivas !== null && sesionesActivas.length > 0 && (
         <Card className="mt-4 p-4">
-          <h2 className="text-sm font-semibold">Sesiones en vivo activas</h2>
+          <h2 className="text-sm font-semibold">Sesiones en vivo</h2>
           <div className="mt-2 flex flex-col gap-2">
             {sesionesActivas.map((sesion) => (
               <div
@@ -207,19 +207,33 @@ export function ComisionDetalleDocente() {
                     {new Date(sesion.creadaEn).toLocaleString()}
                   </span>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() =>
-                    navigate(
-                      sesion.estado === "en_curso"
-                        ? `/sesiones-en-vivo/${sesion.id}/proyeccion`
-                        : `/sesiones-en-vivo/${sesion.id}/sala`,
-                    )
-                  }
-                >
-                  Continuar
-                </Button>
+                <div className="flex gap-2">
+                  {sesion.estado !== "cancelada" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        navigate(
+                          sesion.estado === "en_curso"
+                            ? `/sesiones-en-vivo/${sesion.id}/proyeccion`
+                            : `/sesiones-en-vivo/${sesion.id}/sala`,
+                        )
+                      }
+                    >
+                      Continuar
+                    </Button>
+                  )}
+                  {sesion.estado !== "en_curso" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => navigate(`/sesiones-en-vivo/${sesion.id}/eliminar`)}
+                    >
+                      Eliminar
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
           </div>

@@ -17,6 +17,8 @@ import { CompletitudActividad } from "@/pages/analytics/CompletitudActividad"
 import { Banco } from "@/pages/banco-preguntas/Banco"
 import { CambiarPassword } from "@/pages/identidad/CambiarPassword"
 import { CerrarActividad } from "@/pages/actividad-evaluativa/CerrarActividad"
+import { EliminarActividad } from "@/pages/actividad-evaluativa/EliminarActividad"
+import { EliminarSesionEnVivo } from "@/pages/actividad-evaluativa/EliminarSesionEnVivo"
 import { ComisionDetalleDocente } from "@/pages/actividad-evaluativa/ComisionDetalleDocente"
 import { ComisionesDeMateria } from "@/pages/actividad-evaluativa/ComisionesDeMateria"
 import { CuentaDetalle } from "@/pages/cuentas/CuentaDetalle"
@@ -370,6 +372,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/actividad-evaluativa/actividades/:actividadId/eliminar",
+        element: (
+          <RequireRole rol="docente">
+            <EliminarActividad />
+          </RequireRole>
+        ),
+      },
+      {
         path: "/actividad-evaluativa/actividades/:actividadId/completitud",
         element: (
           <RequireRole rol="docente">
@@ -518,6 +528,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="docente">
             <CancelarSesionEnVivo />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/sesiones-en-vivo/:sesionId/eliminar",
+        element: (
+          <RequireRole rol="docente">
+            <EliminarSesionEnVivo />
           </RequireRole>
         ),
       },

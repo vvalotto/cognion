@@ -277,7 +277,7 @@ describe("ComisionDetalleDocente", () => {
     expect(await screen.findByText("Nueva sesión (destino)")).toBeInTheDocument()
   })
 
-  it("muestra el bloque de sesiones en vivo activas, excluyendo las finalizadas", async () => {
+  it("muestra el bloque de sesiones en vivo, excluyendo las finalizadas", async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(jsonResponse(200, comision))
       .mockResolvedValueOnce(jsonResponse(200, []))
@@ -312,7 +312,7 @@ describe("ComisionDetalleDocente", () => {
 
     renderDetalle()
 
-    expect(await screen.findByText("Sesiones en vivo activas")).toBeInTheDocument()
+    expect(await screen.findByText("Sesiones en vivo")).toBeInTheDocument()
     expect(screen.getByText("En espera")).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: "Continuar" })).toHaveLength(1)
   })
@@ -339,7 +339,7 @@ describe("ComisionDetalleDocente", () => {
       )
 
     renderDetalle()
-    await screen.findByText("Sesiones en vivo activas")
+    await screen.findByText("Sesiones en vivo")
 
     const user = userEvent.setup()
     await user.click(screen.getByRole("button", { name: "Continuar" }))
@@ -356,6 +356,41 @@ describe("ComisionDetalleDocente", () => {
     renderDetalle()
     await screen.findByRole("heading", { name: "Lunes 18-20hs" })
 
-    expect(screen.queryByText("Sesiones en vivo activas")).not.toBeInTheDocument()
+    expect(screen.queryByText("Sesiones en vivo")).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ["EnEspera", ["Continuar", "Eliminar"]],
+    ["Cancelada", ["Eliminar"]],
+    ["EnCurso", ["Continuar"]],
+  ])("una sesión %s ofrece %j", async (estado, botones) => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, comision))
+      .mockResolvedValueOnce(jsonResponse(200, []))
+      .mockResolvedValueOnce(
+        jsonResponse(200, [
+          {
+            id: "s1",
+            comision_id: "c1",
+            materia_id: "m1",
+            materia_nombre: "Ingeniería de Software",
+            cantidad_preguntas: 5,
+            tiempo_limite_por_pregunta_segundos: 20,
+            estado,
+            unidad_tematica: null,
+            tema: null,
+            creada_en: "2026-09-23T10:00:00Z",
+          },
+        ]),
+      )
+
+    renderDetalle()
+    await screen.findByText("Sesiones en vivo")
+
+    const presentes = ["Continuar", "Eliminar"].filter((nombre) =>
+      screen.queryByRole("button", { name: nombre }),
+    )
+    expect(presentes).toEqual(botones)
   })
 })
+

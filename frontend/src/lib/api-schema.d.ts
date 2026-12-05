@@ -103,6 +103,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/actividades/{actividad_id}/eliminar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Eliminar Actividad
+         * @description Elimina una actividad sin evaluaciones; 404/422/403 si se rechaza.
+         *
+         *     403 si el Docente no tiene ninguna Comisión asignada en la materia de la actividad.
+         */
+        post: operations["eliminar_actividad_actividades__actividad_id__eliminar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/actividades/{actividad_id}/periodo": {
         parameters: {
             query?: never;
@@ -1329,6 +1351,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sesiones-en-vivo/{sesion_id}/eliminar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Eliminar Sesion En Vivo
+         * @description Elimina una sesión que nunca se inició; 404/422/403 si se rechaza.
+         *
+         *     403 si el Docente no está asignado a la Comisión de la sesión.
+         */
+        post: operations["eliminar_sesion_en_vivo_sesiones_en_vivo__sesion_id__eliminar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sesiones-en-vivo/{sesion_id}/finalizar": {
         parameters: {
             query?: never;
@@ -2243,6 +2287,17 @@ export interface components {
             texto: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * EliminarActividadRequest
+         * @description Pedido de eliminación de una actividad de período abierto (`US-MF-02`).
+         */
+        EliminarActividadRequest: {
+            /**
+             * Avisar Estudiantes
+             * @default false
+             */
+            avisar_estudiantes: boolean;
         };
         /**
          * ErrorImportacionResponse
@@ -3493,6 +3548,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ActividadResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eliminar_actividad_actividades__actividad_id__eliminar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                actividad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EliminarActividadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5328,6 +5416,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SesionEnVivoResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eliminar_sesion_en_vivo_sesiones_en_vivo__sesion_id__eliminar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sesion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
