@@ -115,6 +115,9 @@ def test_presenta_la_revision_con_su_detalle() -> None:
                 opciones=["Acoplamiento", "Cohesión"],
             )
         ],
+        actividad_id=uuid4(),
+        estudiante_id=uuid4(),
+        finalizada_en=datetime.now(UTC),
     )
 
     salida = presentar_revision(revision)

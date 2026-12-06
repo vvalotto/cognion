@@ -11,6 +11,7 @@ from src.actividad_evaluativa.entities.errors import (
 )
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
+    DatosEstudiante,
     EstudianteConsultaPort,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import (
@@ -40,6 +41,7 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
         self.estudiantes: set[UUID] = set()
         self.comisiones_por_estudiante: dict[UUID, UUID] = {}
         self.nombres_por_estudiante: dict[UUID, str] = {}
+        self.datos_por_estudiante: dict[UUID, DatosEstudiante] = {}
 
     async def existe(self, estudiante_id: UUID) -> bool:
         """Indica si el estudiante fue precargado como válido."""
@@ -61,6 +63,10 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
             if estudiante_id in self.nombres_por_estudiante
         }
 
+    async def obtener_datos(self, estudiante_id: UUID) -> DatosEstudiante | None:
+        """Devuelve los datos precargados en `datos_por_estudiante` (`US-MF-03`), si hay."""
+        return self.datos_por_estudiante.get(estudiante_id)
+
 
 class FakeComisionConsultaPort(ComisionConsultaPort):
     """Consulta de comisiones en memoria — pertenencia Docente↔Comisión (`US-ADJ-57`).
@@ -77,10 +83,16 @@ class FakeComisionConsultaPort(ComisionConsultaPort):
         self.asignaciones: set[tuple[UUID, UUID]] = set()
         """Pares `(docente_id, comision_id)` asignados — precargar antes de ejercitar el
         chequeo de pertenencia; vacío = ningún Docente asignado a nada."""
+        self.horarios: dict[UUID, str] = {}
+        """`comision_id` → horario (para `obtener_horario`, `US-MF-03`)."""
 
     async def obtener_materia_id(self, comision_id: UUID) -> UUID | None:
         """Devuelve el `materia_id` precargado, o `None` si la comisión no fue precargada."""
         return self.materias.get(comision_id)
+
+    async def obtener_horario(self, comision_id: UUID) -> str | None:
+        """Devuelve el horario precargado en `horarios`, o `None` (`US-MF-03`)."""
+        return self.horarios.get(comision_id)
 
     async def esta_asignado_a_comision(self, docente_id: UUID, comision_id: UUID) -> bool:
         """Indica si `(docente_id, comision_id)` fue precargado en `asignaciones`."""

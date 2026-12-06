@@ -6,6 +6,7 @@ reporte; si cambia sin querer, este test lo atrapa.
 
 `US-MF-01` suma las dos rutas de importación y sus 8 esquemas (68 y 99).
 `US-MF-02` suma las dos rutas de eliminación y el esquema de su pedido (70 y 100).
+`US-MF-03` suma la ruta de la constancia en PDF, sin esquemas nuevos (71 y 100).
 """
 
 from __future__ import annotations
@@ -29,5 +30,5 @@ def test_el_esquema_openapi_es_identico_a_la_instantanea() -> None:
 
 def test_la_instantanea_tiene_las_cifras_medidas() -> None:
     esperado = json.loads(INSTANTANEA.read_text(encoding="utf-8"))
-    assert len(esperado["paths"]) == 70
+    assert len(esperado["paths"]) == 71
     assert len(esperado["components"]["schemas"]) == 100
