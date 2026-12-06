@@ -154,11 +154,16 @@ el mismo stream, así que la concurrencia optimista ya resuelve la coincidencia.
   actividad, y los intentos son por pregunta (vale la última respuesta).
 - No hay librería de PDF en `pyproject.toml`. La comparte con `US-MF-04`.
 
-| Decisión pendiente | Propuesta |
+**Decisiones cerradas con Víctor (2026-12-06):**
+
+| Tema | Decisión |
 |---|---|
-| Cómo se genera el PDF (ADR) | En el servidor, con una librería sin dependencias de sistema; comparar al menos con la impresión desde el navegador y medir memoria e imagen Docker |
-| ¿Qué es «el puntaje»? | Correctas sobre total, como en la revisión |
-| ¿Lleva identificador de verificación? | Solo el identificador de la evaluación impreso, sin mecanismo de verificación |
+| Cómo se genera el PDF | En el servidor, con `fpdf2` (Python puro, rueda de 0,4 MB, sin dependencias del sistema), fuera del loop de eventos (`IM-05`). Queda un ADR que lo compara con `reportlab` y con la impresión del navegador. La misma pieza la usa `US-MF-04` |
+| Datos que lleva | Nombre y email del estudiante, materia, comisión, título de la actividad, fecha y hora de finalización e identificador de la evaluación. No hay legajo en el sistema |
+| Puntaje | Correctas sobre total, como en la revisión |
+| Verificación | Solo el identificador de la evaluación impreso; sin mecanismo de comprobación |
+| Cuándo se puede pedir | Solo con la evaluación finalizada (por el estudiante o por vencimiento), como la revisión |
+| Quién | Solo el estudiante dueño; el docente no lo exporta |
 
 ### 4.4 `US-MF-04` — Cierre y reapertura de comisión, con reporte
 
