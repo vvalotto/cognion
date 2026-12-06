@@ -93,6 +93,14 @@ describe("RevisionEvaluacionDocente", () => {
     expect(String(url)).toContain(`/evaluaciones/${EVALUACION_ID}/revision`)
   })
 
+  it("la vista del docente no ofrece descargar el PDF", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, revisionBody()))
+    renderPantalla()
+
+    await screen.findByText("Revisión completa")
+    expect(screen.queryByRole("button", { name: "Descargar PDF" })).not.toBeInTheDocument()
+  })
+
   it("evaluación inexistente: muestra el mensaje de error", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
       new Response(JSON.stringify({ detail: "No existe" }), {

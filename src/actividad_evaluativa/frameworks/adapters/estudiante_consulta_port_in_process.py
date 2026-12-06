@@ -11,6 +11,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
+    DatosEstudiante,
     EstudianteConsultaPort,
 )
 from src.identidad.publico import CuentasDeIdentidad
@@ -34,6 +35,13 @@ class EstudianteConsultaPortInProcess(EstudianteConsultaPort):
     async def obtener_nombres(self, ids: list[UUID]) -> dict[UUID, str]:
         """Resuelve `nombre` para `ids` en una sola consulta por lote (`US-6.3.1`)."""
         return await self._cuentas.nombres(ids)
+
+    async def obtener_datos(self, estudiante_id: UUID) -> DatosEstudiante | None:
+        """Devuelve nombre, email y comisión del Estudiante (`US-MF-03`), o `None` si no existe."""
+        cuenta = await self._cuentas.datos_de(estudiante_id)
+        if cuenta is None:
+            return None
+        return DatosEstudiante(cuenta.nombre, cuenta.email, cuenta.comision_id)
 
 
 def crear_adaptador_de_estudiantes(session: AsyncSession) -> EstudianteConsultaPortInProcess:

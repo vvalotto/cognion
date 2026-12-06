@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: Exportar la evaluación a PDF (US-MF-03)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que frontend/src/index.css */
+  :root {
+    --background: #f4f7f9; --foreground: #2b2b2b; --card: #fff; --muted: #707070;
+    --border: #e2e6e9; --primary: #1d75b5; --destructive: #dc2626; --destructive-bg: #fef2f2;
+    --destructive-border: #fecaca; --success: #2f7d50; --success-bg: #eef7f1; --success-border: #bfe2cc;
+    --warning: #8a5c10; --warning-bg: #fdf5e8; --warning-border: #f0ddb3; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, sans-serif; background: var(--background);
+         color: var(--foreground); font-size: 14px; }
+  .proto-nav { position: sticky; top: 0; z-index: 5; background: #2b2b2b; color: #fff; padding: 8px 16px;
+               display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .proto-nav button { background: #444; color: #fff; border: 0; border-radius: 6px; padding: 5px 9px;
+                      cursor: pointer; font-size: 12px; }
+  .proto-nav button.active { background: #fff; color: #2b2b2b; font-weight: 700; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+           font-weight: 700; color: var(--primary); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .screen { display: none; } .screen.active { display: block; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 14px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+  .stack { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; }
+  .lines { padding: 0; } .lines div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .lines div:last-child { border-bottom: 0; } .lines span:first-child { color: var(--muted); } .lines span:last-child { font-weight: 500; text-align: right; }
+  .btn { font: inherit; font-weight: 500; border: 1px solid var(--primary); background: var(--primary);
+         color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn.danger { background: var(--destructive); border-color: var(--destructive); }
+  .btn.danger-outline { background: var(--card); color: var(--destructive); border-color: var(--destructive); }
+  .alert { border: 1px solid; border-radius: var(--radius); padding: 10px 14px; margin-top: 14px; }
+  .alert.error { background: var(--destructive-bg); border-color: var(--destructive-border); color: var(--destructive); }
+  .alert.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+  .alert.ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; background: #e8f1f8; color: var(--primary); }
+  .badge.gray { background: #eef1f3; color: var(--muted); } .badge.wait { background: var(--warning-bg); color: var(--warning); }
+  .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .check small { display: block; color: var(--muted); margin-top: 2px; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin: 4px 0 0; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .tablewrap { padding: 0; overflow-x: auto; }
+  .session { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
+  .chip { background: #eef1f3; border-radius: 999px; padding: 4px 12px; font-weight: 500; }
+  pre { white-space: pre-wrap; font: inherit; margin: 10px 0 0; }
+  .note { border-left: 4px solid #b7c3cc; padding: 6px 12px; margin-top: 24px; font-size: 12px; color: var(--muted); }
+  .stats { display: flex; gap: 8px; margin-top: 14px; }
+  .stat { flex: 1; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; }
+  .stat .n { font-size: 22px; font-weight: 700; } .stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .stat.ok .n { color: var(--success); } .stat.error .n { color: var(--destructive); }
+  .q { margin-top: 10px; } .q .head { display: flex; justify-content: space-between; gap: 10px; font-weight: 500; }
+  .q .ok { color: var(--success); margin-top: 6px; } .q .bad { color: var(--destructive); margin-top: 6px; }
+  .q .corr { color: var(--muted); margin-top: 2px; }
+  .badge.good { background: var(--success-bg); color: var(--success); } .badge.fail { background: var(--destructive-bg); color: var(--destructive); }
+  .page { background: #fff; width: 100%; max-width: 595px; margin: 14px auto 0; padding: 40px 44px; border: 1px solid #c9d1d7;
+          box-shadow: 0 2px 10px rgba(0,0,0,.12); font-size: 12px; line-height: 1.45; }
+  .page h1 { font-size: 17px; margin: 0; } .page .brand { color: var(--primary); font-weight: 700; font-size: 13px; }
+  .page hr { border: 0; border-top: 1px solid #c9d1d7; margin: 12px 0; }
+  .page dl { display: grid; grid-template-columns: 110px 1fr; gap: 3px 10px; margin: 0; } .page dt { color: var(--muted); } .page dd { margin: 0; }
+  .page .res { font-size: 14px; font-weight: 700; margin: 6px 0 0; }
+  .page .pq { margin-top: 10px; break-inside: avoid; } .page .pq b { display: block; }
+  .page .foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid #c9d1d7; color: var(--muted); font-size: 10px; display: flex; justify-content: space-between; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%;
+          animation: g 0.8s linear infinite; vertical-align: -2px; margin-right: 6px; } @keyframes g { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav class="proto-nav">
+  <span>Prototipo (no es parte del producto) · Estudiante:</span>
+  <button data-go="rev">1. Revisión con botón</button>
+  <button data-go="gen">2. Generando</button>
+  <button data-go="listo">3. Descargado</button>
+  <button data-go="err">4. Error</button>
+  <span>Documento:</span>
+  <button data-go="pdf">5. El PDF (A4)</button>
+  <span>Docente:</span>
+  <button data-go="doc">6. Revisión del docente</button>
+</nav>
+<header>Cognión</header>
+
+<main>
+  <section class="screen" id="rev">
+    <div class="breadcrumb">Mis materias / Ingeniería de Software / Revisión</div>
+    <div class="row between">
+      <div>
+        <h1>Revisión completa</h1>
+        <p class="sub" style="margin:0">Autoevaluación Unidad 1 · Finalizada el 09/08/2026 14:32</p>
+      </div>
+      <button class="btn outline" data-go="gen">⬇ Descargar PDF</button>
+    </div>
+    <div class="stats">
+      <div class="stat ok"><div class="n">7</div><div class="l">Correctas</div></div>
+      <div class="stat error"><div class="n">3</div><div class="l">Incorrectas</div></div>
+      <div class="stat"><div class="n">10</div><div class="l">Total</div></div>
+    </div>
+    <div class="card q"><div class="head"><span>1. ¿Cuál de los siguientes NO es un principio SOLID?</span><span class="badge good">Correcta</span></div>
+      <div class="ok">Tu respuesta: Herencia múltiple obligatoria</div></div>
+    <div class="card q"><div class="head"><span>2. El patrón Repository pertenece a la capa de infraestructura.</span><span class="badge fail">Incorrecta</span></div>
+      <div class="bad">Tu respuesta: Verdadero</div><div class="corr">Respuesta correcta: Falso</div></div>
+    <p class="hint">… resto de las preguntas, sin cambios.</p>
+    <p class="note">El botón está arriba a la derecha, junto al título, y no se mueve al bajar. En celular pasa debajo del título y ocupa todo el ancho. Es la única novedad de la pantalla.</p>
+  </section>
+
+  <section class="screen" id="gen">
+    <div class="breadcrumb">Mis materias / Ingeniería de Software / Revisión</div>
+    <div class="row between">
+      <div><h1>Revisión completa</h1><p class="sub" style="margin:0">Autoevaluación Unidad 1 · Finalizada el 09/08/2026 14:32</p></div>
+      <button class="btn" disabled style="opacity:.8"><span class="spin"></span>Preparando PDF…</button>
+    </div>
+    <p class="note">Mientras se prepara, el botón queda deshabilitado con el mensaje «Preparando PDF…», para evitar pedidos repetidos. El resto de la revisión sigue visible. Cuando el servidor responde, el navegador descarga el archivo.</p>
+    <div class="stack"><button class="btn outline" data-go="listo">Simular: llegó el archivo</button><button class="btn outline" data-go="err">Simular: falló</button></div>
+  </section>
+
+  <section class="screen" id="listo">
+    <div class="breadcrumb">Mis materias / Ingeniería de Software / Revisión</div>
+    <div class="row between">
+      <div><h1>Revisión completa</h1><p class="sub" style="margin:0">Autoevaluación Unidad 1 · Finalizada el 09/08/2026 14:32</p></div>
+      <button class="btn outline" data-go="gen">⬇ Descargar PDF</button>
+    </div>
+    <div class="alert ok" role="status">Se descargó <strong>evaluacion-autoevaluacion-unidad-1.pdf</strong>. Si no lo ves, revisá la carpeta de descargas.</div>
+    <p class="note">El aviso queda hasta que se pide otro PDF o se sale de la pantalla. El botón vuelve a quedar disponible: se puede descargar de nuevo cuantas veces se quiera.</p>
+  </section>
+
+  <section class="screen" id="err">
+    <div class="breadcrumb">Mis materias / Ingeniería de Software / Revisión</div>
+    <div class="row between">
+      <div><h1>Revisión completa</h1><p class="sub" style="margin:0">Autoevaluación Unidad 1 · Finalizada el 09/08/2026 14:32</p></div>
+      <button class="btn outline" data-go="gen">⬇ Descargar PDF</button>
+    </div>
+    <div class="alert error" role="alert">No pudimos preparar el PDF. Probá de nuevo en unos minutos.</div>
+    <p class="note">Cualquier falla del servidor o de la red muestra este mismo mensaje; el botón queda habilitado para reintentar. La revisión en pantalla no se ve afectada.</p>
+  </section>
+
+  <section class="screen" id="pdf">
+    <p class="sub">Así queda el documento (A4, texto seleccionable). Las preguntas siguen en las páginas siguientes.</p>
+    <div class="page">
+      <div class="brand">Cognión</div>
+      <h1>Constancia de evaluación</h1>
+      <hr>
+      <dl>
+        <dt>Estudiante</dt><dd>María González</dd>
+        <dt>Email</dt><dd>maria.gonzalez@ejemplo.edu.ar</dd>
+        <dt>Materia</dt><dd>Ingeniería de Software</dd>
+        <dt>Comisión</dt><dd>Comisión A</dd>
+        <dt>Actividad</dt><dd>Autoevaluación Unidad 1</dd>
+        <dt>Finalizada</dt><dd>09/08/2026 14:32</dd>
+      </dl>
+      <hr>
+      <p class="res">Resultado: 7 de 10 correctas</p>
+      <div class="pq"><b>1. ¿Cuál de los siguientes NO es un principio SOLID?</b>
+        <div>Respuesta: Herencia múltiple obligatoria — Correcta</div></div>
+      <div class="pq"><b>2. El patrón Repository pertenece a la capa de infraestructura.</b>
+        <div>Respuesta: Verdadero — Incorrecta</div>
+        <div>Respuesta correcta: Falso</div></div>
+      <div class="pq"><b>3. ¿Qué principio establece que los módulos de alto nivel no deben depender de los de bajo nivel?</b>
+        <div>Respuesta: Sin responder — Incorrecta</div>
+        <div>Respuesta correcta: Inversión de dependencias</div></div>
+      <p class="hint" style="text-align:left">… las demás preguntas, mismo formato.</p>
+      <div class="foot"><span>Evaluación 3f9c2e1a-7b4d-4c6e-9a10-5d2b8e7f1c44 · Generado el 09/08/2026 14:40</span><span>Página 1 de 2</span></div>
+    </div>
+    <p class="note">Reglas: la respuesta correcta aparece solo si falló o no respondió (la misma regla de la revisión). No lleva firma ni código de verificación: el identificador impreso es el de la evaluación. Nombre del archivo: <code>evaluacion-</code> + título de la actividad en minúsculas y con guiones.</p>
+  </section>
+
+  <section class="screen" id="doc">
+    <div class="breadcrumb">Desempeño / Comisión A / Estudiante / Revisión</div>
+    <h1>Revisión de María González</h1>
+    <p class="sub">Autoevaluación Unidad 1 · Finalizada el 09/08/2026 14:32</p>
+    <div class="stats">
+      <div class="stat ok"><div class="n">7</div><div class="l">Correctas</div></div>
+      <div class="stat error"><div class="n">3</div><div class="l">Incorrectas</div></div>
+      <div class="stat"><div class="n">10</div><div class="l">Total</div></div>
+    </div>
+    <p class="note">La pantalla del docente no cambia: el pedido es del estudiante y el docente ya ve el desempeño de la comisión por otro camino. Si más adelante quiere exportar la de un estudiante, es otra historia.</p>
+  </section>
+</main>
+
+<script>
+  function ir(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    document.querySelectorAll('.proto-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if (b) ir(b.dataset.go);
+  });
+  ir('rev');
+</script>
+</body>
+</html>

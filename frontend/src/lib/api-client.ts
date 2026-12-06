@@ -35,6 +35,42 @@ export interface ApiFetchOptions extends Omit<RequestInit, "body"> {
  * recurso solicitado.
  */
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  const response = await pedir(path, options)
+
+  if (response.status === 204) {
+    return undefined as T
+  }
+
+  return (await response.json()) as T
+}
+
+/** Un archivo recibido del servidor y el nombre con el que se guarda (`Content-Disposition`). */
+export interface ArchivoDescargado {
+  contenido: Blob
+  nombre: string | null
+}
+
+/**
+ * Pide un archivo binario (un PDF, por ejemplo) con la misma autenticación y el mismo manejo de errores
+ * que `apiFetch`. `apiFetch` solo lee JSON; el nombre del archivo sale del `Content-Disposition`.
+ */
+export async function apiDescargar(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<ArchivoDescargado> {
+  const response = await pedir(path, options)
+  return {
+    contenido: await response.blob(),
+    nombre: nombreDeArchivo(response.headers.get("Content-Disposition")),
+  }
+}
+
+function nombreDeArchivo(contentDisposition: string | null): string | null {
+  const coincidencia = contentDisposition?.match(/filename="?([^";]+)"?/i)
+  return coincidencia?.[1] ?? null
+}
+
+async function pedir(path: string, options: ApiFetchOptions): Promise<Response> {
   const session = getSession()
   const headers = new Headers(options.headers)
   headers.set("Content-Type", "application/json")
@@ -59,11 +95,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     throw new ApiError(response.status, message, detail)
   }
 
-  if (response.status === 204) {
-    return undefined as T
-  }
-
-  return (await response.json()) as T
+  return response
 }
 
 interface ExtractedError {

@@ -37,3 +37,7 @@ class ComisionConsultaPort(ABC):
         Nivel de autorización usado por las sesiones en vivo — se dan en una Comisión concreta,
         a diferencia de las actividades de período abierto.
         """
+
+    @abstractmethod
+    async def obtener_horario(self, comision_id: UUID) -> str | None:
+        """Devuelve el horario con el que se conoce a la Comisión, o `None` si no existe (`US-MF-03`)."""

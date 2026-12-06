@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client"
+import { apiDescargar, apiFetch, type ArchivoDescargado } from "@/lib/api-client"
 import type { Esquema, Omisible, Refinar } from "@/lib/api-contract"
 
 export interface CrearActividadBody {
@@ -389,4 +389,12 @@ export async function obtenerRevision(
     { signal },
   )
   return mapearRevision(response)
+}
+
+/** Descarga la constancia en PDF de una evaluación finalizada (`US-MF-03`). */
+export async function descargarConstancia(
+  evaluacionId: string,
+  signal?: AbortSignal,
+): Promise<ArchivoDescargado> {
+  return apiDescargar(`/evaluaciones/${evaluacionId}/constancia`, { signal })
 }

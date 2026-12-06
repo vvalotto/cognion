@@ -29,7 +29,6 @@ from src.banco_preguntas.frameworks.repositories.pregunta_repository import (
 from src.banco_preguntas.publico import (
     ContenidoPublicado,
     CorreccionPublicada,
-    DetallePublicado,
     MateriaPublicada,
     MateriasDeBanco,
     NivelesPublicados,
@@ -91,9 +90,15 @@ async def test_entrega_contenido_detalle_niveles_y_correccion(
     assert await preguntas.contenido(pregunta_id) == ContenidoPublicado(
         "Enunciado", ["A", "B"], "opcion_multiple"
     )
-    assert await preguntas.detalle_de_correccion(pregunta_id) == DetallePublicado(
-        "Enunciado", {"opcion_indice": 1}, ["A", "B"]
+    detalle = await preguntas.detalle_de_correccion(pregunta_id)
+    assert detalle is not None
+    assert (detalle.texto, detalle.contenido_correcto, detalle.opciones) == (
+        "Enunciado",
+        {"opcion_indice": 1},
+        ["A", "B"],
     )
+    assert detalle.como_texto is not None
+    assert detalle.como_texto({"opcion_indice": 0}) == "A"
     assert await preguntas.niveles(pregunta_id) == NivelesPublicados("alto", "bajo")
     assert await preguntas.corregir(pregunta_id, {"opcion_indice": 1}) == CorreccionPublicada(
         True, "1"

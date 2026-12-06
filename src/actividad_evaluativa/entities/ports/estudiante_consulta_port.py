@@ -7,7 +7,17 @@ puerto evita que Actividad Evaluativa importe directamente ningún módulo de `s
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from uuid import UUID
+
+
+@dataclass(frozen=True)
+class DatosEstudiante:
+    """Lo que Actividad Evaluativa necesita saber de un Estudiante para identificarlo."""
+
+    nombre: str
+    email: str
+    comision_id: UUID | None
 
 
 class EstudianteConsultaPort(ABC):
@@ -34,3 +44,7 @@ class EstudianteConsultaPort(ABC):
         decide el texto de reemplazo (`US-6.3.1`, mismo criterio best-effort que el resto del
         canal en vivo).
         """
+
+    @abstractmethod
+    async def obtener_datos(self, estudiante_id: UUID) -> DatosEstudiante | None:
+        """Devuelve nombre, email y comisión del Estudiante, o `None` si no existe (`US-MF-03`)."""

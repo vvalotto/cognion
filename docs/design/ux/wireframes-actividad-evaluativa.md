@@ -253,3 +253,32 @@ Vuelve a la lista de actividades de la materia con el aviso «Se eliminó «{tí
 Asunto «Actividad eliminada: {título}». Cuerpo: «Se eliminó la siguiente actividad de evaluación. No hace falta
 que la rindas.», materia y título. Mismos destinatarios que el correo de apertura.
 
+
+---
+
+## 7. Ampliaciones de `US-MF-03`: exportar la evaluación a PDF
+
+Aprobado el 2026-12-06 con el prototipo
+[`actividad-evaluativa-exportar-pdf.html`](prototipos/actividad-evaluativa-exportar-pdf.html) (pantallas 1 a 6).
+
+### 7.1 Revisión al finalizar (`#est-revision`, modificada)
+
+| Elemento | Detalle |
+|---|---|
+| Botón «Descargar PDF» | Arriba a la derecha, junto al título, con borde (secundario). No se mueve al bajar. En celular pasa debajo del título y ocupa todo el ancho |
+| Preparando | Mientras responde el servidor, el botón queda deshabilitado con «Preparando PDF…» y un indicador. El resto de la revisión sigue visible |
+| Descargado | Aviso verde «Se descargó {archivo}. Si no lo ves, revisá la carpeta de descargas.» hasta pedir otro PDF o salir. El botón queda disponible: se puede descargar de nuevo |
+| Error | Aviso rojo «No pudimos preparar el PDF. Probá de nuevo en unos minutos.» para cualquier falla; el botón queda habilitado |
+| Docente | La revisión del docente (`#doc-desempeno-comision`, drill-down) no cambia ni tiene el botón |
+
+### 7.2 El documento (A4)
+
+| Elemento | Detalle |
+|---|---|
+| Encabezado | «Cognión» y «Constancia de evaluación» |
+| Datos | Estudiante, email, materia, comisión, actividad y fecha y hora de finalización |
+| Resultado | «Resultado: N de M correctas» |
+| Preguntas | Numeradas, con el enunciado, «Respuesta: …» y «Correcta» o «Incorrecta». Si falló o no respondió: «Respuesta correcta: …». Sin responder se imprime «Sin responder» |
+| Pie | Identificador de la evaluación, fecha y hora de generación y «Página n de N» |
+| Nombre del archivo | `evaluacion-` y el título de la actividad en minúsculas y con guiones |
+| Texto | Seleccionable, no una imagen |

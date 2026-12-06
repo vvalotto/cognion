@@ -74,6 +74,9 @@ class ObtenerRevisionEvaluacionUseCase:
             cantidad_correctas=cantidad_correctas,
             cantidad_incorrectas=len(detalle) - cantidad_correctas,
             detalle=detalle,
+            actividad_id=evaluacion.actividad_id,
+            estudiante_id=evaluacion.estudiante_id,
+            finalizada_en=evaluacion.finalizada_en,
         )
 
     async def _detalle_de(
@@ -90,6 +93,7 @@ class ObtenerRevisionEvaluacionUseCase:
             pregunta_asignada.pregunta_id
         )
         es_correcta = respuesta is not None and respuesta.es_correcta
+        como_texto = detalle_correccion.como_texto
 
         return DetallePreguntaRevision(
             pregunta_id=pregunta_asignada.pregunta_id,
@@ -100,4 +104,14 @@ class ObtenerRevisionEvaluacionUseCase:
             es_correcta=es_correcta,
             contenido_correcto=(None if es_correcta else detalle_correccion.contenido_correcto),
             opciones=detalle_correccion.opciones,
+            texto_propio=(
+                como_texto(respuesta.contenido)
+                if respuesta is not None and como_texto is not None
+                else None
+            ),
+            texto_correcto=(
+                como_texto(detalle_correccion.contenido_correcto)
+                if not es_correcta and como_texto is not None
+                else None
+            ),
         )

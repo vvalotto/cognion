@@ -43,6 +43,10 @@ class ReglaVerdaderoFalso:
         """Verdadero/Falso no tiene lista de opciones."""
         return None
 
+    def texto_de_respuesta(self, contenido: dict[str, Any]) -> str:
+        """`"Verdadero"` o `"Falso"`, para mostrar la respuesta."""
+        return "Verdadero" if contenido.get("valor") is True else "Falso"
+
     def clave_de_histograma(self, contenido: dict[str, Any]) -> str:
         """`"verdadero"` o `"falso"`."""
         return "verdadero" if contenido["valor"] else "falso"
@@ -84,6 +88,13 @@ class ReglaOpcionMultiple:
     def textos_de_opciones(self) -> list[str] | None:
         """Textos en el orden original de la pregunta, el de `opcion_indice`."""
         return [opcion.texto for opcion in self.opciones]
+
+    def texto_de_respuesta(self, contenido: dict[str, Any]) -> str:
+        """El texto de la opción elegida, o `—` si el índice ya no corresponde a ninguna."""
+        indice = contenido.get("opcion_indice")
+        if isinstance(indice, int) and 0 <= indice < len(self.opciones):
+            return self.opciones[indice].texto
+        return "—"
 
     def clave_de_histograma(self, contenido: dict[str, Any]) -> str:
         """El índice elegido, como texto."""

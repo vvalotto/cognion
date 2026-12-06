@@ -16,6 +16,11 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.actividad_evaluativa.frameworks.api.constancia_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.actividad_evaluativa.frameworks.api.eliminacion_router",
      "usa"
     ],
@@ -97,6 +102,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.entities.conduccion_de_pregunta",
      "src.actividad_evaluativa.entities.pregunta_asignada",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.constancia",
+     "src.actividad_evaluativa.entities.revision_evaluacion",
      "usa"
     ],
     [
@@ -220,6 +230,16 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "src.actividad_evaluativa.frameworks.adapters.constancia_pdf_port_fpdf",
+     "implementa"
+    ],
+    [
      "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
      "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process",
      "implementa"
@@ -315,6 +335,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.frameworks.adapters.constancia_pdf_port_fpdf",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process",
      "externo:identidad:codigo",
      "usa"
@@ -362,6 +387,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.frameworks.api.actividades_router",
      "src.actividad_evaluativa.interface_adapters.presenters.actividad_presenter",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.frameworks.api.constancia_router",
+     "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
      "usa"
     ],
     [
@@ -605,6 +635,16 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
+     "src.actividad_evaluativa.interface_adapters.presenters.constancia_presenter",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.interface_adapters.controllers.eliminacion_controller",
      "src.actividad_evaluativa.use_cases.eliminar_actividad",
      "usa"
@@ -762,6 +802,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.interface_adapters.presenters.actividad_presenter",
      "src.actividad_evaluativa.use_cases.listar_actividades_visibles",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.interface_adapters.presenters.constancia_presenter",
+     "src.actividad_evaluativa.entities.constancia",
      "usa"
     ],
     [
@@ -1602,6 +1647,71 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.obtener_actividad",
      "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.entities.nombre_de_archivo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.use_cases.obtener_revision_evaluacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.actividad_query_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.materia_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.revision_evaluacion",
      "usa"
     ],
     [
@@ -2217,6 +2327,20 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Constancia de una evaluación finalizada, lista para imprimir (`US-MF-03`, `RF-13`).",
+     "file": "src/actividad_evaluativa/entities/constancia.py",
+     "grupo": "Reglas y valores",
+     "id": "src.actividad_evaluativa.entities.constancia",
+     "items": [
+      "PreguntaDeConstancia",
+      "ConstanciaEvaluacion",
+      "ConstanciaGenerada",
+      "EncabezadoDeConstancia"
+     ],
+     "t": "constancia"
+    },
+    {
+     "col": "dominio",
      "d": "Qué actividades se pueden eliminar: solo las que nadie inició (`US-MF-02`).",
      "file": "src/actividad_evaluativa/entities/eliminacion.py",
      "grupo": "Reglas y valores",
@@ -2340,6 +2464,15 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Nombre del archivo PDF de la constancia (`US-MF-03`).",
+     "file": "src/actividad_evaluativa/entities/nombre_de_archivo.py",
+     "grupo": "Reglas y valores",
+     "id": "src.actividad_evaluativa.entities.nombre_de_archivo",
+     "items": [],
+     "t": "nombre_de_archivo"
+    },
+    {
+     "col": "dominio",
      "d": "Puntaje de una respuesta en sesión en vivo (RF-10, spike 2026-09-17).",
      "file": "src/actividad_evaluativa/entities/puntaje_en_vivo.py",
      "grupo": "Reglas y valores",
@@ -2384,6 +2517,17 @@ window.BCDATA = {
       "POST /actividades/{actividad_id}/cerrar"
      ],
      "t": "actividades_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI de la constancia en PDF de una evaluación finalizada (`US-MF-03`, RF-13).",
+     "file": "src/actividad_evaluativa/frameworks/api/constancia_router.py",
+     "grupo": "Routers",
+     "id": "src.actividad_evaluativa.frameworks.api.constancia_router",
+     "items": [
+      "GET /evaluaciones/{evaluacion_id}/constancia"
+     ],
+     "t": "constancia_router"
     },
     {
      "col": "entrada",
@@ -2564,6 +2708,28 @@ window.BCDATA = {
       "ConduccionEnVivoController"
      ],
      "t": "ConduccionEnVivoController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de la API para la constancia en PDF de una evaluación finalizada (`US-MF-03`).",
+     "file": "src/actividad_evaluativa/interface_adapters/controllers/constancia_controller.py",
+     "grupo": "Controllers",
+     "id": "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
+     "items": [
+      "ConstanciaController"
+     ],
+     "t": "ConstanciaController"
+    },
+    {
+     "col": "ia",
+     "d": "Presentador de la constancia en PDF (`US-MF-03`, `ADR-031`).",
+     "file": "src/actividad_evaluativa/interface_adapters/presenters/constancia_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.actividad_evaluativa.interface_adapters.presenters.constancia_presenter",
+     "items": [
+      "ConstanciaSalida"
+     ],
+     "t": "ConstanciaSalida"
     },
     {
      "col": "ia",
@@ -2748,11 +2914,23 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto que dibuja la constancia de una evaluación como PDF (`US-MF-03`, `ADR-037`).",
+     "file": "src/actividad_evaluativa/entities/ports/constancia_pdf_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "items": [
+      "ConstanciaPdfPort"
+     ],
+     "t": "ConstanciaPdfPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de consulta de `Usuario` con rol Estudiante, dueño de BC Identidad.",
      "file": "src/actividad_evaluativa/entities/ports/estudiante_consulta_port.py",
      "grupo": "Hacia otros BC",
      "id": "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
      "items": [
+      "DatosEstudiante",
       "EstudianteConsultaPort"
      ],
      "t": "EstudianteConsultaPort"
@@ -2911,6 +3089,17 @@ window.BCDATA = {
       "ConnectionManager"
      ],
      "t": "ConnectionManager"
+    },
+    {
+     "col": "salida",
+     "d": "Adaptador de `ConstanciaPdfPort` con `fpdf2` (`US-MF-03`, `ADR-037`).",
+     "file": "src/actividad_evaluativa/frameworks/adapters/constancia_pdf_port_fpdf.py",
+     "grupo": "Infraestructura",
+     "id": "src.actividad_evaluativa.frameworks.adapters.constancia_pdf_port_fpdf",
+     "items": [
+      "ConstanciaPdfPortFpdf"
+     ],
+     "t": "ConstanciaPdfPortFpdf"
     },
     {
      "col": "salida",
@@ -3318,6 +3507,28 @@ window.BCDATA = {
       "ObtenerActividadUseCase"
      ],
      "t": "obtener_actividad"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el Estudiante descarga la constancia en PDF de su evaluación (`US-MF-03`, RF-13).",
+     "file": "src/actividad_evaluativa/use_cases/obtener_constancia_evaluacion.py",
+     "grupo": "Consultas",
+     "id": "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "items": [
+      "ObtenerConstanciaEvaluacionUseCase"
+     ],
+     "t": "obtener_constancia_evaluacion"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: reúne los datos que rodean a la evaluación en la constancia (`US-MF-03`).",
+     "file": "src/actividad_evaluativa/use_cases/obtener_encabezado_de_constancia.py",
+     "grupo": "Consultas",
+     "id": "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "items": [
+      "ObtenerEncabezadoDeConstanciaUseCase"
+     ],
+     "t": "obtener_encabezado_de_constancia"
     },
     {
      "col": "uc",
@@ -8876,13 +9087,13 @@ window.BCDATA = {
   "bc": {
    "actividad_evaluativa": {
     "capas": {
-     "entities": 29,
-     "frameworks": 23,
-     "interface_adapters": 17,
-     "use_cases": 35
+     "entities": 32,
+     "frameworks": 25,
+     "interface_adapters": 19,
+     "use_cases": 37
     },
     "persistencia": "Event Sourcing",
-    "shared": 44,
+    "shared": 46,
     "shared_usa": [
      "Base",
      "Conflicto",
