@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: Cerrar y reabrir una comisión (US-MF-04a)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que frontend/src/index.css */
+  :root {
+    --background: #f4f7f9; --foreground: #2b2b2b; --card: #fff; --muted: #707070;
+    --border: #e2e6e9; --primary: #1d75b5; --destructive: #dc2626; --destructive-bg: #fef2f2;
+    --destructive-border: #fecaca; --success: #2f7d50; --success-bg: #eef7f1; --success-border: #bfe2cc;
+    --warning: #8a5c10; --warning-bg: #fdf5e8; --warning-border: #f0ddb3; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, sans-serif; background: var(--background);
+         color: var(--foreground); font-size: 14px; }
+  .proto-nav { position: sticky; top: 0; z-index: 5; background: #2b2b2b; color: #fff; padding: 8px 16px;
+               display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .proto-nav button { background: #444; color: #fff; border: 0; border-radius: 6px; padding: 5px 9px;
+                      cursor: pointer; font-size: 12px; }
+  .proto-nav button.active { background: #fff; color: #2b2b2b; font-weight: 700; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+           font-weight: 700; color: var(--primary); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .screen { display: none; } .screen.active { display: block; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 14px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .small { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; }
+  .btn { font: inherit; font-weight: 500; border: 1px solid var(--primary); background: var(--primary);
+         color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn.danger { background: var(--destructive); border-color: var(--destructive); }
+  .btn.danger-outline { background: var(--card); color: var(--destructive); border-color: var(--destructive); }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .alert { border: 1px solid; border-radius: var(--radius); padding: 10px 14px; margin-top: 14px; }
+  .alert.error { background: var(--destructive-bg); border-color: var(--destructive-border); color: var(--destructive); }
+  .alert.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+  .alert.ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+  .alert ul { margin: 6px 0 0; padding-left: 18px; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; background: #e8f1f8; color: var(--primary); }
+  .badge.gray { background: #eef1f3; color: var(--muted); } .badge.wait { background: var(--warning-bg); color: var(--warning); }
+  .badge.good { background: var(--success-bg); color: var(--success); }
+  .item { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .tablewrap { padding: 0; overflow-x: auto; }
+  .note { border-left: 4px solid #b7c3cc; padding: 6px 12px; margin-top: 24px; font-size: 12px; color: var(--muted); }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+  .overlay.open { display: flex; }
+  .modal { background: var(--card); border-radius: var(--radius); padding: 20px; max-width: 460px; width: 100%; }
+  .modal h2 { font-size: 16px; } .modal ul { padding-left: 18px; margin: 8px 0; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .closed-band { border: 1px solid var(--border); border-left: 4px solid var(--muted); background: #eef1f3; border-radius: var(--radius); padding: 12px 16px; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<nav class="proto-nav">
+  <span>Prototipo (no es parte del producto) · Docente:</span>
+  <button data-go="abierta">1. Comisión abierta</button>
+  <button data-go="bloqueado">2. No se puede cerrar</button>
+  <button data-go="cerrada">3. Comisión cerrada</button>
+  <button data-go="reabierta">4. Reabierta</button>
+  <button data-go="otro">5. Otro docente</button>
+  <span>Estudiante:</span>
+  <button data-go="est">6. Comisión cerrada</button>
+  <span>Administrador:</span>
+  <button data-go="admin">7. Lista de comisiones</button>
+</nav>
+<header>Cognión</header>
+
+<main>
+  <!-- 1 -->
+  <section class="screen" id="abierta">
+    <div class="breadcrumb">Mis materias / Comisiones / Lunes 18-20hs</div>
+    <div class="row between">
+      <h1>Lunes 18-20hs</h1>
+      <div class="row"><button class="btn">+ Nueva sesión en vivo</button><button class="btn outline">‹ Volver</button></div>
+    </div>
+    <div class="card">
+      <div class="row between">
+        <div>
+          <h2>Estado de la comisión <span class="badge good">Abierta</span></h2>
+          <p class="small">Cerrala cuando tus estudiantes terminaron de cursar. Después no se podrán crear ni iniciar actividades.</p>
+        </div>
+        <button class="btn danger-outline" data-open="m-cerrar">Cerrar comisión</button>
+      </div>
+    </div>
+    <div class="card"><h2>Link de invitación para la clase</h2><p class="small">… sin cambios.</p></div>
+    <div class="card tablewrap"><table><thead><tr><th>Estudiante</th><th>Email</th></tr></thead>
+      <tbody><tr><td>María González</td><td>maria@ejemplo.edu.ar</td></tr><tr><td>Juan Pérez</td><td>juan@ejemplo.edu.ar</td></tr></tbody></table></div>
+    <p class="note">La única novedad es la tarjeta «Estado de la comisión», debajo del título y de las sesiones en vivo. El botón «Cerrar comisión» es de borde rojo, no relleno: es una acción seria pero reversible. Pide confirmación (pantalla emergente siguiente).</p>
+    <div class="row" style="margin-top:12px"><button class="btn outline" data-open="m-cerrar">Ver: confirmación de cierre</button><button class="btn outline" data-go="bloqueado">Simular: hay trabajo en curso</button></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="screen" id="bloqueado">
+    <div class="breadcrumb">Mis materias / Comisiones / Lunes 18-20hs</div>
+    <div class="row between"><h1>Lunes 18-20hs</h1><button class="btn outline">‹ Volver</button></div>
+    <div class="alert error" role="alert">
+      <strong>No se puede cerrar la comisión todavía.</strong> Hay trabajo en curso:
+      <ul>
+        <li><strong>2 evaluaciones</strong> en curso o suspendidas (se terminan solas al vencer su actividad o cuando el estudiante las finaliza).</li>
+        <li><strong>1 sesión en vivo</strong> en espera — <a href="#" onclick="return false">ir a la sesión</a> para finalizarla o cancelarla.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="row between">
+        <div><h2>Estado de la comisión <span class="badge good">Abierta</span></h2></div>
+        <button class="btn danger-outline" data-open="m-cerrar">Cerrar comisión</button>
+      </div>
+    </div>
+    <p class="note">Se muestra cuántas hay de cada tipo, no una lista de nombres. El aviso queda hasta que se vuelve a intentar. Si ya no hay nada en curso al reintentar, se cierra.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="screen" id="cerrada">
+    <div class="breadcrumb">Mis materias / Comisiones / Lunes 18-20hs</div>
+    <div class="row between">
+      <div class="row"><h1>Lunes 18-20hs</h1> <span class="badge gray">Cerrada</span></div>
+      <div class="row"><button class="btn" disabled title="La comisión está cerrada">+ Nueva sesión en vivo</button><button class="btn outline">‹ Volver</button></div>
+    </div>
+    <p class="small">No se pueden crear sesiones en vivo en una comisión cerrada.</p>
+    <div class="closed-band">
+      <div class="row between">
+        <div>
+          <h2>Comisión cerrada</h2>
+          <p class="small">Cerrada por Víctor Valotto el 06/12/2026 18:40. Los estudiantes siguen viendo sus resultados.</p>
+        </div>
+        <button class="btn outline" data-open="m-reabrir">Reabrir comisión</button>
+      </div>
+    </div>
+    <div class="card"><h2>Link de invitación para la clase</h2><p class="small">Sin cambios (ver pregunta abierta abajo).</p></div>
+    <p class="note">La etiqueta «Cerrada» va junto al título y la tarjeta cambia a gris. «Reabrir comisión» es secundaria. El botón de nueva sesión queda deshabilitado con el motivo. <strong>Pregunta abierta:</strong> ¿el link de invitación de una comisión cerrada se puede seguir generando, o se bloquea también (un estudiante nuevo no podría iniciar nada)? Propongo bloquearlo; hasta que lo confirmes no lo incluyo en la spec.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="screen" id="reabierta">
+    <div class="breadcrumb">Mis materias / Comisiones / Lunes 18-20hs</div>
+    <div class="row between"><h1>Lunes 18-20hs</h1><div class="row"><button class="btn">+ Nueva sesión en vivo</button><button class="btn outline">‹ Volver</button></div></div>
+    <div class="alert ok" role="status">La comisión se reabrió. Los estudiantes pueden iniciar actividades otra vez.</div>
+    <div class="card">
+      <div class="row between">
+        <div>
+          <h2>Estado de la comisión <span class="badge good">Abierta</span></h2>
+          <p class="small">Reabierta por Víctor Valotto el 06/12/2026 19:05 (se había cerrado el 06/12/2026 18:40).</p>
+        </div>
+        <button class="btn danger-outline" data-open="m-cerrar">Cerrar comisión</button>
+      </div>
+    </div>
+    <p class="note">Se muestra la última reapertura y la fecha del último cierre, sin motivo ni historial completo.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="screen" id="otro">
+    <div class="breadcrumb">Mis materias / Comisiones / Martes 18-20hs</div>
+    <div class="row between"><h1>Martes 18-20hs</h1><button class="btn outline">‹ Volver</button></div>
+    <div class="alert error" role="alert">No estás asignado a esta comisión: no podés cerrarla ni reabrirla.</div>
+    <div class="card">
+      <div class="row between">
+        <div><h2>Estado de la comisión <span class="badge good">Abierta</span></h2></div>
+        <button class="btn danger-outline">Cerrar comisión</button>
+      </div>
+    </div>
+    <p class="note">Mismo mensaje que ya usa el link de invitación cuando el docente no está asignado.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="screen" id="est">
+    <div class="breadcrumb">Mis materias / Ingeniería de Software</div>
+    <h1>Ingeniería de Software</h1>
+    <div class="alert warn" role="status"><strong>Tu comisión está cerrada.</strong> No podés iniciar actividades nuevas ni unirte a sesiones en vivo. Seguís viendo tus resultados y podés descargar tus constancias.</div>
+    <div class="card">
+      <div class="item"><div><strong>Autoevaluación Unidad 1</strong><p class="small">Finalizada el 09/08/2026 14:32 · 7 de 10 correctas</p></div><div class="row"><span class="badge good">Finalizada</span><button class="btn outline">Ver revisión</button></div></div>
+      <div class="item"><div><strong>Autoevaluación Unidad 2</strong><p class="small">Disponible hasta el 20/12/2026 · No iniciada</p></div><div class="row"><span class="badge gray">Comisión cerrada</span><button class="btn" disabled>Iniciar</button></div></div>
+      <div class="item"><div><strong>Sesión en vivo — Repaso 3</strong><p class="small">En espera</p></div><div class="row"><span class="badge gray">Comisión cerrada</span><button class="btn" disabled>Unirme</button></div></div>
+    </div>
+    <p class="note">Una franja amarilla avisa de la situación y los botones «Iniciar» y «Unirme» quedan deshabilitados con una etiqueta que da el motivo. Lo ya finalizado no cambia: «Ver revisión» y la descarga del PDF siguen disponibles. Si el estudiante llega por un enlace directo, el servidor rechaza y la pantalla muestra el mismo texto del aviso.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="screen" id="admin">
+    <div class="breadcrumb">Administración / Materias / Ingeniería de Software</div>
+    <h1>Comisiones</h1>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Horario</th><th>Docentes</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Lunes 18-20hs</td><td>Víctor Valotto</td><td><span class="badge gray">Cerrada</span></td></tr>
+        <tr><td>Martes 18-20hs</td><td>Víctor Valotto</td><td><span class="badge good">Abierta</span></td></tr>
+        <tr><td>Jueves 14-16hs</td><td>—</td><td><span class="badge wait">Deshabilitada</span></td></tr>
+      </tbody></table></div>
+    <p class="note">El administrador solo ve el estado: no tiene botones de cerrar ni reabrir. «Cerrada» y «Deshabilitada» son estados distintos.</p>
+  </section>
+</main>
+
+<!-- Confirmaciones -->
+<div class="overlay" id="m-cerrar" role="dialog" aria-modal="true" aria-labelledby="t-cerrar">
+  <div class="modal">
+    <h2 id="t-cerrar">¿Cerrar la comisión Lunes 18-20hs?</h2>
+    <p>Al cerrarla:</p>
+    <ul>
+      <li>no se podrán crear actividades ni sesiones en vivo para ella;</li>
+      <li>sus estudiantes no podrán iniciar evaluaciones ni unirse a sesiones;</li>
+      <li>no recibirán avisos de actividades nuevas.</li>
+    </ul>
+    <p class="small">Los estudiantes siguen viendo sus resultados. Podés reabrirla después.</p>
+    <div class="actions"><button class="btn outline" data-close>Cancelar</button><button class="btn danger" data-close data-go="cerrada">Cerrar comisión</button></div>
+  </div>
+</div>
+<div class="overlay" id="m-reabrir" role="dialog" aria-modal="true" aria-labelledby="t-reabrir">
+  <div class="modal">
+    <h2 id="t-reabrir">¿Reabrir la comisión Lunes 18-20hs?</h2>
+    <p>Los estudiantes podrán iniciar actividades y unirse a sesiones otra vez. Queda registrado quién la reabrió y cuándo.</p>
+    <div class="actions"><button class="btn outline" data-close>Cancelar</button><button class="btn" data-close data-go="reabierta">Reabrir comisión</button></div>
+  </div>
+</div>
+
+<script>
+  function ir(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    document.querySelectorAll('.proto-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    const abrir = e.target.closest('[data-open]');
+    if (abrir) { document.getElementById(abrir.dataset.open).classList.add('open'); return; }
+    const cerrar = e.target.closest('[data-close]');
+    if (cerrar) cerrar.closest('.overlay').classList.remove('open');
+    const b = e.target.closest('[data-go]');
+    if (b) ir(b.dataset.go);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+  });
+  ir('abierta');
+</script>
+</body>
+</html>

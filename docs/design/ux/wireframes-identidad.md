@@ -192,3 +192,62 @@ de las pantallas de sesión en vivo (Incremento 6), no de estas pantallas de ide
 Prototipo y spec completos — pasan a aprobación explícita de Víctor en el comentario de cierre
 de https://github.com/vvalotto/cognion/issues/4 (DoD tipo `Modelado`,
 `docs/plans/WORKFLOW-DESARROLLO.md` §2).
+
+---
+
+## 6. Cierre y reapertura de una comisión (`US-MF-04a`)
+
+> Aprobado por Víctor el 2026-12-06. Prototipo:
+> [`identidad-cierre-comision.html`](prototipos/identidad-cierre-comision.html) (7 pantallas y 2 confirmaciones).
+> Si el prototipo y este texto se contradicen, manda el prototipo y se corrige el texto.
+
+### 6.1 Docente — comisión abierta (`#abierta`)
+
+Detalle de la comisión (`ComisionDetalleDocente`). Se suma una tarjeta «Estado de la comisión» con la etiqueta
+«Abierta» y el botón «Cerrar comisión» (borde rojo, sin relleno: es seria pero reversible). El resto de la pantalla
+no cambia. El botón abre una confirmación que enumera los efectos (no se crean actividades ni sesiones, los
+estudiantes no inician ni se unen, no reciben avisos) y aclara que los estudiantes siguen viendo sus resultados y
+que se puede reabrir. Acciones: «Cancelar» y «Cerrar comisión» (rojo).
+
+### 6.2 Docente — no se puede cerrar (`#bloqueado`)
+
+Aviso rojo («No se puede cerrar la comisión todavía») con cuántas evaluaciones en curso o suspendidas y cuántas
+sesiones en vivo en espera o en curso hay, y un enlace a la sesión. Solo cantidades, no nombres. Queda hasta que se
+vuelve a intentar.
+
+### 6.3 Docente — comisión cerrada (`#cerrada`)
+
+- Etiqueta «Cerrada» junto al título; franja gris con «Cerrada por {nombre} el {fecha y hora}» y «Los estudiantes
+  siguen viendo sus resultados».
+- «Reabrir comisión» (secundaria) con confirmación: «Los estudiantes podrán iniciar actividades y unirse a sesiones
+  otra vez. Queda registrado quién la reabrió y cuándo».
+- «+ Nueva sesión en vivo» deshabilitada, con el motivo.
+- El link de invitación grupal **no se puede generar** mientras la comisión está cerrada (decisión del 2026-12-06).
+
+### 6.4 Docente — reabierta (`#reabierta`)
+
+Aviso verde «La comisión se reabrió» y, en la tarjeta de estado, «Reabierta por {nombre} el {fecha}» junto con la
+fecha del último cierre. Sin motivo ni historial.
+
+### 6.5 Docente no asignado (`#otro`)
+
+Aviso rojo «No estás asignado a esta comisión: no podés cerrarla ni reabrirla» (el mismo texto del link de
+invitación).
+
+### 6.6 Estudiante — comisión cerrada (`#est`)
+
+Franja amarilla «Tu comisión está cerrada»: no puede iniciar actividades ni unirse a sesiones en vivo, y sigue viendo
+sus resultados y constancias. «Iniciar» y «Unirme» quedan deshabilitados con la etiqueta «Comisión cerrada». Lo ya
+finalizado conserva «Ver revisión» y la descarga del PDF. Si llega por un enlace directo, el servidor rechaza y la
+pantalla muestra el mismo aviso.
+
+### 6.7 Administrador — lista de comisiones (`#admin`)
+
+Columna «Estado» con «Abierta», «Cerrada» o «Deshabilitada» (estados distintos). Sin botones de cerrar ni reabrir.
+
+### 6.8 Responsive y accesibilidad
+
+- Las confirmaciones son diálogos modales (`role="dialog"`, `aria-modal`), se cierran con `Esc` y devuelven el foco al
+  botón que los abrió.
+- Los avisos usan `role="alert"` (errores) o `role="status"` (confirmaciones e información).
+- En celular, la tarjeta de estado apila texto y botón, y el botón ocupa todo el ancho.
