@@ -91,9 +91,7 @@ def finalizo_2_de_3(context):
     context["evaluacion"] = run(evaluacion_finalizada(context["aula"], [True, True, False]))
 
 
-@given(
-    "el estudiante finalizó su evaluación con una acertada, una errada y una sin responder"
-)
+@given("el estudiante finalizó su evaluación con una acertada, una errada y una sin responder")
 def finalizo_mixta(context):
     context["evaluacion"] = run(evaluacion_finalizada(context["aula"], [True, False, None]))
 
@@ -103,7 +101,9 @@ def finalizo_por_vencimiento(context):
     aula = context["aula"]
     actividad_id = run(crear_actividad(aula, 3))
     context["evaluacion"] = run(iniciar(aula.estudiante, actividad_id))
-    assert run(pedir("POST", f"/actividades/{actividad_id}/cerrar", aula.docente)).status_code == 200
+    assert (
+        run(pedir("POST", f"/actividades/{actividad_id}/cerrar", aula.docente)).status_code == 200
+    )
 
 
 @given(parsers.parse("la evaluación del estudiante está {estado}"))
@@ -121,7 +121,11 @@ def finalizo_otro(context):
     aula = context["aula"]
     actividad_id = run(crear_actividad(aula, 3))
     context["evaluacion"] = run(iniciar(aula.otro_estudiante, actividad_id))
-    run(pedir("POST", f"/evaluaciones/{context['evaluacion']['id']}/finalizar", aula.otro_estudiante))
+    run(
+        pedir(
+            "POST", f"/evaluaciones/{context['evaluacion']['id']}/finalizar", aula.otro_estudiante
+        )
+    )
 
 
 @given(

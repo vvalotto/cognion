@@ -28,7 +28,9 @@ async def base_limpia():
 
 async def test_el_estudiante_descarga_su_constancia():
     aula = await preparar_aula()
-    evaluacion = await evaluacion_finalizada(aula, [True, True, False], "Autoevaluación: Unidad 1 (Ñandú)")
+    evaluacion = await evaluacion_finalizada(
+        aula, [True, True, False], "Autoevaluación: Unidad 1 (Ñandú)"
+    )
 
     respuesta = await pedir_constancia(aula.estudiante, evaluacion["id"])
 
