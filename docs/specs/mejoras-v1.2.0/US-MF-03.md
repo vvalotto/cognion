@@ -56,7 +56,7 @@ para **tener una constancia de lo que respondí y de mi resultado**.
 
 - `GET /evaluaciones/{id}/constancia` responde `application/pdf` con
   `Content-Disposition: attachment` y el nombre `evaluacion-{título}.pdf` (minúsculas, sin tildes ni símbolos,
-  separado por guiones; si queda vacío, `evaluacion.pdf`), con la forma `filename*` para caracteres no ASCII.
+  separado por guiones; si queda vacío, `evaluacion.pdf`; siempre ASCII, así que sin `filename*`).
 - Rechazos: 404 si no existe o no es suya; 422 si no está finalizada.
 - No escribe ni emite eventos.
 - La generación corre en un hilo aparte (`ADR-037`), sin sesión de base de datos dentro.

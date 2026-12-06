@@ -963,7 +963,21 @@ primera ronda, ambas con impacto en el modelo, no solo en la UI:**
 - Aceptado: si un estudiante inicia en el mismo instante en que se elimina un período abierto, queda una
   evaluación sin efecto.
 
-## 19. Próximo paso
+## 19. Constancia de una evaluación en PDF (`US-MF-03`, 2026-12-06)
+
+Es una consulta: no hay comandos ni eventos nuevos y no se guarda nada.
+
+- La **constancia** es un valor con todo el texto ya resuelto; `ConstanciaPdfPort` solo lo dibuja. Se arma a partir
+  de `RevisionEvaluacion`, que ahora trae `actividad_id`, `estudiante_id` y `finalizada_en` (la hora del evento
+  `EvaluacionFinalizada`, sea por el estudiante o por vencimiento) y, por pregunta, `texto_propio` y
+  `texto_correcto`.
+- Quien escribe una respuesta como texto es **Banco de Preguntas** (`regla.texto_de_respuesta`); este contexto no
+  nombra las claves del contenido (`DM-05`).
+- Solo se exporta una evaluación finalizada y del estudiante que la pide; las demás reglas (la respuesta
+  correcta solo si falló) son las de la revisión.
+- Las horas van en UTC-3 con desplazamiento fijo. Faltantes (materia, estudiante, horario): se imprime «—».
+
+## 20. Próximo paso
 
 **Ampliación de `US-ADJ-58` (`Incremento 6-ADJ`, 2026-09-27):** comando `CancelarSesionEnVivo`, evento
 `SesionEnVivoCancelada`, estado `Cancelada`, INV-AEV-10 e INV-AEV-11 nuevos e INV-AEV-03

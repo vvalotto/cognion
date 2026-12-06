@@ -1,0 +1,90 @@
+{
+  "us_id": "US-MF-03",
+  "fecha": "2026-12-06",
+  "componente": "src/actividad_evaluativa/, src/banco_preguntas/ (regla y publico), src/identidad/publico.py, src/app.py y frontend/src/pages/actividad-evaluativa/",
+  "metricas": {
+    "pylint": 9.72,
+    "cc_promedio": 1.73,
+    "mi_minimo": 50.31,
+    "coverage": 97.48,
+    "tests_backend": "3278 passed, 3 skipped",
+    "cobertura_capas_internas": 98,
+    "cobertura_frameworks": 96,
+    "frontend_tests": "959 passed",
+    "designreviewer": {
+      "advertencias": 165,
+      "tope": 165,
+      "bloqueantes": 0
+    },
+    "import_linter": "12 kept, 0 broken"
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 23,
+    "errors": 50,
+    "warnings": 18,
+    "infos": 147,
+    "checks": {
+      "Security": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 23
+      },
+      "PEP8": {
+        "errors": 0,
+        "warnings": 17,
+        "infos": 15
+      },
+      "Complexity": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 23
+      },
+      "DeadCode": {
+        "errors": 23,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Maintainability": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 23
+      },
+      "Pylint": {
+        "errors": 2,
+        "warnings": 1,
+        "infos": 20
+      },
+      "Spelling": {
+        "errors": 23,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Types": {
+        "errors": 2,
+        "warnings": 0,
+        "infos": 20
+      },
+      "UnusedImports": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 23
+      }
+    },
+    "reporte": "quality/reports/mejoras-v1.2.0/US-MF-03-codeguard.json"
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "El tope de DesignReviewer sube de 163 a 165 (+2 PrimitiveObsessionAnalyzer): `texto_de_respuesta` de las dos reglas de Banco recibe `contenido: dict`, igual que sus métodos vecinos. Se prefirió a que Actividad Evaluativa nombre las claves del contenido, que la guarda `test_guarda_de_tipos_de_pregunta` rechaza (DM-05). Motivo escrito en quality/designreviewer-limite.json.",
+    "Antes de ese rediseño, DesignReviewer marcó 3 advertencias nuevas (parámetros de `armar_constancia`, colaboradores del caso de uso e imports de `constancia.py`); se resolvieron separando el encabezado, el nombre de archivo y un caso de uso, sin subir topes.",
+    "Los «errors» de codeguard son herramientas no instaladas (vulture, codespell) y timeouts internos de pylint y mypy; mypy (391 archivos) y pylint se corrieron aparte y pasan.",
+    "La suite corrió sobre una base temporal (cognion_mf03_test) porque en cognion_test dos tablas son de otro usuario. En la primera corrida de Vitest falló una vez RevisionEvaluacionDocente (vista que esta historia no toca); aislado pasó 3 de 3 y la repetición sin carga pasó los 959.",
+    "Navegador real (base descartable): el botón descarga el PDF, el aviso de éxito y el de error, mobile de 375 px. Se encontró y corrigió que el navegador no leía Content-Disposition entre orígenes (CORS) y guardaba `evaluacion.pdf`; ahora `expose_headers` lo expone y hay un test. La vista del docente sin botón se cubre con Vitest, no se probó en el navegador.",
+    "Medición ADR-037 (50 preguntas): PDF de 32 KiB, 2 a 3 s de generación con la suite corriendo, +19 MB de memoria; dependencias nuevas ≈30 MB instalados y fuentes 1,4 MB. El tamaño de la imagen Docker no se midió: no hay Docker local."
+  ]
+}
