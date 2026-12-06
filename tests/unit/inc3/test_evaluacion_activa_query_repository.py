@@ -23,13 +23,13 @@ def _evento(
 
 class TestResumenDeStream:
     def test_evaluacion_recien_iniciada_es_en_curso(self):
-        evaluacion_id, actividad_id = uuid4(), uuid4()
+        evaluacion_id, actividad_id, estudiante_id = uuid4(), uuid4(), uuid4()
         iniciada_en = datetime(2026, 1, 1, tzinfo=UTC)
         eventos = [
             _evento(
                 evaluacion_id,
                 "EvaluacionIniciada",
-                {"actividad_id": str(actividad_id)},
+                {"actividad_id": str(actividad_id), "estudiante_id": str(estudiante_id)},
                 iniciada_en,
                 1,
             )
@@ -38,6 +38,7 @@ class TestResumenDeStream:
         resumen = _resumen_de_stream(eventos)
 
         assert resumen.evaluacion_id == evaluacion_id
+        assert resumen.estudiante_id == estudiante_id
         assert resumen.actividad_id == actividad_id
         assert resumen.estado is EstadoEvaluacion.EN_CURSO
         assert resumen.ultima_actividad_en == iniciada_en
@@ -50,7 +51,7 @@ class TestResumenDeStream:
             _evento(
                 evaluacion_id,
                 "EvaluacionIniciada",
-                {"actividad_id": str(actividad_id)},
+                {"actividad_id": str(actividad_id), "estudiante_id": str(uuid4())},
                 iniciada_en,
                 1,
             ),
@@ -70,7 +71,7 @@ class TestResumenDeStream:
             _evento(
                 evaluacion_id,
                 "EvaluacionIniciada",
-                {"actividad_id": str(actividad_id)},
+                {"actividad_id": str(actividad_id), "estudiante_id": str(uuid4())},
                 iniciada_en,
                 1,
             ),
@@ -93,7 +94,7 @@ class TestResumenDeStream:
             _evento(
                 evaluacion_id,
                 "EvaluacionIniciada",
-                {"actividad_id": str(actividad_id)},
+                {"actividad_id": str(actividad_id), "estudiante_id": str(uuid4())},
                 iniciada_en,
                 1,
             ),
@@ -116,7 +117,7 @@ class TestResumenDeStream:
             _evento(
                 evaluacion_id,
                 "EvaluacionIniciada",
-                {"actividad_id": str(actividad_id)},
+                {"actividad_id": str(actividad_id), "estudiante_id": str(uuid4())},
                 iniciada_en,
                 1,
             ),

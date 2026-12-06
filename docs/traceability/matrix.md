@@ -65,6 +65,8 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-24 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-38, US-ADJ-39 (backend); US-ADJ-40 (frontend) | Validado |
 | RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend) | Validado |
 
+> **Sin RF asignado.** `US-MF-04a` (`Mejoras v1.2.0`: el docente cierra y reabre una comisión; Identidad, Actividad Evaluativa y Notificaciones; spec `docs/specs/mejoras-v1.2.0/US-MF-04a.md`; implementada, se valida al cerrar `v1.2.0`) nace de un pedido del 2026-11-11 y no corresponde a ningún `RF` de `RF_v1`.
+
 > RF-19 agregado 2026-07-17 (elicitación dedicada, ver `docs/rf/RF_v1.md` revisión 2026-07-17
 > y `docs/design/domain/BC-identidad-modelo.md` §11) — agrupado con RF-03 en el Incremento 2.
 

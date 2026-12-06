@@ -228,3 +228,32 @@ class TestListarActividadesVisiblesUseCase:
         resultado = await use_case.execute(uuid4(), uuid4())
 
         assert resultado == []
+
+
+class TestComisionCerrada:
+    async def test_marca_las_actividades_si_la_comision_del_estudiante_esta_cerrada(self):
+        materia_id, estudiante_id = uuid4(), uuid4()
+        ahora = datetime.now(UTC)
+        actividad_query = FakeActividadQueryPort()
+        actividad_query.resumenes[materia_id] = [_resumen(materia_id, ahora)]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_consulta.estudiantes_con_comision_cerrada.add(estudiante_id)
+        caso = ListarActividadesVisiblesUseCase(
+            actividad_query, FakeEvaluacionEstudianteQueryPort(), estudiante_consulta
+        )
+
+        resultado = await caso.execute(materia_id, estudiante_id)
+
+        assert resultado[0].comision_cerrada is True
+
+    async def test_sin_cierre_la_marca_es_falsa(self):
+        materia_id = uuid4()
+        actividad_query = FakeActividadQueryPort()
+        actividad_query.resumenes[materia_id] = [_resumen(materia_id, datetime.now(UTC))]
+        caso = ListarActividadesVisiblesUseCase(
+            actividad_query, FakeEvaluacionEstudianteQueryPort(), FakeEstudianteConsultaPort()
+        )
+
+        resultado = await caso.execute(materia_id, uuid4())
+
+        assert resultado[0].comision_cerrada is False

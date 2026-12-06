@@ -458,6 +458,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/comisiones/{comision_id}/cerrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar Comision
+         * @description Cierra la comisión; solo un docente asignado.
+         *
+         *     403 si no está asignado, 404 si no existe, 409 si ya estaba cerrada y 422 si está
+         *     deshabilitada o si tiene evaluaciones o sesiones en vivo sin terminar (con las cantidades).
+         */
+        post: operations["cerrar_comision_comisiones__comision_id__cerrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/comisiones/{comision_id}/docentes": {
         parameters: {
             query?: never;
@@ -579,6 +602,29 @@ export interface paths {
          * @description Desactiva el link grupal; idempotente. 403 si el Docente no está asignado, 404 si no hay.
          */
         post: operations["revocar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales__invitacion_id__revocar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/comisiones/{comision_id}/reabrir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reabrir Comision
+         * @description Reabre una comisión cerrada; solo un docente asignado.
+         *
+         *     403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está
+         *     deshabilitada.
+         */
+        post: operations["reabrir_comision_comisiones__comision_id__reabrir_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1769,6 +1815,8 @@ export interface components {
          * @description Actividad con el `Badge` de estado desde la perspectiva del Estudiante (`US-3.4.5`).
          */
         ActividadVisibleResponse: {
+            /** Comision Cerrada */
+            comision_cerrada: boolean;
             /** Estado */
             estado: string;
             /** Evaluacion Id */
@@ -1933,6 +1981,14 @@ export interface components {
              * Format: uuid
              */
             administrador_id: string;
+            /** Cerrada */
+            cerrada: boolean;
+            /** Cerrada En */
+            cerrada_en: string | null;
+            /** Cerrada Por */
+            cerrada_por: string | null;
+            /** Cerrada Por Nombre */
+            cerrada_por_nombre?: string | null;
             /** Docentes Asignados */
             docentes_asignados: string[];
             /** Horario */
@@ -1947,6 +2003,12 @@ export interface components {
              * Format: uuid
              */
             materia_id: string;
+            /** Reabierta En */
+            reabierta_en: string | null;
+            /** Reabierta Por */
+            reabierta_por: string | null;
+            /** Reabierta Por Nombre */
+            reabierta_por_nombre?: string | null;
         };
         /**
          * ComisionResumenResponse
@@ -1958,6 +2020,8 @@ export interface components {
         ComisionResumenResponse: {
             /** Activa */
             activa: boolean;
+            /** Cerrada */
+            cerrada: boolean;
             /** Docentes Asignados */
             docentes_asignados: string[];
             /** Horario */
@@ -4141,6 +4205,37 @@ export interface operations {
             };
         };
     };
+    cerrar_comision_comisiones__comision_id__cerrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     asignar_docente_comisiones__comision_id__docentes_post: {
         parameters: {
             query?: never;
@@ -4326,6 +4421,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reabrir_comision_comisiones__comision_id__reabrir_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComisionResponse"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -92,9 +92,14 @@ def test_presenta_comisiones_y_estudiantes() -> None:
         comision.administrador_id,
         comision.docentes_asignados,
         True,
+        False,
+        None,
+        None,
+        None,
+        None,
     )
     assert presentar_comisiones_resumen([comision]) == [
-        ComisionResumenSalida(comision.id, "lu 10-12", comision.docentes_asignados, True)
+        ComisionResumenSalida(comision.id, "lu 10-12", comision.docentes_asignados, True, False)
     ]
     assert presentar_comisiones_autoregistro([comision]) == [
         ComisionAutoregistroSalida(comision.id, "lu 10-12")

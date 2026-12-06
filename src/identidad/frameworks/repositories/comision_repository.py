@@ -45,10 +45,15 @@ class SQLAlchemyComisionRepository(ComisionRepositoryPort):
             administrador_id=modelo.administrador_id,
             docentes_asignados=[docente.id for docente in modelo.docentes],
             activa=modelo.activa,
+            cerrada=modelo.cerrada,
+            cerrada_por=modelo.cerrada_por,
+            cerrada_en=modelo.cerrada_en,
+            reabierta_por=modelo.reabierta_por,
+            reabierta_en=modelo.reabierta_en,
         )
 
     async def actualizar(self, comision: Comision) -> None:
-        """Guarda `horario`, `activa` y los docentes nuevos asignados a una comisión existente."""
+        """Guarda `horario`, `activa`, el estado de cierre y los docentes nuevos asignados a una comisión existente."""
         modelo = await self._session.get(
             ComisionModel, comision.id, options=[selectinload(ComisionModel.docentes)]
         )
@@ -57,6 +62,11 @@ class SQLAlchemyComisionRepository(ComisionRepositoryPort):
 
         modelo.horario = comision.horario
         modelo.activa = comision.activa
+        modelo.cerrada = comision.cerrada
+        modelo.cerrada_por = comision.cerrada_por
+        modelo.cerrada_en = comision.cerrada_en
+        modelo.reabierta_por = comision.reabierta_por
+        modelo.reabierta_en = comision.reabierta_en
 
         ids_actuales = {docente.id for docente in modelo.docentes}
         for docente_id in comision.docentes_asignados:

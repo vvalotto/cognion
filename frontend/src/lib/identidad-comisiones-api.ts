@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client"
+import { ApiError, apiFetch } from "@/lib/api-client"
 import { obtenerUsuarioId } from "@/lib/session"
 import type { Esquema, Refinar } from "@/lib/api-contract"
 
@@ -7,6 +7,7 @@ export interface ComisionResumenResponse {
   horario: string
   docentesAsignados: string[]
   activa: boolean
+  cerrada: boolean
 }
 
 type ComisionResumenApiResponse = Esquema<"ComisionResumenResponse">
@@ -38,6 +39,7 @@ export async function listarComisionesPorMateria(
     horario: comision.horario,
     docentesAsignados: comision.docentes_asignados,
     activa: comision.activa,
+    cerrada: comision.cerrada,
   }))
 }
 
@@ -91,6 +93,11 @@ export interface ComisionDetalleResponse {
   horario: string
   docentesAsignados: string[]
   activa: boolean
+  cerrada: boolean
+  cerradaPorNombre: string | null
+  cerradaEn: string | null
+  reabiertaPorNombre: string | null
+  reabiertaEn: string | null
 }
 
 type ComisionDetalleApiResponse = Esquema<"ComisionResponse">
@@ -102,6 +109,11 @@ function mapearDetalle(response: ComisionDetalleApiResponse): ComisionDetalleRes
     horario: response.horario,
     activa: response.activa,
     docentesAsignados: response.docentes_asignados,
+    cerrada: response.cerrada,
+    cerradaPorNombre: response.cerrada_por_nombre ?? null,
+    cerradaEn: response.cerrada_en,
+    reabiertaPorNombre: response.reabierta_por_nombre ?? null,
+    reabiertaEn: response.reabierta_en,
   }
 }
 
@@ -113,6 +125,59 @@ export async function obtenerComision(
   const response = await apiFetch<ComisionDetalleApiResponse>(`/comisiones/${comisionId}`, {
     signal,
   })
+  return mapearDetalle(response)
+}
+
+/**
+ * Lo que impidió cerrar la comisión (`US-MF-04a`): cuántas evaluaciones y sesiones en vivo siguen sin terminar.
+ * Lo arma `cerrarComision` a partir del 422 con código `comision_con_trabajo_en_curso`.
+ */
+export class TrabajoEnCursoError extends Error {
+  evaluaciones: number
+  sesiones: number
+
+  constructor(evaluaciones: number, sesiones: number) {
+    super("La comisión tiene trabajo en curso.")
+    this.name = "TrabajoEnCursoError"
+    this.evaluaciones = evaluaciones
+    this.sesiones = sesiones
+  }
+}
+
+/** Cierra la comisión (`US-MF-04a`); si hay trabajo en curso lanza `TrabajoEnCursoError` con las cantidades. */
+export async function cerrarComision(
+  comisionId: string,
+  signal?: AbortSignal,
+): Promise<ComisionDetalleResponse> {
+  try {
+    const response = await apiFetch<ComisionDetalleApiResponse>(
+      `/comisiones/${comisionId}/cerrar`,
+      { method: "POST", signal },
+    )
+    return mapearDetalle(response)
+  } catch (err) {
+    const detalle = err instanceof ApiError && err.status === 422 ? err.detail : null
+    if (
+      detalle &&
+      typeof detalle === "object" &&
+      (detalle as { codigo?: unknown }).codigo === "comision_con_trabajo_en_curso"
+    ) {
+      const { evaluaciones, sesiones } = detalle as { evaluaciones: number; sesiones: number }
+      throw new TrabajoEnCursoError(evaluaciones, sesiones)
+    }
+    throw err
+  }
+}
+
+/** Reabre una comisión cerrada (`US-MF-04a`). */
+export async function reabrirComision(
+  comisionId: string,
+  signal?: AbortSignal,
+): Promise<ComisionDetalleResponse> {
+  const response = await apiFetch<ComisionDetalleApiResponse>(
+    `/comisiones/${comisionId}/reabrir`,
+    { method: "POST", signal },
+  )
   return mapearDetalle(response)
 }
 

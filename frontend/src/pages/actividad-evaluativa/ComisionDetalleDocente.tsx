@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { ConfirmarModal } from "@/components/ConfirmarModal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ApiError } from "@/lib/api-client"
 import {
+  cerrarComision,
   desactivarInvitacionGrupal,
   DURACION_INVITACION_GRUPAL_POR_DEFECTO,
   DURACIONES_INVITACION_GRUPAL,
@@ -14,6 +16,8 @@ import {
   listarEstudiantesDeComision,
   obtenerComision,
   obtenerUltimaInvitacionGrupal,
+  reabrirComision,
+  TrabajoEnCursoError,
 } from "@/lib/identidad-comisiones-api"
 import {
   listarSesionesEnVivo,
@@ -66,7 +70,7 @@ export function ComisionDetalleDocente() {
   const { comisionId } = useParams<{ comisionId: string }>()
   const navigate = useNavigate()
 
-  const { datos: comision } = useConsulta(
+  const { datos: comision, actualizar: actualizarComision } = useConsulta(
     useCallback(
       (signal: AbortSignal) => (comisionId ? obtenerComision(comisionId, signal) : null),
       [comisionId],
@@ -102,6 +106,11 @@ export function ComisionDetalleDocente() {
   const [generando, setGenerando] = useState(false)
   const [copiado, setCopiado] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmando, setConfirmando] = useState<"cerrar" | "reabrir" | null>(null)
+  const [cambiandoEstado, setCambiandoEstado] = useState(false)
+  const [errorEstado, setErrorEstado] = useState<string | null>(null)
+  const [trabajoEnCurso, setTrabajoEnCurso] = useState<TrabajoEnCursoError | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
 
   const senalDeEnvio = useSenalDeEnvio(comisionId)
 
@@ -135,6 +144,42 @@ export function ComisionDetalleDocente() {
       throw err
     } finally {
       setGenerando(false)
+    }
+  }
+
+  async function handleCambiarEstado() {
+    if (!comisionId || !confirmando || cambiandoEstado) return
+    const accion = confirmando
+    setErrorEstado(null)
+    setTrabajoEnCurso(null)
+    setAviso(null)
+    setCambiandoEstado(true)
+    const senal = senalDeEnvio()
+    try {
+      actualizarComision(
+        accion === "cerrar"
+          ? await cerrarComision(comisionId, senal)
+          : await reabrirComision(comisionId, senal),
+      )
+      setAviso(
+        accion === "cerrar"
+          ? "La comisión se cerró."
+          : "La comisión se reabrió. Los estudiantes pueden iniciar actividades otra vez.",
+      )
+    } catch (err) {
+      if (senal?.aborted) return
+      if (err instanceof TrabajoEnCursoError) {
+        setTrabajoEnCurso(err)
+      } else if (err instanceof ApiError && err.status === 403) {
+        setErrorEstado("No estás asignado a esta comisión: no podés cerrarla ni reabrirla.")
+      } else if (err instanceof ApiError && (err.status === 409 || err.status === 422)) {
+        setErrorEstado(err.message)
+      } else {
+        throw err
+      }
+    } finally {
+      setCambiandoEstado(false)
+      setConfirmando(null)
     }
   }
 
@@ -175,10 +220,15 @@ export function ComisionDetalleDocente() {
         ]}
       />
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">{comision?.horario ?? "Cargando…"}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-lg font-semibold">{comision?.horario ?? "Cargando…"}</h1>
+          {comision?.cerrada && <Badge variant="estado-cerrada">Cerrada</Badge>}
+        </div>
         <div className="flex gap-2">
           <Button
             type="button"
+            disabled={comision?.cerrada}
+            title={comision?.cerrada ? "La comisión está cerrada" : undefined}
             onClick={() => navigate(`/sesiones-en-vivo/comisiones/${comisionId}/nueva`)}
           >
             + Nueva sesión en vivo
@@ -188,6 +238,123 @@ export function ComisionDetalleDocente() {
           </Button>
         </div>
       </div>
+
+      {aviso && (
+        <div
+          role="status"
+          className="mt-4 rounded-lg border border-border bg-muted px-3 py-2 text-sm"
+        >
+          {aviso}
+        </div>
+      )}
+      {errorEstado && (
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          {errorEstado}
+        </div>
+      )}
+      {trabajoEnCurso && (
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          <strong>No se puede cerrar la comisión todavía.</strong> Hay trabajo en curso:
+          <ul className="mt-1 list-disc pl-5">
+            {trabajoEnCurso.evaluaciones > 0 && (
+              <li>
+                <strong>{trabajoEnCurso.evaluaciones}</strong>{" "}
+                {trabajoEnCurso.evaluaciones === 1 ? "evaluación" : "evaluaciones"} en curso o
+                suspendidas (terminan cuando el estudiante las finaliza o vence su actividad).
+              </li>
+            )}
+            {trabajoEnCurso.sesiones > 0 && (
+              <li>
+                <strong>{trabajoEnCurso.sesiones}</strong>{" "}
+                {trabajoEnCurso.sesiones === 1 ? "sesión en vivo" : "sesiones en vivo"} en espera
+                o en curso: finalizala o cancelala desde la sección de sesiones.
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {comision && (
+        <Card className="mt-4 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold">
+                {comision.cerrada ? "Comisión cerrada" : "Estado de la comisión"}{" "}
+                <Badge variant={comision.cerrada ? "estado-cerrada" : "estado-en-curso"}>
+                  {comision.cerrada ? "Cerrada" : "Abierta"}
+                </Badge>
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {comision.cerrada
+                  ? `Cerrada por ${comision.cerradaPorNombre ?? "un docente"} el ${
+                      comision.cerradaEn ? new Date(comision.cerradaEn).toLocaleString() : "—"
+                    }. Los estudiantes siguen viendo sus resultados.`
+                  : comision.reabiertaEn
+                    ? `Reabierta por ${comision.reabiertaPorNombre ?? "un docente"} el ${new Date(
+                        comision.reabiertaEn,
+                      ).toLocaleString()}.`
+                    : "Cerrala cuando tus estudiantes terminaron de cursar. Después no se podrán crear ni iniciar actividades."}
+              </p>
+            </div>
+            {comision.activa &&
+              (comision.cerrada ? (
+                <Button type="button" variant="outline" onClick={() => setConfirmando("reabrir")}>
+                  Reabrir comisión
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setConfirmando("cerrar")}
+                >
+                  Cerrar comisión
+                </Button>
+              ))}
+          </div>
+        </Card>
+      )}
+
+      {confirmando === "cerrar" && comision && (
+        <ConfirmarModal
+          titulo={`¿Cerrar la comisión ${comision.horario}?`}
+          etiquetaConfirmar="Cerrar comisión"
+          variante="peligro"
+          ocupado={cambiandoEstado}
+          onConfirmar={() => void handleCambiarEstado()}
+          onCancelar={() => setConfirmando(null)}
+        >
+          <p>Al cerrarla:</p>
+          <ul className="my-2 list-disc pl-5">
+            <li>no se podrán crear actividades ni sesiones en vivo para ella;</li>
+            <li>sus estudiantes no podrán iniciar evaluaciones ni unirse a sesiones;</li>
+            <li>no recibirán avisos de actividades nuevas.</li>
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Los estudiantes siguen viendo sus resultados. Podés reabrirla después.
+          </p>
+        </ConfirmarModal>
+      )}
+      {confirmando === "reabrir" && comision && (
+        <ConfirmarModal
+          titulo={`¿Reabrir la comisión ${comision.horario}?`}
+          etiquetaConfirmar="Reabrir comisión"
+          ocupado={cambiandoEstado}
+          onConfirmar={() => void handleCambiarEstado()}
+          onCancelar={() => setConfirmando(null)}
+        >
+          <p>
+            Los estudiantes podrán iniciar actividades y unirse a sesiones otra vez. Queda
+            registrado quién la reabrió y cuándo.
+          </p>
+        </ConfirmarModal>
+      )}
 
       {sesionesActivas !== null && sesionesActivas.length > 0 && (
         <Card className="mt-4 p-4">
@@ -273,10 +440,20 @@ export function ComisionDetalleDocente() {
               ))}
             </select>
           </div>
-          <Button type="button" disabled={generando} onClick={() => void handleGenerar()}>
+          <Button
+            type="button"
+            disabled={generando || comision?.cerrada}
+            title={comision?.cerrada ? "La comisión está cerrada" : undefined}
+            onClick={() => void handleGenerar()}
+          >
             {generando ? "Generando…" : invitacion ? "Generar un link nuevo" : "Generar link grupal"}
           </Button>
         </div>
+        {comision?.cerrada && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            La comisión está cerrada: no se pueden generar links de invitación.
+          </p>
+        )}
         {estadoVisible === "vigente" && (
           <p className="mt-1 text-xs text-muted-foreground">
             Si generás un link nuevo, el anterior se desactiva.

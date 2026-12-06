@@ -127,7 +127,9 @@ export function MisActividades() {
       navigate(`/mis-sesiones-en-vivo/${sesion.id}`)
     } catch (err) {
       if (controladorSesionesRef.current?.signal.aborted) return
-      if (err instanceof ApiError && (err.status === 422 || err.status === 404)) {
+      if (err instanceof ApiError && err.status === 422 && err.message === "La comisión está cerrada.") {
+        setErrorSesion("Tu comisión está cerrada: no podés unirte a sesiones en vivo.")
+      } else if (err instanceof ApiError && (err.status === 422 || err.status === 404)) {
         setErrorSesion("Esa sesión ya no está disponible.")
         void cargarSesiones()
       } else {
@@ -137,6 +139,8 @@ export function MisActividades() {
       uniendoRef.current = false
     }
   }
+
+  const comisionCerrada = actividades?.some((a) => a.comisionCerrada) ?? false
 
   function irA(actividad: ActividadVisibleResponse) {
     if (actividad.estado === "todavia_no_abrio") {
@@ -163,6 +167,7 @@ export function MisActividades() {
       navigate(`/mis-actividades/evaluaciones/${actividad.evaluacionId}/revision`)
       return
     }
+    if (actividad.comisionCerrada) return
     navigate(`/mis-actividades/actividades/${actividad.id}/rendir`)
   }
 
@@ -176,6 +181,16 @@ export function MisActividades() {
         ]}
       />
       <h1 className="text-lg font-semibold">Actividades de período abierto</h1>
+
+      {comisionCerrada && (
+        <div
+          role="status"
+          className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+        >
+          <strong>Tu comisión está cerrada.</strong> No podés iniciar actividades nuevas ni unirte
+          a sesiones en vivo. Seguís viendo tus resultados y podés descargar tus constancias.
+        </div>
+      )}
 
       <h2 className="mt-4 text-base font-semibold">Sesiones en vivo</h2>
       {errorSesion && (
@@ -194,6 +209,7 @@ export function MisActividades() {
               <button
                 type="button"
                 className="w-full rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary"
+                disabled={comisionCerrada}
                 onClick={() => void unirse(sesion)}
               >
                 <span className="block font-semibold">{sesion.materiaNombre}</span>
@@ -246,9 +262,13 @@ export function MisActividades() {
                       : `Cierra ${formatearFecha(actividad.fechaCierre)}`}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={VARIANTE_ESTADO[actividad.estado]}>
-                      {ETIQUETA_ESTADO[actividad.estado]}
-                    </Badge>
+                    {actividad.comisionCerrada && actividad.estado === "pendiente" ? (
+                      <Badge variant="visible-cerrada">Comisión cerrada</Badge>
+                    ) : (
+                      <Badge variant={VARIANTE_ESTADO[actividad.estado]}>
+                        {ETIQUETA_ESTADO[actividad.estado]}
+                      </Badge>
+                    )}
                   </TableCell>
                 </TableRow>
               ))

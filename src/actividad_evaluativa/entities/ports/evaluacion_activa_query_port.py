@@ -23,6 +23,7 @@ class EvaluacionActivaResumen:
 
     evaluacion_id: UUID
     actividad_id: UUID
+    estudiante_id: UUID
     estado: EstadoEvaluacion
     ultima_actividad_en: datetime
 

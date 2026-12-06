@@ -24,7 +24,11 @@ from src.identidad.use_cases.listar_estudiantes_de_comision import (
     ListarEstudiantesDeComisionUseCase,
 )
 from src.identidad.use_cases.obtener_comision import ObtenerComisionUseCase
-from tests.unit.inc1._fakes import FakeComisionRepository, FakeMateriaPort
+from tests.unit.inc1._fakes import (
+    FakeComisionRepository,
+    FakeMateriaPort,
+    FakeNombreUsuarioQuery,
+)
 from tests.unit.inc12.test_casos_de_uso_de_comisiones_y_registro import _ComisionQueryPortFake
 
 
@@ -39,7 +43,7 @@ def _controller(
     return ComisionesQueryController(
         ListarComisionesDeMateriaUseCase(comision_query, materia_port),
         ListarEstudiantesDeComisionUseCase(comision_repo, comision_query),
-        ObtenerComisionUseCase(comision_repo),
+        ObtenerComisionUseCase(comision_repo, FakeNombreUsuarioQuery()),
     )
 
 
@@ -58,7 +62,7 @@ class TestComisionesQueryController:
         )
 
         assert resultado == [
-            ComisionResumenSalida(comision.id, "lu 10-12", comision.docentes_asignados, True)
+            ComisionResumenSalida(comision.id, "lu 10-12", comision.docentes_asignados, True, False)
         ]
 
     @pytest.mark.asyncio
@@ -96,6 +100,11 @@ class TestComisionesQueryController:
             comision.administrador_id,
             comision.docentes_asignados,
             True,
+            False,
+            None,
+            None,
+            None,
+            None,
         )
 
     @pytest.mark.asyncio

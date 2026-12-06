@@ -32,6 +32,10 @@ class EstudianteConsultaPortInProcess(EstudianteConsultaPort):
         """Devuelve la comisión del estudiante, o `None` si no existe o no es Estudiante."""
         return await self._cuentas.comision_del_estudiante(estudiante_id)
 
+    async def comision_esta_cerrada(self, estudiante_id: UUID) -> bool:
+        """Indica si la comisión del Estudiante está cerrada (`US-MF-04a`)."""
+        return await self._cuentas.comision_esta_cerrada(estudiante_id)
+
     async def obtener_nombres(self, ids: list[UUID]) -> dict[UUID, str]:
         """Resuelve `nombre` para `ids` en una sola consulta por lote (`US-6.3.1`)."""
         return await self._cuentas.nombres(ids)

@@ -31,6 +31,7 @@ from tests.unit.inc1._fakes import (
     FakeComisionRepository,
     FakeInvitacionRepository,
     FakeMateriaPort,
+    FakeNombreUsuarioQuery,
     FakePasswordHasher,
     FakeUsuarioRepository,
 )
@@ -208,11 +209,16 @@ class TestObtenerComision:
         comision = Comision.crear(uuid4(), "lu 10-12", uuid4())
         await comision_repo.guardar(comision)
 
-        assert await ObtenerComisionUseCase(comision_repo).execute(comision.id) == comision
+        resultado = await ObtenerComisionUseCase(comision_repo, FakeNombreUsuarioQuery()).execute(
+            comision.id
+        )
+        assert resultado.comision == comision
 
     async def test_comision_inexistente_levanta_error(self):
         with pytest.raises(ComisionNoExiste):
-            await ObtenerComisionUseCase(FakeComisionRepository()).execute(uuid4())
+            await ObtenerComisionUseCase(
+                FakeComisionRepository(), FakeNombreUsuarioQuery()
+            ).execute(uuid4())
 
     async def test_docente_no_asignado_403(self):
         comision_repo = FakeComisionRepository()
@@ -221,7 +227,9 @@ class TestObtenerComision:
         await comision_repo.guardar(comision)
 
         with pytest.raises(ComisionNoAutorizada):
-            await ObtenerComisionUseCase(comision_repo).execute(comision.id, docente_id=uuid4())
+            await ObtenerComisionUseCase(comision_repo, FakeNombreUsuarioQuery()).execute(
+                comision.id, docente_id=uuid4()
+            )
 
     async def test_docente_asignado_la_obtiene(self):
         comision_repo = FakeComisionRepository()
@@ -230,11 +238,11 @@ class TestObtenerComision:
         comision.asignar_docente(docente_id)
         await comision_repo.guardar(comision)
 
-        resultado = await ObtenerComisionUseCase(comision_repo).execute(
+        resultado = await ObtenerComisionUseCase(comision_repo, FakeNombreUsuarioQuery()).execute(
             comision.id, docente_id=docente_id
         )
 
-        assert resultado == comision
+        assert resultado.comision == comision
 
 
 class TestRegistrarEstudianteConMateria:

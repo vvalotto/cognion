@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -391,6 +391,119 @@ describe("ComisionDetalleDocente", () => {
       screen.queryByRole("button", { name: nombre }),
     )
     expect(presentes).toEqual(botones)
+  })
+  describe("cierre de la comisión (US-MF-04a)", () => {
+    const abierta = { ...comision, activa: true, cerrada: false }
+    const cerrada = {
+      ...abierta,
+      cerrada: true,
+      cerrada_por_nombre: "Víctor",
+      cerrada_en: "2026-12-06T10:00:00Z",
+    }
+
+    function cargar(detalle: unknown) {
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(jsonResponse(200, detalle))
+        .mockResolvedValueOnce(jsonResponse(200, []))
+        .mockResolvedValueOnce(jsonResponse(200, []))
+        .mockResolvedValueOnce(jsonResponse(200, null))
+    }
+
+    it("cierra con confirmación y muestra la etiqueta y quién la cerró", async () => {
+      cargar(abierta)
+      vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, cerrada))
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole("button", { name: "Cerrar comisión" }))
+      const dialogo = await screen.findByRole("dialog")
+      await user.click(within(dialogo).getByRole("button", { name: "Cerrar comisión" }))
+
+      expect(await screen.findByText(/Cerrada por Víctor/)).toBeInTheDocument()
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Reabrir comisión" })).toBeInTheDocument()
+      const [url] = vi.mocked(fetch).mock.calls[4]
+      expect(String(url)).toContain("/comisiones/c1/cerrar")
+    })
+
+    it("cancelar el diálogo no cierra nada", async () => {
+      cargar(abierta)
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole("button", { name: "Cerrar comisión" }))
+      await user.click(await screen.findByRole("button", { name: "Cancelar" }))
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4)
+    })
+
+    it("informa cuántas evaluaciones y sesiones impiden el cierre", async () => {
+      cargar(abierta)
+      vi.mocked(fetch).mockResolvedValueOnce(
+        jsonResponse(422, {
+          detail: {
+            codigo: "comision_con_trabajo_en_curso",
+            mensaje: "La comisión tiene trabajo en curso.",
+            evaluaciones: 2,
+            sesiones: 1,
+          },
+        }),
+      )
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole("button", { name: "Cerrar comisión" }))
+      const dialogo = await screen.findByRole("dialog")
+      await user.click(within(dialogo).getByRole("button", { name: "Cerrar comisión" }))
+
+      const alerta = await screen.findByText(/No se puede cerrar la comisión todavía/)
+      expect(alerta.closest("[role=alert]")).toHaveTextContent(/2\s+evaluaciones/)
+      expect(alerta.closest("[role=alert]")).toHaveTextContent(/1\s+sesión en vivo/)
+      expect(screen.getByText("Abierta")).toBeInTheDocument()
+    })
+
+    it("reabre con confirmación", async () => {
+      cargar(cerrada)
+      vi.mocked(fetch).mockResolvedValueOnce(
+        jsonResponse(200, {
+          ...abierta,
+          cerrada_por_nombre: "Víctor",
+          reabierta_por_nombre: "Víctor",
+          reabierta_en: "2026-12-07T10:00:00Z",
+        }),
+      )
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole("button", { name: "Reabrir comisión" }))
+      const dialogo = await screen.findByRole("dialog")
+      await user.click(within(dialogo).getByRole("button", { name: "Reabrir comisión" }))
+
+      expect(await screen.findByText(/Reabierta por Víctor/)).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Cerrar comisión" })).toBeInTheDocument()
+    })
+
+    it("una comisión deshabilitada no ofrece cerrar ni reabrir", async () => {
+      cargar({ ...abierta, activa: false })
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+
+      expect(screen.queryByRole("button", { name: "Cerrar comisión" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Reabrir comisión" })).not.toBeInTheDocument()
+    })
+
+    it("con la comisión cerrada el link de invitación queda deshabilitado", async () => {
+      cargar(cerrada)
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+
+      expect(screen.getByRole("button", { name: "Generar link grupal" })).toBeDisabled()
+    })
   })
 })
 

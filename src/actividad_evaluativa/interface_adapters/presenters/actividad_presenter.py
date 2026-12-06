@@ -65,6 +65,7 @@ class ActividadVisibleSalida:
     fecha_cierre: datetime
     estado: str
     evaluacion_id: UUID | None
+    comision_cerrada: bool
 
 
 def presentar_actividad(actividad: ActividadEvaluativaPeriodoAbierto) -> ActividadSalida:
@@ -139,6 +140,7 @@ def presentar_actividades_visibles(
             fecha_cierre=v.fecha_cierre,
             estado=v.estado,
             evaluacion_id=v.evaluacion_id,
+            comision_cerrada=v.comision_cerrada,
         )
         for v in visibles
     ]

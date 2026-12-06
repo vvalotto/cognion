@@ -252,6 +252,17 @@ class ComisionNoExiste(NoEncontrado):
         super().__init__(f"La comisión '{comision_id}' no existe.")
 
 
+class ComisionCerrada(ReglaViolada):
+    """La comisión está cerrada: no admite crear ni iniciar actividades ni sesiones (`US-MF-04a`)."""
+
+    codigo = "comision_cerrada"
+
+    def __init__(self, comision_id: object) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__("La comisión está cerrada.")
+
+
 class TiempoLimiteInvalido(ReglaViolada):
     """`tiempo_limite_por_pregunta_segundos` no es mayor a 0 (INV-AEV-02)."""
 

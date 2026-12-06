@@ -60,6 +60,8 @@ export interface ActividadVisibleResponse {
   fechaCierre: string
   estado: EstadoVisible
   evaluacionId: string | null
+  /** La comisión del estudiante está cerrada: no puede iniciar la actividad (`US-MF-04a`). */
+  comisionCerrada: boolean
 }
 
 export interface PreguntaAsignadaResponse {
@@ -167,6 +169,7 @@ function mapearActividadVisible(visible: ActividadVisibleApiResponse): Actividad
     fechaCierre: visible.fecha_cierre,
     estado: visible.estado,
     evaluacionId: visible.evaluacion_id,
+    comisionCerrada: visible.comision_cerrada,
   }
 }
 

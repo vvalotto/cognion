@@ -70,7 +70,7 @@ def ubicar(us_id: str, ajustes: dict[str, dict[str, str]]) -> tuple[str, str]:
     """Incremento e iteración de una historia."""
     if us_id in ajustes:
         return ajustes[us_id]["incremento"], ajustes[us_id]["iteracion"]
-    if re.fullmatch(r"US-MF-\d+", us_id):
+    if re.fullmatch(r"US-MF-\d+[a-z]?", us_id):
         return ETIQUETA_MEJORAS, "Mejoras-v1.2.0"
     partes = re.fullmatch(r"US-(\d+)\.(\d+)\.\d+", us_id)
     if partes is None:

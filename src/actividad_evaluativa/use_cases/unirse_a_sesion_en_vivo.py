@@ -9,6 +9,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
 from src.actividad_evaluativa.entities.errors import (
+    ComisionCerrada,
     ConcurrenciaOptimistaError,
     EstudianteNoExiste,
     SesionNoExiste,
@@ -79,13 +80,18 @@ class UnirseASesionEnVivoUseCase:
         """Une al Estudiante a la sesión, o devuelve su participación existente (INV-AEV-06).
 
         Levanta `EstudianteNoExiste` si el actor no es un Estudiante válido, `SesionNoExiste` si
-        `sesion_id` no tiene stream y `SesionYaFinalizada` si la sesión ya terminó — una sesión
+        `sesion_id` no tiene stream, `ComisionCerrada` (422, `US-MF-04a`) si la comisión del
+        estudiante está cerrada y `SesionYaFinalizada` si la sesión ya terminó — una sesión
         `EnEspera` o `EnCurso` admite la unión (unión tardía). Al final publica por el canal en
         vivo la lista de participantes actualizada, también en el caso idempotente; un fallo de
         broadcast no revierte la unión (el canal es best-effort).
         """
         if not await self._estudiante_consulta.existe(estudiante_id):
             raise EstudianteNoExiste(estudiante_id)
+        if await self._estudiante_consulta.comision_esta_cerrada(estudiante_id):
+            raise ComisionCerrada(
+                await self._estudiante_consulta.obtener_comision_id(estudiante_id)
+            )
 
         eventos_sesion = await self._event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
         if not eventos_sesion:

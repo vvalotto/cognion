@@ -10,6 +10,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
 )
 from src.actividad_evaluativa.entities.errors import (
     ActividadNoExiste,
+    ComisionCerrada,
     ConcurrenciaOptimistaError,
     EstudianteNoExiste,
     FueraDePeriodo,
@@ -52,7 +53,8 @@ class IniciarEvaluacionUseCase:
         primer evento (`US-ADJ-11`). Levanta `EstudianteNoExiste` si el actor no es un
         Estudiante válido, `ActividadNoExiste` si `actividad_id` no tiene stream,
         `FueraDePeriodo` si `ahora` no está dentro de la ventana vigente de la actividad (o está
-        cerrada manualmente).
+        cerrada manualmente) y `ComisionCerrada` (422, `US-MF-04a`) si la comisión del
+        estudiante está cerrada; retomar una evaluación ya iniciada no se bloquea.
         """
         if not await self._estudiante_consulta.existe(estudiante_id):
             raise EstudianteNoExiste(estudiante_id)
@@ -75,6 +77,11 @@ class IniciarEvaluacionUseCase:
         eventos_evaluacion = await self._event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         if eventos_evaluacion:
             return Evaluacion.reconstruir(historia(eventos_evaluacion)), False
+
+        if await self._estudiante_consulta.comision_esta_cerrada(estudiante_id):
+            raise ComisionCerrada(
+                await self._estudiante_consulta.obtener_comision_id(estudiante_id)
+            )
 
         ids_disponibles = await self._pregunta_consulta.listar_ids_activas_por_materia(
             materia_id, actividad.unidad_tematica, actividad.tema

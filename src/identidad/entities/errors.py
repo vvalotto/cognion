@@ -44,6 +44,69 @@ class ComisionNoExiste(NoEncontrado):
         super().__init__(f"La comisión '{comision_id}' no existe.")
 
 
+class ComisionYaCerrada(Conflicto):
+    """Se intentó cerrar una comisión que ya está cerrada (`US-MF-04a`)."""
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__(f"La comisión '{comision_id}' ya está cerrada.")
+
+
+class ComisionNoCerrada(Conflicto):
+    """Se intentó reabrir una comisión que no está cerrada (`US-MF-04a`)."""
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__(f"La comisión '{comision_id}' no está cerrada.")
+
+
+class ComisionDeshabilitada(ReglaViolada):
+    """Se intentó cerrar o reabrir una comisión dada de baja; hay que activarla primero."""
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__(f"La comisión '{comision_id}' está deshabilitada: activala primero.")
+
+
+class ComisionCerrada(ReglaViolada):
+    """La comisión está cerrada y no admite esta operación (`US-MF-04a`)."""
+
+    codigo = "comision_cerrada"
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__("La comisión está cerrada.")
+
+
+class ComisionConTrabajoEnCurso(ReglaViolada):
+    """No se puede cerrar una comisión con evaluaciones o sesiones en vivo sin terminar."""
+
+    codigo = "comision_con_trabajo_en_curso"
+
+    def __init__(self, comision_id: UUID, evaluaciones: int, sesiones: int) -> None:
+        """Guarda las cantidades y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        self.evaluaciones = evaluaciones
+        self.sesiones = sesiones
+        super().__init__(
+            f"La comisión tiene trabajo en curso: {evaluaciones} evaluaciones y "
+            f"{sesiones} sesiones en vivo."
+        )
+
+    def detalle(self) -> dict[str, Any]:
+        """Suma las cantidades al cuerpo de la respuesta para que la pantalla las muestre."""
+        return {
+            "codigo": self.codigo,
+            "mensaje": str(self),
+            "evaluaciones": self.evaluaciones,
+            "sesiones": self.sesiones,
+        }
+
+
 class DocenteNoAsignadoAComision(ReglaViolada):
     """Se intentó generar una invitación con un docente que no está asignado a la comisión."""
 

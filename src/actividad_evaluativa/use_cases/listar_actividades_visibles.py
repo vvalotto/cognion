@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -35,6 +35,8 @@ class ActividadVisible:
     evaluacion_id: UUID | None
     """El id de la `Evaluacion` Finalizada del Estudiante, para navegar a su revisión; `None`
     en cualquier otro estado."""
+    comision_cerrada: bool = False
+    """Si la comisión del Estudiante está cerrada: no puede iniciar la actividad (`US-MF-04a`)."""
 
 
 class ListarActividadesVisiblesUseCase:
@@ -73,8 +75,12 @@ class ListarActividadesVisiblesUseCase:
         )
 
         ahora = datetime.now(UTC)
+        comision_cerrada = await self._estudiante_consulta.comision_esta_cerrada(estudiante_id)
         return [
-            _a_visible(resumen, evaluacion_id_por_actividad[resumen.id], finalizadas, ahora)
+            replace(
+                _a_visible(resumen, evaluacion_id_por_actividad[resumen.id], finalizadas, ahora),
+                comision_cerrada=comision_cerrada,
+            )
             for resumen in resumenes
         ]
 

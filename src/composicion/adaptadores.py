@@ -9,7 +9,10 @@ from uuid import UUID
 
 from src.actividad_evaluativa.publico import EvaluacionesDeActividad
 from src.banco_preguntas.publico import MateriasDeBanco
-from src.identidad.entities.ports.evaluacion_consulta_port import EvaluacionConsultaPort
+from src.identidad.entities.ports.evaluacion_consulta_port import (
+    EvaluacionConsultaPort,
+    TrabajoEnCurso,
+)
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
 from src.identidad.publico import ComisionesDeIdentidad
 from src.notificaciones.entities.ports.comision_consulta_port import (
@@ -46,6 +49,13 @@ class EvaluacionesDesdeActividad(EvaluacionConsultaPort):
         """Indica si el estudiante inició alguna vez una evaluación (cualquier estado)."""
         return await self._evaluaciones.estudiante_tiene_evaluaciones(estudiante_id)
 
+    async def trabajo_en_curso(
+        self, comision_id: UUID, estudiantes_ids: list[UUID]
+    ) -> TrabajoEnCurso:
+        """Evaluaciones y sesiones en vivo sin terminar de la comisión (`US-MF-04a`)."""
+        trabajo = await self._evaluaciones.trabajo_en_curso(comision_id, estudiantes_ids)
+        return TrabajoEnCurso(evaluaciones=trabajo.evaluaciones, sesiones=trabajo.sesiones)
+
 
 class ComisionesDesdeIdentidad(ComisionConsultaPort):
     """`ComisionConsultaPort` de Notificaciones contestado por la interfaz pública de Identidad."""
@@ -55,8 +65,8 @@ class ComisionesDesdeIdentidad(ComisionConsultaPort):
         self._comisiones = comisiones
 
     async def listar_comisiones_por_materia(self, materia_id: UUID) -> list[UUID]:
-        """Lista los ids de las comisiones activas de una materia."""
-        return [c.id for c in await self._comisiones.de_la_materia(materia_id)]
+        """Lista los ids de las comisiones activas y abiertas de una materia (`US-MF-04a`)."""
+        return [c.id for c in await self._comisiones.de_la_materia(materia_id) if not c.cerrada]
 
     async def listar_destinatarios(
         self, comision_ids: list[UUID]

@@ -57,7 +57,8 @@ class IniciarSesionEnVivoUseCase:
     ) -> ActividadEvaluativaEnVivo:
         """Inicia la sesión y publica el enunciado de la primera pregunta a todos los conectados.
 
-        Levanta `SesionNoExiste` si `sesion_id` no tiene stream, `ComisionNoAutorizada` (403)
+        Levanta `SesionNoExiste` si `sesion_id` no tiene stream, `ComisionCerrada` (422) si su
+        comisión está cerrada (`US-MF-04a`), `ComisionNoAutorizada` (403)
         si `docente_id` no está asignado a la Comisión de la sesión (`US-ADJ-57`; `None` =
         Administrador, sin chequeo), y `SesionYaIniciada` si ya no está `EnEspera` — incluida
         la carrera de dos inicios simultáneos, que el chequeo optimista del event store
@@ -72,6 +73,7 @@ class IniciarSesionEnVivoUseCase:
         """
         sesion, version = await self._sesiones.cargar(sesion_id)
         await self._autorizacion.verificar_comision(docente_id, sesion.comision_id)
+        await self._autorizacion.verificar_abierta(sesion.comision_id)
 
         conduccion = ConduccionDePregunta(sesion)
         conduccion.validar_para_iniciar()

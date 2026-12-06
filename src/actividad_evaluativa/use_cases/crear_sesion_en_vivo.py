@@ -16,6 +16,7 @@ from src.actividad_evaluativa.entities.errors import (
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
+from src.actividad_evaluativa.use_cases._comision_abierta import exigir_comision_abierta
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.ports.reloj import Reloj
 
@@ -48,7 +49,7 @@ class CrearSesionEnVivoUseCase:
         """Crea la sesión validando INV-AEV-01/02 y la persiste como primer evento del stream.
 
         Levanta `ComisionNoExiste` si `comision_id` no corresponde a ninguna Comisión,
-        `ComisionNoAutorizada` (403) si `docente_id` no está asignado a esa Comisión
+        `ComisionNoAutorizada` (403) si `docente_id` no está asignado a esa Comisión, `ComisionCerrada` (422) si está cerrada (`US-MF-04a`)
         (`US-ADJ-57`; `None` = Administrador, sin chequeo), `PreguntasInsuficientes` si
         `cantidad_preguntas` excede las preguntas activas del banco de la materia de esa
         Comisión (filtradas por `unidad_tematica`/`tema` si se eligieron, combinados con AND).
@@ -64,6 +65,7 @@ class CrearSesionEnVivoUseCase:
             docente_id, comision_id
         ):
             raise ComisionNoAutorizada(comision_id)
+        await exigir_comision_abierta(self._comision_consulta, comision_id)
 
         ids_disponibles = await self._pregunta_consulta.listar_ids_activas_por_materia(
             materia_id, unidad_tematica, tema

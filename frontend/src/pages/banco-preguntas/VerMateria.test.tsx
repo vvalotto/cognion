@@ -92,6 +92,16 @@ describe("VerMateria", () => {
     expect(String(pedido?.[0])).toContain("incluir_inactivas=true")
   })
 
+  it("una comisión cerrada figura como Cerrada (US-MF-04a)", async () => {
+    mockPorUrl([{ ...comisionesResponse[0], cerrada: true }, comisionesResponse[1]])
+
+    renderVerMateria()
+
+    const fila = (await screen.findByText("Comision 1 - Martes de 10 a 13:30")).closest("tr") as HTMLElement
+    expect(within(fila).getByText("Cerrada")).toBeInTheDocument()
+    expect(within(fila).queryByText("Activa")).not.toBeInTheDocument()
+  })
+
   it("tocar una fila abre el detalle de la comisión", async () => {
     mockPorUrl(comisionesResponse)
 

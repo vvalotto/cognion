@@ -14,7 +14,7 @@ from src.identidad.interface_adapters.presenters.identidad_presenter import (
     ComisionResumenSalida,
     ComisionSalida,
     EstudianteResumenSalida,
-    presentar_comision,
+    presentar_comision_con_nombres,
     presentar_comisiones_resumen,
     presentar_estudiantes,
 )
@@ -62,4 +62,6 @@ class ComisionesQueryController:
         self, comision_id: UUID, docente_id: UUID | None = None
     ) -> ComisionSalida:
         """Devuelve una comisión puntual (`US-ADJ-25`), autorizada para el Docente (`US-ADJ-57`)."""
-        return presentar_comision(await self._obtener_comision.execute(comision_id, docente_id))
+        return presentar_comision_con_nombres(
+            await self._obtener_comision.execute(comision_id, docente_id)
+        )

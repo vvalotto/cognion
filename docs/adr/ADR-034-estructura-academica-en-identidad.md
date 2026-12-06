@@ -33,3 +33,9 @@ Es un problema de nombre y de tamaño, no un defecto que se note. Con la interfa
 - ✅ Hay criterios concretos para reabrirlo.
 - ⚠️ Identidad mezcla dos temas y sigue siendo grande.
 - ⚠️ Al publicar su interfaz (`US-12.4.2`) conviene separar lo de cuentas de lo de comisiones, para no atarlos más.
+
+---
+
+## Nota de revisión (2026-12-06, `US-MF-04a`)
+
+El cierre de la comisión es un estado de la `Comisión` y vive en Identidad: cinco columnas nuevas, `CerrarComision` y `ReabrirComision`. Actividad Evaluativa y Notificaciones lo consultan por `publico.py`, y Identidad consulta el trabajo en curso por un puerto que declara como consumidor (`ADR-033`). Esto es un estado más de la comisión, no un concepto académico nuevo como cursada o correlatividades, así que **no activa ninguno de los tres criterios de revisión** y la decisión B sigue vigente. Si más adelante «cursada» se vuelve un concepto propio, el cierre es el primer candidato a moverse con ella.

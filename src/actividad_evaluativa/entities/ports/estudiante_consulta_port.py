@@ -48,3 +48,7 @@ class EstudianteConsultaPort(ABC):
     @abstractmethod
     async def obtener_datos(self, estudiante_id: UUID) -> DatosEstudiante | None:
         """Devuelve nombre, email y comisión del Estudiante, o `None` si no existe (`US-MF-03`)."""
+
+    @abstractmethod
+    async def comision_esta_cerrada(self, estudiante_id: UUID) -> bool:
+        """Indica si la comisión del Estudiante está cerrada (`US-MF-04a`); `False` si no tiene."""

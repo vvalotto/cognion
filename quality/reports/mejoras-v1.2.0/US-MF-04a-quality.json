@@ -1,0 +1,20 @@
+{
+  "us_id": "US-MF-04a",
+  "fecha": "2026-12-06",
+  "componente": "src/identidad/ (comisión, cierre y reapertura), src/actividad_evaluativa/ (bloqueos), src/composicion/, migración b3c5e7a91d24 y frontend/src/pages/",
+  "metricas": {
+    "coverage": 97.49,
+    "tests_backend": "3338 passed, 3 skipped",
+    "cobertura_capas_internas": 98,
+    "cobertura_frameworks": 96,
+    "frontend_tests": "976 passed",
+    "designreviewer": {"advertencias": 165, "tope": 165, "bloqueantes": 0},
+    "import_linter": "12 kept, 0 broken",
+    "ruff": "ok",
+    "mypy": "ok (398 archivos)",
+    "tsc_b": "ok",
+    "oxlint": "ok"
+  },
+  "umbrales": {"coverage_min": 95.0},
+  "no_medido": "pylint, complejidad ciclomática e índice de mantenibilidad no se corrieron en esta US (scripts/calidad.sh --completo no los incluye); CodeGuard no se corrió."
+}

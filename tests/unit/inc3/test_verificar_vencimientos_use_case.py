@@ -100,6 +100,7 @@ class TestVerificarVencimientosUseCase:
         ahora = datetime.now(UTC)
         resumen = [
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.EN_CURSO,
@@ -123,6 +124,7 @@ class TestVerificarVencimientosUseCase:
         ahora = datetime.now(UTC)
         resumen = [
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.EN_CURSO,
@@ -143,6 +145,7 @@ class TestVerificarVencimientosUseCase:
         evaluacion_id = await _crear_evaluacion_en_curso(event_store, actividad_id)
         resumen = [
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.EN_CURSO,
@@ -179,6 +182,7 @@ class TestVerificarVencimientosUseCase:
         )
         resumen = [
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.SUSPENDIDA,
@@ -197,6 +201,7 @@ class TestVerificarVencimientosUseCase:
         evaluacion_id = await _crear_evaluacion_en_curso(event_store, actividad_id)
         resumen = [
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.EN_CURSO,
@@ -219,12 +224,14 @@ class TestVerificarVencimientosUseCase:
         ahora = datetime.now(UTC)
         resumen = [
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id_1,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.EN_CURSO,
                 ultima_actividad_en=ahora,
             ),
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id_2,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.EN_CURSO,
@@ -244,6 +251,7 @@ class TestVerificarVencimientosUseCase:
         ahora = datetime.now(UTC)
         resumen = [
             EvaluacionActivaResumen(
+                estudiante_id=uuid4(),
                 evaluacion_id=evaluacion_id,
                 actividad_id=actividad_id,
                 estado=EstadoEvaluacion.EN_CURSO,

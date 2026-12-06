@@ -65,6 +65,7 @@ class CrearActividadPeriodoAbiertoUseCase:
         `MateriaNoAutorizada` (403) si `docente_id` no tiene ninguna Comisión asignada en esa
         materia, `ComisionNoAutorizada` (403) si alguna de `comisiones_ids` no es una Comisión
         del propio Docente (`US-ADJ-57`; `None` = Administrador, sin chequeo), y
+        `ComisionCerrada` (422) si alguna de `comisiones_ids` está cerrada (`US-MF-04a`) y
         `PreguntasInsuficientes` si `cantidad_preguntas` excede las preguntas activas del banco
         de esa materia (filtradas por `unidad_tematica`/`tema` si se eligieron, combinados con
         AND). `PeriodoInvalido`/`CantidadIntentosInvalida` se validan en el aggregate
@@ -81,6 +82,7 @@ class CrearActividadPeriodoAbiertoUseCase:
         await self._autorizacion.verificar_materia(docente_id, materia_id)
         for comision_id in comisiones_ids or frozenset():
             await self._autorizacion.verificar_comision(docente_id, comision_id)
+            await self._autorizacion.verificar_abierta(comision_id)
 
         cantidad_disponible = await self._pregunta_consulta.contar_activas_por_materia(
             materia_id, unidad_tematica, tema

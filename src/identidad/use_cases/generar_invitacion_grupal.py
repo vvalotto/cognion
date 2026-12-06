@@ -33,10 +33,13 @@ class GenerarInvitacionGrupalUseCase:
         """Crea el link grupal y revoca el vigente de la comisión en la misma operación.
 
         Lanza `ComisionNoExiste` si la comisión no existe, `ComisionNoAutorizada` si quien lo pide
-        (`solicitante_id`, del JWT) no está asignado a ella, y `DuracionInvitacionInvalida` si la
-        duración no es 15, 60 o 1440 minutos. Hay un solo link grupal vigente por comisión.
+        (`solicitante_id`, del JWT) no está asignado a ella, `ComisionCerrada` (422, `US-MF-04a`) si está
+        cerrada y `DuracionInvitacionInvalida` si la duración no es 15, 60 o 1440 minutos. Hay un solo link grupal vigente por comisión.
         """
-        await exigir_docente_asignado(self._comision_repositorio, comision_id, solicitante_id)
+        comision = await exigir_docente_asignado(
+            self._comision_repositorio, comision_id, solicitante_id
+        )
+        comision.exigir_abierta()
 
         nueva = Invitacion.crear_grupal(comision_id, solicitante_id, duracion_minutos)
         ahora = datetime.now(UTC)

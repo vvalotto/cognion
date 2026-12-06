@@ -27,7 +27,7 @@ Decisiones de Víctor del 2026-12-05:
 | `US-MF-01` | [#616](https://github.com/vvalotto/cognion/issues/616) | Importar preguntas desde un archivo JSON | Banco de Preguntas | Sí (reemplaza `RF-07`) | No |
 | `US-MF-02` | [#617](https://github.com/vvalotto/cognion/issues/617) | Eliminar actividades no iniciadas | Actividad Evaluativa, Notificaciones | No | No |
 | `US-MF-03` | [#618](https://github.com/vvalotto/cognion/issues/618) | Exportar a PDF la evaluación propia | Actividad Evaluativa | Sí (generación de PDF) | No |
-| `US-MF-04` | [#619](https://github.com/vvalotto/cognion/issues/619) | Cerrar y reabrir una comisión, con reporte PDF | Identidad, Actividad Evaluativa, Analytics, Notificaciones | Sí (cierre; revisa `ADR-034`) | Sí |
+| `US-MF-04` (parte `04a` implementada) | [#619](https://github.com/vvalotto/cognion/issues/619) | Cerrar y reabrir una comisión, con reporte PDF | Identidad, Actividad Evaluativa, Analytics, Notificaciones | Sí (cierre; revisa `ADR-034`) | Sí |
 
 **Fuera de alcance:** #624, `RF-18`, la infraestructura definitiva (Incremento 8, Iteraciones 2 y 3) y
 cualquier mejora que no esté en la tabla. Un pedido nuevo se anota como Issue y no entra en este plan.
@@ -185,14 +185,24 @@ el mismo stream, así que la concurrencia optimista ya resuelve la coincidencia.
   ya calcula por comisión y respetar su escenario de rendimiento.
 - Un estudiante tiene una sola comisión: si cambia, el reporte lo toma por la actual.
 
-| Decisión pendiente | Propuesta |
+**Decisiones cerradas con Víctor (2026-12-06):**
+
+| Tema | Decisión |
 |---|---|
-| Resultado final (promedio) | Provisorio y marcado como tal: las no realizadas cuentan 0 |
-| ¿Entran las sesiones en vivo en el reporte? | Sin propuesta: definir |
+| Partir la historia | Sí. `US-MF-04a` cierra y reabre la comisión; `US-MF-04b` calcula el resultado final y genera el reporte; `US-MF-04c` deja que el docente configure los parámetros del cálculo |
 | Evaluaciones en curso al cerrar | No se puede cerrar mientras haya alguna |
 | ¿El estudiante sigue viendo sus resultados? | Sí |
 | ¿La reapertura registra un motivo? | No; sí quién y cuándo |
-| ¿Se parte en dos historias (cierre y reporte)? | Decidir al especificar |
+| Avisos | Una comisión cerrada no recibe avisos de actividades nuevas |
+| Valor de una evaluación de período abierto | Correctas sobre total, como en la revisión; escala de 0 a 10 (`10 × correctas / total`) |
+| Valor de las sesiones en vivo | Puntos acumulados de todas las sesiones de la comisión; el estudiante con más puntos recibe 10 y los demás `10 × sus puntos / máximo`. El cálculo es relativo al grupo y usa el acumulado total, no sesión por sesión. Quien falta a una sesión suma 0 en ella |
+| Resultado final | Opción A: `p × evaluaciones + (1 − p) × en vivo`, con `p = 0,5` por defecto. Si falta un componente, su peso pasa al otro. Sin umbral de aprobación ni mínimos por componente. Una decimal, redondeada una sola vez al final |
+| Evaluación no realizada | Cuenta 0 en el promedio de evaluaciones (parámetro); vencida a medias cuenta lo respondido |
+| Mantenimiento de las reglas | Dos capas (calculadores de componente y política de combinación), cálculo puro, política con identificador y versión inmutable, parámetros como datos y registro único. Queda en un ADR nuevo (`ADR-038`) |
+
+**Pendientes de la `US-MF-04b`:** dónde se guarda la foto de la política (Analytics es dueño; Identidad guarda solo el
+estado, quién cerró y cuándo) y cuándo se toma. Los datos de una comisión cerrada no cambian, así que el reporte se
+puede regenerar.
 
 ## 5. Orden de ejecución
 

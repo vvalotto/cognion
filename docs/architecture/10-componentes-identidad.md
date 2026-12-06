@@ -9,7 +9,7 @@ Mostrar cómo está armado por dentro el BC Identidad: cuentas, comisiones, invi
 **Mantenedor** (dónde tocar para cambiar una regla de cuentas o de acceso) y **materia** (ejemplo de un BC genérico con reglas de seguridad).
 
 ## Para leer esta vista
-Identidad es el único BC que **autentica** y emite el JWT. Los demás BC no implementan autenticación: verifican el token con `shared/` (`ADR-019`) y consultan a Identidad por datos (comisiones, usuarios) con puertos propios. Es el BC con más casos de uso (28) y el que más proveedores y consumidores tiene.
+Identidad es el único BC que **autentica** y emite el JWT. Los demás BC no implementan autenticación: verifican el token con `shared/` (`ADR-019`) y consultan a Identidad por datos (comisiones, usuarios) con puertos propios. Es el BC con más casos de uso (30) y el que más proveedores y consumidores tiene.
 
 ## Alcance
 Estructura interna, API pública y dependencias. El modelo de dominio con sus invariantes (`INV-ID-*`) está en `docs/design/domain/BC-identidad-modelo.md`; las tablas, en `24a-modelo-datos-identidad.md`.
@@ -23,7 +23,7 @@ flowchart TB
     subgraph fw["frameworks"]
         r["Routers FastAPI
         login · usuarios · comisiones
-        invitaciones · registro
+        cierre de comisión · invitaciones · registro
         autoregistro · recuperación"]
         sec["security/
         PasswordHasher bcrypt async"]
@@ -38,13 +38,13 @@ flowchart TB
         7 tablas + comision_docentes"]
     end
     subgraph ia["interface_adapters"]
-        ctl["controllers (12)
+        ctl["controllers (13)
         presenters"]
     end
-    subgraph uc["use_cases (28)"]
+    subgraph uc["use_cases (30)"]
         u["sesión y bloqueo · cuentas
-        comisiones · invitaciones
-        registro · recuperación"]
+        comisiones (alta, cierre y reapertura)
+        invitaciones · registro · recuperación"]
     end
     subgraph en["entities"]
         e["Usuario (Admin/Docente/Estudiante)

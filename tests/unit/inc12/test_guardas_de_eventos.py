@@ -30,7 +30,7 @@ LEEN_PAYLOAD_EN_AGREGADOS: dict[str, int] = {}
 LEEN_PAYLOAD_FUERA_DEL_DOMINIO: dict[str, int] = {
     f"{AE}/frameworks/repositories/actividad_query_repository.py": 1,
     f"{AE}/frameworks/repositories/estudiante_evaluaciones_query_repository.py": 1,
-    f"{AE}/frameworks/repositories/evaluacion_activa_query_repository.py": 1,
+    f"{AE}/frameworks/repositories/evaluacion_activa_query_repository.py": 2,
     f"{AE}/frameworks/repositories/participantes_sesion_query_repository.py": 3,
     f"{AE}/frameworks/repositories/sesiones_en_vivo_query_repository.py": 6,
     "src/analytics/frameworks/adapters/evaluacion_desempeno_consulta_port_in_process.py": 11,
