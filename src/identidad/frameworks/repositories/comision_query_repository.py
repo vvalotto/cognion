@@ -55,6 +55,11 @@ class SQLAlchemyComisionQueryRepository(ComisionQueryPort):
                 administrador_id=modelo.administrador_id,
                 docentes_asignados=[docente.id for docente in modelo.docentes],
                 activa=modelo.activa,
+                cerrada=modelo.cerrada,
+                cerrada_por=modelo.cerrada_por,
+                cerrada_en=modelo.cerrada_en,
+                reabierta_por=modelo.reabierta_por,
+                reabierta_en=modelo.reabierta_en,
             )
             for modelo in resultado.scalars().all()
         ]

@@ -96,6 +96,13 @@ class ComisionResponse(BaseModel):
     administrador_id: UUID
     docentes_asignados: list[UUID]
     activa: bool
+    cerrada: bool
+    cerrada_por: UUID | None
+    cerrada_en: datetime | None
+    reabierta_por: UUID | None
+    reabierta_en: datetime | None
+    cerrada_por_nombre: str | None = None
+    reabierta_por_nombre: str | None = None
 
 
 class ComisionResumenResponse(BaseModel):
@@ -109,6 +116,7 @@ class ComisionResumenResponse(BaseModel):
     horario: str
     docentes_asignados: list[UUID]
     activa: bool
+    cerrada: bool
 
 
 class EstudianteResumenResponse(BaseModel):

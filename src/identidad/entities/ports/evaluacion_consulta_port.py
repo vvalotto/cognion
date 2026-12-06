@@ -7,7 +7,21 @@ puerto evita que Identidad importe directamente ningún módulo de `src/activida
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from uuid import UUID
+
+
+@dataclass(frozen=True)
+class TrabajoEnCurso:
+    """Lo que una comisión todavía tiene sin terminar (`US-MF-04a`)."""
+
+    evaluaciones: int
+    sesiones: int
+
+    @property
+    def hay(self) -> bool:
+        """Si queda algo sin terminar, de cualquiera de los dos tipos."""
+        return self.evaluaciones > 0 or self.sesiones > 0
 
 
 class EvaluacionConsultaPort(ABC):
@@ -16,3 +30,12 @@ class EvaluacionConsultaPort(ABC):
     @abstractmethod
     async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         """Indica si el estudiante inició alguna vez una evaluación (cualquier estado)."""
+
+    @abstractmethod
+    async def trabajo_en_curso(
+        self, comision_id: UUID, estudiantes_ids: list[UUID]
+    ) -> TrabajoEnCurso:
+        """Cuenta las evaluaciones en curso o suspendidas de esos estudiantes y las sesiones en vivo.
+
+        Las sesiones son las de la comisión, en espera o en curso (`US-MF-04a`).
+        """

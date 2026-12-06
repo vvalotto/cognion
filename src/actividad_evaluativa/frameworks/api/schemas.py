@@ -89,6 +89,7 @@ class ActividadVisibleResponse(BaseModel):
     fecha_cierre: datetime
     estado: str
     evaluacion_id: UUID | None
+    comision_cerrada: bool
 
 
 class ModificarPeriodoDisponibilidadRequest(BaseModel):

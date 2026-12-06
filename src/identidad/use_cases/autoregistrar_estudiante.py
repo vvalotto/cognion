@@ -32,15 +32,18 @@ class AutoregistrarEstudianteUseCase:
         """Crea y persiste el Estudiante, y devuelve el usuario junto al evento emitido.
 
         Lanza `EmailYaRegistrado` si el email ya está en uso, `ComisionNoExiste` si
-        `comision_id` no corresponde a una comisión existente (INV-ID-14), o
+        `comision_id` no corresponde a una comisión existente (INV-ID-14), `ComisionCerrada`
+        (`US-MF-04a`) si la comisión está cerrada, o
         `PasswordDemasiadoCorta`/`PasswordSinComplejidadSuficiente` si `password` no cumple
         INV-ID-11 (ampliada).
         """
         if await self._repositorio.existe_email(email):
             raise EmailYaRegistrado(email)
 
-        if await self._comision_repo.obtener_por_id(comision_id) is None:
+        comision = await self._comision_repo.obtener_por_id(comision_id)
+        if comision is None:
             raise ComisionNoExiste(comision_id)
+        comision.exigir_abierta()
 
         Usuario.validar_password_nueva(password)
         password_hash = await self._hasher.hash_async(password)

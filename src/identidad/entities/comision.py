@@ -3,7 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import UUID, uuid4
+
+from src.identidad.entities.errors import (
+    ComisionCerrada,
+    ComisionDeshabilitada,
+    ComisionNoCerrada,
+    ComisionYaCerrada,
+)
 
 
 @dataclass
@@ -16,6 +24,11 @@ class Comision:
     administrador_id: UUID
     docentes_asignados: list[UUID] = field(default_factory=list)
     activa: bool = True
+    cerrada: bool = False
+    cerrada_por: UUID | None = None
+    cerrada_en: datetime | None = None
+    reabierta_por: UUID | None = None
+    reabierta_en: datetime | None = None
 
     @staticmethod
     def crear(materia_id: UUID, horario: str, administrador_id: UUID) -> Comision:
@@ -43,3 +56,40 @@ class Comision:
     def activar(self) -> None:
         """Reactiva una comisión previamente deshabilitada."""
         self.activa = True
+
+    def cerrar(self, docente_id: UUID, ahora: datetime) -> None:
+        """Cierra la comisión: sus estudiantes terminaron de cursar (`US-MF-04a`).
+
+        Levanta `ComisionDeshabilitada` si está dada de baja y `ComisionYaCerrada` si ya estaba
+        cerrada. Registra quién y cuándo; la reapertura anterior queda como último dato conocido.
+        """
+        self.exigir_cerrable()
+        self.cerrada = True
+        self.cerrada_por = docente_id
+        self.cerrada_en = ahora
+
+    def exigir_cerrable(self) -> None:
+        """Levanta `ComisionDeshabilitada` o `ComisionYaCerrada` si no se puede cerrar."""
+        if not self.activa:
+            raise ComisionDeshabilitada(self.id)
+        if self.cerrada:
+            raise ComisionYaCerrada(self.id)
+
+    def reabrir(self, docente_id: UUID, ahora: datetime) -> None:
+        """Vuelve a abrir una comisión cerrada y registra quién y cuándo.
+
+        Levanta `ComisionDeshabilitada` si está dada de baja (hay que activarla primero) y
+        `ComisionNoCerrada` si no estaba cerrada.
+        """
+        if not self.activa:
+            raise ComisionDeshabilitada(self.id)
+        if not self.cerrada:
+            raise ComisionNoCerrada(self.id)
+        self.cerrada = False
+        self.reabierta_por = docente_id
+        self.reabierta_en = ahora
+
+    def exigir_abierta(self) -> None:
+        """Levanta `ComisionCerrada` si la comisión está cerrada (`US-MF-04a`)."""
+        if self.cerrada:
+            raise ComisionCerrada(self.id)

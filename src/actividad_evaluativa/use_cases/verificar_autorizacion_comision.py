@@ -6,6 +6,7 @@ from uuid import UUID
 
 from src.actividad_evaluativa.entities.errors import ComisionNoAutorizada, MateriaNoAutorizada
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
+from src.actividad_evaluativa.use_cases._comision_abierta import exigir_comision_abierta
 
 
 class VerificarAutorizacionComisionService:
@@ -40,3 +41,7 @@ class VerificarAutorizacionComisionService:
             return
         if not await self._comision_consulta.esta_asignado_a_comision(docente_id, comision_id):
             raise ComisionNoAutorizada(comision_id)
+
+    async def verificar_abierta(self, comision_id: UUID) -> None:
+        """Levanta `ComisionCerrada` si `comision_id` está cerrada (`US-MF-04a`)."""
+        await exigir_comision_abierta(self._comision_consulta, comision_id)
