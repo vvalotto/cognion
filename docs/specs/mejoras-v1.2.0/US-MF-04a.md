@@ -1,6 +1,6 @@
 # US-MF-04a: El docente cierra y reabre una comisión
 
-**Estado**: `Aprobada` (Víctor, 2026-12-06)
+**Estado**: `Implementada` (aprobada por Víctor, 2026-12-06)
 **Iteracion / Sprint**: Plan de mejoras funcionales sobre `v1.1.0`, etapa 3
 **Tipo**: `feature` (backend y frontend, con migración)
 **Bounded Context**: `Identidad` (estado de la comisión), con consultas desde `Actividad Evaluativa` y `Notificaciones`
@@ -54,6 +54,7 @@ Con la comisión cerrada se rechaza (422, «la comisión está cerrada»):
 | Iniciar una sesión en vivo | Si su comisión está cerrada |
 | Unirse a una sesión en vivo | Si la comisión del estudiante está cerrada |
 | Generar el link de invitación grupal | Si la comisión está cerrada (un estudiante nuevo no podría iniciar nada) |
+| Generar una invitación individual, o autorregistrarse en la comisión | Si la comisión está cerrada (no se suman estudiantes a una comisión cerrada; ampliación del 2026-12-06) |
 
 ### Qué no cambia
 
@@ -156,6 +157,11 @@ Escenario: Link de invitación
   Cuando el docente intenta generar un link de invitación grupal
   Entonces se rechaza con 422
 
+Escenario: Invitación individual y autorregistro
+  Dado una comisión cerrada
+  Cuando el docente genera una invitación individual, o un estudiante se autorregistra en ella
+  Entonces se rechaza con 422
+
 Escenario: Comisión deshabilitada
   Dado una comisión cerrada y deshabilitada
   Cuando un docente intenta reabrirla
@@ -171,7 +177,7 @@ Escenario: Comisión deshabilitada
 | `entities` (Identidad) | `Comision` suma el estado cerrada y su registro; errores `ComisionYaCerrada`, `ComisionNoCerrada`, `ComisionConTrabajoEnCurso`; puerto de Identidad para consultar el trabajo en curso |
 | `use_cases` (Identidad) | `CerrarComision` y `ReabrirComision`; la lista de destinatarios excluye comisiones cerradas |
 | `entities` (Actividad Evaluativa) | `ComisionConsultaPort` suma «¿está cerrada?»; error `ComisionCerrada` (categoría de regla de negocio, 422); consulta de trabajo en curso por comisión |
-| `use_cases` (Actividad Evaluativa) | Las seis acciones de la tabla (la sexta, en Identidad) verifican el estado de la comisión antes de actuar |
+| `use_cases` (Actividad Evaluativa) | Las acciones de la tabla (las tres últimas, en Identidad) verifican el estado de la comisión antes de actuar |
 | `interface_adapters` | Controller y presentador de cierre y reapertura; la lectura de la comisión suma los campos nuevos |
 | `frameworks` | Dos rutas en `comisiones_router`; migración de `comisiones` (cinco columnas nulas); adaptadores por `publico.py` |
 | Identidad ↔ Actividad Evaluativa | Identidad necesita saber si hay trabajo en curso y va contra el orden entre contextos: se declara como puerto del consumidor en `frameworks/conexiones.py` y lo registra `src/composicion/` (`ADR-033`). No se agrega un `ignore_imports` |

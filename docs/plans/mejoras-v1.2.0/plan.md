@@ -27,7 +27,7 @@ Decisiones de Víctor del 2026-12-05:
 | `US-MF-01` | [#616](https://github.com/vvalotto/cognion/issues/616) | Importar preguntas desde un archivo JSON | Banco de Preguntas | Sí (reemplaza `RF-07`) | No |
 | `US-MF-02` | [#617](https://github.com/vvalotto/cognion/issues/617) | Eliminar actividades no iniciadas | Actividad Evaluativa, Notificaciones | No | No |
 | `US-MF-03` | [#618](https://github.com/vvalotto/cognion/issues/618) | Exportar a PDF la evaluación propia | Actividad Evaluativa | Sí (generación de PDF) | No |
-| `US-MF-04` | [#619](https://github.com/vvalotto/cognion/issues/619) | Cerrar y reabrir una comisión, con reporte PDF | Identidad, Actividad Evaluativa, Analytics, Notificaciones | Sí (cierre; revisa `ADR-034`) | Sí |
+| `US-MF-04` (parte `04a` implementada) | [#619](https://github.com/vvalotto/cognion/issues/619) | Cerrar y reabrir una comisión, con reporte PDF | Identidad, Actividad Evaluativa, Analytics, Notificaciones | Sí (cierre; revisa `ADR-034`) | Sí |
 
 **Fuera de alcance:** #624, `RF-18`, la infraestructura definitiva (Incremento 8, Iteraciones 2 y 3) y
 cualquier mejora que no esté en la tabla. Un pedido nuevo se anota como Issue y no entra en este plan.

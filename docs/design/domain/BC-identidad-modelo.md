@@ -216,6 +216,7 @@ por materia.
 | `horario` | string/estructura | sin más detalle requerido por RF-01/RF-02 |
 | `administrador_id` | UUID, referencia a `Administrador` | quien creó la comisión (`CrearComision`) |
 | `docentes_asignados` | lista de referencias a `Docente` (`Usuario.id` con perfil `Docente`) | mutada por `AsignarDocenteAComision` |
+| `cerrada`, `cerrada_por`, `cerrada_en`, `reabierta_por`, `reabierta_en` | bool, referencias a `Docente` y fechas (nulas hasta que ocurre) | estado de cierre (`US-MF-04a`); distinto de `activa` (la baja lógica) y independiente de ella |
 
 `estudiantes_inscriptos` **no** es estado propio de `Comisión` — es un read model derivado de
 `Estudiante.comision_id` (INV-ID-05). Mantenerlo como colección propia de `Comisión` obligaría
@@ -227,6 +228,7 @@ de un estudiante solo toca el aggregate `Usuario`.
 - **INV-ID-07:** puede existir más de una `Comisión` para la misma materia.
 - **INV-ID-08:** un docente debe estar en `docentes_asignados` de una `Comisión` para poder
   ejecutar `GenerarInvitacion` sobre ella — resuelve el hot spot 4 original.
+- **INV-ID-24 (`US-MF-04a`):** una comisión cerrada no admite invitación individual ni grupal ni autoregistro (`ComisionCerrada`, 422); solo se cierra una comisión activa, abierta y sin trabajo en curso, y solo se reabre una cerrada y activa. Cierre y reapertura registran quién y cuándo; solo los docentes asignados las ejecutan.
 
 **Comandos → Eventos (nuevos):**
 
@@ -234,6 +236,8 @@ de un estudiante solo toca el aggregate `Usuario`.
 |---|---|---|---|
 | `CrearComision(materia_id, horario, administrador_id)` | Administrador | `ComisionCreada` | `MateriaNoExiste` (si `materia_id` no resuelve contra `MateriaPort`, `US-2.1.2`) |
 | `AsignarDocenteAComision(comision_id, docente_id)` | Administrador | `DocenteAsignado` | `UsuarioNoEsDocente` |
+| `CerrarComision(comision_id, docente_id)` | Docente asignado | — (estado de la comisión, sin evento) | `ComisionNoAutorizada`, `ComisionDeshabilitada`, `ComisionYaCerrada` (409), `ComisionConTrabajoEnCurso` (422, con cantidades) |
+| `ReabrirComision(comision_id, docente_id)` | Docente asignado | — (estado de la comisión, sin evento) | `ComisionNoAutorizada`, `ComisionDeshabilitada`, `ComisionNoCerrada` (409) |
 
 **Nota de alcance — BC:** `Comisión` se modela dentro de BC Identidad porque es este BC el
 que necesita hacer cumplir INV-ID-08 y RF-01 (asignación automática de estudiante a

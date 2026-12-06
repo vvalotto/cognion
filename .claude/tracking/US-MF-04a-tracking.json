@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "us_id": "US-MF-04a",
+    "us_title": "Cierre y reapertura de comisión",
+    "us_points": 5,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-06T18:27:55.699831+00:00",
+    "completed_at": "2026-12-06T20:04:14.530182+00:00",
+    "total_elapsed_seconds": 5778,
+    "effective_seconds": 5778,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-12-06T18:28:10.592605+00:00",
+      "completed_at": "2026-12-06T18:28:28.859728+00:00",
+      "elapsed_seconds": 18,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-06T18:28:29.643781+00:00",
+      "completed_at": "2026-12-06T18:31:02.228444+00:00",
+      "elapsed_seconds": 152,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan de implementación",
+      "started_at": "2026-12-06T18:31:02.921974+00:00",
+      "completed_at": "2026-12-06T18:33:47.604327+00:00",
+      "elapsed_seconds": 164,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-06T18:33:49.914250+00:00",
+      "completed_at": "2026-12-06T19:20:55.187338+00:00",
+      "elapsed_seconds": 2825,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "T1",
+          "task_name": "Comision con estado de cierre y errores",
+          "task_type": "feature",
+          "estimated_minutes": 20.0,
+          "started_at": "2026-12-06T18:33:54.977810+00:00",
+          "completed_at": "2026-12-06T18:45:24.064147+00:00",
+          "elapsed_seconds": 689,
+          "actual_minutes": 11.48,
+          "variance_minutes": -8.52,
+          "file_created": null,
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests unitarios",
+      "started_at": "2026-12-06T19:20:56.755510+00:00",
+      "completed_at": "2026-12-06T19:20:57.426070+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Tests de integración",
+      "started_at": "2026-12-06T19:20:58.115759+00:00",
+      "completed_at": "2026-12-06T19:20:58.599007+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 6,
+      "phase_name": "Validación BDD",
+      "started_at": "2026-12-06T19:20:59.045656+00:00",
+      "completed_at": "2026-12-06T19:20:59.483392+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality gates",
+      "started_at": "2026-12-06T19:20:59.922114+00:00",
+      "completed_at": "2026-12-06T19:56:22.699087+00:00",
+      "elapsed_seconds": 2122,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentación",
+      "started_at": "2026-12-06T19:56:22.863046+00:00",
+      "completed_at": "2026-12-06T20:04:11.181418+00:00",
+      "elapsed_seconds": 468,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte final",
+      "started_at": "2026-12-06T20:04:11.341307+00:00",
+      "completed_at": "2026-12-06T20:04:11.504143+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 1,
+    "completed_tasks": 1,
+    "total_phases": 10,
+    "estimated_total_minutes": 20.0,
+    "actual_total_minutes": 11.48,
+    "variance_minutes": -8.52,
+    "variance_percent": -42.58
+  }
+}

@@ -860,6 +860,16 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.use_cases._comision_abierta",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases._comision_abierta",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.use_cases._resolucion_nombres",
      "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
      "usa"
@@ -1167,6 +1177,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
      "src.actividad_evaluativa.entities.ports.pregunta_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
+     "src.actividad_evaluativa.use_cases._comision_abierta",
      "usa"
     ],
     [
@@ -2075,6 +2090,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.use_cases.verificar_autorizacion_comision",
+     "src.actividad_evaluativa.use_cases._comision_abierta",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.use_cases.verificar_vencimientos",
      "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
      "usa"
@@ -2376,6 +2396,7 @@ window.BCDATA = {
       "EvaluacionNoSuspendida",
       "EvaluacionNoFinalizada",
       "ComisionNoExiste",
+      "ComisionCerrada",
       "TiempoLimiteInvalido",
       "SesionNoExiste",
       "SesionYaFinalizada",
@@ -3255,6 +3276,15 @@ window.BCDATA = {
       "SQLAlchemyProyeccionesEnVivoQuery"
      ],
      "t": "proyecciones_en_vivo_repository"
+    },
+    {
+     "col": "uc",
+     "d": "Verificación común: la comisión no está cerrada (`US-MF-04a`).",
+     "file": "src/actividad_evaluativa/use_cases/_comision_abierta.py",
+     "grupo": "Soporte compartido",
+     "id": "src.actividad_evaluativa.use_cases._comision_abierta",
+     "items": [],
+     "t": "_comision_abierta"
     },
     {
      "col": "uc",
@@ -6170,6 +6200,11 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.identidad.frameworks.api.comision_cierre_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.identidad.frameworks.api.comisiones_router",
      "usa"
     ],
@@ -6221,6 +6256,16 @@ window.BCDATA = {
     [
      "src.identidad.entities.bloqueo_cuenta",
      "src.identidad.entities.usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.entities.comision",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.entities.comision_con_nombres",
+     "src.identidad.entities.comision",
      "usa"
     ],
     [
@@ -6355,6 +6400,16 @@ window.BCDATA = {
     ],
     [
      "src.identidad.frameworks.api.autoregistro_router",
+     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.api.comision_cierre_router",
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.api.comision_cierre_router",
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "usa"
     ],
@@ -6674,6 +6729,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "src.identidad.use_cases.cerrar_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "src.identidad.use_cases.reabrir_comision",
+     "usa"
+    ],
+    [
      "src.identidad.interface_adapters.controllers.comisiones_controller",
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "usa"
@@ -6845,6 +6915,11 @@ window.BCDATA = {
     ],
     [
      "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.presenters.identidad_presenter",
      "src.identidad.entities.invitacion",
      "usa"
     ],
@@ -6886,6 +6961,21 @@ window.BCDATA = {
     [
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "src.identidad.use_cases.registrar_estudiante_con_materia",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._nombres_de_cierre",
+     "src.identidad.entities.comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._nombres_de_cierre",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._nombres_de_cierre",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
      "usa"
     ],
     [
@@ -7076,6 +7166,51 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.cambiar_password",
      "src.identidad.use_cases.politica_bloqueo",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.comision_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.evaluacion_consulta_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.use_cases._nombres_de_cierre",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.use_cases.autorizacion_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.shared.entities.ports.reloj",
      "usa"
     ],
     [
@@ -7415,7 +7550,7 @@ window.BCDATA = {
     ],
     [
      "src.identidad.use_cases.obtener_comision",
-     "src.identidad.entities.comision",
+     "src.identidad.entities.comision_con_nombres",
      "usa"
     ],
     [
@@ -7426,6 +7561,16 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.obtener_comision",
      "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.obtener_comision",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.obtener_comision",
+     "src.identidad.use_cases._nombres_de_cierre",
      "usa"
     ],
     [
@@ -7501,6 +7646,36 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.politica_bloqueo",
      "src.identidad.entities.usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.use_cases._nombres_de_cierre",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.use_cases.autorizacion_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.shared.entities.ports.reloj",
      "usa"
     ],
     [
@@ -7632,6 +7807,11 @@ window.BCDATA = {
      "src.shared.entities.ports.jwt_issuer_port",
      "src.shared.frameworks.security.jwt_pyjwt",
      "implementa"
+    ],
+    [
+     "src.shared.entities.ports.reloj",
+     "src.shared.frameworks.reloj",
+     "implementa"
     ]
    ],
    "cadenas": [
@@ -7721,6 +7901,17 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Una comisión junto con los nombres de quien la cerró y la reabrió (`US-MF-04a`).",
+     "file": "src/identidad/entities/comision_con_nombres.py",
+     "grupo": "Entidades",
+     "id": "src.identidad.entities.comision_con_nombres",
+     "items": [
+      "ComisionConNombres"
+     ],
+     "t": "ComisionConNombres"
+    },
+    {
+     "col": "dominio",
      "d": "Invitación de un Docente para que Estudiantes se registren en su comisión.",
      "file": "src/identidad/entities/invitacion.py",
      "grupo": "Entidades",
@@ -7786,6 +7977,11 @@ window.BCDATA = {
       "EmailYaRegistrado",
       "UsuarioNoEsDocente",
       "ComisionNoExiste",
+      "ComisionYaCerrada",
+      "ComisionNoCerrada",
+      "ComisionDeshabilitada",
+      "ComisionCerrada",
+      "ComisionConTrabajoEnCurso",
       "DocenteNoAsignadoAComision",
       "InvitacionInvalida",
       "InvitacionVencida",
@@ -7871,6 +8067,18 @@ window.BCDATA = {
       "ContrasenasNoCoinciden"
      ],
      "t": "bootstrap_administrador"
+    },
+    {
+     "col": "entrada",
+     "d": "Rutas para cerrar y reabrir una comisión (`US-MF-04a`).",
+     "file": "src/identidad/frameworks/api/comision_cierre_router.py",
+     "grupo": "Routers",
+     "id": "src.identidad.frameworks.api.comision_cierre_router",
+     "items": [
+      "POST /comisiones/{comision_id}/cerrar",
+      "POST /comisiones/{comision_id}/reabrir"
+     ],
+     "t": "comision_cierre_router"
     },
     {
      "col": "entrada",
@@ -8104,6 +8312,17 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller del cierre y la reapertura de una comisión (`US-MF-04a`).",
+     "file": "src/identidad/interface_adapters/controllers/comision_cierre_controller.py",
+     "grupo": "Controllers",
+     "id": "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "items": [
+      "ComisionCierreController"
+     ],
+     "t": "ComisionCierreController"
+    },
+    {
+     "col": "ia",
      "d": "Controller de la API para operaciones sobre comisiones.",
      "file": "src/identidad/interface_adapters/controllers/comisiones_controller.py",
      "grupo": "Controllers",
@@ -8292,6 +8511,7 @@ window.BCDATA = {
      "grupo": "Hacia otros BC",
      "id": "src.identidad.entities.ports.evaluacion_consulta_port",
      "items": [
+      "TrabajoEnCurso",
       "EvaluacionConsultaPort"
      ],
      "t": "EvaluacionConsultaPort"
@@ -8365,6 +8585,17 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto del reloj: la hora de un hecho se toma una sola vez y se pasa al dominio (`ADR-002`).",
+     "file": "src/shared/entities/ports/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.entities.ports.reloj",
+     "items": [
+      "Reloj"
+     ],
+     "t": "Reloj"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de persistencia de `TokenRecuperacionPassword`, implementado en frameworks/.",
      "file": "src/identidad/entities/ports/token_recuperacion_password_repository_port.py",
      "grupo": "Repositorios",
@@ -8417,6 +8648,17 @@ window.BCDATA = {
       "PyJWTIssuer"
      ],
      "t": "PyJWTIssuer"
+    },
+    {
+     "col": "salida",
+     "d": "Implementación del puerto `Reloj` sobre el reloj del sistema.",
+     "file": "src/shared/frameworks/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.frameworks.reloj",
+     "items": [
+      "RelojDelSistema"
+     ],
+     "t": "RelojDelSistema"
     },
     {
      "col": "salida",
@@ -8517,6 +8759,15 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Resuelve los nombres de quien cerró y reabrió una comisión (`US-MF-04a`).",
+     "file": "src/identidad/use_cases/_nombres_de_cierre.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases._nombres_de_cierre",
+     "items": [],
+     "t": "_nombres_de_cierre"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: reactivar una comisión previamente deshabilitada.",
      "file": "src/identidad/use_cases/activar_comision.py",
      "grupo": "Comandos",
@@ -8600,6 +8851,17 @@ window.BCDATA = {
       "CambiarPasswordUseCase"
      ],
      "t": "cambiar_password"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el docente cierra una comisión cuyos estudiantes terminaron de cursar (`US-MF-04a`).",
+     "file": "src/identidad/use_cases/cerrar_comision.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.cerrar_comision",
+     "items": [
+      "CerrarComisionUseCase"
+     ],
+     "t": "cerrar_comision"
     },
     {
      "col": "uc",
@@ -8810,6 +9072,17 @@ window.BCDATA = {
      "id": "src.identidad.use_cases.politica_bloqueo",
      "items": [],
      "t": "politica_bloqueo"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el docente reabre una comisión cerrada (`US-MF-04a`).",
+     "file": "src/identidad/use_cases/reabrir_comision.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.reabrir_comision",
+     "items": [
+      "ReabrirComisionUseCase"
+     ],
+     "t": "reabrir_comision"
     },
     {
      "col": "uc",
@@ -9090,7 +9363,7 @@ window.BCDATA = {
      "entities": 32,
      "frameworks": 25,
      "interface_adapters": 19,
-     "use_cases": 37
+     "use_cases": 38
     },
     "persistencia": "Event Sourcing",
     "shared": 46,
@@ -9166,13 +9439,13 @@ window.BCDATA = {
    },
    "identidad": {
     "capas": {
-     "entities": 20,
-     "frameworks": 29,
-     "interface_adapters": 13,
-     "use_cases": 32
+     "entities": 21,
+     "frameworks": 30,
+     "interface_adapters": 14,
+     "use_cases": 35
     },
     "persistencia": "Estado en tablas",
-    "shared": 38,
+    "shared": 42,
     "shared_usa": [
      "Base",
      "Conexion",
@@ -9185,6 +9458,8 @@ window.BCDATA = {
      "NoEncontrado",
      "PyJWTIssuer",
      "ReglaViolada",
+     "Reloj",
+     "RelojDelSistema",
      "SessionDep",
      "TipoPerfil",
      "build_get_current_user",

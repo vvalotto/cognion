@@ -4,8 +4,8 @@ from uuid import uuid4
 import pytest
 
 from src.actividad_evaluativa.entities.errors import (
-    ComisionCerrada,
     ActividadNoExiste,
+    ComisionCerrada,
     ConcurrenciaOptimistaError,
     EstudianteNoExiste,
     FueraDePeriodo,
