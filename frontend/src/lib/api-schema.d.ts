@@ -607,6 +607,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/evaluaciones/{evaluacion_id}/constancia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Constancia
+         * @description Devuelve la constancia en PDF de la evaluación finalizada del estudiante.
+         *
+         *     Solo el estudiante dueño (el docente recibe 403). 404 si no existe o no es suya; 422 si todavía
+         *     no fue finalizada. El nombre del archivo viaja en `Content-Disposition`.
+         */
+        get: operations["obtener_constancia_evaluaciones__evaluacion_id__constancia_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/evaluaciones/{evaluacion_id}/finalizar": {
         parameters: {
             query?: never;
@@ -4335,6 +4358,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvaluacionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_constancia_evaluaciones__evaluacion_id__constancia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */

@@ -81,6 +81,14 @@ describe("RevisionEvaluacion", () => {
     expect(ultimaLlamada?.[0]).toContain(`/evaluaciones/${EVALUACION_ID}/revision`)
   })
 
+  it("la revisión del estudiante ofrece descargar el PDF", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, revisionBody()))
+    renderRevision()
+
+    await screen.findByText("Revisión completa")
+    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeInTheDocument()
+  })
+
   it("una pregunta correcta de opción múltiple muestra el texto de la opción elegida, sin respuesta correcta", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
       jsonResponse(200, revisionBody({ detalle: [revisionBody().detalle[0]] })),
