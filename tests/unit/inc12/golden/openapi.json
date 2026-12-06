@@ -191,6 +191,10 @@
    "ActividadVisibleResponse": {
     "description": "Actividad con el `Badge` de estado desde la perspectiva del Estudiante (`US-3.4.5`).",
     "properties": {
+     "comision_cerrada": {
+      "title": "Comision Cerrada",
+      "type": "boolean"
+     },
      "estado": {
       "title": "Estado",
       "type": "string"
@@ -239,7 +243,8 @@
      "fecha_apertura",
      "fecha_cierre",
      "estado",
-     "evaluacion_id"
+     "evaluacion_id",
+     "comision_cerrada"
     ],
     "title": "ActividadVisibleResponse",
     "type": "object"
@@ -506,6 +511,45 @@
       "title": "Administrador Id",
       "type": "string"
      },
+     "cerrada": {
+      "title": "Cerrada",
+      "type": "boolean"
+     },
+     "cerrada_en": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cerrada En"
+     },
+     "cerrada_por": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cerrada Por"
+     },
+     "cerrada_por_nombre": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cerrada Por Nombre"
+     },
      "docentes_asignados": {
       "items": {
        "format": "uuid",
@@ -527,6 +571,41 @@
       "format": "uuid",
       "title": "Materia Id",
       "type": "string"
+     },
+     "reabierta_en": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reabierta En"
+     },
+     "reabierta_por": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reabierta Por"
+     },
+     "reabierta_por_nombre": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reabierta Por Nombre"
      }
     },
     "required": [
@@ -535,7 +614,12 @@
      "horario",
      "administrador_id",
      "docentes_asignados",
-     "activa"
+     "activa",
+     "cerrada",
+     "cerrada_por",
+     "cerrada_en",
+     "reabierta_por",
+     "reabierta_en"
     ],
     "title": "ComisionResponse",
     "type": "object"
@@ -545,6 +629,10 @@
     "properties": {
      "activa": {
       "title": "Activa",
+      "type": "boolean"
+     },
+     "cerrada": {
+      "title": "Cerrada",
       "type": "boolean"
      },
      "docentes_asignados": {
@@ -569,7 +657,8 @@
      "id",
      "horario",
      "docentes_asignados",
-     "activa"
+     "activa",
+     "cerrada"
     ],
     "title": "ComisionResumenResponse",
     "type": "object"
@@ -4673,6 +4762,55 @@
     ]
    }
   },
+  "/comisiones/{comision_id}/cerrar": {
+   "post": {
+    "description": "Cierra la comisión; solo un docente asignado.\n\n403 si no está asignado, 404 si no existe, 409 si ya estaba cerrada y 422 si está\ndeshabilitada o si tiene evaluaciones o sesiones en vivo sin terminar (con las cantidades).",
+    "operationId": "cerrar_comision_comisiones__comision_id__cerrar_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ComisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cerrar Comision",
+    "tags": [
+     "identidad"
+    ]
+   }
+  },
   "/comisiones/{comision_id}/docentes": {
    "post": {
     "description": "Asigna un docente a la comisión; responde 422/404 según el error de dominio.",
@@ -5007,6 +5145,55 @@
      }
     ],
     "summary": "Revocar Invitacion Grupal",
+    "tags": [
+     "identidad"
+    ]
+   }
+  },
+  "/comisiones/{comision_id}/reabrir": {
+   "post": {
+    "description": "Reabre una comisión cerrada; solo un docente asignado.\n\n403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está\ndeshabilitada.",
+    "operationId": "reabrir_comision_comisiones__comision_id__reabrir_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ComisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reabrir Comision",
     "tags": [
      "identidad"
     ]

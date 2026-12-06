@@ -2,11 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   asignarDocente,
+  cerrarComision,
   crearComision,
   generarInvitacion,
   listarComisionesPorMateria,
   listarEstudiantesDeComision,
   obtenerComision,
+  reabrirComision,
+  TrabajoEnCursoError,
 } from "@/lib/identidad-comisiones-api"
 import { setSession } from "@/lib/session"
 
@@ -122,6 +125,8 @@ describe("identidad-comisiones-api", () => {
         materiaId: "m1",
         horario: "Lunes 18-20hs",
         docentesAsignados: ["d1"],
+        cerradaPorNombre: null,
+        reabiertaPorNombre: null,
       })
     })
 
@@ -189,6 +194,73 @@ describe("identidad-comisiones-api", () => {
         expiraEn: "2026-09-14T00:00:00Z",
         token: "tok-123",
       })
+    })
+  })
+  describe("cerrar y reabrir (US-MF-04a)", () => {
+    const cerrada = {
+      id: "c1",
+      materia_id: "m1",
+      horario: "Lunes 18-20hs",
+      administrador_id: "a1",
+      docentes_asignados: ["d1"],
+      activa: true,
+      cerrada: true,
+      cerrada_por_nombre: "Víctor",
+      cerrada_en: "2026-12-06T10:00:00Z",
+      reabierta_por_nombre: null,
+      reabierta_en: null,
+    }
+
+    it("cerrarComision hace POST /cerrar y mapea quién y cuándo", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, cerrada))
+
+      const comision = await cerrarComision("c1")
+
+      const [url, init] = vi.mocked(fetch).mock.calls[0]
+      expect(String(url)).toContain("/comisiones/c1/cerrar")
+      expect(init?.method).toBe("POST")
+      expect(comision.cerrada).toBe(true)
+      expect(comision.cerradaPorNombre).toBe("Víctor")
+      expect(comision.cerradaEn).toBe("2026-12-06T10:00:00Z")
+    })
+
+    it("cerrarComision convierte el 422 de trabajo en curso en TrabajoEnCursoError con las cantidades", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        jsonResponse(422, {
+          detail: {
+            codigo: "comision_con_trabajo_en_curso",
+            mensaje: "La comisión tiene trabajo en curso.",
+            evaluaciones: 2,
+            sesiones: 1,
+          },
+        }),
+      )
+
+      const error = await cerrarComision("c1").catch((e: unknown) => e)
+
+      expect(error).toBeInstanceOf(TrabajoEnCursoError)
+      expect((error as TrabajoEnCursoError).evaluaciones).toBe(2)
+      expect((error as TrabajoEnCursoError).sesiones).toBe(1)
+    })
+
+    it("cerrarComision deja pasar cualquier otro error", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(403, { detail: "No autorizado" }))
+
+      await expect(cerrarComision("c1")).rejects.toThrow("No autorizado")
+    })
+
+    it("reabrirComision hace POST /reabrir", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        jsonResponse(200, { ...cerrada, cerrada: false, reabierta_por_nombre: "Víctor" }),
+      )
+
+      const comision = await reabrirComision("c1")
+
+      const [url, init] = vi.mocked(fetch).mock.calls[0]
+      expect(String(url)).toContain("/comisiones/c1/reabrir")
+      expect(init?.method).toBe("POST")
+      expect(comision.cerrada).toBe(false)
+      expect(comision.reabiertaPorNombre).toBe("Víctor")
     })
   })
 })

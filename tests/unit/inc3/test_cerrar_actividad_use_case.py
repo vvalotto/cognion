@@ -133,6 +133,7 @@ class TestCerrarActividadUseCase:
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
         evaluacion_id = await _iniciar_evaluacion(event_store, actividad_id)
         resumen = EvaluacionActivaResumen(
+            estudiante_id=uuid4(),
             evaluacion_id=evaluacion_id,
             actividad_id=actividad_id,
             estado=EstadoEvaluacion.EN_CURSO,

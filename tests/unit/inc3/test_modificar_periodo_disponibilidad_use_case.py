@@ -66,6 +66,7 @@ async def _crear_actividad(
 
 def _resumen_activo(actividad_id: UUID) -> EvaluacionActivaResumen:
     return EvaluacionActivaResumen(
+        estudiante_id=uuid4(),
         evaluacion_id=uuid4(),
         actividad_id=actividad_id,
         estado=EstadoEvaluacion.EN_CURSO,

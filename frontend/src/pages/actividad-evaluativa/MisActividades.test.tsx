@@ -81,6 +81,37 @@ describe("MisActividades", () => {
     expect(await screen.findByText("Rendir")).toBeInTheDocument()
   })
 
+  it("con la comisión cerrada avisa, no deja iniciar y conserva la revisión (US-MF-04a)", async () => {
+    mockMateriaYActividades([
+      { ...actividadVisible("pendiente"), comision_cerrada: true },
+      {
+        ...actividadVisible("finalizada", "ev-1"),
+        id: "act-2",
+        titulo: "Parcial 0",
+        comision_cerrada: true,
+      },
+    ])
+    renderMisActividades()
+
+    expect(await screen.findByText(/Tu comisión está cerrada/)).toBeInTheDocument()
+    expect(screen.getByText("Comisión cerrada")).toBeInTheDocument()
+
+    const user = userEvent.setup()
+    await user.click(screen.getByText("Parcial 1"))
+    expect(screen.queryByText("Rendir")).not.toBeInTheDocument()
+
+    await user.click(screen.getByText("Parcial 0"))
+    expect(await screen.findByText("Revisión")).toBeInTheDocument()
+  })
+
+  it("sin comisión cerrada no hay aviso", async () => {
+    mockMateriaYActividades([actividadVisible("pendiente")])
+    renderMisActividades()
+
+    await screen.findByText("Pendiente de responder")
+    expect(screen.queryByText(/Tu comisión está cerrada/)).not.toBeInTheDocument()
+  })
+
   it("muestra el Badge 'Todavía no abrió' y navega a fuera de período", async () => {
     mockMateriaYActividades([actividadVisible("todavia_no_abrio")])
     renderMisActividades()

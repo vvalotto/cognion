@@ -4,6 +4,7 @@ from uuid import uuid4
 import pytest
 
 from src.actividad_evaluativa.entities.errors import (
+    ComisionCerrada,
     ActividadNoExiste,
     ConcurrenciaOptimistaError,
     EstudianteNoExiste,
@@ -333,3 +334,35 @@ class TestIniciarEvaluacionUseCase:
 
         with pytest.raises(FueraDePeriodo):
             await use_case.execute(actividad_id, estudiante_id)
+
+
+class TestComisionCerrada:
+    async def test_el_estudiante_de_una_comision_cerrada_no_inicia(self):
+        materia_id, estudiante_id = uuid4(), uuid4()
+        event_store = FakeEventStore()
+        actividad_id = await _actividad_vigente(event_store, materia_id, cantidad_preguntas=3)
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(10)]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_consulta.estudiantes.add(estudiante_id)
+        estudiante_consulta.estudiantes_con_comision_cerrada.add(estudiante_id)
+        use_case = _use_case(estudiante_consulta, pregunta_consulta, event_store)
+
+        with pytest.raises(ComisionCerrada):
+            await use_case.execute(actividad_id, estudiante_id)
+
+    async def test_retomar_una_evaluacion_ya_iniciada_no_se_bloquea(self):
+        materia_id, estudiante_id = uuid4(), uuid4()
+        event_store = FakeEventStore()
+        actividad_id = await _actividad_vigente(event_store, materia_id, cantidad_preguntas=3)
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(10)]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_consulta.estudiantes.add(estudiante_id)
+        use_case = _use_case(estudiante_consulta, pregunta_consulta, event_store)
+        await use_case.execute(actividad_id, estudiante_id)
+        estudiante_consulta.estudiantes_con_comision_cerrada.add(estudiante_id)
+
+        evaluacion, creada = await use_case.execute(actividad_id, estudiante_id)
+
+        assert creada is False

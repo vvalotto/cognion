@@ -4,6 +4,7 @@ from uuid import uuid4
 import pytest
 
 from src.actividad_evaluativa.entities.errors import (
+    ComisionCerrada,
     CantidadIntentosInvalida,
     MateriaNoExiste,
     PeriodoInvalido,
@@ -327,3 +328,52 @@ class TestCrearActividadPeriodoAbiertoUseCase:
 
         with pytest.raises(MateriaNoExiste):
             await use_case.execute(uuid4(), apertura, cierre, 10, 1)
+
+
+class TestComisionCerrada:
+    async def test_no_se_crea_una_actividad_para_una_comision_cerrada(self):
+        materia_id, comision_id = uuid4(), uuid4()
+        materia_consulta = FakeMateriaConsultaPort()
+        materia_consulta.materias[materia_id] = MateriaDTO(id=materia_id, nombre="IS")
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.conteos[materia_id] = 20
+        comisiones = FakeComisionConsultaPort()
+        comisiones.materias[comision_id] = materia_id
+        comisiones.cerradas.add(comision_id)
+        event_store = FakeEventStore()
+        caso = CrearActividadPeriodoAbiertoUseCase(
+            materia_consulta,
+            pregunta_consulta,
+            event_store,
+            FakeNotificacionPort(),
+            VerificarAutorizacionComisionService(comisiones),
+            RelojDePrueba(),
+        )
+        apertura, cierre = _fechas()
+
+        with pytest.raises(ComisionCerrada):
+            await caso.execute(
+                materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({comision_id})
+            )
+
+    async def test_una_actividad_de_toda_la_materia_se_crea_aunque_haya_comisiones_cerradas(self):
+        materia_id = uuid4()
+        materia_consulta = FakeMateriaConsultaPort()
+        materia_consulta.materias[materia_id] = MateriaDTO(id=materia_id, nombre="IS")
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.conteos[materia_id] = 20
+        comisiones = FakeComisionConsultaPort()
+        comisiones.cerradas.add(uuid4())
+        caso = CrearActividadPeriodoAbiertoUseCase(
+            materia_consulta,
+            pregunta_consulta,
+            FakeEventStore(),
+            FakeNotificacionPort(),
+            VerificarAutorizacionComisionService(comisiones),
+            RelojDePrueba(),
+        )
+        apertura, cierre = _fechas()
+
+        actividad, _ = await caso.execute(materia_id, apertura, cierre, 10, 1)
+
+        assert actividad.comisiones_ids == frozenset()
