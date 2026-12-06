@@ -8,6 +8,7 @@ como `None`; qué significa lo decide el consumidor.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -47,11 +48,16 @@ class ContenidoPublicado:
 
 @dataclass(frozen=True)
 class DetallePublicado:
-    """La pregunta con su respuesta correcta, para la corrección."""
+    """La pregunta con su respuesta correcta, para la corrección.
+
+    `como_texto` dice, para una respuesta de esta pregunta, qué texto mostrar (la opción elegida,
+    «Verdadero»...): quien la muestra no conoce las claves del contenido.
+    """
 
     texto: str
     contenido_correcto: dict[str, Any]
     opciones: list[str] | None
+    como_texto: Callable[[dict[str, Any]], str] | None = None
 
 
 @dataclass(frozen=True)
@@ -136,6 +142,7 @@ class PreguntasDeBanco:
             pregunta.texto,
             pregunta.regla.contenido_correcto(),
             pregunta.regla.textos_de_opciones(),
+            pregunta.regla.texto_de_respuesta,
         )
 
     async def niveles(self, pregunta_id: UUID) -> NivelesPublicados | None:

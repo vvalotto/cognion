@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.api.actividades_router import router as actividades_router
+from src.actividad_evaluativa.frameworks.api.constancia_router import router as constancia_router
 from src.actividad_evaluativa.frameworks.api.eliminacion_router import router as eliminacion_router
 from src.actividad_evaluativa.frameworks.api.evaluaciones_router import (
     router as evaluaciones_router,
@@ -122,6 +123,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Sin esto el navegador no lee el nombre del PDF de la constancia (`US-MF-03`) entre orígenes.
+    expose_headers=["Content-Disposition"],
 )
 
 app.include_router(usuarios_router)
@@ -143,6 +146,7 @@ app.include_router(bancos_router)
 app.include_router(actividades_router)
 app.include_router(evaluaciones_router)
 app.include_router(revision_router)
+app.include_router(constancia_router)
 app.include_router(sesiones_en_vivo_router)
 app.include_router(eliminacion_router)
 app.include_router(analytics_router)

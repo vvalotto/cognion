@@ -5059,6 +5059,51 @@
     ]
    }
   },
+  "/evaluaciones/{evaluacion_id}/constancia": {
+   "get": {
+    "description": "Devuelve la constancia en PDF de la evaluación finalizada del estudiante.\n\nSolo el estudiante dueño (el docente recibe 403). 404 si no existe o no es suya; 422 si todavía\nno fue finalizada. El nombre del archivo viaja en `Content-Disposition`.",
+    "operationId": "obtener_constancia_evaluaciones__evaluacion_id__constancia_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "evaluacion_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Evaluacion Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Obtener Constancia",
+    "tags": [
+     "actividad_evaluativa"
+    ]
+   }
+  },
   "/evaluaciones/{evaluacion_id}/finalizar": {
    "post": {
     "description": "Finaliza explícitamente la evaluación del Estudiante autenticado (RF-13).\n\nResponde 404/422 ante los rechazos de dominio. No valida período vigente.",

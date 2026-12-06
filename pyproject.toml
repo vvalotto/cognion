@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.0.0",
     "websockets>=13.0",
     "certifi>=2024.0.0",
+    "fpdf2>=2.8",
 ]
 
 [dependency-groups]
@@ -35,6 +36,7 @@ dev = [
     "codespell>=2.4.3",
     "import-linter>=2.0",
     "jsonschema>=4.26.0",
+    "pypdf>=5",
 ]
 
 [tool.uv.sources]

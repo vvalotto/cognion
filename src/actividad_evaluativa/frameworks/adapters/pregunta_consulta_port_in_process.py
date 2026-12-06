@@ -72,6 +72,7 @@ class PreguntaConsultaPortInProcess(PreguntaConsultaPort):
             texto=detalle.texto,
             contenido_correcto=detalle.contenido_correcto,
             opciones=detalle.opciones,
+            como_texto=detalle.como_texto,
         )
 
     async def obtener_contenido(self, pregunta_id: UUID) -> ContenidoPregunta:

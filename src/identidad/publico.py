@@ -47,6 +47,16 @@ class EstudiantePublicado:
 
 
 @dataclass(frozen=True)
+class CuentaPublicada:
+    """Una cuenta con lo necesario para identificarla en un documento: nombre, email y comisión."""
+
+    id: UUID
+    nombre: str
+    email: str
+    comision_id: UUID | None
+
+
+@dataclass(frozen=True)
 class DestinatarioPublicado:
     """Un estudiante con el email al que se le puede escribir."""
 
@@ -67,6 +77,11 @@ class ComisionesDeIdentidad:
         """Materia de la comisión (aunque esté deshabilitada), o `None` si no existe."""
         comision = await self._comisiones.obtener_por_id(comision_id)
         return None if comision is None else comision.materia_id
+
+    async def horario_de(self, comision_id: UUID) -> str | None:
+        """Horario de la comisión (aunque esté deshabilitada), o `None` si no existe."""
+        comision = await self._comisiones.obtener_por_id(comision_id)
+        return None if comision is None else comision.horario
 
     async def de_la_materia(self, materia_id: UUID) -> list[ComisionPublicada]:
         """Comisiones activas de la materia; lista vacía si no tiene."""
@@ -115,6 +130,14 @@ class CuentasDeIdentidad:
         if usuario is None or not isinstance(usuario.perfil, Estudiante):
             return None
         return usuario.perfil.comision_id
+
+    async def datos_de(self, usuario_id: UUID) -> CuentaPublicada | None:
+        """Nombre, email y comisión de la cuenta, o `None` si no existe (la comisión, si no es estudiante)."""
+        usuario = await self._usuarios.obtener_por_id(usuario_id)
+        if usuario is None:
+            return None
+        comision_id = usuario.perfil.comision_id if isinstance(usuario.perfil, Estudiante) else None
+        return CuentaPublicada(usuario.id, usuario.nombre, usuario.email, comision_id)
 
     async def nombres(self, usuario_ids: list[UUID]) -> dict[UUID, str]:
         """Nombre de cada cuenta existente, en una sola consulta; las inexistentes no aparecen."""
