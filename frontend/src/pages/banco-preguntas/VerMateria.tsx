@@ -155,8 +155,16 @@ export function VerMateria() {
                   </TableCell>
                   <TableCell>{estudiantes[comision.id] ?? "…"}</TableCell>
                   <TableCell>
-                    <Badge variant={comision.activa ? "estado-activa" : "estado-inactiva"}>
-                      {comision.activa ? "Activa" : "Inactiva"}
+                    <Badge
+                      variant={
+                        !comision.activa
+                          ? "estado-inactiva"
+                          : comision.cerrada
+                            ? "estado-cerrada"
+                            : "estado-activa"
+                      }
+                    >
+                      {!comision.activa ? "Inactiva" : comision.cerrada ? "Cerrada" : "Activa"}
                     </Badge>
                   </TableCell>
                   <TableCell>
