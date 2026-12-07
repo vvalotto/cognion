@@ -69,3 +69,10 @@ puede resolver con tablas.
 - ⚠️ La imagen Docker crece unos 10 MB por `Pillow` y `fonttools`.
 - ⚠️ El diseño del documento es código en el adaptador: un cambio de formato es un cambio de versión.
 - ⚠️ Una constancia muy larga ocupa memoria mientras se arma; la actividad no tiene un máximo de preguntas, así que la medición del punto 5 con 50 preguntas es la referencia y, si hiciera falta, se acota después.
+
+---
+
+## Nota (2026-12-07, `US-MF-04b`)
+
+Con el segundo documento (el reporte de cierre de comisión) la pieza común se extrajo: `shared/frameworks/pdf/`
+(documento base y fuentes) y `shared/entities/hora_argentina.py`. Cada contexto conserva su puerto y su adaptador.

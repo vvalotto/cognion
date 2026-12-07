@@ -281,7 +281,7 @@ El primer pedido calcula: el botón pasa a «Calculando…» deshabilitado. Si f
 
 ### 7.4 PDF (`#s4`)
 
-Encabezado con materia, comisión, cierre y cálculo; párrafo «Cómo se calculó»; tabla ordenada por apellido, con
+Encabezado con materia, comisión, cierre y cálculo; párrafo «Cómo se calculó»; tabla ordenada por nombre, con
 encabezado repetido en cada página; actividades y sesiones consideradas; pie con identificador del reporte, hora
 de generación (UTC-3) y numeración. Archivo `reporte-comision-{horario}.pdf`.
 

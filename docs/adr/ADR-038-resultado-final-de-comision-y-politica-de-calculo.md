@@ -70,7 +70,8 @@ puede cambiar entre cuatrimestres y entre comisiones (`US-MF-04c`). Tres tension
    (`ADR-037`). Se compara con el de `US-MF-03` al implementar y, si el segundo uso lo justifica, se extrae la pieza
    común a `shared/` (decisión que `ADR-037` dejó para esta historia).
 7. **Escenario de calidad:** con 10.800 evaluaciones guardadas, tomar la foto de una comisión de 60 y generar el
-   PDF tarda menos de 2 s en la primera vez y menos de 1 s desde la foto. Se verifica con datos sembrados.
+   PDF tarda menos de 2 s en la primera vez y menos de 1 s desde la foto. Se verifica con datos sembrados, a pedido
+   (`MEDIR_RENDIMIENTO=1`), no en el CI.
 
 ## Justificación
 

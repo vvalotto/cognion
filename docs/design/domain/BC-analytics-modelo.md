@@ -267,3 +267,18 @@ Ampliación del modelo completa — pasa a aprobación explícita de Víctor en 
 cierre del Issue [#319](https://github.com/vvalotto/cognion/issues/319) (`US-ADJ-33`, DoD tipo
 `Modelado`, `WORKFLOW-DESARROLLO.md` §2). Habilita `US-ADJ-34` (wireframes) y la Iteración 4 de
 `docs/plans/inc5-adj/inc5-adj-candidatas.md`.
+
+---
+
+## 9. Enmienda — resultado final de una comisión cerrada (`US-MF-04b`, `ADR-038`, 2026-12-07)
+
+Lo de §2 («sin aggregate, sin tabla propia») sigue valiendo para los informes de desempeño, pero ya no para todo el
+contexto: Analytics guarda una **foto inmutable** del resultado final de cada cierre de comisión, porque es la
+evidencia de lo que se entregó y no puede cambiar si después cambia el criterio.
+
+- **Objeto:** `ResultadoDeCierre`, único por `(comision_id, cerrada_en)`; nunca se modifica ni se borra.
+- **Cálculo:** motor puro en `entities/calculo/` — dos calculadores de componente (evaluaciones, en vivo) y una
+  política versionada (`ponderada-v1`) en un registro único. Los parámetros son datos.
+- **Cuándo se toma:** al primer pedido después del cierre. Sin comando ni evento de dominio propio.
+- **Puertos nuevos:** `ActividadesDeComisionConsultaPort`, `MateriaConsultaPort`,
+  `ResultadoDeCierreRepositoryPort` (el único de escritura) y `ReporteDeCierrePdfPort`.

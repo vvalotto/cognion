@@ -1,6 +1,6 @@
 # US-MF-04b: El docente obtiene el resultado final de cada estudiante al cerrar la comisión y lo exporta a PDF
 
-**Estado**: `Aprobada` (Víctor, 2026-12-07)
+**Estado**: `Implementada` (aprobada por Víctor, 2026-12-07)
 **Iteracion / Sprint**: Plan de mejoras funcionales sobre `v1.1.0`, etapa 3
 **Tipo**: `feature` (backend y frontend, con migración)
 **Bounded Context**: `Analytics` (cálculo, foto y reporte), con lectura de `Identidad` y `Actividad Evaluativa`
@@ -60,7 +60,8 @@ para **volcar la nota sin armarla a mano y conservar con qué criterio se calcul
 - `GET /analytics/comisiones/{comision_id}/resultado-final/reporte.pdf`: devuelve el PDF de esa foto.
 - Solo un docente asignado a la comisión. 403 si no; 404 si la comisión no existe; 409 si está abierta; 422 si no
   tiene estudiantes.
-- Orden de los estudiantes: apellido y nombre, alfabético.
+- Orden de los estudiantes: alfabético por el nombre tal como está cargado (el usuario tiene un solo campo de
+  nombre, sin apellido separado).
 
 ### Pantalla
 

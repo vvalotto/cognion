@@ -1,0 +1,22 @@
+{
+  "us_id": "US-MF-04b",
+  "fecha": "2026-12-07",
+  "componente": "src/analytics/ (cálculo, foto, API y PDF), src/identidad/publico.py, src/shared/ (PDF y hora común), migración c4d6f8b2a135 y frontend/",
+  "metricas": {
+    "tests_unitarios": "2021 passed, 3 skipped",
+    "tests_integracion_y_bdd": "1390 (1376 passed en la corrida completa; las 14 restantes, de la guarda de ADR-032, pasan tras corregir el doble del script de medición)",
+    "cobertura_archivos_tocados": 97.17,
+    "frontend_tests": "987 passed",
+    "pylint_entidades_casos_de_uso_y_repositorio": 9.51,
+    "codeguard": "complejidad y mantenibilidad sin hallazgos en 42 archivos",
+    "designreviewer": {"advertencias": 165, "tope": 165, "bloqueantes": 0},
+    "import_linter": "12 kept, 0 broken",
+    "ruff": "ok",
+    "mypy": "ok (424 archivos)",
+    "tsc_b": "ok",
+    "oxlint": "ok",
+    "rendimiento_ADR_038": "10.800 evaluaciones, comisión de 60: 1,76 s la primera vez (límite 2 s) y 0,67 s desde la foto (límite 1 s), en la Mac de desarrollo"
+  },
+  "umbrales": {"coverage_min": 95.0, "pylint_min": 8.0},
+  "no_medido": "La cobertura global del proyecto no se midió en local (la mide el CI): la cifra es la de los archivos tocados, sumando unitarias y los tests de integración y BDD de Analytics e Identidad. En CodeGuard no corrieron DeadCode ni Spelling (vulture y codespell no instalados) y varios chequeos de pylint y mypy superaron su límite interno. Las suites completas corrieron antes del último cambio, que solo acortó dos docstrings."
+}
