@@ -13,8 +13,8 @@ from src.analytics.entities.errors import (
     ComisionNoExiste,
     ComisionSinEstudiantes,
 )
-from src.analytics.entities.ports.comision_consulta_port import EstudianteResumen
 from src.analytics.entities.ports.actividades_de_comision_consulta_port import ActividadDeComision
+from src.analytics.entities.ports.comision_consulta_port import EstudianteResumen
 from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import SesionDeComision
 from src.analytics.use_cases._datos_de_cierre import LectorDeDatosDeCierre
 from src.analytics.use_cases._foto_de_cierre import TomadorDeFoto

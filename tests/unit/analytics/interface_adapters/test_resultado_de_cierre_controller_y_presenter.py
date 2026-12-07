@@ -7,8 +7,8 @@ from uuid import uuid4
 import pytest
 
 from src.analytics.entities.errors import ComisionNoCerrada
-from src.analytics.entities.ports.comision_consulta_port import EstudianteResumen
 from src.analytics.entities.ports.actividades_de_comision_consulta_port import ActividadDeComision
+from src.analytics.entities.ports.comision_consulta_port import EstudianteResumen
 from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import SesionDeComision
 from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (
     AnalyticsResultadoCierreController,
