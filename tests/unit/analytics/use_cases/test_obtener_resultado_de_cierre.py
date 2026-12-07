@@ -28,6 +28,7 @@ from tests.unit.analytics.use_cases._fakes import (
     FakeEvaluaciones,
     FakeFotos,
     FakeMaterias,
+    FakeParametros,
     FakePdf,
     FakeSesiones,
     RelojFijo,
@@ -76,7 +77,7 @@ class Escenario:
             FakeMaterias(),
         )
         self.caso = ObtenerResultadoDeCierreUseCase(
-            self.comisiones, TomadorDeFoto(lector, RelojFijo()), self.fotos
+            self.comisiones, TomadorDeFoto(lector, FakeParametros(), RelojFijo()), self.fotos
         )
 
 

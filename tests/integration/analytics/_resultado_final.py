@@ -33,7 +33,12 @@ PREGUNTAS = [uuid.uuid4() for _ in range(40)]
 
 async def vaciar() -> None:
     async with SessionLocal() as sesion:
-        for tabla in ("events", "ranking_por_sesion", "resultado_de_cierre"):
+        for tabla in (
+            "events",
+            "ranking_por_sesion",
+            "resultado_de_cierre",
+            "parametros_de_calculo",
+        ):
             await sesion.execute(text(f"DELETE FROM {tabla}"))
         await sesion.commit()
 
@@ -155,9 +160,11 @@ async def sembrar(filas: list[dict[str, Any]], ranking: list[dict[str, Any]]) ->
         await sesion.commit()
 
 
-async def pedir(metodo: str, ruta: str, headers: dict[str, str]) -> Response:
+async def pedir(
+    metodo: str, ruta: str, headers: dict[str, str], cuerpo: dict[str, Any] | None = None
+) -> Response:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as cliente:
-        return await cliente.request(metodo, ruta, headers=headers)
+        return await cliente.request(metodo, ruta, headers=headers, json=cuerpo)
 
 
 async def comision_con_docente() -> tuple[uuid.UUID, uuid.UUID, dict[str, str]]:
@@ -209,3 +216,31 @@ async def cerrar_comision(comision_id: uuid.UUID, docente: dict[str, str]) -> No
 async def cantidad_de_fotos() -> int:
     async with SessionLocal() as sesion:
         return (await sesion.execute(text("SELECT count(*) FROM resultado_de_cierre"))).scalar_one()
+
+
+def ruta_parametros(comision_id: uuid.UUID) -> str:
+    return f"/analytics/comisiones/{comision_id}/parametros-de-calculo"
+
+
+def cuerpo_de_parametros(peso: float, cuenta_cero: bool = True) -> dict[str, Any]:
+    return {"peso_evaluaciones": peso, "no_realizada_cuenta_cero": cuenta_cero}
+
+
+async def parametros_de_las_fotos() -> list[dict[str, Any]]:
+    """Los parámetros guardados con cada foto, en el orden de los cierres."""
+    consulta = "SELECT parametros FROM resultado_de_cierre ORDER BY cerrada_en"
+    async with SessionLocal() as sesion:
+        return list((await sesion.execute(text(consulta))).scalars())
+
+
+def evaluacion_en_curso(actividad_id: uuid.UUID, estudiante: str) -> list[dict[str, Any]]:
+    """Una evaluación iniciada y sin finalizar."""
+    evaluacion_id = uuid.uuid4()
+    iniciada = eventos.EvaluacionIniciada(
+        evaluacion_id=evaluacion_id,
+        actividad_id=actividad_id,
+        estudiante_id=uuid.UUID(estudiante),
+        preguntas_asignadas=[PreguntaAsignada(PREGUNTAS[0], 0)],
+        ocurrido_en=PASADO - timedelta(days=10),
+    )
+    return filas_de_eventos("Evaluacion", evaluacion_id, [iniciada])

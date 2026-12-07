@@ -24,6 +24,7 @@ from tests.unit.analytics.use_cases._fakes import (
     FakeEvaluaciones,
     FakeFotos,
     FakeMaterias,
+    FakeParametros,
     FakePdf,
     FakeSesiones,
     RelojFijo,
@@ -58,7 +59,7 @@ def _controller(cerrada: bool = True) -> tuple[AnalyticsResultadoCierreControlle
         FakeMaterias(),
     )
     obtener = ObtenerResultadoDeCierreUseCase(
-        comisiones, TomadorDeFoto(lector, RelojFijo()), FakeFotos()
+        comisiones, TomadorDeFoto(lector, FakeParametros(), RelojFijo()), FakeFotos()
     )
     controller = AnalyticsResultadoCierreController(
         obtener, GenerarReporteDeCierreUseCase(obtener, FakePdf(), RelojFijo())

@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+from src.analytics.entities.calculo.parametros import ParametrosDeCalculo
 from src.analytics.entities.ports.actividades_de_comision_consulta_port import (
     ActividadDeComision,
     ActividadesDeComisionConsultaPort,
@@ -22,6 +23,10 @@ from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     RespuestaVigente,
 )
 from src.analytics.entities.ports.materia_consulta_port import MateriaConsultaPort
+from src.analytics.entities.ports.parametros_de_calculo_repository_port import (
+    ParametrosDeCalculoRepositoryPort,
+    ParametrosGuardados,
+)
 from src.analytics.entities.ports.reporte_de_cierre_pdf_port import ReporteDeCierrePdfPort
 from src.analytics.entities.ports.resultado_de_cierre_repository_port import (
     ResultadoDeCierreRepositoryPort,
@@ -166,6 +171,20 @@ class FakeFotos(ResultadoDeCierreRepositoryPort):
     async def guardar(self, resultado: ResultadoDeCierre) -> ResultadoDeCierre:
         self.guardadas += 1
         return self.fotos.setdefault((resultado.comision_id, resultado.cerrada_en), resultado)
+
+
+class FakeParametros(ParametrosDeCalculoRepositoryPort):
+    """Parámetros por comisión en memoria."""
+
+    def __init__(self) -> None:
+        self.guardados: dict[UUID, ParametrosGuardados] = {}
+
+    async def obtener(self, comision_id: UUID) -> ParametrosDeCalculo | None:
+        guardado = self.guardados.get(comision_id)
+        return guardado.parametros if guardado else None
+
+    async def guardar(self, guardados: ParametrosGuardados) -> None:
+        self.guardados[guardados.comision_id] = guardados
 
 
 class FakePdf(ReporteDeCierrePdfPort):
