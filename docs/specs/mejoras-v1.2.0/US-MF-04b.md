@@ -1,6 +1,6 @@
 # US-MF-04b: El docente obtiene el resultado final de cada estudiante al cerrar la comisión y lo exporta a PDF
 
-**Estado**: `Borrador` (pendiente de aprobación de Víctor)
+**Estado**: `Aprobada` (Víctor, 2026-12-07)
 **Iteracion / Sprint**: Plan de mejoras funcionales sobre `v1.1.0`, etapa 3
 **Tipo**: `feature` (backend y frontend, con migración)
 **Bounded Context**: `Analytics` (cálculo, foto y reporte), con lectura de `Identidad` y `Actividad Evaluativa`
