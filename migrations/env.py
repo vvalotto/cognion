@@ -25,6 +25,7 @@ if config.config_file_name is not None:
 from src.actividad_evaluativa.frameworks.db import (  # noqa: F401,E402
     models as actividad_evaluativa_models,
 )
+from src.analytics.frameworks.db import models as analytics_models  # noqa: F401,E402
 from src.banco_preguntas.frameworks.db import models as banco_preguntas_models  # noqa: F401,E402
 from src.identidad.frameworks.db import models as identidad_models  # noqa: F401,E402
 

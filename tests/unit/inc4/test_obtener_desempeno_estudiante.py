@@ -51,6 +51,11 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
 
 
 class _SesionEnVivoDesempenoConsultaPortFake(SesionEnVivoDesempenoConsultaPort):
+
+    async def listar_puntajes_de_comision(self, comision_id):  # type: ignore[no-untyped-def]
+
+        return []
+
     """Fake del puerto de `US-ADJ-56` — devuelve una lista fija, sin tocar la base de datos."""
 
     def __init__(self, resumenes: list[SesionEnVivoDesempenoResumen] | None = None) -> None:
@@ -63,6 +68,11 @@ class _SesionEnVivoDesempenoConsultaPortFake(SesionEnVivoDesempenoConsultaPort):
 
 
 class _ComisionConsultaPortFake(ComisionConsultaPort):
+
+    async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
+
+        return None
+
     """Fake del puerto de comisiones — devuelve una lista fija de `ComisionResumen`."""
 
     def __init__(
@@ -191,6 +201,7 @@ class TestObtenerDesempenoEstudianteUseCase:
         recibidos: dict[str, object] = {}
 
         class _PuertoQueRegistraLlamada(EvaluacionDesempenoConsultaPort):
+
             async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
                 recibidos["estudiante_ids"] = estudiante_ids
                 recibidos["materia_id"] = materia_id

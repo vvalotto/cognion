@@ -139,6 +139,7 @@ async def _evaluacion_finalizada_con_respuesta(
                     "evaluacion_id": str(evaluacion_id),
                     "actividad_id": str(actividad_id),
                     "estudiante_id": str(estudiante_id),
+                    "preguntas_asignadas": [],
                 },
             )
         ],

@@ -200,6 +200,8 @@ el mismo stream, así que la concurrencia optimista ya resuelve la coincidencia.
 | Evaluación no realizada | Cuenta 0 en el promedio de evaluaciones (parámetro); vencida a medias cuenta lo respondido |
 | Mantenimiento de las reglas | Dos capas (calculadores de componente y política de combinación), cálculo puro, política con identificador y versión inmutable, parámetros como datos y registro único. Queda en un ADR nuevo (`ADR-038`) |
 
+**Issues:** `US-MF-04a` #619 (cerrado), `US-MF-04b` [#749](https://github.com/vvalotto/cognion/issues/749) y `US-MF-04c` [#750](https://github.com/vvalotto/cognion/issues/750). Víctor decidió el 2026-12-07 que los parámetros del cálculo (`US-MF-04c`) se configuran **por comisión**; una comisión nueva toma los valores por defecto de la política.
+
 **Pendientes de la `US-MF-04b`:** dónde se guarda la foto de la política (Analytics es dueño; Identidad guarda solo el
 estado, quién cerró y cuándo) y cuándo se toma. Los datos de una comisión cerrada no cambian, así que el reporte se
 puede regenerar.

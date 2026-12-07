@@ -39,7 +39,7 @@ CONTRATO = [
             preguntas_asignadas=[],
             ocurrido_en=AHORA,
         ),
-        {"actividad_id", "estudiante_id"},
+        {"actividad_id", "estudiante_id", "preguntas_asignadas"},
     ),
     (
         eventos.RespuestaRegistrada(
@@ -52,6 +52,17 @@ CONTRATO = [
             ocurrido_en=AHORA,
         ),
         {"pregunta_id", "es_correcta"},
+    ),
+    (
+        eventos_en_vivo.SesionEnVivoCreada(
+            sesion_id=uuid4(),
+            comision_id=uuid4(),
+            materia_id=uuid4(),
+            preguntas=[],
+            tiempo_limite_por_pregunta_segundos=30,
+            ocurrido_en=AHORA,
+        ),
+        {"comision_id"},
     ),
     (
         eventos_en_vivo.EstudianteUnido(sesion_id=uuid4(), estudiante_id=uuid4(), unido_en=AHORA),

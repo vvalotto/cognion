@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
+
+from src.analytics.entities.resultado_de_cierre import EncabezadoDeCierre
 
 
 @dataclass(frozen=True)
@@ -27,6 +30,28 @@ class EstudianteResumen:
 
     id: UUID
     nombre: str
+
+
+@dataclass(frozen=True)
+class CierreDeComision:
+    """Datos de una comisión que importan al resultado final (`US-MF-04b`).
+
+    `cerrada_en` y `cerrada_por_nombre` son `None` si la comisión está abierta.
+    """
+
+    comision_id: UUID
+    materia_id: UUID
+    horario: str
+    cerrada_en: datetime | None
+    cerrada_por_nombre: str | None
+
+    def encabezado(self, materia_nombre: str) -> EncabezadoDeCierre:
+        """Lo que el reporte dice de la comisión en su cabecera."""
+        return EncabezadoDeCierre(
+            materia_nombre=materia_nombre,
+            horario=self.horario,
+            cerrada_por_nombre=self.cerrada_por_nombre or "—",
+        )
 
 
 class ComisionConsultaPort(ABC):
@@ -57,4 +82,9 @@ class ComisionConsultaPort(ABC):
 
         Nivel de autorización usado por los informes que acotan a una `comision_id` concreta.
         """
+        ...
+
+    @abstractmethod
+    async def obtener_cierre(self, comision_id: UUID) -> CierreDeComision | None:
+        """Estado de cierre de la comisión, o `None` si no existe (`US-MF-04b`)."""
         ...

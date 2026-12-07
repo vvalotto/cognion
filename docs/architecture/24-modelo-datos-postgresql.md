@@ -36,7 +36,7 @@ de otro BC.
 | Banco de Preguntas | Relacional clásico | `24b-modelo-datos-banco-preguntas.md` |
 | Actividad Evaluativa | Event Sourcing + CQRS (`ADR-002`) | `24c-modelo-datos-actividad-evaluativa.md` |
 | Notificaciones | Sin persistencia propia — BC reactivo puro | — |
-| Analytics | Sin persistencia propia — calcula al consultar a partir de `events` y los read models de Actividad Evaluativa, y de los metadatos del Banco (`ADR-026`) | — |
+| Analytics | Calcula al consultar a partir de `events`, los read models de Actividad Evaluativa y los metadatos del Banco (`ADR-026`); guarda una sola tabla de fotos inmutables (`ADR-038`) | Abajo |
 
 Identidad y Banco de Preguntas resuelven su modelo como tablas con FKs, en el estilo
 relacional tradicional. Actividad Evaluativa es distinto: no tiene una tabla por aggregate
@@ -44,7 +44,7 @@ relacional tradicional. Actividad Evaluativa es distinto: no tiene una tabla por
 append-only, donde cada fila es un evento de dominio ya ocurrido. El aggregate se reconstruye
 en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se lee como fila.
 
-## Propiedad de las tablas (14)
+## Propiedad de las tablas (15)
 
 | Tabla | BC dueño | Quién escribe | Quién la lee de otro BC |
 |---|---|---|---|
@@ -54,8 +54,9 @@ en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se
 | `materia`, `banco`, `pregunta_plantilla` | Banco de Preguntas | Banco | Identidad y Actividad Evaluativa (casos de uso y gateways); Analytics lee `pregunta_plantilla` por su modelo ORM (`ADR-026`) |
 | `events` | Actividad Evaluativa | Solo `SQLAlchemyEventStore` (se agrega, nunca se modifica ni se borra) | Analytics (modelo ORM, `ADR-026`) |
 | `ranking_por_sesion`, `distribucion_por_pregunta` | Actividad Evaluativa | Los casos de uso del modo en vivo, en la misma transacción que el evento | Analytics (`ranking_por_sesion`) |
+| `resultado_de_cierre` | Analytics | Solo se inserta, una fila por `(comision_id, cerrada_en)`; el detalle va en JSONB, sin FK a otros BC | — |
 
-Notificaciones y Analytics no tienen tablas. Hay 19 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
+Notificaciones no tiene tablas. Hay 22 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
 
 
 ## Cómo se sostiene el aislamiento entre BC sin frontera física

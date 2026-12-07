@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from src.actividad_evaluativa.entities.constancia import SIN_DATO, ConstanciaEvaluacion
+from src.actividad_evaluativa.entities.constancia import ConstanciaEvaluacion
 from src.actividad_evaluativa.entities.errors import (
     ActividadNoExiste,
     EvaluacionNoExiste,
@@ -31,6 +31,7 @@ from src.actividad_evaluativa.use_cases.obtener_revision_evaluacion import (
     AGGREGATE_TYPE_EVALUACION,
     ObtenerRevisionEvaluacionUseCase,
 )
+from src.shared.entities.hora_argentina import SIN_DATO
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
     FakeComisionConsultaPort,

@@ -38,6 +38,7 @@ from src.actividad_evaluativa.frameworks.db.models import (  # noqa: E402
     RankingPorSesionModel,
 )
 from src.analytics.entities.ports.comision_consulta_port import (  # noqa: E402
+    CierreDeComision,
     ComisionConsultaPort,
     ComisionResumen,
     EstudianteResumen,
@@ -91,6 +92,10 @@ class Comision(ComisionConsultaPort):
         """Recibe la nómina que van a ver los reportes."""
         self.estudiantes = estudiantes
         self.comision_id = comision_id
+
+    async def obtener_cierre(self, comision_id: uuid.UUID) -> CierreDeComision | None:
+        """Los reportes medidos no miran el cierre."""
+        return None
 
     async def listar_comisiones_por_materia(self, materia_id: uuid.UUID) -> list[ComisionResumen]:
         """La única comisión."""

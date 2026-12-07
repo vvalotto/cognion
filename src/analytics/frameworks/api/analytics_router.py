@@ -1,10 +1,10 @@
-"""Router base del BC Analytics — endpoints de consulta de desempeño (`US-4.1.2`, `US-4.2.1`, `US-4.2.4`)."""
+"""Router base del BC Analytics: consulta de desempeño (`US-4.1.2`, `US-4.2.1`, `US-4.2.4`)."""
 
 from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response, status
 
 from src.analytics.frameworks.api.schemas import (
     CompletitudPorActividadResponse,
@@ -13,12 +13,14 @@ from src.analytics.frameworks.api.schemas import (
     EvolucionTemporalComisionPuntoResponse,
     EvolucionTemporalPuntoResponse,
     RankingPreguntaFalladaResponse,
+    ResultadoDeCierreResponse,
     TasaErrorTemaResponse,
 )
 from src.analytics.frameworks.dependencies import (
     get_analytics_completitud_controller,
     get_analytics_controller,
     get_analytics_informes_controller,
+    get_analytics_resultado_cierre_controller,
     get_current_user,
     require_docente,
     require_estudiante,
@@ -32,6 +34,9 @@ from src.analytics.interface_adapters.controllers.analytics_controller import (
 from src.analytics.interface_adapters.controllers.analytics_informes_controller import (
     AnalyticsInformesController,
 )
+from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (
+    AnalyticsResultadoCierreController,
+)
 from src.analytics.interface_adapters.presenters.analytics_presenter import (
     CompletitudPorActividadSalida,
     DesempenoComisionFilaSalida,
@@ -39,6 +44,7 @@ from src.analytics.interface_adapters.presenters.analytics_presenter import (
     EvolucionTemporalComisionPuntoSalida,
     EvolucionTemporalPuntoSalida,
     RankingPreguntaFalladaSalida,
+    ResultadoDeCierreSalida,
     TasaErrorTemaSalida,
 )
 from src.shared.entities.jwt import JWTPayload
@@ -209,3 +215,50 @@ async def obtener_completitud_por_actividad(
     la materia de la actividad → 403 (`US-ADJ-57`).
     """
     return await controller.obtener_completitud_por_actividad(actividad_id, usuario.usuario_id)
+
+
+@router.get(
+    "/comisiones/{comision_id}/resultado-final",
+    response_model=ResultadoDeCierreResponse,
+    dependencies=[Depends(require_docente)],
+)
+async def obtener_resultado_final(
+    comision_id: UUID,
+    usuario: JWTPayload = Depends(get_current_user),
+    controller: AnalyticsResultadoCierreController = Depends(
+        get_analytics_resultado_cierre_controller
+    ),
+) -> ResultadoDeCierreSalida:
+    """Resultado final de cada estudiante de una comisión cerrada (`US-MF-04b`).
+
+    Devuelve la foto del cierre; la primera vez la calcula y la guarda. Docente no asignado → 403;
+    comisión inexistente → 404; abierta → 409; sin estudiantes → 422.
+    """
+    return await controller.obtener_resultado(comision_id, usuario.usuario_id)
+
+
+@router.get(
+    "/comisiones/{comision_id}/resultado-final/reporte.pdf",
+    response_class=Response,
+    responses={status.HTTP_200_OK: {"content": {"application/pdf": {}}}},
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_docente)],
+)
+async def obtener_reporte_de_cierre(
+    comision_id: UUID,
+    usuario: JWTPayload = Depends(get_current_user),
+    controller: AnalyticsResultadoCierreController = Depends(
+        get_analytics_resultado_cierre_controller
+    ),
+) -> Response:
+    """Devuelve el reporte PDF del resultado final de una comisión cerrada (`US-MF-04b`, `ADR-037`).
+
+    Las mismas reglas de acceso que el resultado. El nombre del archivo viaja en `Content-
+    Disposition`.
+    """
+    reporte = await controller.generar_reporte(comision_id, usuario.usuario_id)
+    return Response(
+        content=reporte.contenido,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{reporte.nombre_archivo}"'},
+    )

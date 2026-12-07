@@ -10,6 +10,7 @@ o `False`; qué significa lo decide el consumidor.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,6 +38,17 @@ class ComisionPublicada:
     id: UUID
     horario: str
     cerrada: bool = False
+
+
+@dataclass(frozen=True)
+class CierrePublicado:
+    """Estado de cierre de una comisión (`US-MF-04b`); `cerrada_en` y quién la cerró, `None` si está abierta."""
+
+    comision_id: UUID
+    materia_id: UUID
+    horario: str
+    cerrada_en: datetime | None
+    cerrada_por_nombre: str | None
 
 
 @dataclass(frozen=True)
@@ -73,6 +85,7 @@ class ComisionesDeIdentidad:
         """Usa la sesión del consumidor."""
         self._comisiones = SQLAlchemyComisionRepository(session)
         self._consultas = SQLAlchemyComisionQueryRepository(session)
+        self._nombres = SQLAlchemyNombreUsuarioQueryRepository(session)
 
     async def materia_de(self, comision_id: UUID) -> UUID | None:
         """Materia de la comisión (aunque esté deshabilitada), o `None` si no existe."""
@@ -88,6 +101,18 @@ class ComisionesDeIdentidad:
         """Si la comisión está cerrada (`US-MF-04a`); `False` si está abierta o no existe."""
         comision = await self._comisiones.obtener_por_id(comision_id)
         return comision is not None and comision.cerrada
+
+    async def cierre_de(self, comision_id: UUID) -> CierrePublicado | None:
+        """Estado de cierre de la comisión (`US-MF-04b`), o `None` si no existe."""
+        comision = await self._comisiones.obtener_por_id(comision_id)
+        if comision is None:
+            return None
+        quien = None
+        if comision.cerrada and comision.cerrada_por is not None:
+            nombres = await self._nombres.obtener_nombres([comision.cerrada_por])
+            quien = nombres.get(comision.cerrada_por)
+        en = comision.cerrada_en if comision.cerrada else None
+        return CierrePublicado(comision.id, comision.materia_id, comision.horario, en, quien)
 
     async def de_la_materia(self, materia_id: UUID) -> list[ComisionPublicada]:
         """Comisiones activas de la materia; lista vacía si no tiene."""

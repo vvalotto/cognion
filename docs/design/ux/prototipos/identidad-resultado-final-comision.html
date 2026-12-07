@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: Resultado final y reporte de comisión (US-MF-04b)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que frontend/src/index.css */
+  :root {
+    --background: #f4f7f9; --foreground: #2b2b2b; --card: #fff; --muted: #707070;
+    --border: #e2e6e9; --primary: #1d75b5; --destructive: #dc2626; --destructive-bg: #fef2f2;
+    --destructive-border: #fecaca; --success: #2f7d50; --success-bg: #eef7f1; --success-border: #bfe2cc;
+    --warning: #8a5c10; --warning-bg: #fdf5e8; --warning-border: #f0ddb3; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, sans-serif; background: var(--background);
+         color: var(--foreground); font-size: 14px; }
+  .proto-nav { position: sticky; top: 0; z-index: 5; background: #2b2b2b; color: #fff; padding: 8px 16px;
+               display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .proto-nav button { background: #444; color: #fff; border: 0; border-radius: 6px; padding: 5px 9px;
+                      cursor: pointer; font-size: 12px; }
+  .proto-nav button.active { background: #fff; color: #2b2b2b; font-weight: 700; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+           font-weight: 700; color: var(--primary); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .screen { display: none; } .screen.active { display: block; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 14px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .small { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; }
+  .btn { font: inherit; font-weight: 500; border: 1px solid var(--primary); background: var(--primary);
+         color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn.danger { background: var(--destructive); border-color: var(--destructive); }
+  .btn.danger-outline { background: var(--card); color: var(--destructive); border-color: var(--destructive); }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .alert { border: 1px solid; border-radius: var(--radius); padding: 10px 14px; margin-top: 14px; }
+  .alert.error { background: var(--destructive-bg); border-color: var(--destructive-border); color: var(--destructive); }
+  .alert.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+  .alert.ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+  .alert ul { margin: 6px 0 0; padding-left: 18px; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; background: #e8f1f8; color: var(--primary); }
+  .badge.gray { background: #eef1f3; color: var(--muted); } .badge.wait { background: var(--warning-bg); color: var(--warning); }
+  .badge.good { background: var(--success-bg); color: var(--success); }
+  .item { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .tablewrap { padding: 0; overflow-x: auto; }
+  .note { border-left: 4px solid #b7c3cc; padding: 6px 12px; margin-top: 24px; font-size: 12px; color: var(--muted); }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+  .overlay.open { display: flex; }
+  .modal { background: var(--card); border-radius: var(--radius); padding: 20px; max-width: 460px; width: 100%; }
+  .modal h2 { font-size: 16px; } .modal ul { padding-left: 18px; margin: 8px 0; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .closed-band { border: 1px solid var(--border); border-left: 4px solid var(--muted); background: #eef1f3; border-radius: var(--radius); padding: 12px 16px; margin-top: 14px; }
+  .pdf { background:#fff; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.12); max-width:640px; margin:14px auto; padding:36px 40px; font-size:11px; }
+  .pdf h1 { font-size:16px; color:var(--primary); } .pdf table th,.pdf table td { padding:5px 7px; font-size:10.5px; }
+  .pdf .foot { margin-top:18px; color:var(--muted); font-size:9.5px; border-top:1px solid var(--border); padding-top:6px; display:flex; justify-content:space-between; }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; } td.final { font-weight:700; }
+  .na { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="proto-nav"><b>US-MF-04b</b>
+  <button data-s="s1" class="active">1. Comisión abierta</button>
+  <button data-s="s2">2. Comisión cerrada · resultado</button>
+  <button data-s="s3">3. Generando / error</button>
+  <button data-s="s4">4. PDF</button>
+</div>
+<header>Cognión</header>
+<main>
+
+<section class="screen active" id="s1">
+  <div class="breadcrumb">Mis materias › Ingeniería de Software › Comisión 2026-A</div>
+  <h1>Comisión 2026-A</h1><p class="sub">42 estudiantes · lunes 18:00</p>
+  <div class="row"><button class="btn danger-outline">Cerrar comisión</button></div>
+  <div class="note">El resultado final y el reporte aparecen recién cuando la comisión está cerrada. Mientras esté abierta
+  no se muestra ninguna sección de resultado (no hay vista previa).</div>
+</section>
+
+<section class="screen" id="s2">
+  <div class="breadcrumb">Mis materias › Ingeniería de Software › Comisión 2026-A</div>
+  <div class="row between"><h1>Comisión 2026-A</h1><span class="badge gray">Cerrada</span></div>
+  <div class="closed-band">Cerrada el 03/12/2026 por Víctor Valotto. <button class="btn outline" style="margin-left:8px">Reabrir</button></div>
+
+  <div class="card">
+    <div class="row between"><div><h2>Resultado final</h2>
+      <p class="small">Política «ponderada-v1» · evaluaciones 50 % + sesiones en vivo 50 % · calculado el 03/12/2026 18:42</p></div>
+      <button class="btn">Descargar reporte PDF</button></div>
+    <div class="alert ok" style="margin-top:10px">Los resultados quedaron fijados al cierre. Si reabrís y volvés a cerrar la comisión, se calculan de nuevo.</div>
+  </div>
+  <div class="card tablewrap"><table>
+    <thead><tr><th>Estudiante</th><th class="num">Evaluaciones</th><th class="num">En vivo</th><th class="num">Final</th></tr></thead>
+    <tbody>
+      <tr><td>Acosta, María</td><td class="num">8,3</td><td class="num">10,0</td><td class="num final">9,2</td></tr>
+      <tr><td>Benítez, Lucas</td><td class="num">6,0</td><td class="num">4,5</td><td class="num final">5,3</td></tr>
+      <tr><td>Cabrera, Sofía</td><td class="num">9,5</td><td class="num">7,2</td><td class="num final">8,4</td></tr>
+      <tr><td>Domínguez, Tomás</td><td class="num">3,3</td><td class="num">0,0</td><td class="num final">1,7</td></tr>
+      <tr><td>Echeverría, Ana</td><td class="num">7,0</td><td class="num na">—</td><td class="num final">7,0</td></tr>
+    </tbody></table></div>
+  <p class="small">«—» = el componente no existe para ese estudiante y su peso pasó al otro. «0,0» = faltó o no hizo nada. Muestra 5 de 42; la tabla completa se ve en pantalla con la lista de la comisión.</p>
+  <div class="note">Hot spot: el estudiante sin sesiones en vivo cuando la comisión no tuvo ninguna muestra «—» en toda la columna y el
+  texto «La comisión no tuvo sesiones en vivo; el resultado final es solo el de las evaluaciones».</div>
+</section>
+
+<section class="screen" id="s3">
+  <div class="breadcrumb">Mis materias › Ingeniería de Software › Comisión 2026-A</div>
+  <h1>Comisión 2026-A</h1>
+  <div class="card"><h2>Resultado final</h2>
+    <div class="row"><button class="btn" disabled>Calculando…</button><span class="small">La primera vez tarda unos segundos.</span></div></div>
+  <div class="alert error"><b>No se pudo calcular el resultado.</b> Probá de nuevo en unos minutos. <button class="btn outline" style="margin-left:8px">Reintentar</button></div>
+  <div class="alert warn">Comisión sin estudiantes: no hay nada para calcular. El botón queda deshabilitado y el reporte no se genera.</div>
+</section>
+
+<section class="screen" id="s4">
+  <div class="pdf">
+    <h1>Reporte de cierre — Comisión 2026-A</h1>
+    <table style="margin-bottom:10px"><tbody>
+      <tr><td><b>Materia</b></td><td>Ingeniería de Software</td></tr>
+      <tr><td><b>Comisión</b></td><td>2026-A · lunes 18:00 · 42 estudiantes</td></tr>
+      <tr><td><b>Cerrada</b></td><td>03/12/2026 por Víctor Valotto</td></tr>
+      <tr><td><b>Cálculo</b></td><td>ponderada-v1 · p = 0,5 · evaluación no realizada = 0</td></tr>
+    </tbody></table>
+    <p><b>Cómo se calculó.</b> Evaluaciones: promedio de 10 × correctas / total sobre las 6 actividades de período abierto.
+    En vivo: puntos acumulados en 3 sesiones; el máximo recibe 10. Final: 0,5 × evaluaciones + 0,5 × en vivo; si falta un
+    componente, el otro pesa el 100 %.</p>
+    <table><thead><tr><th>Estudiante</th><th class="num">Eval.</th><th class="num">En vivo</th><th class="num">Final</th></tr></thead>
+    <tbody>
+      <tr><td>Acosta, María</td><td class="num">8,3</td><td class="num">10,0</td><td class="num final">9,2</td></tr>
+      <tr><td>Benítez, Lucas</td><td class="num">6,0</td><td class="num">4,5</td><td class="num final">5,3</td></tr>
+      <tr><td>Cabrera, Sofía</td><td class="num">9,5</td><td class="num">7,2</td><td class="num final">8,4</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td></tr>
+    </tbody></table>
+    <p style="margin-top:10px"><b>Actividades consideradas</b> — Evaluaciones: Unidad 1, Unidad 2, Unidad 3, Unidad 4, Unidad 5, Integrador.
+    Sesiones en vivo: 12/10, 02/11, 23/11.</p>
+    <div class="foot"><span>Cognión · Reporte RC-2026-A-1203 · generado 07/12/2026 10:15 (UTC-3)</span><span>Página 1 de 2</span></div>
+  </div>
+  <div class="note">Estudiantes ordenados alfabéticamente por apellido; la tabla pagina con el encabezado repetido. Nombre del archivo:
+  <code>reporte-comision-2026-A.pdf</code>.</div>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.proto-nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.proto-nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === b.dataset.s));
+});
+</script>
+</body></html>

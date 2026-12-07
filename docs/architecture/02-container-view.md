@@ -48,7 +48,7 @@ Un proceso dentro de la API, el `VerificadorDeVencimientos`, corre en el ciclo d
 | **Proxy inverso (según variante)** | Caddy 2 | HTTPS automático y paso de WebSockets hacia la aplicación | `deploy/servidor/Caddyfile`, `deploy/gcp/Caddyfile` |
 | **Servidor de correo** | SMTP externo | Envío de correo | ver `01-system-context.md` |
 
-Notificaciones y Analytics **no tienen almacenamiento propio**: Notificaciones es reactivo y Analytics proyecta a partir de los datos de otros contextos (`ADR-002`, `ADR-026`).
+Notificaciones **no tiene almacenamiento propio**: es reactivo. Analytics proyecta a partir de los datos de otros contextos (`ADR-002`, `ADR-026`) y solo guarda las fotos del resultado final de las comisiones cerradas (`resultado_de_cierre`, `ADR-038`).
 
 ## Diagrama
 

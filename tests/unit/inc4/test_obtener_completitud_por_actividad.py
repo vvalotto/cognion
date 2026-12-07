@@ -20,6 +20,7 @@ from src.analytics.use_cases.obtener_completitud_por_actividad import (
 
 
 class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
+
     def __init__(
         self,
         actividad_resumen: ActividadResumen | None = None,
@@ -50,6 +51,11 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
 
 
 class _ComisionConsultaPortFake(ComisionConsultaPort):
+
+    async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
+
+        return None
+
     def __init__(
         self,
         comisiones: list[ComisionResumen] | None = None,

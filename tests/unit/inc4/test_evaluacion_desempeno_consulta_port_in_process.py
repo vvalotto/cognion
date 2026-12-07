@@ -113,7 +113,11 @@ class TestResumenDeStream:
                 aggregate_id=evaluacion_id,
                 sequence_number=1,
                 event_type="EvaluacionIniciada",
-                payload={"actividad_id": str(actividad_id), "estudiante_id": str(estudiante_id)},
+                payload={
+                    "actividad_id": str(actividad_id),
+                    "estudiante_id": str(estudiante_id),
+                    "preguntas_asignadas": [{}, {}, {}],
+                },
                 occurred_at=datetime(2026, 1, 1, tzinfo=UTC),
             )
         ]
@@ -136,7 +140,11 @@ class TestResumenDeStream:
                 aggregate_id=evaluacion_id,
                 sequence_number=1,
                 event_type="EvaluacionIniciada",
-                payload={"actividad_id": str(actividad_id), "estudiante_id": str(estudiante_id)},
+                payload={
+                    "actividad_id": str(actividad_id),
+                    "estudiante_id": str(estudiante_id),
+                    "preguntas_asignadas": [{}, {}, {}],
+                },
                 occurred_at=datetime(2026, 1, 1, tzinfo=UTC),
             ),
             _respuesta(pregunta_1, True, 2),
@@ -159,6 +167,7 @@ class TestResumenDeStream:
         assert resumen.finalizada_en == finalizada_en
         assert resumen.cantidad_correctas == 1
         assert resumen.cantidad_incorrectas == 1
+        assert resumen.cantidad_asignadas == 3
 
 
 def _actividad(

@@ -27,6 +27,7 @@ from src.actividad_evaluativa.entities.participacion_en_vivo import Participacio
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel, RankingPorSesionModel
 from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import (
+    SesionDeComision,
     SesionEnVivoDesempenoConsultaPort,
     SesionEnVivoDesempenoResumen,
 )
@@ -68,6 +69,41 @@ class SesionEnVivoDesempenoConsultaPortInProcess(SesionEnVivoDesempenoConsultaPo
 
         ranking_por_sesion = await _ranking_por_sesion(self._session, set(sesiones_finalizadas))
         return _resumenes(participaciones, sesiones_finalizadas, ranking_por_sesion)
+
+    async def listar_puntajes_de_comision(self, comision_id: UUID) -> list[SesionDeComision]:
+        """Ver `SesionEnVivoDesempenoConsultaPort.listar_puntajes_de_comision` (`US-MF-04b`)."""
+        sesion_ids = await _sesiones_de_comision(self._session, comision_id)
+        if not sesion_ids:
+            return []
+        finalizadas = await _sesiones_finalizadas(self._session, sesion_ids, None)
+        ranking = await _ranking_por_sesion(self._session, set(finalizadas))
+        sesiones = [
+            SesionDeComision(
+                sesion_id=sesion_id,
+                finalizada_en=finalizada.finalizada_en,
+                puntos={
+                    fila.estudiante_id: fila.puntaje_acumulado
+                    for fila in ranking.get(sesion_id, [])
+                },
+            )
+            for sesion_id, finalizada in finalizadas.items()
+        ]
+        return sorted(sesiones, key=lambda sesion: sesion.finalizada_en)
+
+
+async def _sesiones_de_comision(session: AsyncSession, comision_id: UUID) -> set[UUID]:
+    """Ids de las sesiones creadas para la comisión, filtradas en la base por su primer evento.
+
+    Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo.
+    """
+    resultado = await session.execute(
+        select(EventoModel.aggregate_id).where(
+            EventoModel.aggregate_type == AGGREGATE_TYPE_SESION,
+            EventoModel.sequence_number == 1,
+            EventoModel.payload["comision_id"].astext == str(comision_id),
+        )
+    )
+    return set(resultado.scalars().all())
 
 
 async def _streams_participacion(

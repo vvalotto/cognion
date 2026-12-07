@@ -30,6 +30,9 @@ from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evalu
 from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel
+from src.analytics.entities.ports.actividades_de_comision_consulta_port import (
+    ActividadDeComision,
+)
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     ActividadResumen,
     EvaluacionDesempenoConsultaPort,
@@ -302,6 +305,7 @@ def _resumen_de_stream(
         finalizada_en=evento_finalizada.occurred_at,
         cantidad_correctas=correctas,
         cantidad_incorrectas=incorrectas,
+        cantidad_asignadas=len(primero.payload["preguntas_asignadas"]),
     )
 
 
@@ -378,7 +382,7 @@ async def _streams_de_actividades(
 ) -> list[list[EventoAlmacenado]]:
     """Streams completos de `ActividadEvaluativaPeriodoAbierto` por id exacto (`US-ADJ-45`).
 
-    A diferencia de `_streams_actividad_de_materia` (filtra por `materia_id`, sin conocer los
+    A diferencia de `streams_actividad_de_materia` (filtra por `materia_id`, sin conocer los
     ids de antemano), acá ya se conocen los `actividad_id` exactos desde los resúmenes de
     evaluación — resolver por `aggregate_id.in_(...)` es más preciso y liviano.
     """
@@ -423,3 +427,23 @@ def _actividad_abierta_y_visible(
     if not actividad.fecha_apertura <= ahora <= actividad.fecha_cierre:
         return False
     return not actividad.comisiones_ids or comision_id in actividad.comisiones_ids
+
+
+async def actividades_visibles(
+    session: AsyncSession, materia_id: UUID, comision_id: UUID
+) -> list[ActividadDeComision]:
+    """Actividades de la materia visibles a la comisión, sin mirar si siguen vigentes, por título.
+
+    La usa `ActividadesDeComisionConsultaPortInProcess` (`US-MF-04b`); vive acá porque comparte la
+    lectura de streams y las excepciones de `ADR-026` de este módulo.
+    """
+    streams = await _streams_actividad_de_materia(session, materia_id)
+    actividades = [
+        ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos)) for eventos in streams
+    ]
+    visibles = [
+        ActividadDeComision(id=actividad.id, titulo=actividad.titulo)
+        for actividad in actividades
+        if not actividad.comisiones_ids or comision_id in actividad.comisiones_ids
+    ]
+    return sorted(visibles, key=lambda actividad: actividad.titulo.casefold())

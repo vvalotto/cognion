@@ -1,6 +1,26 @@
 {
  "components": {
   "schemas": {
+   "ActividadConsideradaResponse": {
+    "description": "Una actividad que entró en el promedio de evaluaciones.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "titulo": {
+      "title": "Titulo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "titulo"
+    ],
+    "title": "ActividadConsideradaResponse",
+    "type": "object"
+   },
    "ActividadResponse": {
     "description": "Representación de una `ActividadEvaluativaPeriodoAbierto` devuelta por la API.",
     "properties": {
@@ -1742,6 +1762,62 @@
     "title": "EvolucionTemporalPuntoResponse",
     "type": "object"
    },
+   "FilaDeResultadoResponse": {
+    "description": "Resultado de un estudiante; `None` = el componente no existe.",
+    "properties": {
+     "en_vivo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "En Vivo"
+     },
+     "estudiante_id": {
+      "format": "uuid",
+      "title": "Estudiante Id",
+      "type": "string"
+     },
+     "evaluaciones": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evaluaciones"
+     },
+     "final": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estudiante_id",
+     "nombre",
+     "evaluaciones",
+     "en_vivo",
+     "final"
+    ],
+    "title": "FilaDeResultadoResponse",
+    "type": "object"
+   },
    "GenerarInvitacionGrupalRequest": {
     "description": "Body de la generación de un link grupal; el dominio valida la duración (`US-ADJ-67`).",
     "properties": {
@@ -2949,6 +3025,87 @@
     "title": "RespuestaResponse",
     "type": "object"
    },
+   "ResultadoDeCierreResponse": {
+    "description": "Foto del resultado final de una comisión cerrada (`US-MF-04b`).",
+    "properties": {
+     "actividades": {
+      "items": {
+       "$ref": "#/components/schemas/ActividadConsideradaResponse"
+      },
+      "title": "Actividades",
+      "type": "array"
+     },
+     "calculado_en": {
+      "format": "date-time",
+      "title": "Calculado En",
+      "type": "string"
+     },
+     "cerrada_en": {
+      "format": "date-time",
+      "title": "Cerrada En",
+      "type": "string"
+     },
+     "cerrada_por_nombre": {
+      "title": "Cerrada Por Nombre",
+      "type": "string"
+     },
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     },
+     "filas": {
+      "items": {
+       "$ref": "#/components/schemas/FilaDeResultadoResponse"
+      },
+      "title": "Filas",
+      "type": "array"
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "no_realizada_cuenta_cero": {
+      "title": "No Realizada Cuenta Cero",
+      "type": "boolean"
+     },
+     "peso_evaluaciones": {
+      "title": "Peso Evaluaciones",
+      "type": "number"
+     },
+     "politica_id": {
+      "title": "Politica Id",
+      "type": "string"
+     },
+     "sesiones": {
+      "items": {
+       "$ref": "#/components/schemas/SesionConsideradaResponse"
+      },
+      "title": "Sesiones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "comision_id",
+     "materia_nombre",
+     "horario",
+     "cerrada_en",
+     "cerrada_por_nombre",
+     "politica_id",
+     "peso_evaluaciones",
+     "no_realizada_cuenta_cero",
+     "calculado_en",
+     "actividades",
+     "sesiones",
+     "filas"
+    ],
+    "title": "ResultadoDeCierreResponse",
+    "type": "object"
+   },
    "ResultadoPreguntaResponse": {
     "description": "Histograma + ranking de la pregunta actual ya cerrada (`US-6.3.3`).",
     "properties": {
@@ -3039,6 +3196,27 @@
      "detalle"
     ],
     "title": "RevisionEvaluacionResponse",
+    "type": "object"
+   },
+   "SesionConsideradaResponse": {
+    "description": "Una sesión en vivo que entró en el componente en vivo.",
+    "properties": {
+     "finalizada_en": {
+      "format": "date-time",
+      "title": "Finalizada En",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "finalizada_en"
+    ],
+    "title": "SesionConsideradaResponse",
     "type": "object"
    },
    "SesionEnVivoDetalleResponse": {
@@ -3926,6 +4104,100 @@
      }
     ],
     "summary": "Obtener Completitud Por Actividad",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/comisiones/{comision_id}/resultado-final": {
+   "get": {
+    "description": "Resultado final de cada estudiante de una comisión cerrada (`US-MF-04b`).\n\nDevuelve la foto del cierre; la primera vez la calcula y la guarda. Docente no asignado → 403;\ncomisión inexistente → 404; abierta → 409; sin estudiantes → 422.",
+    "operationId": "obtener_resultado_final_analytics_comisiones__comision_id__resultado_final_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDeCierreResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Obtener Resultado Final",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/comisiones/{comision_id}/resultado-final/reporte.pdf": {
+   "get": {
+    "description": "Devuelve el reporte PDF del resultado final de una comisión cerrada (`US-MF-04b`, `ADR-037`).\n\nLas mismas reglas de acceso que el resultado. El nombre del archivo viaja en `Content-\nDisposition`.",
+    "operationId": "obtener_reporte_de_cierre_analytics_comisiones__comision_id__resultado_final_reporte_pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Obtener Reporte De Cierre",
     "tags": [
      "analytics"
     ]

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.shared.entities.errors import NoAutorizado, NoEncontrado, ReglaViolada
+from src.shared.entities.errors import Conflicto, NoAutorizado, NoEncontrado, ReglaViolada
 
 
 class ComisionNoPerteneceAMateria(ReglaViolada):
@@ -59,3 +59,43 @@ class ComisionNoAutorizada(NoAutorizado):
         """Guarda el id de la comisión ajena y arma el mensaje de la excepción."""
         self.comision_id = comision_id
         super().__init__(f"No estás asignado a la comisión '{comision_id}'.")
+
+
+class ComisionNoCerrada(Conflicto):
+    """Se pidió el resultado final de una comisión que todavía está abierta (`US-MF-04b`)."""
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__(f"La comisión '{comision_id}' no está cerrada: no tiene resultado final.")
+
+
+class ComisionSinEstudiantes(ReglaViolada):
+    """La comisión no tiene estudiantes y no hay resultado que calcular (`US-MF-04b`)."""
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__(f"La comisión '{comision_id}' no tiene estudiantes.")
+
+
+class PoliticaDeCalculoDesconocida(ReglaViolada):
+    """El identificador de política no está en el registro (`ADR-038`)."""
+
+    def __init__(self, politica_id: str) -> None:
+        """Guarda el identificador pedido y arma el mensaje de la excepción."""
+        self.politica_id = politica_id
+        super().__init__(f"No existe la política de cálculo '{politica_id}'.")
+
+
+class ParametrosDeCalculoInvalidos(ReglaViolada):
+    """Un parámetro del cálculo está fuera de rango (`US-MF-04b`, `US-MF-04c`)."""
+
+
+class ComisionNoExiste(NoEncontrado):
+    """No existe una comisión con el id consultado (`US-MF-04b`)."""
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__(f"No existe la comisión '{comision_id}'.")
