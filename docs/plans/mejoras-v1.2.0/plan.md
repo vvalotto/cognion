@@ -218,6 +218,7 @@ puede regenerar.
 `BL-020` queda actualizar `README.md` y `docs/INSTALACION.md`, que todavía dan la importación por no incluida.
 `US-MF-02` implementada (2026-12-05): [reporte](../../reports/mejoras-v1.2.0/US-MF-02-report.md).
 `US-MF-03` implementada (2026-12-06): [reporte](../../reports/mejoras-v1.2.0/US-MF-03-report.md).
+`US-MF-04a`, `04b` y `04c` implementadas (2026-12-06 y 2026-12-07): reportes en `docs/reports/mejoras-v1.2.0/`.
 
 Cada historia sigue el mismo ciclo: decisiones cerradas → prototipo y wireframes aprobados (gate UX) → ADR si
 corresponde → spec → `/implement-us` → PR a `develop`.

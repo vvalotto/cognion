@@ -12,16 +12,14 @@ import { guardarArchivo } from "@/lib/guardar-archivo"
 import { useConsulta } from "@/lib/use-consulta"
 import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
 
-const NOMBRE_POR_DEFECTO = "reporte-comision.pdf"
+import { TablaDeResultado } from "./TablaDeResultado"
 
-/** Una decimal con coma; «—» cuando el componente no existe para la comisión. */
-function formatearNota(valor: number | null): string {
-  return valor === null ? "—" : valor.toFixed(1).replace(".", ",")
-}
+const NOMBRE_POR_DEFECTO = "reporte-comision.pdf"
 
 function textoDelCalculo(resultado: ResultadoDeCierreResponse): string {
   const peso = Math.round(resultado.pesoEvaluaciones * 100)
-  return `Política «${resultado.politicaId}» · evaluaciones ${peso} % + sesiones en vivo ${100 - peso} % · calculado el ${new Date(resultado.calculadoEn).toLocaleString()}`
+  const noRealizada = resultado.noRealizadaCuentaCero ? "cuenta 0" : "no se promedia"
+  return `Política «${resultado.politicaId}» · evaluaciones ${peso} % + sesiones en vivo ${100 - peso} % · evaluación no realizada: ${noRealizada} · calculado el ${new Date(resultado.calculadoEn).toLocaleString()}`
 }
 
 interface ResultadoFinalComisionProps {
@@ -128,42 +126,9 @@ export function ResultadoFinalComision({ comisionId }: ResultadoFinalComisionPro
               La comisión no tuvo sesiones en vivo; el resultado final es solo el de las evaluaciones.
             </p>
           )}
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs uppercase text-muted-foreground">
-                  <th className="py-2 pr-3">Estudiante</th>
-                  <th className="px-3 py-2 text-right">Evaluaciones</th>
-                  <th className="px-3 py-2 text-right">En vivo</th>
-                  <th className="py-2 pl-3 text-right">Final</th>
-                </tr>
-              </thead>
-              <tbody>
-                {resultado.filas.map((fila) => (
-                  <tr key={fila.estudianteId} className="border-t">
-                    <td className="py-2 pr-3">{fila.nombre}</td>
-                    <NotaCelda valor={fila.evaluaciones} />
-                    <NotaCelda valor={fila.enVivo} />
-                    <NotaCelda valor={fila.final} fuerte />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            «—» significa que el componente no existe y su peso pasó al otro; «0,0» que faltó o no
-            hizo nada.
-          </p>
+          <TablaDeResultado filas={resultado.filas} />
         </>
       )}
     </Card>
-  )
-}
-
-function NotaCelda({ valor, fuerte = false }: { valor: number | null; fuerte?: boolean }) {
-  return (
-    <td className={`px-3 py-2 text-right tabular-nums ${fuerte ? "font-bold" : ""}`}>
-      {valor === null ? <span aria-label="sin dato">—</span> : formatearNota(valor)}
-    </td>
   )
 }

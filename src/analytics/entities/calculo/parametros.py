@@ -29,10 +29,14 @@ class ParametrosDeCalculo:
     no_realizada_cuenta_cero: bool = True
 
     def __post_init__(self) -> None:
-        """Rechaza un peso fuera de `[0, 1]`."""
+        """Rechaza un peso fuera de `[0, 1]` o con más de dos decimales."""
         if not Decimal(0) <= self.peso_evaluaciones <= Decimal(1):
             raise ParametrosDeCalculoInvalidos(
                 "El peso de las evaluaciones tiene que estar entre 0 y 1."
+            )
+        if self.peso_evaluaciones != self.peso_evaluaciones.quantize(Decimal("0.01")):
+            raise ParametrosDeCalculoInvalidos(
+                "El peso de las evaluaciones admite hasta dos decimales."
             )
 
     def como_datos(self) -> DatosDeParametros:

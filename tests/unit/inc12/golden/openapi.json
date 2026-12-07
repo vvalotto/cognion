@@ -2345,6 +2345,44 @@
     "title": "ParNuevoResponse",
     "type": "object"
    },
+   "ParametrosDeCalculoRequest": {
+    "description": "Parámetros que el docente guarda o prueba (`US-MF-04c`).",
+    "properties": {
+     "no_realizada_cuenta_cero": {
+      "title": "No Realizada Cuenta Cero",
+      "type": "boolean"
+     },
+     "peso_evaluaciones": {
+      "title": "Peso Evaluaciones",
+      "type": "number"
+     }
+    },
+    "required": [
+     "peso_evaluaciones",
+     "no_realizada_cuenta_cero"
+    ],
+    "title": "ParametrosDeCalculoRequest",
+    "type": "object"
+   },
+   "ParametrosDeCalculoResponse": {
+    "description": "Parámetros vigentes de una comisión (`US-MF-04c`).",
+    "properties": {
+     "no_realizada_cuenta_cero": {
+      "title": "No Realizada Cuenta Cero",
+      "type": "boolean"
+     },
+     "peso_evaluaciones": {
+      "title": "Peso Evaluaciones",
+      "type": "number"
+     }
+    },
+    "required": [
+     "peso_evaluaciones",
+     "no_realizada_cuenta_cero"
+    ],
+    "title": "ParametrosDeCalculoResponse",
+    "type": "object"
+   },
    "ParticipacionEnVivoResponse": {
     "description": "Confirmación de unión de un Estudiante a una sesión en vivo (`US-6.1.3`).",
     "properties": {
@@ -3626,6 +3664,23 @@
     ],
     "title": "VistaPreviaImportacionResponse",
     "type": "object"
+   },
+   "VistaPreviaResponse": {
+    "description": "Resultado provisorio de una comisión abierta (`US-MF-04c`).",
+    "properties": {
+     "filas": {
+      "items": {
+       "$ref": "#/components/schemas/FilaDeResultadoResponse"
+      },
+      "title": "Filas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "filas"
+    ],
+    "title": "VistaPreviaResponse",
+    "type": "object"
    }
   },
   "securitySchemes": {
@@ -4109,6 +4164,112 @@
     ]
    }
   },
+  "/analytics/comisiones/{comision_id}/parametros-de-calculo": {
+   "get": {
+    "description": "Parámetros del cálculo vigentes de una comisión (`US-MF-04c`).\n\nDocente no asignado → 403; comisión inexistente → 404.",
+    "operationId": "consultar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParametrosDeCalculoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Parametros De Calculo",
+    "tags": [
+     "analytics"
+    ]
+   },
+   "put": {
+    "description": "Guarda los parámetros del cálculo de una comisión abierta (`US-MF-04c`).\n\nDocente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido → 422.",
+    "operationId": "guardar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ParametrosDeCalculoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParametrosDeCalculoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Guardar Parametros De Calculo",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
   "/analytics/comisiones/{comision_id}/resultado-final": {
    "get": {
     "description": "Resultado final de cada estudiante de una comisión cerrada (`US-MF-04b`).\n\nDevuelve la foto del cierre; la primera vez la calcula y la guarda. Docente no asignado → 403;\ncomisión inexistente → 404; abierta → 409; sin estudiantes → 422.",
@@ -4198,6 +4359,65 @@
      }
     ],
     "summary": "Obtener Reporte De Cierre",
+    "tags": [
+     "analytics"
+    ]
+   }
+  },
+  "/analytics/comisiones/{comision_id}/resultado-final/vista-previa": {
+   "post": {
+    "description": "Resultado que daría el cierre ahora con esos parámetros, sin guardar nada (`US-MF-04c`).\n\nDocente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido o comisión\nsin estudiantes → 422.",
+    "operationId": "prever_resultado_final_analytics_comisiones__comision_id__resultado_final_vista_previa_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ParametrosDeCalculoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VistaPreviaResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Prever Resultado Final",
     "tags": [
      "analytics"
     ]

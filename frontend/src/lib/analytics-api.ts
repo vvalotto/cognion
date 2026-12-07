@@ -339,6 +339,16 @@ export interface ResultadoDeCierreResponse {
 
 type ResultadoDeCierreApiResponse = Esquema<"ResultadoDeCierreResponse">
 
+function mapearFila(f: Esquema<"FilaDeResultadoResponse">): FilaDeResultadoResponse {
+  return {
+    estudianteId: f.estudiante_id,
+    nombre: f.nombre,
+    evaluaciones: f.evaluaciones ?? null,
+    enVivo: f.en_vivo ?? null,
+    final: f.final ?? null,
+  }
+}
+
 function mapearResultadoDeCierre(r: ResultadoDeCierreApiResponse): ResultadoDeCierreResponse {
   return {
     comisionId: r.comision_id,
@@ -352,13 +362,7 @@ function mapearResultadoDeCierre(r: ResultadoDeCierreApiResponse): ResultadoDeCi
     calculadoEn: r.calculado_en,
     actividades: r.actividades.map((a) => ({ id: a.id, titulo: a.titulo })),
     sesiones: r.sesiones.map((s) => ({ id: s.id, finalizadaEn: s.finalizada_en })),
-    filas: r.filas.map((f) => ({
-      estudianteId: f.estudiante_id,
-      nombre: f.nombre,
-      evaluaciones: f.evaluaciones ?? null,
-      enVivo: f.en_vivo ?? null,
-      final: f.final ?? null,
-    })),
+    filas: r.filas.map(mapearFila),
   }
 }
 
@@ -380,4 +384,65 @@ export async function descargarReporteDeCierre(
   signal?: AbortSignal,
 ): Promise<ArchivoDescargado> {
   return apiDescargar(`/analytics/comisiones/${comisionId}/resultado-final/reporte.pdf`, { signal })
+}
+
+/** Parámetros del cálculo del resultado final de una comisión (`US-MF-04c`). */
+export interface ParametrosDeCalculo {
+  /** Entre 0 y 1; las sesiones en vivo pesan el resto. */
+  pesoEvaluaciones: number
+  noRealizadaCuentaCero: boolean
+}
+
+type ParametrosApi = Esquema<"ParametrosDeCalculoResponse">
+
+function mapearParametros(p: ParametrosApi): ParametrosDeCalculo {
+  return {
+    pesoEvaluaciones: p.peso_evaluaciones,
+    noRealizadaCuentaCero: p.no_realizada_cuenta_cero,
+  }
+}
+
+function cuerpoDeParametros(p: ParametrosDeCalculo): Esquema<"ParametrosDeCalculoRequest"> {
+  return {
+    peso_evaluaciones: p.pesoEvaluaciones,
+    no_realizada_cuenta_cero: p.noRealizadaCuentaCero,
+  }
+}
+
+export async function obtenerParametrosDeCalculo(
+  comisionId: string,
+  signal?: AbortSignal,
+): Promise<ParametrosDeCalculo> {
+  return mapearParametros(
+    await apiFetch<ParametrosApi>(`/analytics/comisiones/${comisionId}/parametros-de-calculo`, {
+      signal,
+    }),
+  )
+}
+
+export async function guardarParametrosDeCalculo(
+  comisionId: string,
+  parametros: ParametrosDeCalculo,
+  signal?: AbortSignal,
+): Promise<ParametrosDeCalculo> {
+  return mapearParametros(
+    await apiFetch<ParametrosApi>(`/analytics/comisiones/${comisionId}/parametros-de-calculo`, {
+      method: "PUT",
+      body: cuerpoDeParametros(parametros),
+      signal,
+    }),
+  )
+}
+
+/** Lo que daría el cierre ahora con esos parámetros; no guarda nada. */
+export async function preverResultadoDeCierre(
+  comisionId: string,
+  parametros: ParametrosDeCalculo,
+  signal?: AbortSignal,
+): Promise<FilaDeResultadoResponse[]> {
+  const respuesta = await apiFetch<Esquema<"VistaPreviaResponse">>(
+    `/analytics/comisiones/${comisionId}/resultado-final/vista-previa`,
+    { method: "POST", body: cuerpoDeParametros(parametros), signal },
+  )
+  return respuesta.filas.map(mapearFila)
 }

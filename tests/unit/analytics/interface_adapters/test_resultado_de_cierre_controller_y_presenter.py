@@ -13,17 +13,20 @@ from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import 
 from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (
     AnalyticsResultadoCierreController,
 )
+from src.analytics.use_cases._acceso_a_comision import AccesoAComision
 from src.analytics.use_cases._datos_de_cierre import LectorDeDatosDeCierre
 from src.analytics.use_cases._foto_de_cierre import TomadorDeFoto
 from src.analytics.use_cases._periodo_abierto_de_cierre import LectorDePeriodoAbierto
 from src.analytics.use_cases.generar_reporte_de_cierre import GenerarReporteDeCierreUseCase
 from src.analytics.use_cases.obtener_resultado_de_cierre import ObtenerResultadoDeCierreUseCase
+from src.analytics.use_cases.prever_resultado_de_cierre import PreverResultadoDeCierreUseCase
 from tests.unit.analytics.use_cases._fakes import (
     AHORA,
     FakeComisiones,
     FakeEvaluaciones,
     FakeFotos,
     FakeMaterias,
+    FakeParametros,
     FakePdf,
     FakeSesiones,
     RelojFijo,
@@ -58,10 +61,12 @@ def _controller(cerrada: bool = True) -> tuple[AnalyticsResultadoCierreControlle
         FakeMaterias(),
     )
     obtener = ObtenerResultadoDeCierreUseCase(
-        comisiones, TomadorDeFoto(lector, RelojFijo()), FakeFotos()
+        comisiones, TomadorDeFoto(lector, FakeParametros(), RelojFijo()), FakeFotos()
     )
     controller = AnalyticsResultadoCierreController(
-        obtener, GenerarReporteDeCierreUseCase(obtener, FakePdf(), RelojFijo())
+        obtener,
+        GenerarReporteDeCierreUseCase(obtener, FakePdf(), RelojFijo()),
+        PreverResultadoDeCierreUseCase(AccesoAComision(comisiones), lector),
     )
     return controller, comision, docente
 

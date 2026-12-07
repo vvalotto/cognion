@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import DateTime, String, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Numeric, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -27,3 +28,15 @@ class ResultadoDeCierreModel(Base):
     parametros: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     calculado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     resultado: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+
+
+class ParametrosDeCalculoModel(Base):
+    """Fila de `parametros_de_calculo`: los vigentes de una comisión (`US-MF-04c`)."""
+
+    __tablename__ = "parametros_de_calculo"
+
+    comision_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    peso_evaluaciones: Mapped[Decimal] = mapped_column(Numeric(3, 2), nullable=False)
+    no_realizada_cuenta_cero: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    actualizado_por: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    actualizado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

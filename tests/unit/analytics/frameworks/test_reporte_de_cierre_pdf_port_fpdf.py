@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4
@@ -122,3 +123,17 @@ async def test_una_comision_grande_pagina_y_repite_el_encabezado_de_la_tabla() -
     assert all(encabezado in _normalizado(pagina.extract_text()) for pagina in lector.pages[:-1])
     assert f"Página {len(lector.pages)} de {len(lector.pages)}" in texto
     assert "Estudiante 119" in texto
+
+
+@pytest.mark.historia("US-MF-04c")
+async def test_el_metodo_dice_los_parametros_usados() -> None:
+    resultado = replace(
+        _resultado([_fila("Ana", None, D("10.0"), D("10.0"))]),
+        parametros=ParametrosDeCalculo(D("0.7"), False),
+    )
+
+    _, _, texto = await _leer(resultado)
+
+    assert "evaluaciones 70 % y en vivo 30 %" in texto
+    assert "evaluación no realizada: se excluye" in texto
+    assert "una actividad no realizada no se promedia" in texto

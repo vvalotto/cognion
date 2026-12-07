@@ -282,3 +282,11 @@ evidencia de lo que se entregó y no puede cambiar si después cambia el criteri
 - **Cuándo se toma:** al primer pedido después del cierre. Sin comando ni evento de dominio propio.
 - **Puertos nuevos:** `ActividadesDeComisionConsultaPort`, `MateriaConsultaPort`,
   `ResultadoDeCierreRepositoryPort` (el único de escritura) y `ReporteDeCierrePdfPort`.
+
+## 10. Enmienda — parámetros del cálculo por comisión (`US-MF-04c`, 2026-12-07)
+
+- **Objeto:** `ParametrosDeCalculo` (peso de las evaluaciones, con hasta dos decimales, y tratamiento de la
+  evaluación no realizada) pasa a guardarse por comisión; sin fila rigen los de la política.
+- **Regla:** solo cambian con la comisión abierta. La foto del cierre copia los que usó y no se modifica.
+- **Vista previa:** el mismo cálculo sobre la comisión abierta, sin guardar nada.
+- **Puerto nuevo de escritura:** `ParametrosDeCalculoRepositoryPort`.

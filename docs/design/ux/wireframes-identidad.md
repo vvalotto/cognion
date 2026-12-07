@@ -271,7 +271,7 @@ Debajo de la franja de cierre, la tarjeta «Resultado final»: política y versi
 palabras («evaluaciones 50 % + sesiones en vivo 50 %»), fecha y hora de cálculo, y «Descargar reporte PDF» (primaria).
 Aviso verde: los resultados quedaron fijados al cierre y se recalculan si se reabre y se vuelve a cerrar. Tabla
 con estudiante, evaluaciones, en vivo y final (una decimal, coma decimal, alineada a la derecha, final en negrita).
-«—» significa que el componente no existe y su peso pasó al otro; «0,0» es que faltó o no hizo nada. Si la comisión
+«—» significa que no hay dato de ese componente y su peso pasó al otro; «0,0» es que faltó o no sumó. Si la comisión
 no tuvo sesiones en vivo, un texto lo dice y el final es el de las evaluaciones.
 
 ### 7.3 Calculando, error y sin estudiantes (`#s3`)
@@ -289,3 +289,32 @@ de generación (UTC-3) y numeración. Archivo `reporte-comision-{horario}.pdf`.
 
 La tabla se desplaza horizontalmente en celular; el botón ocupa todo el ancho. Los estados usan `role="status"` o
 `role="alert"`. Los números llevan separador decimal «,» y los guiones «—» tienen texto accesible «sin dato».
+
+## 8. Parámetros del cálculo del resultado final (`US-MF-04c`)
+
+> Aprobado por Víctor el 2026-12-07. Prototipo:
+> [`identidad-parametros-del-calculo.html`](prototipos/identidad-parametros-del-calculo.html) (4 pantallas).
+> Si el prototipo y este texto se contradicen, manda el prototipo y se corrige el texto.
+
+### 8.1 Comisión abierta (`#s1`)
+
+Debajo de «Estado de la comisión», la tarjeta «Cálculo del resultado final»: peso de las evaluaciones en porcentaje
+entero (el de las sesiones en vivo se muestra calculado), tratamiento de la evaluación no realizada («Cuenta 0 en el
+promedio» o «No se promedia»), «Guardar» (primaria) y «Ver vista previa». Una comisión nueva muestra 50 % y «Cuenta 0».
+Reemplaza a §7.1 en lo que decía que la comisión abierta no muestra nada del resultado.
+
+### 8.2 Vista previa (`#s2`)
+
+Calcula con los valores del formulario, guardados o no (la tabla es la de §7.2), y con lo entregado hasta ese momento. Aviso ámbar que dice
+que no es el resultado final, con qué valores se calculó y que las evaluaciones en curso no cuentan. Misma tabla que
+§7.2. Al cambiar un valor la tabla se oculta. Sin estudiantes: el texto de §7.3.
+
+### 8.3 Guardado y errores (`#s3`)
+
+Confirmación `role="status"`. Un valor fuera de 0 a 100 o no entero marca el campo y deshabilita los dos botones. Falla al
+guardar o al calcular: aviso rojo `role="alert"`; el formulario conserva lo escrito.
+
+### 8.4 Comisión cerrada (`#s4`)
+
+Sin formulario. La línea de la tarjeta «Resultado final» (§7.2) suma el tratamiento de la no realizada. Para cambiar los
+parámetros hay que reabrir.

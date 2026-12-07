@@ -99,3 +99,14 @@ class ComisionNoExiste(NoEncontrado):
         """Guarda el id de la comisión y arma el mensaje de la excepción."""
         self.comision_id = comision_id
         super().__init__(f"No existe la comisión '{comision_id}'.")
+
+
+class ComisionYaCerrada(Conflicto):
+    """Se quiso cambiar o prever el cálculo de una comisión ya cerrada (`US-MF-04c`)."""
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__(
+            f"La comisión '{comision_id}' está cerrada: para cambiar el cálculo hay que reabrirla."
+        )
