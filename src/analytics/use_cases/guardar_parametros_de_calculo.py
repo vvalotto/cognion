@@ -9,7 +9,7 @@ from src.analytics.entities.ports.parametros_de_calculo_repository_port import (
     ParametrosDeCalculoRepositoryPort,
     ParametrosGuardados,
 )
-from src.analytics.use_cases._acceso_a_comision import AccesoAComision
+from src.analytics.use_cases._acceso_a_comision import AccesoAComision, exigir_abierta
 from src.shared.entities.ports.reloj import Reloj
 
 
@@ -31,7 +31,7 @@ class GuardarParametrosDeCalculoUseCase:
         self, comision_id: UUID, docente_id: UUID, parametros: ParametrosDeCalculo
     ) -> ParametrosDeCalculo:
         """Guarda `parametros`; 403 sin asignación, 404 si no existe, 409 si está cerrada."""
-        await self._acceso.comision_abierta(docente_id, comision_id)
+        exigir_abierta(await self._acceso.comision(docente_id, comision_id))
         await self._repositorio.guardar(
             ParametrosGuardados(comision_id, parametros, docente_id, self._reloj.ahora())
         )

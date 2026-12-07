@@ -193,13 +193,12 @@ def _lector_de_cierre(session: SessionDep) -> LectorDeDatosDeCierre:
 def get_analytics_parametros_de_calculo_controller(
     session: SessionDep,
 ) -> AnalyticsParametrosDeCalculoController:
-    """Arma el controller de parámetros del cálculo y vista previa (`US-MF-04c`)."""
+    """Arma el controller de parámetros del cálculo (`US-MF-04c`)."""
     acceso = AccesoAComision(crear_adaptador_de_comisiones(session))
     repositorio = SQLAlchemyParametrosDeCalculoRepository(session)
     return AnalyticsParametrosDeCalculoController(
         ConsultarParametrosDeCalculoUseCase(acceso, repositorio),
         GuardarParametrosDeCalculoUseCase(acceso, repositorio, RelojDelSistema()),
-        PreverResultadoDeCierreUseCase(acceso, _lector_de_cierre(session)),
     )
 
 
@@ -219,6 +218,9 @@ def get_analytics_resultado_cierre_controller(
     return AnalyticsResultadoCierreController(
         obtener_resultado,
         GenerarReporteDeCierreUseCase(obtener_resultado, ReporteDeCierrePdfPortFpdf(), reloj),
+        PreverResultadoDeCierreUseCase(
+            AccesoAComision(comision_consulta), _lector_de_cierre(session)
+        ),
     )
 
 

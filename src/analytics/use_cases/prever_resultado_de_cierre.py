@@ -11,7 +11,7 @@ from src.analytics.entities.calculo.parametros import ParametrosDeCalculo
 from src.analytics.entities.calculo.politica import POLITICA_VIGENTE, politica_por_id
 from src.analytics.entities.calculo.resultado import calcular_filas
 from src.analytics.entities.resultado_de_cierre import FilaDeResultado
-from src.analytics.use_cases._acceso_a_comision import AccesoAComision
+from src.analytics.use_cases._acceso_a_comision import AccesoAComision, exigir_abierta
 from src.analytics.use_cases._datos_de_cierre import LectorDeDatosDeCierre
 
 
@@ -30,6 +30,6 @@ class PreverResultadoDeCierreUseCase:
 
         403 sin asignación, 404 si no existe, 409 si está cerrada, 422 sin estudiantes.
         """
-        comision = await self._acceso.comision_abierta(docente_id, comision_id)
+        comision = exigir_abierta(await self._acceso.comision(docente_id, comision_id))
         lectura = await self._lector.leer(comision)
         return calcular_filas(lectura.datos, politica_por_id(POLITICA_VIGENTE), parametros)

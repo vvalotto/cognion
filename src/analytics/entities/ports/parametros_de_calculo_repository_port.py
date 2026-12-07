@@ -19,6 +19,15 @@ class ParametrosGuardados:
     actualizado_por: UUID
     actualizado_en: datetime
 
+    def valores(self) -> dict[str, object]:
+        """Lo que se reemplaza al volver a guardar, sin la clave de la comisión."""
+        return {
+            "peso_evaluaciones": self.parametros.peso_evaluaciones,
+            "no_realizada_cuenta_cero": self.parametros.no_realizada_cuenta_cero,
+            "actualizado_por": self.actualizado_por,
+            "actualizado_en": self.actualizado_en,
+        }
+
 
 class ParametrosDeCalculoRepositoryPort(ABC):
     """Una fila por comisión; guardar reemplaza la anterior."""

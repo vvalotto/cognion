@@ -40,11 +40,11 @@ from src.analytics.interface_adapters.controllers.analytics_informes_controller 
 )
 from src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller import (
     AnalyticsParametrosDeCalculoController,
-    ParametrosEntrada,
 )
 from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (
     AnalyticsResultadoCierreController,
 )
+from src.analytics.interface_adapters.controllers.parametros_entrada import ParametrosEntrada
 from src.analytics.interface_adapters.presenters.analytics_presenter import (
     CompletitudPorActividadSalida,
     DesempenoComisionFilaSalida,
@@ -300,7 +300,7 @@ async def consultar_parametros_de_calculo(
 )
 async def guardar_parametros_de_calculo(
     comision_id: UUID,
-    body: ParametrosDeCalculoRequest,
+    a_guardar: ParametrosDeCalculoRequest,
     usuario: JWTPayload = Depends(get_current_user),
     controller: AnalyticsParametrosDeCalculoController = Depends(
         get_analytics_parametros_de_calculo_controller
@@ -310,7 +310,7 @@ async def guardar_parametros_de_calculo(
 
     Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido → 422.
     """
-    entrada = ParametrosEntrada(body.peso_evaluaciones, body.no_realizada_cuenta_cero)
+    entrada = ParametrosEntrada(a_guardar.peso_evaluaciones, a_guardar.no_realizada_cuenta_cero)
     return await controller.guardar(comision_id, usuario.usuario_id, entrada)
 
 
@@ -321,10 +321,10 @@ async def guardar_parametros_de_calculo(
 )
 async def prever_resultado_final(
     comision_id: UUID,
-    body: ParametrosDeCalculoRequest,
+    a_probar: ParametrosDeCalculoRequest,
     usuario: JWTPayload = Depends(get_current_user),
-    controller: AnalyticsParametrosDeCalculoController = Depends(
-        get_analytics_parametros_de_calculo_controller
+    resultados: AnalyticsResultadoCierreController = Depends(
+        get_analytics_resultado_cierre_controller
     ),
 ) -> VistaPreviaSalida:
     """Resultado que daría el cierre ahora con esos parámetros, sin guardar nada (`US-MF-04c`).
@@ -332,5 +332,5 @@ async def prever_resultado_final(
     Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido o comisión
     sin estudiantes → 422.
     """
-    entrada = ParametrosEntrada(body.peso_evaluaciones, body.no_realizada_cuenta_cero)
-    return await controller.prever(comision_id, usuario.usuario_id, entrada)
+    entrada = ParametrosEntrada(a_probar.peso_evaluaciones, a_probar.no_realizada_cuenta_cero)
+    return await resultados.prever(comision_id, usuario.usuario_id, entrada)

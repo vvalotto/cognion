@@ -20,8 +20,11 @@ from src.analytics.entities.ports.comision_consulta_port import EstudianteResume
 from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import SesionDeComision
 from src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller import (
     AnalyticsParametrosDeCalculoController,
-    ParametrosEntrada,
 )
+from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (
+    AnalyticsResultadoCierreController,
+)
+from src.analytics.interface_adapters.controllers.parametros_entrada import ParametrosEntrada
 from src.analytics.use_cases._acceso_a_comision import AccesoAComision
 from src.analytics.use_cases._datos_de_cierre import LectorDeDatosDeCierre
 from src.analytics.use_cases._foto_de_cierre import TomadorDeFoto
@@ -80,8 +83,12 @@ class Escenario:
         self.consultar = ConsultarParametrosDeCalculoUseCase(acceso, self.parametros)
         self.guardar = GuardarParametrosDeCalculoUseCase(acceso, self.parametros, RelojFijo())
         self.prever = PreverResultadoDeCierreUseCase(acceso, self.lector)
-        self.controller = AnalyticsParametrosDeCalculoController(
-            self.consultar, self.guardar, self.prever
+        self.controller = AnalyticsParametrosDeCalculoController(self.consultar, self.guardar)
+        # La vista previa no usa los otros dos casos de uso de este controller.
+        self.resultados = AnalyticsResultadoCierreController(
+            None,
+            None,
+            self.prever,  # type: ignore[arg-type]
         )
 
 
@@ -174,9 +181,11 @@ def test_peso_valido(peso: str) -> None:
 async def test_el_controller_convierte_entrada_y_salida() -> None:
     e = Escenario()
 
-    guardados = await e.controller.guardar(e.comision, e.docente, ParametrosEntrada(0.7, False))
+    entrada = ParametrosEntrada(0.7, False)
+
+    guardados = await e.controller.guardar(e.comision, e.docente, entrada)
     consultados = await e.controller.consultar(e.comision, e.docente)
-    vista = await e.controller.prever(e.comision, e.docente, ParametrosEntrada(0.7, False))
+    vista = await e.resultados.prever(e.comision, e.docente, entrada)
 
     assert guardados == consultados
     assert (consultados.peso_evaluaciones, consultados.no_realizada_cuenta_cero) == (0.7, False)

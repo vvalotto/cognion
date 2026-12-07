@@ -16,7 +16,7 @@ from src.analytics.entities.ports.comision_consulta_port import (
 
 
 class AccesoAComision:
-    """Verifica que el docente pueda ver, o además modificar, el cálculo de la comisión."""
+    """Verifica que el docente pueda ver el cálculo de la comisión."""
 
     def __init__(self, comision_consulta: ComisionConsultaPort) -> None:
         """Recibe la consulta de comisiones."""
@@ -31,9 +31,9 @@ class AccesoAComision:
             raise ComisionNoExiste(comision_id)
         return comision
 
-    async def comision_abierta(self, docente_id: UUID, comision_id: UUID) -> CierreDeComision:
-        """Como `comision`, y además rechaza una comisión cerrada (409)."""
-        comision = await self.comision(docente_id, comision_id)
-        if comision.cerrada_en is not None:
-            raise ComisionYaCerrada(comision_id)
-        return comision
+
+def exigir_abierta(comision: CierreDeComision) -> CierreDeComision:
+    """Rechaza una comisión cerrada (409): su cálculo ya no se cambia ni se prevé."""
+    if comision.cerrada_en is not None:
+        raise ComisionYaCerrada(comision.comision_id)
+    return comision

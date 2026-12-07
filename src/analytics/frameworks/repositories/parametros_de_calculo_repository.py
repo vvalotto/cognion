@@ -42,12 +42,7 @@ class SQLAlchemyParametrosDeCalculoRepository(ParametrosDeCalculoRepositoryPort)
 
     async def guardar(self, guardados: ParametrosGuardados) -> None:
         """Inserta o reemplaza la fila de la comisión."""
-        valores = {
-            "peso_evaluaciones": guardados.parametros.peso_evaluaciones,
-            "no_realizada_cuenta_cero": guardados.parametros.no_realizada_cuenta_cero,
-            "actualizado_por": guardados.actualizado_por,
-            "actualizado_en": guardados.actualizado_en,
-        }
+        valores = guardados.valores()
         await self._session.execute(
             insert(ParametrosDeCalculoModel)
             .values(comision_id=guardados.comision_id, **valores)
