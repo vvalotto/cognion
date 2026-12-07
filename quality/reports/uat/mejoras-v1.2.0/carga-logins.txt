@@ -1,3 +1,24 @@
-30 logins simultáneos OK en 9.07 s (login: mediana 5203 ms, máx 8999 ms)
-/health en reposo: mediana 12 ms
-/health DURANTE la ráfaga: 185 consultas, mediana 24 ms, máx 391 ms
+== v1.1.0 (ronda 1)
+30 logins simultáneos OK en 9.08 s (login: mediana 6010 ms, máx 9038 ms)
+/health en reposo: mediana 13 ms
+/health DURANTE la ráfaga: 188 consultas, mediana 21 ms, máx 158 ms
+== v1.2.0 (ronda 1)
+30 logins simultáneos OK en 7.38 s (login: mediana 4467 ms, máx 7341 ms)
+/health en reposo: mediana 8 ms
+/health DURANTE la ráfaga: 146 consultas, mediana 19 ms, máx 954 ms
+== v1.1.0 (ronda 2)
+30 logins simultáneos OK en 5.03 s (login: mediana 2930 ms, máx 5009 ms)
+/health en reposo: mediana 6 ms
+/health DURANTE la ráfaga: 119 consultas, mediana 15 ms, máx 146 ms
+== v1.2.0 (ronda 2)
+30 logins simultáneos OK en 4.94 s (login: mediana 2930 ms, máx 4905 ms)
+/health en reposo: mediana 7 ms
+/health DURANTE la ráfaga: 126 consultas, mediana 16 ms, máx 116 ms
+== v1.1.0 (ronda 3)
+30 logins simultáneos OK en 5.12 s (login: mediana 3034 ms, máx 5083 ms)
+/health en reposo: mediana 7 ms
+/health DURANTE la ráfaga: 124 consultas, mediana 16 ms, máx 133 ms
+== v1.2.0 (ronda 3)
+30 logins simultáneos OK en 4.57 s (login: mediana 2534 ms, máx 4528 ms)
+/health en reposo: mediana 8 ms
+/health DURANTE la ráfaga: 112 consultas, mediana 16 ms, máx 157 ms
