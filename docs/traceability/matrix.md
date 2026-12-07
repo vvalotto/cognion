@@ -3,8 +3,8 @@
 > Estado documental: vigente
 > Fuente de verdad para: trazabilidad RF → BC → Incremento → US-IEDD → estado, y escenarios de
 > calidad (RNF) → BC/alcance → Incremento → estado
-> Última actualización: 2026-12-05
-> Última baseline: [`BL-019`](../../.cm/baselines/BL-019-incremento-12-calidad-de-diseno-v1-1-0.md) (`v1.1.0`)
+> Última actualización: 2026-12-07
+> Última baseline: [`BL-020`](../../.cm/baselines/BL-020-mejoras-funcionales-v1-2-0.md) (`v1.2.0`)
 > Este documento muestra solo el estado actual. La historia de los cambios de estado está en las
 > [baselines](../../.cm/baselines/).
 > Jerarquía de autoridad: `docs/plans/PLAN-CM.md` §6
@@ -44,14 +44,14 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-04 | Banco de preguntas | 2 | US-2.1.1, US-2.1.3, US-2.1.4 (backend); US-2.1.8, US-2.1.9, US-2.1.11 (frontend) | Validado |
 | RF-05 | Banco de preguntas | 2 | US-2.1.3, US-2.1.4, US-2.1.5 (backend); US-2.1.11, US-2.1.12 (frontend) | Validado |
 | RF-06 | Banco de preguntas | 2 | US-2.1.7 (backend); US-2.1.10 (frontend) | Validado |
-| RF-07 | Banco de preguntas | Mejoras v1.2.0 | US-MF-01 (backend, frontend y skill). Importa desde JSON y no desde PDF: [`ADR-036`](../adr/ADR-036-importacion-de-preguntas-desde-json.md) | Implementado |
-| RF-08 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.1.1, US-6.1.2, US-6.1.3, US-6.1.4, US-6.2.8, US-6.2.9 (backend); US-6.3.2, US-6.3.4, US-6.3.5, US-6.3.8, US-6.3.10 (Iteración 3, cerradas); US-ADJ-58 (`Incremento 6-ADJ`: cancelar e iniciar solo con participantes); US-MF-02 (`Mejoras v1.2.0`: eliminar una sesión que no se inició; implementada, se valida al cerrar `v1.2.0`) | Validado |
+| RF-07 | Banco de preguntas | Mejoras v1.2.0 | US-MF-01 (backend, frontend y skill). Importa desde JSON y no desde PDF: [`ADR-036`](../adr/ADR-036-importacion-de-preguntas-desde-json.md) | Validado |
+| RF-08 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.1.1, US-6.1.2, US-6.1.3, US-6.1.4, US-6.2.8, US-6.2.9 (backend); US-6.3.2, US-6.3.4, US-6.3.5, US-6.3.8, US-6.3.10 (Iteración 3, cerradas); US-ADJ-58 (`Incremento 6-ADJ`: cancelar e iniciar solo con participantes); US-MF-02 (`Mejoras v1.2.0`: eliminar una sesión que no se inició; validada en `BL-020`) | Validado |
 | RF-09 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.2.2, US-6.2.4, US-6.2.5, US-6.2.6, US-6.2.7, US-6.2.8, US-6.2.9 (backend); US-6.3.0, US-6.3.1, US-6.3.3, US-6.3.4, US-6.3.6, US-6.3.7, US-6.3.9, US-6.3.10 (Iteración 3, cerradas); US-ADJ-58 (`Incremento 6-ADJ`: finalizar en cualquier etapa) | Validado |
 | RF-10 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.2.1, US-6.2.3, US-6.2.4, US-6.2.5, US-6.2.7, US-6.2.9 (backend); US-6.3.1, US-6.3.7, US-6.3.9 (Iteración 3, cerradas) | Validado |
 | RF-11 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.1.2 (backend); US-3.4.3 (frontend) | Validado |
-| RF-11b | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.3.1, US-3.3.2 (backend); US-3.4.4 (frontend); US-MF-02 (`Mejoras v1.2.0`: eliminar una actividad sin evaluaciones; implementada, se valida al cerrar `v1.2.0`) | Validado |
+| RF-11b | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.3.1, US-3.3.2 (backend); US-3.4.4 (frontend); US-MF-02 (`Mejoras v1.2.0`: eliminar una actividad sin evaluaciones; validada en `BL-020`) | Validado |
 | RF-12 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.1.3 (backend); US-3.4.5, US-3.4.6 (frontend) | Validado |
-| RF-13 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.2.1, US-3.2.2, US-3.2.3 (backend); US-3.4.7 (frontend); US-MF-03 (`Mejoras v1.2.0`: exportar a PDF la evaluación finalizada, [`ADR-037`](../adr/ADR-037-generacion-de-pdf-en-el-servidor.md); implementada, se valida al cerrar `v1.2.0`) | Validado |
+| RF-13 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.2.1, US-3.2.2, US-3.2.3 (backend); US-3.4.7 (frontend); US-MF-03 (`Mejoras v1.2.0`: exportar a PDF la evaluación finalizada, [`ADR-037`](../adr/ADR-037-generacion-de-pdf-en-el-servidor.md); validada en `BL-020`) | Validado |
 | RF-14 | Notificaciones | 5 | US-5.0.1 (modelado); US-5.1.1 (infraestructura); US-5.1.2, US-5.1.3 (backend) | Validado |
 | RF-15 | Analytics | 4 | US-4.0.1, US-4.0.2 (modelado); US-4.1.1, US-4.1.2 (backend); US-4.1.3 (frontend); US-ADJ-56 (`Incremento 6-ADJ`: sesiones en vivo, backend + frontend) | Validado |
 | RF-16 | Analytics | 4 | US-4.0.1, US-4.0.2 (modelado); US-4.2.1, US-4.2.2 (backend, cerradas); US-4.2.5 (frontend, cerrada); US-ADJ-56 (`Incremento 6-ADJ`: sesiones en vivo, backend + frontend) | Validado |
@@ -65,7 +65,7 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-24 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-38, US-ADJ-39 (backend); US-ADJ-40 (frontend) | Validado |
 | RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend) | Validado |
 
-> **Sin RF asignado.** `US-MF-04a` (`Mejoras v1.2.0`: el docente cierra y reabre una comisión; Identidad, Actividad Evaluativa y Notificaciones; spec `docs/specs/mejoras-v1.2.0/US-MF-04a.md`; implementada, se valida al cerrar `v1.2.0`) nace de un pedido del 2026-11-11 y no corresponde a ningún `RF` de `RF_v1`. Lo mismo `US-MF-04b` (resultado final por estudiante de una comisión cerrada y reporte en PDF; Analytics; [`ADR-038`](../adr/ADR-038-resultado-final-de-comision-y-politica-de-calculo.md); spec `docs/specs/mejoras-v1.2.0/US-MF-04b.md`; implementada, se valida al cerrar `v1.2.0`) y `US-MF-04c` (el docente configura por comisión los parámetros de ese cálculo, con vista previa; Analytics; spec `docs/specs/mejoras-v1.2.0/US-MF-04c.md`; implementada, se valida al cerrar `v1.2.0`).
+> **Sin RF asignado.** `US-MF-04a` (`Mejoras v1.2.0`: el docente cierra y reabre una comisión; Identidad, Actividad Evaluativa y Notificaciones; spec `docs/specs/mejoras-v1.2.0/US-MF-04a.md`; validada en `BL-020`) nace de un pedido del 2026-11-11 y no corresponde a ningún `RF` de `RF_v1`. Lo mismo `US-MF-04b` (resultado final por estudiante de una comisión cerrada y reporte en PDF; Analytics; [`ADR-038`](../adr/ADR-038-resultado-final-de-comision-y-politica-de-calculo.md); spec `docs/specs/mejoras-v1.2.0/US-MF-04b.md`; validada en `BL-020`) y `US-MF-04c` (el docente configura por comisión los parámetros de ese cálculo, con vista previa; Analytics; spec `docs/specs/mejoras-v1.2.0/US-MF-04c.md`; validada en `BL-020`).
 
 > RF-19 agregado 2026-07-17 (elicitación dedicada, ver `docs/rf/RF_v1.md` revisión 2026-07-17
 > y `docs/design/domain/BC-identidad-modelo.md` §11) — agrupado con RF-03 en el Incremento 2.

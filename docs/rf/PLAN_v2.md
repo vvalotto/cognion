@@ -21,17 +21,18 @@ cambios. Este documento solo dice dónde está el proyecto respecto de ese plan 
 | `1.0.0` | `BL-016` | Release instalable | Publicada |
 | `1.0.1` | `BL-018` | Incremento 12, Iteraciones 1 y 2: calidad de diseño | Publicada |
 | `1.1.0` | `BL-019` | Incremento 12, Iteraciones 3 y 4, y transversales | Publicada; **estable** (decisión del 2026-12-05) |
-| `1.2.0` | `BL-020` (prevista) | [Plan de mejoras funcionales](../plans/mejoras-v1.2.0/plan.md): [#616](https://github.com/vvalotto/cognion/issues/616) a [#619](https://github.com/vvalotto/cognion/issues/619) | En curso |
+| `1.2.0` | `BL-020` | [Plan de mejoras funcionales](../plans/mejoras-v1.2.0/plan.md): [#616](https://github.com/vvalotto/cognion/issues/616) a [#619](https://github.com/vvalotto/cognion/issues/619) | Publicada |
 
 La congelación funcional terminó el 2026-12-05. `1.2.0` no es un incremento del plan original: es un plan de
 mejoras acotado sobre la línea base `1.1.0` (antes figuraba como «Incremento 11»).
 
-## Del alcance v1 quedan dos requerimientos
+## Del alcance v1 queda un requerimiento
 
 | RF | Qué pasó |
 |---|---|
-| `RF-07` | La importación desde PDF se reemplazó por importación desde JSON; entra en el plan de mejoras (`US-MF-01`, #616) |
 | `RF-18` | KPIs históricos: diferido, sin incremento asignado |
+
+`RF-07` se resolvió en `1.2.0` importando desde JSON en lugar de PDF (`ADR-036`).
 
 El resto está en el estado que muestra la [matriz de trazabilidad](../traceability/matrix.md).
 
