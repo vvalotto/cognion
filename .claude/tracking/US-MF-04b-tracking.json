@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "us_id": "US-MF-04b",
+    "us_title": "Resultado final de la comisión y reporte PDF",
+    "us_points": 8,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-07T11:26:53.736974+00:00",
+    "completed_at": null,
+    "total_elapsed_seconds": 73,
+    "effective_seconds": 73,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de contexto",
+      "started_at": "2026-12-07T11:26:53.955803+00:00",
+      "completed_at": "2026-12-07T11:28:06.771822+00:00",
+      "elapsed_seconds": 72,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 0,
+    "completed_tasks": 0,
+    "total_phases": 1,
+    "estimated_total_minutes": 0,
+    "actual_total_minutes": 0,
+    "variance_minutes": 0,
+    "variance_percent": 0.0
+  }
+}

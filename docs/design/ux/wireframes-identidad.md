@@ -251,3 +251,41 @@ Columna «Estado» con «Abierta», «Cerrada» o «Deshabilitada» (estados dis
   botón que los abrió.
 - Los avisos usan `role="alert"` (errores) o `role="status"` (confirmaciones e información).
 - En celular, la tarjeta de estado apila texto y botón, y el botón ocupa todo el ancho.
+
+---
+
+## 7. Resultado final y reporte de la comisión (`US-MF-04b`)
+
+> Aprobado por Víctor el 2026-12-07. Prototipo:
+> [`identidad-resultado-final-comision.html`](prototipos/identidad-resultado-final-comision.html) (4 pantallas).
+> Si el prototipo y este texto se contradicen, manda el prototipo y se corrige el texto.
+
+### 7.1 Comisión abierta (`#s1`)
+
+El detalle de la comisión no cambia y **no muestra** ninguna sección de resultado: no hay vista previa. El resultado
+aparece cuando la comisión está cerrada.
+
+### 7.2 Comisión cerrada (`#s2`)
+
+Debajo de la franja de cierre, la tarjeta «Resultado final»: política y versión («ponderada-v1»), pesos en
+palabras («evaluaciones 50 % + sesiones en vivo 50 %»), fecha y hora de cálculo, y «Descargar reporte PDF» (primaria).
+Aviso verde: los resultados quedaron fijados al cierre y se recalculan si se reabre y se vuelve a cerrar. Tabla
+con estudiante, evaluaciones, en vivo y final (una decimal, coma decimal, alineada a la derecha, final en negrita).
+«—» significa que el componente no existe y su peso pasó al otro; «0,0» es que faltó o no hizo nada. Si la comisión
+no tuvo sesiones en vivo, un texto lo dice y el final es el de las evaluaciones.
+
+### 7.3 Calculando, error y sin estudiantes (`#s3`)
+
+El primer pedido calcula: el botón pasa a «Calculando…» deshabilitado. Si falla, aviso rojo `role="alert"` con
+«Reintentar». Una comisión sin estudiantes deshabilita el botón con el motivo.
+
+### 7.4 PDF (`#s4`)
+
+Encabezado con materia, comisión, cierre y cálculo; párrafo «Cómo se calculó»; tabla ordenada por apellido, con
+encabezado repetido en cada página; actividades y sesiones consideradas; pie con identificador del reporte, hora
+de generación (UTC-3) y numeración. Archivo `reporte-comision-{horario}.pdf`.
+
+### 7.5 Responsive y accesibilidad
+
+La tabla se desplaza horizontalmente en celular; el botón ocupa todo el ancho. Los estados usan `role="status"` o
+`role="alert"`. Los números llevan separador decimal «,» y los guiones «—» tienen texto accesible «sin dato».
