@@ -86,6 +86,7 @@ async def _iniciar_evaluacion(
                     "evaluacion_id": str(evaluacion_id),
                     "actividad_id": str(actividad_id),
                     "estudiante_id": str(estudiante_id),
+                    "preguntas_asignadas": [],
                 },
             )
         ],

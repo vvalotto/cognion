@@ -78,6 +78,11 @@ ACTIVIDADES = [_id(f"actividad-{n}") for n in range(4)]
 
 
 class _Comisiones(ComisionConsultaPort):
+
+    async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
+
+        return None
+
     async def listar_comisiones_por_materia(self, materia_id: UUID) -> list[ComisionResumen]:
         return [ComisionResumen(id=c, horario=f"Horario {i}") for i, c in enumerate(NOMINAS)]
 
