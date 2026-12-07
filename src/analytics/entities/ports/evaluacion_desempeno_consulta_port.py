@@ -28,6 +28,9 @@ class EvaluacionDesempenoResumen:
     finalizada_en: datetime
     cantidad_correctas: int
     cantidad_incorrectas: int
+    cantidad_asignadas: int = 0
+    """Preguntas que se le asignaron al iniciar (`US-MF-04b`). Una sin respuesta cuenta como
+    incorrecta en el resultado final; `0` si el adaptador no la informa."""
 
 
 @dataclass(frozen=True)

@@ -35,6 +35,15 @@ class SesionEnVivoDesempenoResumen:
     total_participantes: int
 
 
+@dataclass(frozen=True)
+class SesionDeComision:
+    """Una sesión en vivo finalizada de una comisión, con el puntaje de cada participante."""
+
+    sesion_id: UUID
+    finalizada_en: datetime
+    puntos: dict[UUID, int]
+
+
 class SesionEnVivoDesempenoConsultaPort(ABC):
     """Consulta de solo lectura: sesiones en vivo finalizadas en las que participó un Estudiante."""
 
@@ -47,4 +56,12 @@ class SesionEnVivoDesempenoConsultaPort(ABC):
         Sin `materia_id`, devuelve las de todas las materias. Una sesión que el estudiante nunca
         se unió, o que todavía no está `Finalizada` (`EnEspera`, `EnCurso`) o fue `Cancelada`,
         nunca aparece en el resultado.
+        """
+
+    @abstractmethod
+    async def listar_puntajes_de_comision(self, comision_id: UUID) -> list[SesionDeComision]:
+        """Sesiones en vivo `Finalizada` de la comisión, con el puntaje de cada participante (`US-MF-04b`).
+
+        Una sesión sin participantes tiene `puntos` vacío. Las en espera, en curso, canceladas o
+        eliminadas no aparecen. Ordenadas por fecha de finalización.
         """

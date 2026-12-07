@@ -122,3 +122,44 @@ class CompletitudPorActividadResponse(BaseModel):
 
     detalle: list[CompletitudFilaResponse]
     resumen: CompletitudResumenResponse
+
+
+class FilaDeResultadoResponse(BaseModel):
+    """Resultado de un estudiante; `None` = el componente no existe."""
+
+    estudiante_id: UUID
+    nombre: str
+    evaluaciones: float | None
+    en_vivo: float | None
+    final: float | None
+
+
+class ActividadConsideradaResponse(BaseModel):
+    """Una actividad que entró en el promedio de evaluaciones."""
+
+    id: UUID
+    titulo: str
+
+
+class SesionConsideradaResponse(BaseModel):
+    """Una sesión en vivo que entró en el componente en vivo."""
+
+    id: UUID
+    finalizada_en: datetime
+
+
+class ResultadoDeCierreResponse(BaseModel):
+    """Foto del resultado final de una comisión cerrada (`US-MF-04b`)."""
+
+    comision_id: UUID
+    materia_nombre: str
+    horario: str
+    cerrada_en: datetime
+    cerrada_por_nombre: str
+    politica_id: str
+    peso_evaluaciones: float
+    no_realizada_cuenta_cero: bool
+    calculado_en: datetime
+    actividades: list[ActividadConsideradaResponse]
+    sesiones: list[SesionConsideradaResponse]
+    filas: list[FilaDeResultadoResponse]
