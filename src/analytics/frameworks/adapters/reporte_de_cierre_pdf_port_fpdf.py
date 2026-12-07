@@ -97,14 +97,19 @@ def _explicacion(pdf: DocumentoPdf, resultado: ResultadoDeCierre) -> None:
     pdf.set_text_color(*TEXTO)
     pdf.cell(0, 6, "Cómo se calculó", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.set_font(FAMILIA, "", 9)
+    no_realizada = (
+        "una actividad no realizada o una pregunta sin responder suma 0"
+        if resultado.parametros.no_realizada_cuenta_cero
+        else "una actividad no realizada no se promedia y una pregunta sin responder suma 0"
+    )
     pdf.multi_cell(
         0,
         4.6,
         f"Evaluaciones: promedio de 10 × correctas / total sobre las {len(resultado.actividades)} "
-        "actividades de período abierto; una no realizada o una pregunta sin responder suma 0. "
+        f"actividades de período abierto; {no_realizada}. "
         f"En vivo: puntos acumulados en {len(resultado.sesiones)} sesiones; el máximo recibe 10 y "
-        "quien faltó suma 0 en esa sesión. Final: combinación de los dos componentes; si falta uno, "
-        "el otro pesa el 100 %. Una decimal, redondeada una sola vez al final.",
+        "quien faltó suma 0 en esa sesión. Final: combinación de los dos componentes; si no hay "
+        "dato de uno (—), el otro pesa el 100 %. Una decimal, redondeada una sola vez al final.",
         new_x=XPos.LMARGIN,
         new_y=YPos.NEXT,
     )

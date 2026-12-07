@@ -194,6 +194,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/comisiones/{comision_id}/parametros-de-calculo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Parametros De Calculo
+         * @description Parámetros del cálculo vigentes de una comisión (`US-MF-04c`).
+         *
+         *     Docente no asignado → 403; comisión inexistente → 404.
+         */
+        get: operations["consultar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_get"];
+        /**
+         * Guardar Parametros De Calculo
+         * @description Guarda los parámetros del cálculo de una comisión abierta (`US-MF-04c`).
+         *
+         *     Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido → 422.
+         */
+        put: operations["guardar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/comisiones/{comision_id}/resultado-final": {
         parameters: {
             query?: never;
@@ -234,6 +262,29 @@ export interface paths {
         get: operations["obtener_reporte_de_cierre_analytics_comisiones__comision_id__resultado_final_reporte_pdf_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/comisiones/{comision_id}/resultado-final/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prever Resultado Final
+         * @description Resultado que daría el cierre ahora con esos parámetros, sin guardar nada (`US-MF-04c`).
+         *
+         *     Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido o comisión
+         *     sin estudiantes → 422.
+         */
+        post: operations["prever_resultado_final_analytics_comisiones__comision_id__resultado_final_vista_previa_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2967,6 +3018,26 @@ export interface components {
             unidad_tematica: string;
         };
         /**
+         * ParametrosDeCalculoRequest
+         * @description Parámetros que el docente guarda o prueba (`US-MF-04c`).
+         */
+        ParametrosDeCalculoRequest: {
+            /** No Realizada Cuenta Cero */
+            no_realizada_cuenta_cero: boolean;
+            /** Peso Evaluaciones */
+            peso_evaluaciones: number;
+        };
+        /**
+         * ParametrosDeCalculoResponse
+         * @description Parámetros vigentes de una comisión (`US-MF-04c`).
+         */
+        ParametrosDeCalculoResponse: {
+            /** No Realizada Cuenta Cero */
+            no_realizada_cuenta_cero: boolean;
+            /** Peso Evaluaciones */
+            peso_evaluaciones: number;
+        };
+        /**
          * ParticipacionEnVivoResponse
          * @description Confirmación de unión de un Estudiante a una sesión en vivo (`US-6.1.3`).
          */
@@ -3614,6 +3685,14 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * VistaPreviaResponse
+         * @description Resultado provisorio de una comisión abierta (`US-MF-04c`).
+         */
+        VistaPreviaResponse: {
+            /** Filas */
+            filas: components["schemas"]["FilaDeResultadoResponse"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -3914,6 +3993,72 @@ export interface operations {
             };
         };
     };
+    consultar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParametrosDeCalculoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    guardar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParametrosDeCalculoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParametrosDeCalculoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     obtener_resultado_final_analytics_comisiones__comision_id__resultado_final_get: {
         parameters: {
             query?: never;
@@ -3963,6 +4108,41 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prever_resultado_final_analytics_comisiones__comision_id__resultado_final_vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParametrosDeCalculoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaPreviaResponse"];
                 };
             };
             /** @description Validation Error */

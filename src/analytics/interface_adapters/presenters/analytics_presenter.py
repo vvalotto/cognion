@@ -12,7 +12,8 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from src.analytics.entities.resultado_de_cierre import ResultadoDeCierre
+from src.analytics.entities.calculo.parametros import ParametrosDeCalculo
+from src.analytics.entities.resultado_de_cierre import FilaDeResultado, ResultadoDeCierre
 from src.analytics.use_cases.obtener_completitud_por_actividad import CompletitudPorActividad
 from src.analytics.use_cases.obtener_desempeno_estudiante import DesempenoEstudiante
 from src.analytics.use_cases.obtener_desempeno_por_comision import DesempenoComisionFila
@@ -327,6 +328,47 @@ def _flotante(valor: Decimal | None) -> float | None:
     return None if valor is None else float(valor)
 
 
+def _filas(filas: tuple[FilaDeResultado, ...]) -> list[FilaDeResultadoSalida]:
+    """Las filas del cálculo como salida de la API."""
+    return [
+        FilaDeResultadoSalida(
+            f.estudiante_id,
+            f.nombre,
+            _flotante(f.evaluaciones),
+            _flotante(f.en_vivo),
+            _flotante(f.final),
+        )
+        for f in filas
+    ]
+
+
+@dataclass(frozen=True)
+class ParametrosDeCalculoSalida:
+    """Parámetros del cálculo de una comisión (`US-MF-04c`)."""
+
+    peso_evaluaciones: float
+    no_realizada_cuenta_cero: bool
+
+
+@dataclass(frozen=True)
+class VistaPreviaSalida:
+    """Resultado provisorio de una comisión abierta (`US-MF-04c`)."""
+
+    filas: list[FilaDeResultadoSalida]
+
+
+def presentar_parametros(parametros: ParametrosDeCalculo) -> ParametrosDeCalculoSalida:
+    """Parámetros del dominio a salida de la API."""
+    return ParametrosDeCalculoSalida(
+        float(parametros.peso_evaluaciones), parametros.no_realizada_cuenta_cero
+    )
+
+
+def presentar_vista_previa(filas: tuple[FilaDeResultado, ...]) -> VistaPreviaSalida:
+    """Filas provisorias a salida de la API."""
+    return VistaPreviaSalida(_filas(filas))
+
+
 def presentar_resultado_de_cierre(resultado: ResultadoDeCierre) -> ResultadoDeCierreSalida:
     """Arma la salida de la API a partir de la foto del cierre."""
     return ResultadoDeCierreSalida(
@@ -341,14 +383,5 @@ def presentar_resultado_de_cierre(resultado: ResultadoDeCierre) -> ResultadoDeCi
         calculado_en=resultado.calculado_en,
         actividades=[ActividadConsideradaSalida(a.id, a.titulo) for a in resultado.actividades],
         sesiones=[SesionConsideradaSalida(s.id, s.finalizada_en) for s in resultado.sesiones],
-        filas=[
-            FilaDeResultadoSalida(
-                f.estudiante_id,
-                f.nombre,
-                _flotante(f.evaluaciones),
-                _flotante(f.en_vivo),
-                _flotante(f.final),
-            )
-            for f in resultado.filas
-        ],
+        filas=_filas(resultado.filas),
     )

@@ -12,14 +12,18 @@ from src.analytics.frameworks.api.schemas import (
     DesempenoEstudianteResponse,
     EvolucionTemporalComisionPuntoResponse,
     EvolucionTemporalPuntoResponse,
+    ParametrosDeCalculoRequest,
+    ParametrosDeCalculoResponse,
     RankingPreguntaFalladaResponse,
     ResultadoDeCierreResponse,
     TasaErrorTemaResponse,
+    VistaPreviaResponse,
 )
 from src.analytics.frameworks.dependencies import (
     get_analytics_completitud_controller,
     get_analytics_controller,
     get_analytics_informes_controller,
+    get_analytics_parametros_de_calculo_controller,
     get_analytics_resultado_cierre_controller,
     get_current_user,
     require_docente,
@@ -34,6 +38,10 @@ from src.analytics.interface_adapters.controllers.analytics_controller import (
 from src.analytics.interface_adapters.controllers.analytics_informes_controller import (
     AnalyticsInformesController,
 )
+from src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller import (
+    AnalyticsParametrosDeCalculoController,
+    ParametrosEntrada,
+)
 from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (
     AnalyticsResultadoCierreController,
 )
@@ -43,9 +51,11 @@ from src.analytics.interface_adapters.presenters.analytics_presenter import (
     DesempenoEstudianteSalida,
     EvolucionTemporalComisionPuntoSalida,
     EvolucionTemporalPuntoSalida,
+    ParametrosDeCalculoSalida,
     RankingPreguntaFalladaSalida,
     ResultadoDeCierreSalida,
     TasaErrorTemaSalida,
+    VistaPreviaSalida,
 )
 from src.shared.entities.jwt import JWTPayload
 
@@ -262,3 +272,65 @@ async def obtener_reporte_de_cierre(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{reporte.nombre_archivo}"'},
     )
+
+
+@router.get(
+    "/comisiones/{comision_id}/parametros-de-calculo",
+    response_model=ParametrosDeCalculoResponse,
+    dependencies=[Depends(require_docente)],
+)
+async def consultar_parametros_de_calculo(
+    comision_id: UUID,
+    usuario: JWTPayload = Depends(get_current_user),
+    controller: AnalyticsParametrosDeCalculoController = Depends(
+        get_analytics_parametros_de_calculo_controller
+    ),
+) -> ParametrosDeCalculoSalida:
+    """Parámetros del cálculo vigentes de una comisión (`US-MF-04c`).
+
+    Docente no asignado → 403; comisión inexistente → 404.
+    """
+    return await controller.consultar(comision_id, usuario.usuario_id)
+
+
+@router.put(
+    "/comisiones/{comision_id}/parametros-de-calculo",
+    response_model=ParametrosDeCalculoResponse,
+    dependencies=[Depends(require_docente)],
+)
+async def guardar_parametros_de_calculo(
+    comision_id: UUID,
+    body: ParametrosDeCalculoRequest,
+    usuario: JWTPayload = Depends(get_current_user),
+    controller: AnalyticsParametrosDeCalculoController = Depends(
+        get_analytics_parametros_de_calculo_controller
+    ),
+) -> ParametrosDeCalculoSalida:
+    """Guarda los parámetros del cálculo de una comisión abierta (`US-MF-04c`).
+
+    Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido → 422.
+    """
+    entrada = ParametrosEntrada(body.peso_evaluaciones, body.no_realizada_cuenta_cero)
+    return await controller.guardar(comision_id, usuario.usuario_id, entrada)
+
+
+@router.post(
+    "/comisiones/{comision_id}/resultado-final/vista-previa",
+    response_model=VistaPreviaResponse,
+    dependencies=[Depends(require_docente)],
+)
+async def prever_resultado_final(
+    comision_id: UUID,
+    body: ParametrosDeCalculoRequest,
+    usuario: JWTPayload = Depends(get_current_user),
+    controller: AnalyticsParametrosDeCalculoController = Depends(
+        get_analytics_parametros_de_calculo_controller
+    ),
+) -> VistaPreviaSalida:
+    """Resultado que daría el cierre ahora con esos parámetros, sin guardar nada (`US-MF-04c`).
+
+    Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido o comisión
+    sin estudiantes → 422.
+    """
+    entrada = ParametrosEntrada(body.peso_evaluaciones, body.no_realizada_cuenta_cero)
+    return await controller.prever(comision_id, usuario.usuario_id, entrada)

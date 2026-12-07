@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class EvaluacionDetalleResponse(BaseModel):
@@ -162,4 +162,24 @@ class ResultadoDeCierreResponse(BaseModel):
     calculado_en: datetime
     actividades: list[ActividadConsideradaResponse]
     sesiones: list[SesionConsideradaResponse]
+    filas: list[FilaDeResultadoResponse]
+
+
+class ParametrosDeCalculoRequest(BaseModel):
+    """Parámetros que el docente guarda o prueba (`US-MF-04c`)."""
+
+    peso_evaluaciones: float = Field(allow_inf_nan=False)
+    no_realizada_cuenta_cero: bool
+
+
+class ParametrosDeCalculoResponse(BaseModel):
+    """Parámetros vigentes de una comisión (`US-MF-04c`)."""
+
+    peso_evaluaciones: float
+    no_realizada_cuenta_cero: bool
+
+
+class VistaPreviaResponse(BaseModel):
+    """Resultado provisorio de una comisión abierta (`US-MF-04c`)."""
+
     filas: list[FilaDeResultadoResponse]
