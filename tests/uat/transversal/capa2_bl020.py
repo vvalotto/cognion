@@ -71,7 +71,9 @@ class Escenario:
         """Crea el cliente y entra como administrador."""
         self.c = httpx.Client(base_url=BASE + "/api", timeout=60)
         self.admin = self.entrar(os.environ["UAT_ADMIN_EMAIL"], os.environ["UAT_ADMIN_PASSWORD"])
-        cuentas = exigir(self.c.get("/usuarios", headers=self.admin, params={"rol": "administrador"}))
+        cuentas = exigir(
+            self.c.get("/usuarios", headers=self.admin, params={"rol": "administrador"})
+        )
         self.admin_id = cuentas["cuentas"][0]["id"]
         self.materia = exigir(
             self.c.post("/materias", json={"nombre": f"Materia M {SUF}"}, headers=self.admin)
@@ -278,7 +280,9 @@ def constancia(e: Escenario, actividad: str) -> None:
         f"{r.status_code} {len(r.content)} bytes {r.headers.get('content-disposition')}",
     )
     (PDF / "constancia.pdf").write_bytes(r.content)
-    codigo("H4 otro estudiante no", e.c.get(f"/evaluaciones/{ev}/constancia", headers=dos), 403, 404)
+    codigo(
+        "H4 otro estudiante no", e.c.get(f"/evaluaciones/{ev}/constancia", headers=dos), 403, 404
+    )
     codigo("H4 el docente no", e.c.get(f"/evaluaciones/{ev}/constancia", headers=e.doc), 403)
     sin_fin = exigir(e.c.post("/evaluaciones", json={"actividad_id": actividad}, headers=dos))
     codigo(
