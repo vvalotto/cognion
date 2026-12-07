@@ -403,6 +403,9 @@ describe("ComisionDetalleDocente", () => {
 
     const sinResultado = () => jsonResponse(422, { detail: "sin estudiantes" })
 
+    const parametros = () =>
+      jsonResponse(200, { peso_evaluaciones: 0.5, no_realizada_cuenta_cero: true })
+
     function cargar(detalle: unknown) {
       vi.mocked(fetch)
         .mockResolvedValueOnce(jsonResponse(200, detalle))
@@ -410,7 +413,10 @@ describe("ComisionDetalleDocente", () => {
         .mockResolvedValueOnce(jsonResponse(200, []))
         .mockResolvedValueOnce(jsonResponse(200, null))
       // Con la comisión cerrada se pide también el resultado final (`US-MF-04b`).
-      if ((detalle as { cerrada?: boolean }).cerrada) vi.mocked(fetch).mockResolvedValueOnce(sinResultado())
+      const { activa, cerrada } = detalle as { activa?: boolean; cerrada?: boolean }
+      if (cerrada) vi.mocked(fetch).mockResolvedValueOnce(sinResultado())
+      // Abierta y activa, se piden los parámetros del cálculo (`US-MF-04c`).
+      else if (activa) vi.mocked(fetch).mockResolvedValueOnce(parametros())
     }
 
     it("cierra con confirmación y muestra la etiqueta y quién la cerró", async () => {
@@ -427,7 +433,7 @@ describe("ComisionDetalleDocente", () => {
       expect(await screen.findByText(/Cerrada por Víctor/)).toBeInTheDocument()
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
       expect(screen.getByRole("button", { name: "Reabrir comisión" })).toBeInTheDocument()
-      const [url] = vi.mocked(fetch).mock.calls[4]
+      const [url] = vi.mocked(fetch).mock.calls[5]
       expect(String(url)).toContain("/comisiones/c1/cerrar")
     })
 
@@ -441,7 +447,7 @@ describe("ComisionDetalleDocente", () => {
       await user.click(await screen.findByRole("button", { name: "Cancelar" }))
 
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4)
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(5)
     })
 
     it("informa cuántas evaluaciones y sesiones impiden el cierre", async () => {
@@ -479,7 +485,7 @@ describe("ComisionDetalleDocente", () => {
           reabierta_por_nombre: "Víctor",
           reabierta_en: "2026-12-07T10:00:00Z",
         }),
-      )
+      ).mockResolvedValueOnce(parametros())
       renderDetalle()
       await screen.findByRole("heading", { name: "Lunes 18-20hs" })
       const user = userEvent.setup()
@@ -498,7 +504,19 @@ describe("ComisionDetalleDocente", () => {
       await screen.findByRole("heading", { name: "Lunes 18-20hs" })
 
       expect(screen.queryByRole("heading", { name: "Resultado final" })).not.toBeInTheDocument()
-      expect(fetch).toHaveBeenCalledTimes(4)
+      expect(
+        await screen.findByRole("heading", { name: "Cálculo del resultado final" }),
+      ).toBeInTheDocument()
+    })
+
+    it("con la comisión cerrada no hay formulario de cálculo (US-MF-04c)", async () => {
+      cargar(cerrada)
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Resultado final" })
+
+      expect(
+        screen.queryByRole("heading", { name: "Cálculo del resultado final" }),
+      ).not.toBeInTheDocument()
     })
 
     it("con la comisión cerrada muestra la tarjeta de resultado final (US-MF-04b)", async () => {

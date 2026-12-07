@@ -26,6 +26,7 @@ import {
 import { useConsulta } from "@/lib/use-consulta"
 import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
 
+import { ParametrosDeCalculoComision } from "./ParametrosDeCalculoComision"
 import { ResultadoFinalComision } from "./ResultadoFinalComision"
 
 const ETIQUETA_ESTADO_SESION: Record<EstadoSesionEnVivo, string> = {
@@ -321,6 +322,10 @@ export function ComisionDetalleDocente() {
               ))}
           </div>
         </Card>
+      )}
+
+      {comision && comision.activa && !comision.cerrada && comisionId && (
+        <ParametrosDeCalculoComision comisionId={comisionId} />
       )}
 
       {comision?.cerrada && comisionId && (
