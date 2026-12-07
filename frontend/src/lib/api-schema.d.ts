@@ -194,6 +194,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/comisiones/{comision_id}/resultado-final": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Resultado Final
+         * @description Resultado final de cada estudiante de una comisión cerrada (`US-MF-04b`).
+         *
+         *     Devuelve la foto del cierre; la primera vez la calcula y la guarda. Docente no asignado → 403;
+         *     comisión inexistente → 404; abierta → 409; sin estudiantes → 422.
+         */
+        get: operations["obtener_resultado_final_analytics_comisiones__comision_id__resultado_final_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/comisiones/{comision_id}/resultado-final/reporte.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Reporte De Cierre
+         * @description Devuelve el reporte PDF del resultado final de una comisión cerrada (`US-MF-04b`, `ADR-037`).
+         *
+         *     Las mismas reglas de acceso que el resultado. El nombre del archivo viaja en `Content-
+         *     Disposition`.
+         */
+        get: operations["obtener_reporte_de_cierre_analytics_comisiones__comision_id__resultado_final_reporte_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/materias/{materia_id}/comisiones/{comision_id}/desempeno": {
         parameters: {
             query?: never;
@@ -1722,6 +1768,19 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * ActividadConsideradaResponse
+         * @description Una actividad que entró en el promedio de evaluaciones.
+         */
+        ActividadConsideradaResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Titulo */
+            titulo: string;
+        };
+        /**
          * ActividadResponse
          * @description Representación de una `ActividadEvaluativaPeriodoAbierto` devuelta por la API.
          */
@@ -2560,6 +2619,25 @@ export interface components {
             titulo_actividad: string;
         };
         /**
+         * FilaDeResultadoResponse
+         * @description Resultado de un estudiante; `None` = el componente no existe.
+         */
+        FilaDeResultadoResponse: {
+            /** En Vivo */
+            en_vivo: number | null;
+            /**
+             * Estudiante Id
+             * Format: uuid
+             */
+            estudiante_id: string;
+            /** Evaluaciones */
+            evaluaciones: number | null;
+            /** Final */
+            final: number | null;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
          * GenerarInvitacionGrupalRequest
          * @description Body de la generación de un link grupal; el dominio valida la duración (`US-ADJ-67`).
          */
@@ -3251,6 +3329,45 @@ export interface components {
             pregunta_id: string;
         };
         /**
+         * ResultadoDeCierreResponse
+         * @description Foto del resultado final de una comisión cerrada (`US-MF-04b`).
+         */
+        ResultadoDeCierreResponse: {
+            /** Actividades */
+            actividades: components["schemas"]["ActividadConsideradaResponse"][];
+            /**
+             * Calculado En
+             * Format: date-time
+             */
+            calculado_en: string;
+            /**
+             * Cerrada En
+             * Format: date-time
+             */
+            cerrada_en: string;
+            /** Cerrada Por Nombre */
+            cerrada_por_nombre: string;
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+            /** Filas */
+            filas: components["schemas"]["FilaDeResultadoResponse"][];
+            /** Horario */
+            horario: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** No Realizada Cuenta Cero */
+            no_realizada_cuenta_cero: boolean;
+            /** Peso Evaluaciones */
+            peso_evaluaciones: number;
+            /** Politica Id */
+            politica_id: string;
+            /** Sesiones */
+            sesiones: components["schemas"]["SesionConsideradaResponse"][];
+        };
+        /**
          * ResultadoPreguntaResponse
          * @description Histograma + ranking de la pregunta actual ya cerrada (`US-6.3.3`).
          */
@@ -3292,6 +3409,22 @@ export interface components {
              * Format: uuid
              */
             evaluacion_id: string;
+        };
+        /**
+         * SesionConsideradaResponse
+         * @description Una sesión en vivo que entró en el componente en vivo.
+         */
+        SesionConsideradaResponse: {
+            /**
+             * Finalizada En
+             * Format: date-time
+             */
+            finalizada_en: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
         };
         /**
          * SesionEnVivoDetalleResponse
@@ -3768,6 +3901,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompletitudPorActividadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_resultado_final_analytics_comisiones__comision_id__resultado_final_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeCierreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_reporte_de_cierre_analytics_comisiones__comision_id__resultado_final_reporte_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */

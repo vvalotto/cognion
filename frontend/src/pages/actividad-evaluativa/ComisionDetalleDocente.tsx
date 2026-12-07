@@ -26,6 +26,8 @@ import {
 import { useConsulta } from "@/lib/use-consulta"
 import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
 
+import { ResultadoFinalComision } from "./ResultadoFinalComision"
+
 const ETIQUETA_ESTADO_SESION: Record<EstadoSesionEnVivo, string> = {
   en_espera: "En espera",
   en_curso: "En curso",
@@ -319,6 +321,10 @@ export function ComisionDetalleDocente() {
               ))}
           </div>
         </Card>
+      )}
+
+      {comision?.cerrada && comisionId && (
+        <ResultadoFinalComision key={comision.cerradaEn ?? "cerrada"} comisionId={comisionId} />
       )}
 
       {confirmando === "cerrar" && comision && (

@@ -401,17 +401,21 @@ describe("ComisionDetalleDocente", () => {
       cerrada_en: "2026-12-06T10:00:00Z",
     }
 
+    const sinResultado = () => jsonResponse(422, { detail: "sin estudiantes" })
+
     function cargar(detalle: unknown) {
       vi.mocked(fetch)
         .mockResolvedValueOnce(jsonResponse(200, detalle))
         .mockResolvedValueOnce(jsonResponse(200, []))
         .mockResolvedValueOnce(jsonResponse(200, []))
         .mockResolvedValueOnce(jsonResponse(200, null))
+      // Con la comisión cerrada se pide también el resultado final (`US-MF-04b`).
+      if ((detalle as { cerrada?: boolean }).cerrada) vi.mocked(fetch).mockResolvedValueOnce(sinResultado())
     }
 
     it("cierra con confirmación y muestra la etiqueta y quién la cerró", async () => {
       cargar(abierta)
-      vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, cerrada))
+      vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, cerrada)).mockResolvedValueOnce(sinResultado())
       renderDetalle()
       await screen.findByRole("heading", { name: "Lunes 18-20hs" })
       const user = userEvent.setup()
@@ -486,6 +490,24 @@ describe("ComisionDetalleDocente", () => {
 
       expect(await screen.findByText(/Reabierta por Víctor/)).toBeInTheDocument()
       expect(screen.getByRole("button", { name: "Cerrar comisión" })).toBeInTheDocument()
+    })
+
+    it("con la comisión abierta no se ofrece el resultado final", async () => {
+      cargar(abierta)
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+
+      expect(screen.queryByRole("heading", { name: "Resultado final" })).not.toBeInTheDocument()
+      expect(fetch).toHaveBeenCalledTimes(4)
+    })
+
+    it("con la comisión cerrada muestra la tarjeta de resultado final (US-MF-04b)", async () => {
+      cargar(cerrada)
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+
+      expect(await screen.findByRole("heading", { name: "Resultado final" })).toBeInTheDocument()
+      expect(String(vi.mocked(fetch).mock.calls[4][0])).toContain("/resultado-final")
     })
 
     it("una comisión deshabilitada no ofrece cerrar ni reabrir", async () => {
