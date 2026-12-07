@@ -1,6 +1,6 @@
 # US-MF-04c: El docente configura los parámetros del cálculo del resultado final
 
-**Estado**: `Aprobada` (Víctor, 2026-12-07)
+**Estado**: `Implementada` (aprobada por Víctor, 2026-12-07)
 **Iteracion / Sprint**: Plan de mejoras funcionales sobre `v1.1.0`, etapa 3
 **Tipo**: `feature` (backend y frontend, con migración)
 **Bounded Context**: `Analytics`

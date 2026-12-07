@@ -271,7 +271,7 @@ Debajo de la franja de cierre, la tarjeta «Resultado final»: política y versi
 palabras («evaluaciones 50 % + sesiones en vivo 50 %»), fecha y hora de cálculo, y «Descargar reporte PDF» (primaria).
 Aviso verde: los resultados quedaron fijados al cierre y se recalculan si se reabre y se vuelve a cerrar. Tabla
 con estudiante, evaluaciones, en vivo y final (una decimal, coma decimal, alineada a la derecha, final en negrita).
-«—» significa que el componente no existe y su peso pasó al otro; «0,0» es que faltó o no hizo nada. Si la comisión
+«—» significa que no hay dato de ese componente y su peso pasó al otro; «0,0» es que faltó o no sumó. Si la comisión
 no tuvo sesiones en vivo, un texto lo dice y el final es el de las evaluaciones.
 
 ### 7.3 Calculando, error y sin estudiantes (`#s3`)
@@ -305,7 +305,7 @@ Reemplaza a §7.1 en lo que decía que la comisión abierta no muestra nada del 
 
 ### 8.2 Vista previa (`#s2`)
 
-Calcula con los valores del formulario, guardados o no, y con lo entregado hasta ese momento. Aviso ámbar que dice
+Calcula con los valores del formulario, guardados o no (la tabla es la de §7.2), y con lo entregado hasta ese momento. Aviso ámbar que dice
 que no es el resultado final, con qué valores se calculó y que las evaluaciones en curso no cuentan. Misma tabla que
 §7.2. Al cambiar un valor la tabla se oculta. Sin estudiantes: el texto de §7.3.
 

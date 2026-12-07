@@ -55,8 +55,9 @@ en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se
 | `events` | Actividad Evaluativa | Solo `SQLAlchemyEventStore` (se agrega, nunca se modifica ni se borra) | Analytics (modelo ORM, `ADR-026`) |
 | `ranking_por_sesion`, `distribucion_por_pregunta` | Actividad Evaluativa | Los casos de uso del modo en vivo, en la misma transacción que el evento | Analytics (`ranking_por_sesion`) |
 | `resultado_de_cierre` | Analytics | Solo se inserta, una fila por `(comision_id, cerrada_en)`; el detalle va en JSONB, sin FK a otros BC | — |
+| `parametros_de_calculo` | Analytics | Una fila por comisión, que se reemplaza al guardar; sin FK a otros BC | — |
 
-Notificaciones no tiene tablas. Hay 22 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
+Notificaciones no tiene tablas. Hay 23 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
 
 
 ## Cómo se sostiene el aislamiento entre BC sin frontera física

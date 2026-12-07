@@ -9,7 +9,7 @@ Mostrar cómo Analytics calcula el desempeño a partir de datos de otros BC, y d
 **Mantenedor** (dónde agregar una métrica) y **materia** (ejemplo de un BC de solo lectura y de la excepción de `ADR-026`).
 
 ## Para leer esta vista
-Los informes son consultas que arman un resultado desde un puerto; cada puerto lo implementa un adaptador en `frameworks/adapters/` que lee datos de otro BC. La excepción es el **resultado final de una comisión cerrada** (`ADR-038`): se calcula con una política versionada (`entities/calculo/`) y se guarda como una foto inmutable en `resultado_de_cierre`, la única tabla del contexto. Es el único BC al que `ADR-026` autoriza a leer modelos ORM ajenos.
+Los informes son consultas que arman un resultado desde un puerto; cada puerto lo implementa un adaptador en `frameworks/adapters/` que lee datos de otro BC. La excepción es el **resultado final de una comisión cerrada** (`ADR-038`): se calcula con una política versionada (`entities/calculo/`) y se guarda como una foto inmutable en `resultado_de_cierre`. Sus parámetros los fija el docente por comisión (`parametros_de_calculo`, `US-MF-04c`); son las dos únicas tablas del contexto. Es el único BC al que `ADR-026` autoriza a leer modelos ORM ajenos.
 
 ## Alcance
 Estructura interna, API pública y de dónde sale cada dato. El modelo de dominio de las proyecciones está en `docs/design/domain/BC-analytics-modelo.md`.
@@ -32,17 +32,18 @@ flowchart TB
         end
     end
     subgraph ia["interface_adapters"]
-        c["4 controllers
+        c["5 controllers
         desempeño · completitud · informes
-        resultado de cierre"]
+        resultado de cierre · parámetros del cálculo"]
         p["presenters"]
     end
-    subgraph uc["use_cases (9)"]
+    subgraph uc["use_cases (12)"]
         u["desempeño · evolución temporal
         tasa de error por tema
         ranking de preguntas falladas
         completitud por actividad
-        resultado y reporte de cierre"]
+        resultado y reporte de cierre
+        parámetros y vista previa"]
     end
     subgraph en["entities/ports (9)"]
         p["puertos de consulta,
@@ -76,11 +77,12 @@ flowchart TB
 | use_cases | `obtener_tasa_error_por_tema`, `obtener_ranking_preguntas_falladas` | Informes de la materia |
 | use_cases | `obtener_completitud_por_actividad` | Quién completó una actividad |
 | use_cases | `obtener_resultado_de_cierre`, `generar_reporte_de_cierre` | Resultado final de una comisión cerrada y su PDF |
+| use_cases | `consultar_parametros_de_calculo`, `guardar_parametros_de_calculo`, `prever_resultado_de_cierre` | Criterio de cada comisión y resultado provisorio |
 | entities | `calculo/`, `resultado_de_cierre` | Motor puro del cálculo y la foto |
-| entities/ports | `ActividadesDeComisionConsultaPort`, `MateriaConsultaPort`, `ResultadoDeCierreRepositoryPort`, `ReporteDeCierrePdfPort` | Lo que suma el resultado final |
-| frameworks | `repositories/resultado_de_cierre_repository`, `db/models`, `reporte_de_cierre_pdf_port_fpdf` | Persistencia de la foto y dibujo del PDF (`ADR-037`) |
+| entities/ports | `ActividadesDeComisionConsultaPort`, `MateriaConsultaPort`, `ResultadoDeCierreRepositoryPort`, `ParametrosDeCalculoRepositoryPort`, `ReporteDeCierrePdfPort` | Lo que suma el resultado final |
+| frameworks | `repositories/resultado_de_cierre_repository`, `repositories/parametros_de_calculo_repository`, `db/models`, `reporte_de_cierre_pdf_port_fpdf` | Persistencia de la foto y dibujo del PDF (`ADR-037`) |
 | entities/ports | `ComisionConsultaPort`, `EstudianteConsultaPort`, `EvaluacionDesempenoConsultaPort`, `SesionEnVivoDesempenoConsultaPort`, `PreguntaMetadatoConsultaPort` | Contratos de lectura (resúmenes como `dataclass`) |
-| interface_adapters | `analytics_controller`, `analytics_informes_controller`, `analytics_completitud_controller`, `analytics_presenter` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`); `AnalyticsController` valida que el estudiante exista |
+| interface_adapters | `analytics_controller`, `analytics_informes_controller`, `analytics_completitud_controller`, `analytics_resultado_cierre_controller`, `analytics_parametros_de_calculo_controller`, `analytics_presenter` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`); `AnalyticsController` valida que el estudiante exista |
 | frameworks | Router, esquemas, `dependencies.py` | Frontera HTTP y cableado |
 
 ## De dónde sale cada dato

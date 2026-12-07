@@ -101,3 +101,15 @@ un criterio sin tocar lo ya entregado.
 - ⚠️ El cálculo en vivo es relativo al grupo: un estudiante que se suma o se va de la comisión antes del cierre
   mueve las notas de los demás. La foto congela el resultado, pero no lo hace estable ante cambios de padrón previos
   al cierre.
+
+## Enmienda — dónde viven los parámetros (`US-MF-04c`, 2026-12-07)
+
+El punto 3 de la decisión se concreta así:
+
+- Los parámetros se guardan en Analytics, dueño del cálculo, en la tabla `parametros_de_calculo` (una fila por
+  comisión). Identidad no los conoce: guardarlos junto a la comisión le habría hecho saber de la política.
+- Solo se cambian con la comisión abierta, por un docente asignado. La foto copia los que usó.
+- Guardar mientras otro docente cierra puede quedar de un lado u otro del cierre; se acepta, porque la foto
+  registra siempre los parámetros con que se calculó.
+- Con «no se promedia», quien no hizo ninguna evaluación no tiene dato de ese componente y su final sale solo del
+  componente en vivo (decisión de Víctor). La política sigue siendo `ponderada-v1`.
