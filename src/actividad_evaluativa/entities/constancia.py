@@ -9,16 +9,15 @@ horarias del sistema (`ADR-037`).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import datetime
 from uuid import UUID
 
 from src.actividad_evaluativa.entities.revision_evaluacion import (
     DetallePreguntaRevision,
     RevisionEvaluacion,
 )
+from src.shared.entities.hora_argentina import SIN_DATO, hora_argentina
 
-HUSO_ARGENTINA = timezone(timedelta(hours=-3))
-SIN_DATO = "—"
 SIN_RESPONDER = "Sin responder"
 
 
@@ -56,15 +55,6 @@ class ConstanciaGenerada:
 
     contenido: bytes
     nombre_archivo: str
-
-
-def hora_argentina(instante: datetime | None) -> str:
-    """Formatea un instante como `dd/mm/aaaa hh:mm` en hora de Argentina; `—` si no hay."""
-    if instante is None:
-        return SIN_DATO
-    if instante.tzinfo is None:
-        instante = instante.replace(tzinfo=UTC)
-    return instante.astimezone(HUSO_ARGENTINA).strftime("%d/%m/%Y %H:%M")
 
 
 def _pregunta(fila: DetallePreguntaRevision, numero: int) -> PreguntaDeConstancia:

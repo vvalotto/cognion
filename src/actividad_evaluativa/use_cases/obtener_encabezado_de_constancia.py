@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.actividad_evaluativa.entities.constancia import SIN_DATO, EncabezadoDeConstancia
+from src.actividad_evaluativa.entities.constancia import EncabezadoDeConstancia
 from src.actividad_evaluativa.entities.errors import ActividadNoExiste
 from src.actividad_evaluativa.entities.ports.actividad_query_port import ActividadQueryPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
@@ -11,6 +11,7 @@ from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
 )
 from src.actividad_evaluativa.entities.ports.materia_consulta_port import MateriaConsultaPort
 from src.actividad_evaluativa.entities.revision_evaluacion import RevisionEvaluacion
+from src.shared.entities.hora_argentina import SIN_DATO
 
 
 class ObtenerEncabezadoDeConstanciaUseCase:
