@@ -8,15 +8,15 @@ Cognión es una aplicación web de evaluación de conocimiento inspirada en la d
 
 - **Sesión en vivo:** el docente conduce una sesión en clase, pregunta por pregunta; los alumnos responden desde el celular y ven el ranking.
 - **Período abierto:** una actividad evaluativa con apertura y cierre, que cada alumno resuelve por su cuenta.
-- **Banco de preguntas** por materia (verdadero/falso y opción múltiple).
+- **Banco de preguntas** por materia (verdadero/falso y opción múltiple), con importación desde un archivo JSON.
+- **Cierre de comisión** con el resultado final de cada estudiante, criterio configurable y reporte en PDF.
+- **Constancia en PDF** de la evaluación finalizada, para el estudiante.
 - **Cuentas y roles:** administrador, docente y estudiante, con alta por invitación a la comisión.
 - **Notificaciones** por email y **analytics** del docente sobre el desempeño de sus comisiones.
 
 ## Estado
 
-**Versión `1.0.0`** (ver [`CHANGELOG.md`](CHANGELOG.md)). Las funciones de arriba están validadas (matriz en [`docs/traceability/matrix.md`](docs/traceability/matrix.md)). Quedan sin implementar la importación de preguntas desde PDF y los KPIs históricos.
-
-Se está trabajando en la calidad de diseño de cara a la `1.1.0`: hasta entonces no entra funcionalidad nueva (detalle en [`CLAUDE.md`](CLAUDE.md)).
+**Versión `1.2.0`** (ver [`CHANGELOG.md`](CHANGELOG.md)). La matriz de trazabilidad dice qué está validado ([`docs/traceability/matrix.md`](docs/traceability/matrix.md)). Quedan sin implementar los KPIs históricos.
 
 ## Instalación
 

@@ -1,0 +1,207 @@
+[
+ {
+  "verificacion": "H2 vista previa: 4 a importar y ningún error",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H2 la vista previa no guarda",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H2 confirmar agrega las 4",
+  "ok": true,
+  "detalle": "{\"agregadas\":4,\"omitidas\":0,\"total_activas\":4}"
+ },
+ {
+  "verificacion": "H2 repetir el archivo omite las 4",
+  "ok": true,
+  "detalle": "201 {\"agregadas\":0,\"omitidas\":4,\"total_activas\":4}"
+ },
+ {
+  "verificacion": "H2 la vista previa señala la pregunta con error",
+  "ok": true,
+  "detalle": "[{\"posicion\": 2, \"enunciado\": \"Afirmación importada 9 c25e68: la verificación no es la validación (ñ, á)\", \"campo\": \"dificultad\", \"problema\": \"«imposible» no es"
+ },
+ {
+  "verificacion": "H2 con un error no se guarda ninguna",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 un estudiante no importa",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H3 con evaluaciones no se elimina",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H3 sin evaluaciones se elimina",
+  "ok": true,
+  "detalle": "204"
+ },
+ {
+  "verificacion": "H3 la eliminada no existe",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "verificacion": "H3 no figura en la lista del docente",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H3 no se puede iniciar la eliminada",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "verificacion": "H3 una sesión en espera se elimina",
+  "ok": true,
+  "detalle": "204"
+ },
+ {
+  "verificacion": "H3 la sesión eliminada no figura",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H4 el dueño descarga el PDF",
+  "ok": true,
+  "detalle": "200 27176 bytes attachment; filename=\"evaluacion-para-el-pdf-c25e68.pdf\""
+ },
+ {
+  "verificacion": "H4 otro estudiante no",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "verificacion": "H4 el docente no",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H4 sin finalizar no hay PDF",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 con evaluaciones en curso no se cierra",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H6 sin guardar rigen 0,5 y cuenta cero",
+  "ok": true,
+  "detalle": "{\"peso_evaluaciones\": 0.5, \"no_realizada_cuenta_cero\": true}"
+ },
+ {
+  "verificacion": "H6 guardar parámetros",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H6 peso 1,2 se rechaza",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H6 un docente ajeno no los consulta",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H6 vista previa con los 3 estudiantes",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H6 abierta no hay resultado",
+  "ok": true,
+  "detalle": "409"
+ },
+ {
+  "verificacion": "H5 un docente ajeno no cierra",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H5 cerrar",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 cerrada: sin actividades nuevas",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 cerrada: sin sesiones en vivo",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 cerrada: sin link grupal",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 cerrada: sin autoregistro",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 cerrada: no se inicia una evaluación",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H6 cerrada: no se guardan parámetros",
+  "ok": true,
+  "detalle": "409"
+ },
+ {
+  "verificacion": "H6 resultado: promedios sin contar las no realizadas",
+  "ok": true,
+  "detalle": "{\"0\": [8.8, 8.8], \"1\": [5.0, 5.0], \"2\": [null, null]}"
+ },
+ {
+  "verificacion": "H6 la foto guarda los parámetros usados",
+  "ok": true,
+  "detalle": "{\"comision_id\": \"0a129252-5487-495b-ad99-20d7e3649335\", \"materia_nombre\": \"Materia M c25e68\", \"horario\": \"Lu 8-10\", \"cerrada_en\": \"2026-12-07T22:30:48.468777Z\", \"cerrada_por_nombre\": \"Docente m\", \"politica_id\": \"ponderada-v1\", \"peso_evaluaciones\": 0.7, \"no_realizada_cuenta_cero\": false, \"calculado_e"
+ },
+ {
+  "verificacion": "H6 reporte PDF",
+  "ok": true,
+  "detalle": "200 27490 bytes attachment; filename=\"reporte-comision-lu-8-10.pdf\""
+ },
+ {
+  "verificacion": "H6 un estudiante no ve el resultado",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H5 reabrir",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 reabierta: se crean actividades",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "verificacion": "H6 volver a cerrar",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H6 el segundo cierre produce otra foto con los parámetros nuevos",
+  "ok": true,
+  "detalle": "{\"0\": 5.8, \"1\": 1.7, \"2\": 0.0}"
+ }
+]

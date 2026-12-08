@@ -3,10 +3,11 @@
 Pide todas las consultas a dos servidores (la versión anterior y la nueva) sobre dos copias de la misma
 base y compara código y cuerpo. Además reconstruye cada agregado guardado con el código actual. Solo lee
 (salvo lo que el propio servidor haga al arrancar). Para bases descartables: firma sus propios tokens con la
-`SECRET_KEY` del entorno, que tiene que ser la de ambos servidores.
+`SECRET_KEY` del entorno, que tiene que ser la de ambos servidores. Las URL llevan `/api`: sin eso, el servidor
+de despliegue responde la página del frontend a todo y la comparación pasa sin haber comparado nada.
 
-Uso:  SECRET_KEY=... DATABASE_URL=<copia nueva> UAT_URL_ANTES=http://localhost:8020 \
-      UAT_URL_DESPUES=http://localhost:8021 .venv/bin/python -m tests.uat.transversal.comparar_versiones
+Uso:  SECRET_KEY=... DATABASE_URL=<copia nueva> UAT_URL_ANTES=http://localhost:8020/api \
+      UAT_URL_DESPUES=http://localhost:8021/api .venv/bin/python -m tests.uat.transversal.comparar_versiones
 """
 
 from __future__ import annotations

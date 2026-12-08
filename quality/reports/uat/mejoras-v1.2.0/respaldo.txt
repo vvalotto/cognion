@@ -1,0 +1,8 @@
+Respaldo listo: logs/uat20/respaldos/cognion_uat_bl020_previa-20261207-191504.dump ( 56K)
+Conservados: 1 (máximo 30)
+tabla                      actual restaurada
+usuario                        95         95
+events                        178        178
+pregunta_plantilla             37         37
+Ensayo OK: la restauración coincide con la base actual. La temporal se borró.
+restaurar exit=0

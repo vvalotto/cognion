@@ -9,6 +9,10 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
+Cuatro mejoras funcionales sobre la `1.1.0`. **Al actualizar hay tres migraciones:** correr `cognion.sh migrar`.
+
 ### Added
 - **El docente puede importar preguntas al banco desde un archivo JSON** (`US-MF-01`, `RF-07` según `ADR-036`): botón «Importar desde JSON» en el banco, vista previa antes de guardar, errores por pregunta (con errores no se guarda ninguna), aviso y omisión de las repetidas, y aviso de unidades y temas nuevos. Hasta 200 preguntas por archivo; sin migración.
 - **El docente puede eliminar una actividad que nadie inició** (`US-MF-02`): una actividad de período abierto sin evaluaciones (programada, en curso, cerrada o vencida) o una sesión en vivo en espera o cancelada. Deja de verse en todas las pantallas y estadísticas y no se puede restaurar. En período abierto no terminado se puede avisar por correo a los estudiantes (casilla desmarcada); quienes esperan en una sala ven que la sesión se canceló. Sin migración.
@@ -17,6 +21,9 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 - **El docente obtiene el resultado final de cada estudiante de una comisión cerrada** (`US-MF-04b`): en el detalle de la comisión ve la tabla con evaluaciones, sesiones en vivo y nota final de 0 a 10, y descarga el reporte en PDF con el método de cálculo. Criterio `ponderada-v1`: promedio de las evaluaciones de período abierto (no realizada = 0), puntos en vivo relativos al máximo de la comisión, y mitad y mitad (si falta un componente, el otro pesa todo). El resultado queda guardado tal como se calculó; reabrir y volver a cerrar produce otro. **Incluye una migración** (tabla `resultado_de_cierre`): al actualizar, correr `cognion.sh migrar` (`ADR-038`).
 - **El docente configura cómo se calcula el resultado final de cada comisión** (`US-MF-04c`): con la comisión abierta elige cuánto pesan las evaluaciones y las sesiones en vivo (por defecto, 50 y 50) y si la evaluación no realizada cuenta 0 o no se promedia, y ve una vista previa antes de cerrar. Los valores quedan fijos en el resultado y en el reporte; para cambiarlos hay que reabrir. Incluye una migración (tabla `parametros_de_calculo`); las comisiones existentes conservan el criterio anterior.
 - Skill `generar-preguntas` (en `.claude/skills/`), que arma el archivo a partir de material del docente, con su JSON Schema; «Ver el formato» descarga un archivo de ejemplo.
+
+### Security
+- Dependencias de desarrollo con alertas actualizadas: `cross-spawn` 7.1.2 y `filelock` 4.3.3.
 
 ## [1.1.0] - 2026-12-04
 

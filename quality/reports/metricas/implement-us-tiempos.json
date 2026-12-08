@@ -1,17 +1,17 @@
 {
   "summary": {
-    "n": 176,
-    "mean": 73.5,
-    "median": 29.6,
-    "stdev": 305.4,
+    "n": 187,
+    "mean": 83.6,
+    "median": 32.1,
+    "stdev": 307.8,
     "min": 1.6,
     "max": 3848.1,
-    "q1": 19.2,
-    "q3": 51.1,
-    "total_h": 215.5,
+    "q1": 20.0,
+    "q3": 54.8,
+    "total_h": 260.6,
     "min_id": "US-8.1.4",
     "max_id": "US-ADJ-57",
-    "parciales": 20
+    "parciales": 21
   },
   "ajustes": [
     {
@@ -126,12 +126,12 @@
     },
     {
       "incremento": 12,
-      "especificaciones": 12,
-      "ajustes": 0,
-      "defectos": 0,
+      "especificaciones": 17,
+      "ajustes": 1,
+      "defectos": 1,
       "especificacion": 0,
       "ux": 0,
-      "integracion": 0,
+      "integracion": 1,
       "regresion": 0,
       "mejora": 0
     }
@@ -1895,6 +1895,116 @@
       "start": "2026-11-29T20:22:13.728165+00:00",
       "inc": "Inc12",
       "iter": "Inc12-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-12.4.4",
+      "title": "Analytics deja de recorrer todos los eventos",
+      "points": 5,
+      "seconds": 5171,
+      "start": "2026-11-30T17:59:45.941362+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-12.4.1",
+      "title": "Banco de Preguntas publica su interfaz y Actividad Evaluativa la usa",
+      "points": 8,
+      "seconds": 3001,
+      "start": "2026-12-01T14:08:43.568169+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-12.4.2",
+      "title": "Identidad publica su interfaz y los demás la usan",
+      "points": 8,
+      "seconds": 50592,
+      "start": "2026-12-01T21:09:03.206279+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-12.4.3",
+      "title": "Las dependencias entre contextos van en un solo sentido",
+      "points": 8,
+      "seconds": 3511,
+      "start": "2026-12-02T12:56:29.789836+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter4",
+      "parcial": false
+    },
+    {
+      "id": "US-ADJ-70",
+      "title": "El servidor no publica páginas rotas y una opción fuera de rango se rechaza",
+      "points": 1,
+      "seconds": 54545,
+      "start": "2026-12-03T20:34:07.581935+00:00",
+      "inc": "Inc12",
+      "iter": "Inc12-Iter4",
+      "parcial": true
+    },
+    {
+      "id": "US-MF-01",
+      "title": "Importar preguntas al banco desde un archivo JSON",
+      "points": 5,
+      "seconds": 5982,
+      "start": "2026-12-05T12:59:05.231534+00:00",
+      "inc": "Mejoras",
+      "iter": "Mejoras-v1.2.0",
+      "parcial": false
+    },
+    {
+      "id": "US-MF-02",
+      "title": "Eliminar actividades no iniciadas",
+      "points": 5,
+      "seconds": 8119,
+      "start": "2026-12-05T18:01:14.573962+00:00",
+      "inc": "Mejoras",
+      "iter": "Mejoras-v1.2.0",
+      "parcial": false
+    },
+    {
+      "id": "US-MF-03",
+      "title": "Exportar la evaluación a PDF",
+      "points": 5,
+      "seconds": 11321,
+      "start": "2026-12-06T11:54:57.438576+00:00",
+      "inc": "Mejoras",
+      "iter": "Mejoras-v1.2.0",
+      "parcial": false
+    },
+    {
+      "id": "US-MF-04a",
+      "title": "Cierre y reapertura de comisión",
+      "points": 5,
+      "seconds": 5778,
+      "start": "2026-12-06T18:27:55.699831+00:00",
+      "inc": "Mejoras",
+      "iter": "Mejoras-v1.2.0",
+      "parcial": false
+    },
+    {
+      "id": "US-MF-04b",
+      "title": "Resultado final de la comisión y reporte PDF",
+      "points": 8,
+      "seconds": 10932,
+      "start": "2026-12-07T11:26:53.736974+00:00",
+      "inc": "Mejoras",
+      "iter": "Mejoras-v1.2.0",
+      "parcial": false
+    },
+    {
+      "id": "US-MF-04c",
+      "title": "Parámetros del cálculo del resultado final por comisión",
+      "points": 5,
+      "seconds": 3223,
+      "start": "2026-12-07T18:34:34.893436+00:00",
+      "inc": "Mejoras",
+      "iter": "Mejoras-v1.2.0",
       "parcial": false
     }
   ]
