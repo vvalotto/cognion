@@ -1,10 +1,10 @@
 # Plan de mejoras funcionales sobre `v1.1.0`
 
-> Estado documental: **vigente** — aprobado por Víctor el 2026-12-05. Las propuestas de las tablas de la
+> Estado documental: **cerrado** el 2026-12-07 — aprobado por Víctor el 2026-12-05. Las propuestas de las tablas de la
 > sección 4 no son decisiones: cada una se confirma antes de especificar su historia
 > Fuente de verdad para: alcance, revisión de impacto, orden y criterio de cierre de estas mejoras
 > Línea base de partida: [`BL-019`](../../../.cm/baselines/BL-019-incremento-12-calidad-de-diseno-v1-1-0.md) (`v1.1.0`)
-> Línea base de salida prevista: `BL-020` (`v1.2.0`)
+> Línea base de salida: [`BL-020`](../../../.cm/baselines/BL-020-mejoras-funcionales-v1-2-0.md) (`v1.2.0`, publicada)
 
 ## 1. Encuadre
 
