@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: Eliminar actividades no iniciadas (US-MF-02)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que frontend/src/index.css */
+  :root {
+    --background: #f4f7f9; --foreground: #2b2b2b; --card: #fff; --muted: #707070;
+    --border: #e2e6e9; --primary: #1d75b5; --destructive: #dc2626; --destructive-bg: #fef2f2;
+    --destructive-border: #fecaca; --success: #2f7d50; --success-bg: #eef7f1; --success-border: #bfe2cc;
+    --warning: #8a5c10; --warning-bg: #fdf5e8; --warning-border: #f0ddb3; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, sans-serif; background: var(--background);
+         color: var(--foreground); font-size: 14px; }
+  .proto-nav { position: sticky; top: 0; z-index: 5; background: #2b2b2b; color: #fff; padding: 8px 16px;
+               display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .proto-nav button { background: #444; color: #fff; border: 0; border-radius: 6px; padding: 5px 9px;
+                      cursor: pointer; font-size: 12px; }
+  .proto-nav button.active { background: #fff; color: #2b2b2b; font-weight: 700; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+           font-weight: 700; color: var(--primary); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .screen { display: none; } .screen.active { display: block; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 14px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+  .stack { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; }
+  .lines { padding: 0; } .lines div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .lines div:last-child { border-bottom: 0; } .lines span:first-child { color: var(--muted); } .lines span:last-child { font-weight: 500; text-align: right; }
+  .btn { font: inherit; font-weight: 500; border: 1px solid var(--primary); background: var(--primary);
+         color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn.danger { background: var(--destructive); border-color: var(--destructive); }
+  .btn.danger-outline { background: var(--card); color: var(--destructive); border-color: var(--destructive); }
+  .alert { border: 1px solid; border-radius: var(--radius); padding: 10px 14px; margin-top: 14px; }
+  .alert.error { background: var(--destructive-bg); border-color: var(--destructive-border); color: var(--destructive); }
+  .alert.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+  .alert.ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; background: #e8f1f8; color: var(--primary); }
+  .badge.gray { background: #eef1f3; color: var(--muted); } .badge.wait { background: var(--warning-bg); color: var(--warning); }
+  .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .check small { display: block; color: var(--muted); margin-top: 2px; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin: 4px 0 0; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .tablewrap { padding: 0; overflow-x: auto; }
+  .session { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
+  .chip { background: #eef1f3; border-radius: 999px; padding: 4px 12px; font-weight: 500; }
+  pre { white-space: pre-wrap; font: inherit; margin: 10px 0 0; }
+  .note { border-left: 4px solid #b7c3cc; padding: 6px 12px; margin-top: 24px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav class="proto-nav">
+  <span>Prototipo (no es parte del producto) · Período abierto:</span>
+  <button data-go="det-programada">1. Sin iniciar</button>
+  <button data-go="det-cerrada">2. Cerrada sin uso</button>
+  <button data-go="det-usada">3. Ya iniciada</button>
+  <button data-go="conf-aviso">4. Confirmar (futura/vigente)</button>
+  <button data-go="conf-cerrada">5. Confirmar (cerrada)</button>
+  <button data-go="lista">6. Eliminada</button>
+  <button data-go="rechazo">7. Rechazo</button>
+  <button data-go="correo">8. Correo</button>
+  <span>Sesión en vivo:</span>
+  <button data-go="comision">9. Comisión</button>
+  <button data-go="sala">10. Sala de espera</button>
+  <button data-go="conf-sesion">11. Confirmar</button>
+  <button data-go="estudiante">12. Estudiante</button>
+</nav>
+<header>Cognión</header>
+
+<main>
+  <section class="screen" id="det-programada">
+    <div class="breadcrumb">Mis materias / Ingeniería de Software / Actividades / Parcial unidad 3</div>
+    <button class="btn outline" data-go="lista">‹ Volver a actividades</button>
+    <h1 style="margin-top:10px">Parcial unidad 3</h1>
+    <span class="badge wait">Programada</span>
+    <div class="card lines">
+      <div><span>Apertura</span><span>12/12 08:00</span></div>
+      <div><span>Cierre</span><span>19/12 23:59</span></div>
+      <div><span>Cantidad de preguntas</span><span>10</span></div>
+      <div><span>Evaluaciones activas</span><span>0 (en curso o suspendidas)</span></div>
+      <div><span>Evaluaciones finalizadas</span><span>0</span></div>
+    </div>
+    <div class="stack"><button class="btn outline">Ver completitud</button></div>
+    <div class="stack">
+      <button class="btn outline">Extender plazo</button>
+      <button class="btn danger">Cerrar actividad ahora</button>
+    </div>
+    <div class="stack">
+      <button class="btn danger-outline" data-go="conf-aviso">Eliminar actividad</button>
+      <p class="hint">Disponible porque ningún estudiante la inició.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="det-cerrada">
+    <div class="breadcrumb">… / Actividades / Práctica de repaso</div>
+    <button class="btn outline" data-go="lista">‹ Volver a actividades</button>
+    <h1 style="margin-top:10px">Práctica de repaso</h1>
+    <span class="badge gray">Cerrada</span>
+    <div class="card lines">
+      <div><span>Apertura</span><span>01/11 08:00</span></div>
+      <div><span>Cierre</span><span>08/11 23:59</span></div>
+      <div><span>Evaluaciones activas</span><span>0</span></div>
+      <div><span>Evaluaciones finalizadas</span><span>0</span></div>
+    </div>
+    <div class="stack"><button class="btn outline">Ver completitud</button></div>
+    <div class="stack">
+      <button class="btn danger-outline" data-go="conf-cerrada">Eliminar actividad</button>
+      <p class="hint">Disponible porque ningún estudiante la inició.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="det-usada">
+    <div class="breadcrumb">… / Actividades / Parcial unidad 2</div>
+    <h1>Parcial unidad 2</h1>
+    <span class="badge">En curso</span>
+    <div class="card lines">
+      <div><span>Evaluaciones activas</span><span>3 (en curso o suspendidas)</span></div>
+      <div><span>Evaluaciones finalizadas</span><span>12</span></div>
+    </div>
+    <div class="stack"><button class="btn outline">Ver completitud</button></div>
+    <div class="stack">
+      <button class="btn outline">Extender plazo</button>
+      <button class="btn danger">Cerrar actividad ahora</button>
+      <p class="hint">No se puede eliminar: ya hay estudiantes que la iniciaron.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="conf-aviso">
+    <div class="breadcrumb">Mis materias / Parcial unidad 3 / Eliminar actividad</div>
+    <h1>¿Eliminar esta actividad?</h1>
+    <p class="sub">Parcial unidad 3</p>
+    <div class="alert error">
+      <b>No se puede deshacer desde la aplicación</b><br>
+      La actividad deja de verse para vos y para los estudiantes.
+    </div>
+    <div class="card">
+      <label class="check">
+        <input type="checkbox" id="avisar">
+        <span>Avisar a los estudiantes por correo
+          <small>Les llegó un correo cuando se creó. Si no marcás la casilla, no se envía nada.</small></span>
+      </label>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn danger" data-go="lista">Sí, eliminar actividad</button>
+      <button class="btn outline" data-go="det-programada">Cancelar</button>
+    </div>
+  </section>
+
+  <section class="screen" id="conf-cerrada">
+    <div class="breadcrumb">Mis materias / Práctica de repaso / Eliminar actividad</div>
+    <h1>¿Eliminar esta actividad?</h1>
+    <p class="sub">Práctica de repaso</p>
+    <div class="alert error">
+      <b>No se puede deshacer desde la aplicación</b><br>
+      La actividad deja de verse para vos y para los estudiantes.
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn danger" data-go="lista">Sí, eliminar actividad</button>
+      <button class="btn outline" data-go="det-cerrada">Cancelar</button>
+    </div>
+  </section>
+
+  <section class="screen" id="lista">
+    <div class="breadcrumb">Mis materias / Ingeniería de Software / Actividades</div>
+    <div class="row between">
+      <div><h1>Actividades de período abierto</h1><p class="sub">2 actividades</p></div>
+      <button class="btn">+ Nueva actividad</button>
+    </div>
+    <div class="alert ok" role="status">Se eliminó «Parcial unidad 3».<span id="con-aviso"></span></div>
+    <div class="card tablewrap">
+      <table>
+        <thead><tr><th>Actividad</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Parcial unidad 2</td><td><span class="badge">En curso</span></td><td><button class="btn outline" data-go="det-usada">Ver</button></td></tr>
+          <tr><td>Práctica de repaso</td><td><span class="badge gray">Cerrada</span></td><td><button class="btn outline" data-go="det-cerrada">Ver</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">La tabla y sus filtros no cambian: la actividad eliminada simplemente no aparece en ninguno.</p>
+  </section>
+
+  <section class="screen" id="rechazo">
+    <div class="breadcrumb">Mis materias / Parcial unidad 3 / Eliminar actividad</div>
+    <h1>¿Eliminar esta actividad?</h1>
+    <p class="sub">Parcial unidad 3</p>
+    <div class="alert error" role="alert">No se puede eliminar: un estudiante ya la inició.</div>
+    <div class="row" style="margin-top:16px"><button class="btn outline" data-go="det-usada">Volver a la actividad</button></div>
+    <p class="note">Pasa si alguien la inició mientras tenías la pantalla abierta.</p>
+  </section>
+
+  <section class="screen" id="correo">
+    <div class="card" style="margin-top:0">
+      <h2>Asunto: Actividad eliminada: Parcial unidad 3</h2>
+      <pre>Se eliminó la siguiente actividad de evaluación. No hace falta que la rindas.
+
+Materia: Ingeniería de Software
+Título: Parcial unidad 3</pre>
+    </div>
+    <p class="note">Mismos destinatarios que el correo de apertura: las comisiones de la actividad, o todas las de la materia.</p>
+  </section>
+
+  <section class="screen" id="comision">
+    <div class="breadcrumb">Mis materias / Comisiones / Lunes 18 h</div>
+    <div class="row between"><h1>Lunes 18 h</h1><button class="btn">+ Nueva sesión en vivo</button></div>
+    <div class="card">
+      <h2>Sesiones en vivo</h2>
+      <div class="session row between">
+        <div class="row"><span class="badge wait">En espera</span><span>8 preguntas — 05/12 10:00</span></div>
+        <div class="row"><button class="btn outline" data-go="sala">Continuar</button><button class="btn danger-outline" data-go="conf-sesion">Eliminar</button></div>
+      </div>
+      <div class="session row between">
+        <div class="row"><span class="badge gray">Cancelada</span><span>10 preguntas — 28/11 18:05</span></div>
+        <div class="row"><button class="btn danger-outline" data-go="conf-sesion">Eliminar</button></div>
+      </div>
+      <div class="session row between">
+        <div class="row"><span class="badge">En curso</span><span>6 preguntas — 05/12 09:00</span></div>
+        <div class="row"><button class="btn outline">Continuar</button></div>
+      </div>
+    </div>
+    <p class="note">Cambios: «Eliminar» en las que no se iniciaron; la cancelada pierde «Continuar», que hoy no lleva a ningún lado; el título pasa de «Sesiones en vivo activas» a «Sesiones en vivo».</p>
+  </section>
+
+  <section class="screen" id="sala">
+    <div class="breadcrumb">… / Lunes 18 h / Sala de espera</div>
+    <h1>Sala de espera</h1>
+    <p class="sub">Materia: Ingeniería de Software — 8 preguntas — 30s por pregunta</p>
+    <div class="card">
+      <h2>Participantes (3)</h2>
+      <div class="row"><span class="chip">Ana</span><span class="chip">Bruno</span><span class="chip">Carla</span></div>
+    </div>
+    <div class="row between" style="margin-top:16px">
+      <div class="row"><button class="btn">Iniciar sesión</button><button class="btn outline" data-go="comision">‹ Salir</button></div>
+      <div class="row"><button class="btn danger-outline">Cancelar sesión</button><button class="btn danger-outline" data-go="conf-sesion">Eliminar sesión</button></div>
+    </div>
+    <p class="hint" style="text-align:right">Cancelar: no se sigue con la sesión y queda en la lista. Eliminar: desaparece.</p>
+  </section>
+
+  <section class="screen" id="conf-sesion">
+    <div class="breadcrumb">… / Lunes 18 h / Eliminar sesión</div>
+    <h1>¿Eliminar esta sesión?</h1>
+    <p class="sub">La sesión nunca se inició. Si la eliminás, deja de figurar y no se puede recuperar desde la aplicación.</p>
+    <div class="card lines">
+      <div><span>Preguntas</span><span>8 · Ingeniería de Software</span></div>
+      <div><span>Participantes en la sala</span><span>3</span></div>
+    </div>
+    <div class="alert warn" role="note">Los estudiantes en la sala ven que la sesión se canceló y vuelven a sus actividades.</div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn outline" data-go="comision">Volver</button>
+      <button class="btn danger" data-go="comision">Eliminar sesión</button>
+    </div>
+    <p class="note">El aviso amarillo aparece solo si hay alguien en la sala. No hay casilla de correo: las sesiones no envían ninguno.</p>
+  </section>
+
+  <section class="screen" id="estudiante">
+    <div class="card" style="text-align:center; margin-top:0">
+      <div style="font-size:36px" aria-hidden="true">🚫</div>
+      <h1>El Docente canceló la sesión</h1>
+      <p class="sub">Esta sesión en vivo no se va a dar. No se registró ninguna respuesta.</p>
+      <button class="btn">Volver a mis actividades</button>
+    </div>
+    <p class="note">Es la pantalla que ya existe al cancelar; se reutiliza sin cambios.</p>
+  </section>
+</main>
+
+<script>
+  function ir(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    document.querySelectorAll('.proto-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    if (id === 'lista') {
+      document.getElementById('con-aviso').textContent =
+        document.getElementById('avisar').checked ? ' Se avisó a los estudiantes por correo.' : '';
+    }
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if (b) ir(b.dataset.go);
+  });
+  ir('det-programada');
+</script>
+</body>
+</html>

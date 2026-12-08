@@ -3,6 +3,13 @@
 La instantánea (`golden/openapi.json`) se generó antes del primer cambio de `US-12.2.2` (66 rutas y
 91 esquemas). Si una historia cambia la API a propósito, se regenera y el cambio se explica en su
 reporte; si cambia sin querer, este test lo atrapa.
+
+`US-MF-01` suma las dos rutas de importación y sus 8 esquemas (68 y 99).
+`US-MF-02` suma las dos rutas de eliminación y el esquema de su pedido (70 y 100).
+`US-MF-03` suma la ruta de la constancia en PDF, sin esquemas nuevos (71 y 100).
+`US-MF-04a` suma las dos rutas de cierre y reapertura de comisión, sin esquemas nuevos (73 y 100).
+`US-MF-04b` suma el resultado final de una comisión y su reporte PDF, con 4 esquemas nuevos (75 y 104).
+`US-MF-04c` suma los parámetros del cálculo (dos operaciones en una ruta) y la vista previa, con 3 esquemas (77 y 107).
 """
 
 from __future__ import annotations
@@ -26,5 +33,5 @@ def test_el_esquema_openapi_es_identico_a_la_instantanea() -> None:
 
 def test_la_instantanea_tiene_las_cifras_medidas() -> None:
     esperado = json.loads(INSTANTANEA.read_text(encoding="utf-8"))
-    assert len(esperado["paths"]) == 66
-    assert len(esperado["components"]["schemas"]) == 91
+    assert len(esperado["paths"]) == 77
+    assert len(esperado["components"]["schemas"]) == 107

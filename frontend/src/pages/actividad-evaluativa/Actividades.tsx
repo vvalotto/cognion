@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router"
+import { useLocation, useNavigate, useParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
 import { Badge } from "@/components/ui/badge"
@@ -25,6 +25,7 @@ import {
   listarEstudiantesDeComision,
   type ComisionResumenResponse,
 } from "@/lib/identidad-comisiones-api"
+import type { EstadoActividadEliminada } from "@/pages/actividad-evaluativa/EliminarActividad"
 
 const ETIQUETA_ESTADO: Record<EstadoActividad, string> = {
   en_curso: "En curso",
@@ -109,6 +110,8 @@ function conteoDeActividad(actividad: ActividadResumenResponse): string {
 export function Actividades() {
   const { materiaId } = useParams<{ materiaId: string }>()
   const navigate = useNavigate()
+  // `US-MF-02`: qué se eliminó, cuando se llega desde la confirmación.
+  const eliminacion = useLocation().state as EstadoActividadEliminada | null
 
   const [materia, setMateria] = useState<MateriaListItemResponse | null>(null)
   const [actividades, setActividades] = useState<ActividadResumenResponse[] | null>(null)
@@ -188,6 +191,16 @@ export function Actividades() {
           </Button>
         </div>
       </div>
+
+      {eliminacion?.eliminada && (
+        <p
+          role="status"
+          className="mt-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+        >
+          Se eliminó «{eliminacion.eliminada}».
+          {eliminacion.avisada && " Se avisó a los estudiantes por correo."}
+        </p>
+      )}
 
       <Card className="mt-4 p-4">
         <label

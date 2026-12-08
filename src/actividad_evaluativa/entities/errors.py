@@ -252,6 +252,17 @@ class ComisionNoExiste(NoEncontrado):
         super().__init__(f"La comisión '{comision_id}' no existe.")
 
 
+class ComisionCerrada(ReglaViolada):
+    """La comisión está cerrada: no admite crear ni iniciar actividades ni sesiones (`US-MF-04a`)."""
+
+    codigo = "comision_cerrada"
+
+    def __init__(self, comision_id: object) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__("La comisión está cerrada.")
+
+
 class TiempoLimiteInvalido(ReglaViolada):
     """`tiempo_limite_por_pregunta_segundos` no es mayor a 0 (INV-AEV-02)."""
 
@@ -444,4 +455,16 @@ class SinParticipantes(ReglaViolada):
         self.sesion_id = sesion_id
         super().__init__(
             f"La sesión en vivo '{sesion_id}' no tiene participantes: no se puede iniciar."
+        )
+
+
+class ActividadConEvaluaciones(ReglaViolada):
+    """No se puede eliminar una actividad que algún estudiante ya inició (`US-MF-02`)."""
+
+    def __init__(self, actividad_id: object) -> None:
+        """Guarda el id de la actividad y arma el mensaje de la excepción."""
+        self.actividad_id = actividad_id
+        super().__init__(
+            f"No se puede eliminar la actividad '{actividad_id}': ya hay estudiantes que la "
+            "iniciaron."
         )

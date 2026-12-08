@@ -17,6 +17,8 @@ import { CompletitudActividad } from "@/pages/analytics/CompletitudActividad"
 import { Banco } from "@/pages/banco-preguntas/Banco"
 import { CambiarPassword } from "@/pages/identidad/CambiarPassword"
 import { CerrarActividad } from "@/pages/actividad-evaluativa/CerrarActividad"
+import { EliminarActividad } from "@/pages/actividad-evaluativa/EliminarActividad"
+import { EliminarSesionEnVivo } from "@/pages/actividad-evaluativa/EliminarSesionEnVivo"
 import { ComisionDetalleDocente } from "@/pages/actividad-evaluativa/ComisionDetalleDocente"
 import { ComisionesDeMateria } from "@/pages/actividad-evaluativa/ComisionesDeMateria"
 import { CuentaDetalle } from "@/pages/cuentas/CuentaDetalle"
@@ -34,6 +36,7 @@ import { RankingPreguntasFalladas } from "@/pages/analytics/RankingPreguntasFall
 import { EditarPregunta } from "@/pages/banco-preguntas/EditarPregunta"
 import { EditarTituloActividad } from "@/pages/actividad-evaluativa/EditarTituloActividad"
 import { EliminarPregunta } from "@/pages/banco-preguntas/EliminarPregunta"
+import { ImportarPreguntas } from "@/pages/banco-preguntas/ImportarPreguntas"
 import { EvaluacionSuspendida } from "@/pages/actividad-evaluativa/EvaluacionSuspendida"
 import { ExtenderPlazo } from "@/pages/actividad-evaluativa/ExtenderPlazo"
 import { FueraDePeriodo } from "@/pages/actividad-evaluativa/FueraDePeriodo"
@@ -201,6 +204,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/materias/:materiaId/banco/importar",
+        element: (
+          <RequireRole rol="docente">
+            <ImportarPreguntas />
+          </RequireRole>
+        ),
+      },
+      {
         path: "/materias/:materiaId/banco/preguntas/nueva",
         element: (
           <RequireRole rol="docente">
@@ -361,6 +372,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/actividad-evaluativa/actividades/:actividadId/eliminar",
+        element: (
+          <RequireRole rol="docente">
+            <EliminarActividad />
+          </RequireRole>
+        ),
+      },
+      {
         path: "/actividad-evaluativa/actividades/:actividadId/completitud",
         element: (
           <RequireRole rol="docente">
@@ -509,6 +528,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="docente">
             <CancelarSesionEnVivo />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/sesiones-en-vivo/:sesionId/eliminar",
+        element: (
+          <RequireRole rol="docente">
+            <EliminarSesionEnVivo />
           </RequireRole>
         ),
       },

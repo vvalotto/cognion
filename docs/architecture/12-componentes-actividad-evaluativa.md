@@ -76,17 +76,19 @@ flowchart TB
 | Capa | Elemento | Responsabilidad |
 |---|---|---|
 | entities | `ActividadEvaluativaPeriodoAbierto` | Actividad con apertura y cierre; se puede modificar el período y el título, y cerrar |
-| entities | `Evaluacion` (+ `PreguntaAsignada`, `RevisionEvaluacion`) | Intento de un estudiante: iniciar, responder, suspender, reanudar, finalizar y revisar |
+| entities | `Evaluacion` (+ `PreguntaAsignada`, `RevisionEvaluacion`), `constancia`, `nombre_de_archivo` (`US-MF-03`) | Intento de un estudiante: iniciar, responder, suspender, reanudar, finalizar y revisar |
 | entities | `ActividadEvaluativaEnVivo`, `ParticipacionEnVivo`, `puntaje_en_vivo` | Sesión conducida por el docente, participantes, respuestas y puntaje (RF-10) |
 | entities | `ConduccionDePregunta` | Iniciar, avanzar, mostrar las opciones y cerrar la pregunta actual de una sesión (`US-12.3.2`) |
 | entities | `eventos`, `eventos_en_vivo`, `eventos_base`, `eventos_registro` | Los 18 eventos tipados, cada uno con su forma persistida, y la única traducción con el event store según `event_type` y `schema_version`. Cada operación de un agregado valida, emite su evento, lo aplica con la misma función que reconstruye y lo devuelve (`ADR-002`) |
 | entities/ports | `EventStorePort`, `ProyeccionesEnVivoPort`, `CanalTiempoRealPort` | Event store, read models del ranking y difusión |
 | entities/ports | `MateriaConsultaPort`, `PreguntaConsultaPort`, `ComisionConsultaPort`, `EstudianteConsultaPort`, `NotificacionPort` | Cruces hacia Banco, Identidad y Notificaciones |
+| entities/ports | `ConstanciaPdfPort` (`US-MF-03`) | Dibuja la constancia en PDF; lo implementa `fpdf2` (`ADR-037`) |
 | entities/ports | `ActividadQueryPort`, `EvaluacionActivaQueryPort`, `EvaluacionEstudianteQueryPort`, `EstudianteEvaluacionesQueryPort`, `ParticipantesSesionQueryPort`, `SesionesEnVivoQueryPort` | Consultas de solo lectura (CQRS) |
-| use_cases | `crear_actividad_periodo_abierto`, `modificar_periodo_disponibilidad`, `modificar_titulo_actividad`, `cerrar_actividad`, `listar_actividades[_visibles]`, `obtener_actividad` | Actividades de período abierto |
-| use_cases | `iniciar_evaluacion`, `registrar_respuesta`, `suspender_evaluacion`, `reanudar_evaluacion`, `finalizar_evaluacion`, `obtener_revision_evaluacion` | Intento del estudiante |
-| use_cases | `crear_sesion_en_vivo`, `iniciar_sesion_en_vivo`, `unirse_a_sesion_en_vivo`, `mostrar_opciones_en_vivo`, `responder_pregunta_en_vivo`, `cerrar_pregunta_actual`, `avanzar_siguiente_pregunta`, `finalizar_sesion_en_vivo`, `cancelar_sesion_en_vivo`, `obtener_ranking`, `obtener_estado_sesion`, `autorizar_acceso_sesion_en_vivo`, `autorizar_conexion_canal`, `listar_participantes`, `listar_sesiones_en_vivo` | Sesión en vivo |
+| use_cases | `crear_actividad_periodo_abierto`, `modificar_periodo_disponibilidad`, `modificar_titulo_actividad`, `cerrar_actividad`, `eliminar_actividad` (`US-MF-02`), `listar_actividades[_visibles]`, `obtener_actividad` | Actividades de período abierto |
+| use_cases | `iniciar_evaluacion`, `registrar_respuesta`, `suspender_evaluacion`, `reanudar_evaluacion`, `finalizar_evaluacion`, `obtener_revision_evaluacion`, `obtener_constancia_evaluacion` y `obtener_encabezado_de_constancia` (`US-MF-03`) | Intento del estudiante |
+| use_cases | `crear_sesion_en_vivo`, `eliminar_sesion_en_vivo` (`US-MF-02`), `iniciar_sesion_en_vivo`, `unirse_a_sesion_en_vivo`, `mostrar_opciones_en_vivo`, `responder_pregunta_en_vivo`, `cerrar_pregunta_actual`, `avanzar_siguiente_pregunta`, `finalizar_sesion_en_vivo`, `cancelar_sesion_en_vivo`, `obtener_ranking`, `obtener_estado_sesion`, `autorizar_acceso_sesion_en_vivo`, `autorizar_conexion_canal`, `listar_participantes`, `listar_sesiones_en_vivo` | Sesión en vivo |
 | use_cases | `verificar_vencimientos`, `verificar_autorizacion_comision` | Cierre automático por vencimiento; el docente debe estar asignado |
+| use_cases | `_comision_abierta` (`US-MF-04a`) | Rechaza con `ComisionCerrada` (422) crear actividades, iniciar evaluaciones y crear, iniciar o unirse a sesiones en una comisión cerrada; `ComisionConsultaPort.esta_cerrada` y `EstudianteConsultaPort.comision_esta_cerrada` lo consultan a Identidad. `EvaluacionesDeActividad.trabajo_en_curso` cuenta lo que impide cerrar (`publico.py`) |
 | use_cases | `sesiones_en_vivo` | Carga y guarda el stream de una sesión, compartido por sus siete casos de uso de conducción. Los casos de uso que emiten eventos toman la hora del puerto `Reloj` (`shared/`) |
 | interface_adapters | 12 controllers y 3 presenters (`actividad`, `evaluacion`, `sesion_en_vivo`) | Delegan en casos de uso y devuelven tipos de salida; `EvaluacionesController` y `EvaluacionesEstadoController` enriquecen la evaluación con el contenido de sus preguntas (`ADR-031`) |
 | frameworks | `SQLAlchemyEventStore` | Guarda y lee eventos de la tabla `events` |
@@ -102,7 +104,9 @@ Bajo `/api`.
 | `GET /actividades/mis-actividades` | Estudiante |
 | `POST /evaluaciones`, `POST /evaluaciones/{id}/{respuestas,suspender,reanudar,finalizar}` | Estudiante |
 | `GET /evaluaciones/{id}/revision` | Estudiante o docente |
+| `GET /evaluaciones/{id}/constancia` (`US-MF-03`) | Estudiante dueño de una evaluación finalizada; PDF. Docente 403, ajena o inexistente 404, sin finalizar 422 |
 | `POST /sesiones-en-vivo`, `…/{id}/{iniciar,cancelar,mostrar-opciones,cerrar-pregunta,avanzar,finalizar}`, `GET …/{id}/participantes` | Docente |
+| `POST /actividades/{id}/eliminar`, `POST /sesiones-en-vivo/{id}/eliminar` (`US-MF-02`) | Docente |
 | `POST /sesiones-en-vivo/{id}/{unirse,responder}` | Estudiante; `unirse` exige además pertenecer a la comisión de la sesión (`US-12.1.2`, 403) |
 | `GET /sesiones-en-vivo`, `GET …/{id}`, `GET …/{id}/ranking` | Estudiante o docente; `…/{id}` y `…/{id}/ranking` exigen además pertenecer a la comisión de la sesión (`US-12.1.2`, 403; 404 si no existe) |
 | `WebSocket /sesiones-en-vivo/{id}/canal?token=…` | JWT válido y pertenencia a la comisión de la sesión (`US-12.1.1`): docente asignado a ella, estudiante de ella o administrador; si no, cierre `1008`. Docente y estudiante comparten el canal de lectura |

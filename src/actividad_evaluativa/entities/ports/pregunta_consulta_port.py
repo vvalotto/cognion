@@ -8,6 +8,7 @@ puerto evita que Actividad Evaluativa importe directamente ningún módulo de
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -53,6 +54,7 @@ class DetalleCorreccionPregunta:
     texto: str
     contenido_correcto: dict[str, Any]
     opciones: list[str] | None
+    como_texto: Callable[[dict[str, Any]], str] | None = None
 
 
 class PreguntaConsultaPort(ABC):

@@ -139,19 +139,20 @@ El link de invitación que el docente copia se arma con la dirección con la que
 `localhost` y **no funcionará en los celulares de los alumnos**. El docente debe abrir Cognión por la dirección pública (el dominio, o la IP o el
 nombre `.local` en el camino B) antes de generar el link.
 
-## 9. Limitaciones conocidas de la versión 1.0
+## 9. Limitaciones conocidas de la versión 1.2
 
 - **El camino A (servidor con Docker) no se ensayó en un servidor real.** El CI lo ejercita contra Docker real en `localhost` (con certificado interno):
   arranque, respaldo y ensayo de restauración contra PostgreSQL real, `desplegar` y `rollback`. Quedan por probar el certificado de Let's Encrypt con
-  un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.0.x`.
-- **Importar preguntas desde PDF (`RF-07`)** y **los KPIs históricos (`RF-18`)** no están en la 1.0. La importación se planifica como importar desde JSON.
+  un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.2.x`.
+- **Los KPIs históricos (`RF-18`)** no están implementados. Las preguntas se importan desde JSON, no desde PDF (`ADR-036`).
+- **Un link de invitación grupal emitido antes de cerrar una comisión sigue sirviendo** hasta que vence (24 horas como máximo).
 - **No hay respaldo automático a la nube** ni un runbook operativo completo. La copia externa del camino A va al destino que configures y no se probó contra una máquina remota real; los caminos B y C no tienen copia externa automática.
 - **Los registros ocupan hasta 30 MB por servicio** (3 archivos de 10 MB, rotados). Con el uso previsto (una comisión de 60 alumnos) los de la aplicación alcanzan para unas 4 a 5 semanas; antes de ese plazo se pisan los más viejos. Si necesitás conservar más, copiá los de `docker compose logs` antes.
 - **No hay despliegue automático:** el CD publica la imagen, pero el despliegue en el servidor lo ejecutás vos (`./cognion.sh desplegar`).
 - **Solo x86_64** y una sola instancia de la aplicación (sin alta disponibilidad).
 - **La aplicación corre con un solo proceso y no hay que cambiarlo.** No agregues `--workers` ni `WEB_CONCURRENCY` ni levantes una segunda réplica «para que ande más rápido»: el canal de la sesión en vivo guarda las conexiones en la memoria del proceso, así que con dos procesos parte de los alumnos deja de recibir los mensajes y no aparece ningún error. Un test del proyecto falla si el `Dockerfile` o un `docker-compose` piden más de un proceso. El verificador de vencimientos sí está protegido por un bloqueo de PostgreSQL: si dos procesos arrancan, solo uno corre cada vuelta.
-- **UAT de la 1.0:** se verificó en una instalación local (camino B), con un navegador de escritorio y un viewport de celular emulado. No se probó en un
-  celular real ni el canal en vivo con un JWT vencido.
+- **UAT de la 1.2:** se verificó en una instalación local (camino B), con un navegador de escritorio y un viewport de celular emulado. No se probó en un
+  celular real ni con envío real de correo.
 
 ## 10. Problemas frecuentes
 

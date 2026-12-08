@@ -78,6 +78,7 @@ class Evaluacion:
     iniciada_en: datetime
     estado: EstadoEvaluacion = field(default=EstadoEvaluacion.EN_CURSO)
     respuestas: list[Respuesta] = field(default_factory=list)
+    finalizada_en: datetime | None = None
 
     @staticmethod
     def id_para(actividad_id: UUID, estudiante_id: UUID) -> UUID:
@@ -282,6 +283,7 @@ def _aplicar_evento(evaluacion: Evaluacion, evento: EventoDeDominio) -> None:
         evaluacion.estado = EstadoEvaluacion.EN_CURSO
     elif isinstance(evento, EvaluacionFinalizadaEvento):
         evaluacion.estado = EstadoEvaluacion.FINALIZADA
+        evaluacion.finalizada_en = evento.ocurrido_en
 
 
 def _validar_para_registrar_respuesta(

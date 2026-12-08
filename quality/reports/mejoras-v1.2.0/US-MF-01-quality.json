@@ -1,0 +1,94 @@
+{
+  "us_id": "US-MF-01",
+  "fecha": "2026-12-05",
+  "componente": "src/banco_preguntas/ (importación) y frontend/src/pages/banco-preguntas/",
+  "metricas": {
+    "pylint": 9.8,
+    "cc_promedio": 1.77,
+    "mi_promedio": 73.9,
+    "mi_minimo": 43.24,
+    "coverage": 97.27,
+    "tests_backend": "3147 passed, 7 skipped",
+    "cobertura_capas_internas": 98,
+    "cobertura_frameworks": 95,
+    "frontend_archivos_nuevos": {
+      "statements": 93.47,
+      "branches": 88.05,
+      "functions": 94.44,
+      "lines": 96.29
+    },
+    "designreviewer": {
+      "advertencias": 166,
+      "tope": 166,
+      "bloqueantes": 0
+    },
+    "import_linter": "12 kept, 0 broken"
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 14,
+    "errors": 31,
+    "warnings": 7,
+    "infos": 90,
+    "checks": {
+      "Security": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 14
+      },
+      "PEP8": {
+        "errors": 0,
+        "warnings": 5,
+        "infos": 11
+      },
+      "Complexity": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 14
+      },
+      "DeadCode": {
+        "errors": 14,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Maintainability": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 14
+      },
+      "Pylint": {
+        "errors": 2,
+        "warnings": 2,
+        "infos": 10
+      },
+      "Spelling": {
+        "errors": 14,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Types": {
+        "errors": 1,
+        "warnings": 0,
+        "infos": 13
+      },
+      "UnusedImports": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 14
+      }
+    },
+    "reporte": "quality/reports/mejoras-v1.2.0/US-MF-01-codeguard.json"
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "Los «errors» de codeguard son herramientas no instaladas (vulture, codespell) y timeouts internos de pylint y mypy; mypy y pylint se corrieron aparte y pasan.",
+    "Navegador real (base descartable): errores, vista previa, importación, repetidas, archivo de ejemplo y listado, sin errores de consola. La elección del archivo se simuló; el selector nativo no se probó.",
+    "La vista previa tiene su propio controller para no superar el tope de advertencias de DesignReviewer.",
+    "No verificado: el skill generar-preguntas con material real."
+  ]
+}

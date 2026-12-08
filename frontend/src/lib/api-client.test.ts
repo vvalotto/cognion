@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }))
 
-import { apiFetch, ApiError } from "@/lib/api-client"
+import { apiDescargar, apiFetch, ApiError } from "@/lib/api-client"
 import { getSession, setSession } from "@/lib/session"
 import { manejadorDeSesionPerdida, registrarManejadorDeSesionPerdida } from "@/lib/sesion-perdida"
 
@@ -155,5 +155,48 @@ describe("apiFetch", () => {
       mensaje: "Email o contraseña inválidos.",
       intentos_restantes: 1,
     })
+  })
+})
+
+describe("apiDescargar", () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.stubGlobal("fetch", vi.fn())
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("devuelve el contenido y el nombre que indica Content-Disposition", async () => {
+    setSession({ token: "token-valido", rol: "estudiante" })
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response("%PDF-x", {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": 'attachment; filename="evaluacion-parcial.pdf"',
+        },
+      }),
+    )
+
+    const archivo = await apiDescargar("/evaluaciones/e-1/constancia")
+
+    expect(archivo.nombre).toBe("evaluacion-parcial.pdf")
+    expect(await archivo.contenido.text()).toBe("%PDF-x")
+    const [, init] = vi.mocked(fetch).mock.calls[0]
+    expect((init?.headers as Headers).get("Authorization")).toBe("Bearer token-valido")
+  })
+
+  it("sin Content-Disposition el nombre queda en null", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("%PDF-x", { status: 200 }))
+
+    expect((await apiDescargar("/evaluaciones/e-1/constancia")).nombre).toBeNull()
+  })
+
+  it("una respuesta de error se lanza como ApiError", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(422, { detail: "La evaluación no finalizó" }))
+
+    await expect(apiDescargar("/evaluaciones/e-1/constancia")).rejects.toBeInstanceOf(ApiError)
   })
 })

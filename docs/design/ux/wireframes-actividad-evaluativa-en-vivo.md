@@ -476,3 +476,42 @@ tiene el mismo efecto que en el ranking.
 | Estudiantes | Reciben `sesion_finalizada` como siempre → `#est-resultado-final`; quien tenía la pregunta en pantalla sin responder pasa directo al resultado final |
 
 **Aprobación:** aprobado por Víctor 2026-09-27 (gate UX de `US-ADJ-58`), incluida la confirmación solo con la pregunta abierta (§8.4).
+
+---
+
+## 9. Ampliaciones de `US-MF-02`: eliminar una sesión no iniciada
+
+Aprobado el 2026-12-05 con el prototipo
+[`actividad-evaluativa-eliminar.html`](prototipos/actividad-evaluativa-eliminar.html) (pantallas 9 a 12).
+**Cancelar** (no se sigue con la sesión y queda registrada) y **eliminar** (desaparece) son acciones distintas.
+
+### 9.1 Detalle de comisión del docente (modificada)
+
+| Elemento | Detalle |
+|---|---|
+| Título de la tarjeta | «Sesiones en vivo» (antes «Sesiones en vivo activas») |
+| En espera | «Continuar» y «Eliminar» |
+| Cancelada | Solo «Eliminar» (se quita «Continuar») |
+| En curso | Solo «Continuar» |
+
+### 9.2 Sala de espera (`#doc-sala-espera`, modificada)
+
+Junto a «Cancelar sesión» se agrega «Eliminar sesión», con la línea «Cancelar: no se sigue con la sesión y queda
+en la lista. Eliminar: desaparece.».
+
+### 9.3 Confirmar eliminación (`#doc-eliminar-sesion`, nueva)
+
+| Elemento | Detalle |
+|---|---|
+| Título y texto | «¿Eliminar esta sesión?» / «La sesión nunca se inició. Si la eliminás, deja de figurar y no se puede recuperar desde la aplicación.» |
+| Datos | Preguntas y materia; participantes en la sala |
+| Aviso amarillo (solo con participantes) | «Los estudiantes en la sala ven que la sesión se canceló y vuelven a sus actividades.» |
+| Acciones | «Volver» y «Eliminar sesión» (rojo). Al confirmar, vuelve al detalle de la comisión |
+| Rechazo | Si ya se inició: «La sesión ya no se puede eliminar: ya se inició.» |
+
+No hay casilla de correo: las sesiones en vivo no envían ninguno.
+
+### 9.4 Estudiante
+
+Quien espera en la sala ve la pantalla existente de sesión cancelada (§8.3), sin cambios.
+

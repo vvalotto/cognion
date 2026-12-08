@@ -1,0 +1,92 @@
+{
+  "us_id": "US-MF-02",
+  "fecha": "2026-12-05",
+  "componente": "src/actividad_evaluativa/, src/notificaciones/, adaptadores de src/analytics/ y frontend/src/pages/actividad-evaluativa/",
+  "metricas": {
+    "pylint": 9.73,
+    "cc_promedio": 1.81,
+    "mi_promedio": 75.8,
+    "mi_minimo": 45.18,
+    "coverage": 97.52,
+    "tests_backend": "3224 passed, 2 skipped",
+    "cobertura_capas_internas": 98,
+    "cobertura_frameworks": 96,
+    "cobertura_archivos_tocados": 98,
+    "frontend_tests": "949 passed",
+    "designreviewer": {
+      "advertencias": 163,
+      "tope": 163,
+      "bloqueantes": 0
+    },
+    "import_linter": "12 kept, 0 broken"
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 26,
+    "errors": 57,
+    "warnings": 14,
+    "infos": 170,
+    "checks": {
+      "Security": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 26
+      },
+      "PEP8": {
+        "errors": 0,
+        "warnings": 10,
+        "infos": 23
+      },
+      "Complexity": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 26
+      },
+      "DeadCode": {
+        "errors": 26,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Maintainability": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 26
+      },
+      "Pylint": {
+        "errors": 0,
+        "warnings": 4,
+        "infos": 22
+      },
+      "Spelling": {
+        "errors": 26,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Types": {
+        "errors": 2,
+        "warnings": 0,
+        "infos": 24
+      },
+      "UnusedImports": {
+        "errors": 3,
+        "warnings": 0,
+        "infos": 23
+      }
+    },
+    "reporte": "quality/reports/mejoras-v1.2.0/US-MF-02-codeguard.json"
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "DesignReviewer bajó de 166 a 163 (tope actualizado): los seis eventos sin datos comparten la base HechoSinDatos y `_persistir` (respuesta en vivo) perdió un parámetro redundante. Los dos cambios tocan código anterior a la historia; la forma persistida de los eventos no cambia.",
+    "pylint de notificacion_port.py: 7,50 (era 5,56 antes de la historia); lo que resta es la firma del aviso de apertura. El conjunto de lo tocado da 9,73.",
+    "scripts/metricas_de_proceso.py agrupa las historias US-MF aparte.",
+    "Los «errors» de codeguard son herramientas no instaladas (vulture, codespell) y timeouts internos de pylint y mypy; mypy y pylint se corrieron aparte y pasan.",
+    "La suite corrió sobre una base temporal porque en cognion_test dos tablas son de otro usuario.",
+    "Navegador real (base descartable, correo falso): actividad sin uso eliminada con aviso, actividad iniciada sin botón, sala de espera y estudiante esperando. La eliminación vista desde el estudiante se hizo por la API. Se probó antes del cambio en los eventos, cubierto después por la suite."
+  ]
+}

@@ -23,6 +23,7 @@ from src.actividad_evaluativa.entities.ports.actividad_query_port import (
     ActividadResumen,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
+from src.actividad_evaluativa.entities.vigencia import fue_eliminada
 from src.actividad_evaluativa.frameworks.db.models import EventoModel
 
 AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
@@ -67,8 +68,7 @@ class SQLAlchemyActividadQueryRepository(ActividadQueryPort):
         modelos = resultado.scalars().all()
         if not modelos:
             return None
-        eventos = [_a_evento_almacenado(modelo) for modelo in modelos]
-        return ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
+        return _vigente([_a_evento_almacenado(modelo) for modelo in modelos])
 
     async def _cargar_actividades_de_materia(
         self, materia_id: UUID
@@ -84,8 +84,8 @@ class SQLAlchemyActividadQueryRepository(ActividadQueryPort):
         actividades = []
         for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
             eventos = [_a_evento_almacenado(modelo) for modelo in grupo_iter]
-            actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
-            if actividad.materia_id == materia_id:
+            actividad = _vigente(eventos)
+            if actividad is not None and actividad.materia_id == materia_id:
                 actividades.append(actividad)
         return actividades
 
@@ -114,6 +114,14 @@ class SQLAlchemyActividadQueryRepository(ActividadQueryPort):
                 activas += 1
             conteos[actividad_id] = (activas, finalizadas)
         return conteos
+
+
+def _vigente(eventos: list[EventoAlmacenado]) -> ActividadEvaluativaPeriodoAbierto | None:
+    """La actividad del stream, o `None` si fue eliminada (`US-MF-02`)."""
+    sucedido = historia(eventos)
+    if fue_eliminada(sucedido):
+        return None
+    return ActividadEvaluativaPeriodoAbierto.reconstruir(sucedido)
 
 
 def _a_evento_almacenado(modelo: EventoModel) -> EventoAlmacenado:

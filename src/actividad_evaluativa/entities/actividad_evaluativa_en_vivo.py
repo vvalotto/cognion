@@ -29,6 +29,7 @@ from src.actividad_evaluativa.entities.eventos_en_vivo import (
     SiguientePreguntaPresentada,
 )
 from src.actividad_evaluativa.entities.pregunta_asignada import PreguntaAsignada
+from src.actividad_evaluativa.entities.vigencia import rechazar_sesion_eliminada
 
 
 class EstadoSesionEnVivo(StrEnum):
@@ -105,9 +106,13 @@ class ActividadEvaluativaEnVivo:
 
         El primer evento es siempre `SesionEnVivoCreada`; los siguientes se aplican con la misma
         función que usa cada operación al emitirlos.
+
+        Levanta `SesionNoExiste` si la sesión fue eliminada (`US-MF-02`): quien lee muchas
+        sesiones a la vez las descarta antes con `vigencia.fue_eliminada`.
         """
         primero = eventos[0]
         assert isinstance(primero, SesionEnVivoCreada)
+        rechazar_sesion_eliminada(eventos, primero.sesion_id)
         sesion = _desde_creacion(primero)
         for evento in eventos[1:]:
             aplicar_evento(sesion, evento)

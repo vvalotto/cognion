@@ -65,6 +65,7 @@ que necesita).
 |---|---|---|
 | `ActividadEvaluativaCreada` | Al crear la actividad (`CrearActividadPeriodoAbiertoUseCase`) | `actividad_id`, `materia_id`, `titulo`, `fecha_apertura`, `fecha_cierre`, `comisiones_ids` |
 | `ActividadEvaluativaCerrada` | Solo cierre manual (`CerrarActividadUseCase`, `US-3.3.2`) — **no** el vencimiento natural de `fecha_cierre` (§6, decisión 1) | `actividad_id`, `materia_id`, `titulo`, `comisiones_ids` — ya disponibles en el aggregate reconstruido por `CerrarActividadUseCase` antes de emitir el evento, sin necesidad de ampliar el schema de `ActividadEvaluativaCerrada` |
+| `ActividadEvaluativaEliminada` | Solo si el Docente lo pide y la actividad no está cerrada ni vencida (`US-MF-02`) | `actividad_id`, `materia_id`, `titulo`, `comisiones_ids` |
 
 No hay notificación de `PeriodoDisponibilidadModificado` ni `TituloActividadModificado` — fuera
 de alcance de RF-14, que solo menciona apertura y cierre.
@@ -99,6 +100,7 @@ Actividad Evaluativa que importa `src.notificaciones`).
 |---|---|
 | `notificar_apertura(actividad_id, materia_id, materia_nombre, titulo, fecha_apertura, fecha_cierre, comisiones_ids)` | Al final de `CrearActividadPeriodoAbiertoUseCase.execute()`, después de persistir `ActividadEvaluativaCreada` |
 | `notificar_cierre(actividad_id, materia_id, materia_nombre, titulo, comisiones_ids)` | Al final de `CerrarActividadUseCase.execute()`, después de persistir `ActividadEvaluativaCerrada` |
+| `notificar_eliminacion(actividad_id, materia_id, materia_nombre, titulo, comisiones_ids)` | Al final de `EliminarActividadUseCase.execute()`, si corresponde avisar (`US-MF-02`) |
 
 `materia_nombre` viaja aparte de `materia_id` en ambos métodos porque Notificaciones no tiene
 su propio `MateriaConsultaPort` — quien invoca (`CrearActividadPeriodoAbiertoUseCase`/

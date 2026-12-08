@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
+  descargarReporteDeCierre,
   obtenerDesempenoDeEstudiante,
   obtenerDesempenoPorComision,
   obtenerEvolucionTemporalComision,
   obtenerEvolucionTemporalEstudiante,
   obtenerMiDesempeno,
+  obtenerResultadoDeCierre,
   obtenerTasaErrorPorTema,
 } from "@/lib/analytics-api"
 
@@ -325,6 +327,52 @@ describe("analytics-api", () => {
       const puntos = await obtenerEvolucionTemporalComision("m1", "c1")
 
       expect(puntos).toEqual([])
+    })
+  })
+
+  describe("resultado final de una comisión cerrada (US-MF-04b)", () => {
+    it("hace GET /analytics/comisiones/{id}/resultado-final y mapea a camelCase", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        jsonResponse(200, {
+          comision_id: "c1",
+          materia_nombre: "Ingeniería de Software",
+          horario: "Lunes 18:00",
+          cerrada_en: "2026-12-03T21:42:00Z",
+          cerrada_por_nombre: "Víctor",
+          politica_id: "ponderada-v1",
+          peso_evaluaciones: 0.5,
+          no_realizada_cuenta_cero: true,
+          calculado_en: "2026-12-03T21:50:00Z",
+          actividades: [{ id: "a1", titulo: "Unidad 1" }],
+          sesiones: [{ id: "s1", finalizada_en: "2026-11-23T20:00:00Z" }],
+          filas: [{ estudiante_id: "e1", nombre: "Ana", evaluaciones: 8.3, en_vivo: null, final: 8.3 }],
+        }),
+      )
+
+      const resultado = await obtenerResultadoDeCierre("c1")
+
+      expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("/analytics/comisiones/c1/resultado-final")
+      expect(resultado.politicaId).toBe("ponderada-v1")
+      expect(resultado.pesoEvaluaciones).toBe(0.5)
+      expect(resultado.noRealizadaCuentaCero).toBe(true)
+      expect(resultado.sesiones).toEqual([{ id: "s1", finalizadaEn: "2026-11-23T20:00:00Z" }])
+      expect(resultado.filas).toEqual([
+        { estudianteId: "e1", nombre: "Ana", evaluaciones: 8.3, enVivo: null, final: 8.3 },
+      ])
+    })
+
+    it("descarga el reporte con el nombre que indica el servidor", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        new Response("%PDF-x", {
+          status: 200,
+          headers: { "Content-Disposition": 'attachment; filename="reporte-comision-lunes.pdf"' },
+        }),
+      )
+
+      const archivo = await descargarReporteDeCierre("c1")
+
+      expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("/analytics/comisiones/c1/resultado-final/reporte.pdf")
+      expect(archivo.nombre).toBe("reporte-comision-lunes.pdf")
     })
   })
 })

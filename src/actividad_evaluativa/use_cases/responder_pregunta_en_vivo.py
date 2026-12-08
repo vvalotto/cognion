@@ -73,7 +73,6 @@ async def _corregir(
 async def _persistir(
     event_store: EventStorePort,
     proyecciones: ProyeccionesEnVivoPort,
-    participacion: ParticipacionEnVivo,
     largo_stream: int,
     evento: RespuestaEnVivoRegistrada,
     opcion: str,
@@ -93,7 +92,7 @@ async def _persistir(
     try:
         await event_store.append(
             AGGREGATE_TYPE_PARTICIPACION,
-            participacion.id,
+            ParticipacionEnVivo.id_para(evento.sesion_id, evento.estudiante_id),
             largo_stream,
             [para_almacenar(evento)],
         )
@@ -150,9 +149,7 @@ class ResponderPreguntaEnVivoUseCase:
             pregunta_id, contenido, es_correcta, tiempo, puntaje, ahora
         )
 
-        await _persistir(
-            self._event_store, self._proyecciones, participacion, largo_stream, evento, opcion
-        )
+        await _persistir(self._event_store, self._proyecciones, largo_stream, evento, opcion)
         cantidad = await self._proyecciones_query.cantidad_respuestas(sesion_id, pregunta_id)
         await self._canal.publicar(
             sesion_id, _mensaje_conteo(sesion.pregunta_actual_indice, cantidad)

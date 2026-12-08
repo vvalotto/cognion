@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client"
+import { apiDescargar, apiFetch, type ArchivoDescargado } from "@/lib/api-client"
 import type { Esquema, Omisible, Refinar } from "@/lib/api-contract"
 
 export interface CrearActividadBody {
@@ -60,6 +60,8 @@ export interface ActividadVisibleResponse {
   fechaCierre: string
   estado: EstadoVisible
   evaluacionId: string | null
+  /** La comisión del estudiante está cerrada: no puede iniciar la actividad (`US-MF-04a`). */
+  comisionCerrada: boolean
 }
 
 export interface PreguntaAsignadaResponse {
@@ -167,6 +169,7 @@ function mapearActividadVisible(visible: ActividadVisibleApiResponse): Actividad
     fechaCierre: visible.fecha_cierre,
     estado: visible.estado,
     evaluacionId: visible.evaluacion_id,
+    comisionCerrada: visible.comision_cerrada,
   }
 }
 
@@ -293,6 +296,19 @@ export async function modificarTitulo(
   return mapearActividad(response)
 }
 
+/** Elimina una actividad sin evaluaciones (`US-MF-02`); 422 si alguien ya la inició. */
+export async function eliminarActividad(
+  actividadId: string,
+  avisarEstudiantes: boolean,
+  signal?: AbortSignal,
+): Promise<void> {
+  await apiFetch<void>(`/actividades/${actividadId}/eliminar`, {
+    method: "POST",
+    body: { avisar_estudiantes: avisarEstudiantes } satisfies Esquema<"EliminarActividadRequest">,
+    signal,
+  })
+}
+
 export async function cerrarActividad(
   actividadId: string,
   signal?: AbortSignal,
@@ -376,4 +392,12 @@ export async function obtenerRevision(
     { signal },
   )
   return mapearRevision(response)
+}
+
+/** Descarga la constancia en PDF de una evaluación finalizada (`US-MF-03`). */
+export async function descargarConstancia(
+  evaluacionId: string,
+  signal?: AbortSignal,
+): Promise<ArchivoDescargado> {
+  return apiDescargar(`/evaluaciones/${evaluacionId}/constancia`, { signal })
 }

@@ -10,6 +10,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.analytics.entities.ports.comision_consulta_port import (
+    CierreDeComision,
     ComisionConsultaPort,
     ComisionResumen,
     EstudianteResumen,
@@ -41,6 +42,19 @@ class ComisionConsultaPortInProcess(ComisionConsultaPort):
     async def esta_asignado_a_comision(self, docente_id: UUID, comision_id: UUID) -> bool:
         """Ver `ComisionConsultaPort.esta_asignado_a_comision` (`US-ADJ-57`)."""
         return await self._comisiones.docente_esta_en_comision(docente_id, comision_id)
+
+    async def obtener_cierre(self, comision_id: UUID) -> CierreDeComision | None:
+        """Ver `ComisionConsultaPort.obtener_cierre` (`US-MF-04b`)."""
+        cierre = await self._comisiones.cierre_de(comision_id)
+        if cierre is None:
+            return None
+        return CierreDeComision(
+            comision_id=cierre.comision_id,
+            materia_id=cierre.materia_id,
+            horario=cierre.horario,
+            cerrada_en=cierre.cerrada_en,
+            cerrada_por_nombre=cierre.cerrada_por_nombre,
+        )
 
 
 def crear_adaptador_de_comisiones(session: AsyncSession) -> ComisionConsultaPortInProcess:

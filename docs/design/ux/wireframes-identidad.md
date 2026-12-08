@@ -192,3 +192,129 @@ de las pantallas de sesión en vivo (Incremento 6), no de estas pantallas de ide
 Prototipo y spec completos — pasan a aprobación explícita de Víctor en el comentario de cierre
 de https://github.com/vvalotto/cognion/issues/4 (DoD tipo `Modelado`,
 `docs/plans/WORKFLOW-DESARROLLO.md` §2).
+
+---
+
+## 6. Cierre y reapertura de una comisión (`US-MF-04a`)
+
+> Aprobado por Víctor el 2026-12-06. Prototipo:
+> [`identidad-cierre-comision.html`](prototipos/identidad-cierre-comision.html) (7 pantallas y 2 confirmaciones).
+> Si el prototipo y este texto se contradicen, manda el prototipo y se corrige el texto.
+
+### 6.1 Docente — comisión abierta (`#abierta`)
+
+Detalle de la comisión (`ComisionDetalleDocente`). Se suma una tarjeta «Estado de la comisión» con la etiqueta
+«Abierta» y el botón «Cerrar comisión» (borde rojo, sin relleno: es seria pero reversible). El resto de la pantalla
+no cambia. El botón abre una confirmación que enumera los efectos (no se crean actividades ni sesiones, los
+estudiantes no inician ni se unen, no reciben avisos) y aclara que los estudiantes siguen viendo sus resultados y
+que se puede reabrir. Acciones: «Cancelar» y «Cerrar comisión» (rojo).
+
+### 6.2 Docente — no se puede cerrar (`#bloqueado`)
+
+Aviso rojo («No se puede cerrar la comisión todavía») con cuántas evaluaciones en curso o suspendidas y cuántas
+sesiones en vivo en espera o en curso hay, y un enlace a la sesión. Solo cantidades, no nombres. Queda hasta que se
+vuelve a intentar.
+
+### 6.3 Docente — comisión cerrada (`#cerrada`)
+
+- Etiqueta «Cerrada» junto al título; franja gris con «Cerrada por {nombre} el {fecha y hora}» y «Los estudiantes
+  siguen viendo sus resultados».
+- «Reabrir comisión» (secundaria) con confirmación: «Los estudiantes podrán iniciar actividades y unirse a sesiones
+  otra vez. Queda registrado quién la reabrió y cuándo».
+- «+ Nueva sesión en vivo» deshabilitada, con el motivo.
+- El link de invitación grupal **no se puede generar** mientras la comisión está cerrada (decisión del 2026-12-06).
+
+### 6.4 Docente — reabierta (`#reabierta`)
+
+Aviso verde «La comisión se reabrió» y, en la tarjeta de estado, «Reabierta por {nombre} el {fecha}» junto con la
+fecha del último cierre. Sin motivo ni historial.
+
+### 6.5 Docente no asignado (`#otro`)
+
+Aviso rojo «No estás asignado a esta comisión: no podés cerrarla ni reabrirla» (el mismo texto del link de
+invitación).
+
+### 6.6 Estudiante — comisión cerrada (`#est`)
+
+Franja amarilla «Tu comisión está cerrada»: no puede iniciar actividades ni unirse a sesiones en vivo, y sigue viendo
+sus resultados y constancias. «Iniciar» y «Unirme» quedan deshabilitados con la etiqueta «Comisión cerrada». Lo ya
+finalizado conserva «Ver revisión» y la descarga del PDF. Si llega por un enlace directo, el servidor rechaza y la
+pantalla muestra el mismo aviso.
+
+### 6.7 Administrador — lista de comisiones (`#admin`)
+
+Columna «Estado» con «Abierta», «Cerrada» o «Deshabilitada» (estados distintos). Sin botones de cerrar ni reabrir.
+
+### 6.8 Responsive y accesibilidad
+
+- Las confirmaciones son diálogos modales (`role="dialog"`, `aria-modal`), se cierran con `Esc` y devuelven el foco al
+  botón que los abrió.
+- Los avisos usan `role="alert"` (errores) o `role="status"` (confirmaciones e información).
+- En celular, la tarjeta de estado apila texto y botón, y el botón ocupa todo el ancho.
+
+---
+
+## 7. Resultado final y reporte de la comisión (`US-MF-04b`)
+
+> Aprobado por Víctor el 2026-12-07. Prototipo:
+> [`identidad-resultado-final-comision.html`](prototipos/identidad-resultado-final-comision.html) (4 pantallas).
+> Si el prototipo y este texto se contradicen, manda el prototipo y se corrige el texto.
+
+### 7.1 Comisión abierta (`#s1`)
+
+El detalle de la comisión no cambia y **no muestra** ninguna sección de resultado: no hay vista previa. El resultado
+aparece cuando la comisión está cerrada.
+
+### 7.2 Comisión cerrada (`#s2`)
+
+Debajo de la franja de cierre, la tarjeta «Resultado final»: política y versión («ponderada-v1»), pesos en
+palabras («evaluaciones 50 % + sesiones en vivo 50 %»), fecha y hora de cálculo, y «Descargar reporte PDF» (primaria).
+Aviso verde: los resultados quedaron fijados al cierre y se recalculan si se reabre y se vuelve a cerrar. Tabla
+con estudiante, evaluaciones, en vivo y final (una decimal, coma decimal, alineada a la derecha, final en negrita).
+«—» significa que no hay dato de ese componente y su peso pasó al otro; «0,0» es que faltó o no sumó. Si la comisión
+no tuvo sesiones en vivo, un texto lo dice y el final es el de las evaluaciones.
+
+### 7.3 Calculando, error y sin estudiantes (`#s3`)
+
+El primer pedido calcula: el botón pasa a «Calculando…» deshabilitado. Si falla, aviso rojo `role="alert"` con
+«Reintentar». Una comisión sin estudiantes deshabilita el botón con el motivo.
+
+### 7.4 PDF (`#s4`)
+
+Encabezado con materia, comisión, cierre y cálculo; párrafo «Cómo se calculó»; tabla ordenada por nombre, con
+encabezado repetido en cada página; actividades y sesiones consideradas; pie con identificador del reporte, hora
+de generación (UTC-3) y numeración. Archivo `reporte-comision-{horario}.pdf`.
+
+### 7.5 Responsive y accesibilidad
+
+La tabla se desplaza horizontalmente en celular; el botón ocupa todo el ancho. Los estados usan `role="status"` o
+`role="alert"`. Los números llevan separador decimal «,» y los guiones «—» tienen texto accesible «sin dato».
+
+## 8. Parámetros del cálculo del resultado final (`US-MF-04c`)
+
+> Aprobado por Víctor el 2026-12-07. Prototipo:
+> [`identidad-parametros-del-calculo.html`](prototipos/identidad-parametros-del-calculo.html) (4 pantallas).
+> Si el prototipo y este texto se contradicen, manda el prototipo y se corrige el texto.
+
+### 8.1 Comisión abierta (`#s1`)
+
+Debajo de «Estado de la comisión», la tarjeta «Cálculo del resultado final»: peso de las evaluaciones en porcentaje
+entero (el de las sesiones en vivo se muestra calculado), tratamiento de la evaluación no realizada («Cuenta 0 en el
+promedio» o «No se promedia»), «Guardar» (primaria) y «Ver vista previa». Una comisión nueva muestra 50 % y «Cuenta 0».
+Reemplaza a §7.1 en lo que decía que la comisión abierta no muestra nada del resultado.
+
+### 8.2 Vista previa (`#s2`)
+
+Calcula con los valores del formulario, guardados o no (la tabla es la de §7.2), y con lo entregado hasta ese momento. Aviso ámbar que dice
+que no es el resultado final, con qué valores se calculó y que las evaluaciones en curso no cuentan. Misma tabla que
+§7.2. Al cambiar un valor la tabla se oculta. Sin estudiantes: el texto de §7.3.
+
+### 8.3 Guardado y errores (`#s3`)
+
+Confirmación `role="status"`. Un valor fuera de 0 a 100 o no entero marca el campo y deshabilita los dos botones. Falla al
+guardar o al calcular: aviso rojo `role="alert"`; el formulario conserva lo escrito.
+
+### 8.4 Comisión cerrada (`#s4`)
+
+Sin formulario. La línea de la tarjeta «Resultado final» (§7.2) suma el tratamiento de la no realizada. Para cambiar los
+parámetros hay que reabrir.

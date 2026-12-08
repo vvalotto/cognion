@@ -23,6 +23,9 @@ from src.identidad.frameworks.repositories.cuenta_query_repository import (
 from src.identidad.frameworks.repositories.invitacion_repository import (
     SQLAlchemyInvitacionRepository,
 )
+from src.identidad.frameworks.repositories.nombre_usuario_query_repository import (
+    SQLAlchemyNombreUsuarioQueryRepository,
+)
 from src.identidad.frameworks.repositories.token_recuperacion_password_repository import (
     SQLAlchemyTokenRecuperacionPasswordRepository,
 )
@@ -32,6 +35,9 @@ from src.identidad.frameworks.smtp.notificador_smtp import SmtpNotificador
 from src.identidad.interface_adapters.controllers.auth_controller import AuthController
 from src.identidad.interface_adapters.controllers.autoregistro_controller import (
     AutoregistroController,
+)
+from src.identidad.interface_adapters.controllers.comision_cierre_controller import (
+    ComisionCierreController,
 )
 from src.identidad.interface_adapters.controllers.comisiones_controller import ComisionesController
 from src.identidad.interface_adapters.controllers.comisiones_query_controller import (
@@ -59,6 +65,7 @@ from src.identidad.use_cases.asignar_docente_a_comision import AsignarDocenteACo
 from src.identidad.use_cases.autoregistrar_docente import AutoregistrarDocenteUseCase
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from src.identidad.use_cases.cambiar_password import CambiarPasswordUseCase
+from src.identidad.use_cases.cerrar_comision import CerrarComisionUseCase
 from src.identidad.use_cases.confirmar_nueva_password import ConfirmarNuevaPasswordUseCase
 from src.identidad.use_cases.crear_comision import CrearComisionUseCase
 from src.identidad.use_cases.crear_usuario import CrearUsuarioUseCase
@@ -83,6 +90,7 @@ from src.identidad.use_cases.obtener_invitacion import ObtenerInvitacionUseCase
 from src.identidad.use_cases.obtener_ultima_invitacion_grupal import (
     ObtenerUltimaInvitacionGrupalUseCase,
 )
+from src.identidad.use_cases.reabrir_comision import ReabrirComisionUseCase
 from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseCase
 from src.identidad.use_cases.registrar_estudiante_con_materia import (
     RegistrarEstudianteConMateriaUseCase,
@@ -96,6 +104,7 @@ from src.settings import settings
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionDep
+from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
@@ -128,6 +137,22 @@ def get_comisiones_controller(session: SessionDep) -> ComisionesController:
     )
 
 
+def get_comision_cierre_controller(session: SessionDep) -> ComisionCierreController:
+    """Arma el `ComisionCierreController` con sus dependencias concretas (`US-MF-04a`)."""
+    comision_repo = SQLAlchemyComisionRepository(session)
+    nombres = SQLAlchemyNombreUsuarioQueryRepository(session)
+    return ComisionCierreController(
+        CerrarComisionUseCase(
+            comision_repo,
+            SQLAlchemyComisionQueryRepository(session),
+            EVALUACIONES.obtener(session),
+            nombres,
+            RelojDelSistema(),
+        ),
+        ReabrirComisionUseCase(comision_repo, nombres, RelojDelSistema()),
+    )
+
+
 def get_comisiones_query_controller(session: SessionDep) -> ComisionesQueryController:
     """Arma el `ComisionesQueryController` con sus dependencias concretas."""
     comision_query = SQLAlchemyComisionQueryRepository(session)
@@ -136,7 +161,7 @@ def get_comisiones_query_controller(session: SessionDep) -> ComisionesQueryContr
     return ComisionesQueryController(
         ListarComisionesDeMateriaUseCase(comision_query, materia_port),
         ListarEstudiantesDeComisionUseCase(comision_repo, comision_query),
-        ObtenerComisionUseCase(comision_repo),
+        ObtenerComisionUseCase(comision_repo, SQLAlchemyNombreUsuarioQueryRepository(session)),
     )
 
 

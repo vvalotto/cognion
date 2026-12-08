@@ -10,7 +10,7 @@ Ver principios generales y aislamiento cross-BC en `24-modelo-datos-postgresql.m
 | `administrador` | Marca de perfil sobre `usuario` (tabla vacía salvo la FK/PK) |
 | `docente` | Marca de perfil sobre `usuario` |
 | `estudiante` | Marca de perfil sobre `usuario`, con su comisión asignada |
-| `comision` | Comisión de una materia, con horario y docentes asignados |
+| `comision` | Comisión de una materia, con horario, docentes asignados y estado de cierre (`cerrada`, quién y cuándo cerró y reabrió; `US-MF-04a`) |
 | `comision_docentes` | Tabla puente N:M entre `comision` y `docente` |
 | `invitacion` | Link de registro emitido por un Docente para una Comisión: individual (un uso) o **grupal** (varios usos hasta que vence o se revoca, `ADR-027`) |
 | `token_recuperacion_password` | Token de un solo uso para recuperación de contraseña |
@@ -73,6 +73,11 @@ erDiagram
         string horario
         uuid administrador_id FK
         bool activa
+        bool cerrada "US-MF-04a"
+        uuid cerrada_por "NULL hasta el cierre"
+        datetime cerrada_en
+        uuid reabierta_por
+        datetime reabierta_en
     }
     INVITACION {
         uuid id PK

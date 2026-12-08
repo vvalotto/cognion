@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client"
+import { apiDescargar, apiFetch, type ArchivoDescargado } from "@/lib/api-client"
 import type { Esquema } from "@/lib/api-contract"
 
 export interface EvaluacionDesempenoResponse {
@@ -311,4 +311,138 @@ export async function obtenerCompletitudPorActividad(
     { signal },
   )
   return mapearCompletitudPorActividad(response)
+}
+
+export interface FilaDeResultadoResponse {
+  estudianteId: string
+  nombre: string
+  /** `null` = el componente no existe para la comisión (su peso pasó al otro). */
+  evaluaciones: number | null
+  enVivo: number | null
+  final: number | null
+}
+
+export interface ResultadoDeCierreResponse {
+  comisionId: string
+  materiaNombre: string
+  horario: string
+  cerradaEn: string
+  cerradaPorNombre: string
+  politicaId: string
+  pesoEvaluaciones: number
+  noRealizadaCuentaCero: boolean
+  calculadoEn: string
+  actividades: { id: string; titulo: string }[]
+  sesiones: { id: string; finalizadaEn: string }[]
+  filas: FilaDeResultadoResponse[]
+}
+
+type ResultadoDeCierreApiResponse = Esquema<"ResultadoDeCierreResponse">
+
+function mapearFila(f: Esquema<"FilaDeResultadoResponse">): FilaDeResultadoResponse {
+  return {
+    estudianteId: f.estudiante_id,
+    nombre: f.nombre,
+    evaluaciones: f.evaluaciones ?? null,
+    enVivo: f.en_vivo ?? null,
+    final: f.final ?? null,
+  }
+}
+
+function mapearResultadoDeCierre(r: ResultadoDeCierreApiResponse): ResultadoDeCierreResponse {
+  return {
+    comisionId: r.comision_id,
+    materiaNombre: r.materia_nombre,
+    horario: r.horario,
+    cerradaEn: r.cerrada_en,
+    cerradaPorNombre: r.cerrada_por_nombre,
+    politicaId: r.politica_id,
+    pesoEvaluaciones: r.peso_evaluaciones,
+    noRealizadaCuentaCero: r.no_realizada_cuenta_cero,
+    calculadoEn: r.calculado_en,
+    actividades: r.actividades.map((a) => ({ id: a.id, titulo: a.titulo })),
+    sesiones: r.sesiones.map((s) => ({ id: s.id, finalizadaEn: s.finalizada_en })),
+    filas: r.filas.map(mapearFila),
+  }
+}
+
+/** Resultado final de una comisión cerrada; la primera vez lo calcula el servidor (`US-MF-04b`). */
+export async function obtenerResultadoDeCierre(
+  comisionId: string,
+  signal?: AbortSignal,
+): Promise<ResultadoDeCierreResponse> {
+  const response = await apiFetch<ResultadoDeCierreApiResponse>(
+    `/analytics/comisiones/${comisionId}/resultado-final`,
+    { signal },
+  )
+  return mapearResultadoDeCierre(response)
+}
+
+/** Descarga el reporte PDF del resultado final de una comisión cerrada (`US-MF-04b`). */
+export async function descargarReporteDeCierre(
+  comisionId: string,
+  signal?: AbortSignal,
+): Promise<ArchivoDescargado> {
+  return apiDescargar(`/analytics/comisiones/${comisionId}/resultado-final/reporte.pdf`, { signal })
+}
+
+/** Parámetros del cálculo del resultado final de una comisión (`US-MF-04c`). */
+export interface ParametrosDeCalculo {
+  /** Entre 0 y 1; las sesiones en vivo pesan el resto. */
+  pesoEvaluaciones: number
+  noRealizadaCuentaCero: boolean
+}
+
+type ParametrosApi = Esquema<"ParametrosDeCalculoResponse">
+
+function mapearParametros(p: ParametrosApi): ParametrosDeCalculo {
+  return {
+    pesoEvaluaciones: p.peso_evaluaciones,
+    noRealizadaCuentaCero: p.no_realizada_cuenta_cero,
+  }
+}
+
+function cuerpoDeParametros(p: ParametrosDeCalculo): Esquema<"ParametrosDeCalculoRequest"> {
+  return {
+    peso_evaluaciones: p.pesoEvaluaciones,
+    no_realizada_cuenta_cero: p.noRealizadaCuentaCero,
+  }
+}
+
+export async function obtenerParametrosDeCalculo(
+  comisionId: string,
+  signal?: AbortSignal,
+): Promise<ParametrosDeCalculo> {
+  return mapearParametros(
+    await apiFetch<ParametrosApi>(`/analytics/comisiones/${comisionId}/parametros-de-calculo`, {
+      signal,
+    }),
+  )
+}
+
+export async function guardarParametrosDeCalculo(
+  comisionId: string,
+  parametros: ParametrosDeCalculo,
+  signal?: AbortSignal,
+): Promise<ParametrosDeCalculo> {
+  return mapearParametros(
+    await apiFetch<ParametrosApi>(`/analytics/comisiones/${comisionId}/parametros-de-calculo`, {
+      method: "PUT",
+      body: cuerpoDeParametros(parametros),
+      signal,
+    }),
+  )
+}
+
+/** Lo que daría el cierre ahora con esos parámetros; no guarda nada. */
+export async function preverResultadoDeCierre(
+  comisionId: string,
+  parametros: ParametrosDeCalculo,
+  signal?: AbortSignal,
+): Promise<FilaDeResultadoResponse[]> {
+  const respuesta = await apiFetch<Esquema<"VistaPreviaResponse">>(
+    `/analytics/comisiones/${comisionId}/resultado-final/vista-previa`,
+    { method: "POST", body: cuerpoDeParametros(parametros), signal },
+  )
+  return respuesta.filas.map(mapearFila)
 }

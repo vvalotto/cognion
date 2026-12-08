@@ -30,11 +30,11 @@ LEEN_PAYLOAD_EN_AGREGADOS: dict[str, int] = {}
 LEEN_PAYLOAD_FUERA_DEL_DOMINIO: dict[str, int] = {
     f"{AE}/frameworks/repositories/actividad_query_repository.py": 1,
     f"{AE}/frameworks/repositories/estudiante_evaluaciones_query_repository.py": 1,
-    f"{AE}/frameworks/repositories/evaluacion_activa_query_repository.py": 1,
+    f"{AE}/frameworks/repositories/evaluacion_activa_query_repository.py": 2,
     f"{AE}/frameworks/repositories/participantes_sesion_query_repository.py": 3,
     f"{AE}/frameworks/repositories/sesiones_en_vivo_query_repository.py": 6,
-    "src/analytics/frameworks/adapters/evaluacion_desempeno_consulta_port_in_process.py": 11,
-    "src/analytics/frameworks/adapters/sesion_en_vivo_desempeno_consulta_port_in_process.py": 3,
+    "src/analytics/frameworks/adapters/evaluacion_desempeno_consulta_port_in_process.py": 12,
+    "src/analytics/frameworks/adapters/sesion_en_vivo_desempeno_consulta_port_in_process.py": 4,
 }
 # No son eventos: el `payload` de un JWT.
 PAYLOAD_QUE_NO_ES_DE_UN_EVENTO = ("src/shared/frameworks/security/jwt_pyjwt.py",)

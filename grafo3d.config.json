@@ -1,0 +1,196 @@
+{
+  "nombre": "cognion",
+  "salida": "docs/grafo_dependencias_3d.html",
+  "raices": [
+    {
+      "ruta": "src",
+      "lenguaje": "python",
+      "aplanar": true,
+      "usar_capas": true
+    },
+    {
+      "ruta": "frontend/src",
+      "lenguaje": "typescript",
+      "nombre": "frontend",
+      "aplanar": false,
+      "usar_capas": false,
+      "rol": "envolvente"
+    }
+  ],
+  "excluir": {
+    "carpetas": [
+      "tests",
+      "test",
+      "Test",
+      "docs",
+      "migrations",
+      "quality",
+      "scripts",
+      "e2e",
+      "coverage",
+      "public",
+      "graphify-out",
+      "htmlcov",
+      "logs",
+      "data",
+      "manual"
+    ],
+    "archivos": [
+      "test_*.py",
+      "*_test.py",
+      "conftest.py",
+      "setup.py",
+      "*.test.ts",
+      "*.test.tsx",
+      "*.spec.ts",
+      "*.spec.tsx",
+      "*.d.ts",
+      "*.config.ts",
+      "*.config.js",
+      "*.config.mjs"
+    ]
+  },
+  "capas": [
+    {
+      "nombre": "Dominio",
+      "coincide": [
+        "entities"
+      ],
+      "color": "#f5c451"
+    },
+    {
+      "nombre": "Aplicación",
+      "coincide": [
+        "use_cases"
+      ],
+      "color": "#4fb286"
+    },
+    {
+      "nombre": "Adaptadores e infraestructura",
+      "coincide": [
+        "adapters",
+        "interface_adapters"
+      ],
+      "color": "#5b9bf0"
+    },
+    {
+      "nombre": "Presentación y frameworks",
+      "coincide": [
+        "api",
+        "controllers",
+        "frameworks"
+      ],
+      "color": "#c678dd"
+    }
+  ],
+  "puntos_entrada": [
+    "frontend/src/main.tsx",
+    "src/app.py",
+    "src/servidor.py"
+  ],
+  "profundidad_maxima": 4,
+  "arquitecturas": {
+    "actividad_evaluativa": {
+      "estilo": "Clean Architecture",
+      "persistencia": "Event Sourcing + CQRS",
+      "descripcion": "Core Domain (antes 'Sesiones', ADR-015). Ciclo de vida de actividades y sesiones en vivo, ranking y respuestas; estado por eventos inmutables (ADR-002)."
+    },
+    "banco_preguntas": {
+      "estilo": "Clean Architecture",
+      "persistencia": "CRUD",
+      "descripcion": "Supporting. Materias y preguntas plantilla con metadatos; filtrado y selección."
+    },
+    "identidad": {
+      "estilo": "Clean Architecture",
+      "persistencia": "CRUD",
+      "descripcion": "Generic. Usuarios, roles, comisiones, invitaciones y JWT."
+    },
+    "notificaciones": {
+      "estilo": "Clean Architecture",
+      "persistencia": "Sin persistencia (llamada directa)",
+      "descripcion": "Generic. Casos de uso NotificarApertura/Cierre invocados directamente por Actividad Evaluativa; envío por SMTP sin event store ni cola. ARQ_v1 lo rotula 'Event-driven', pero el compromiso de ADR-006 eligió llamada directa."
+    },
+    "analytics": {
+      "estilo": "Read Models",
+      "persistencia": "Solo lectura",
+      "descripcion": "Supporting. Proyecciones desde el event store de Actividad Evaluativa; métricas de desempeño."
+    },
+    "shared": {
+      "estilo": "Shared Kernel",
+      "descripcion": "Código común importable por cualquier capa de cualquier BC."
+    }
+  },
+  "api_prefijos": {
+    "/actividades": "actividad_evaluativa",
+    "/evaluaciones": "actividad_evaluativa",
+    "/sesiones-en-vivo": "actividad_evaluativa",
+    "/analytics": "analytics",
+    "/materias": "banco_preguntas",
+    "/preguntas": "banco_preguntas",
+    "/bancos": "banco_preguntas",
+    "/comisiones": "identidad",
+    "/usuarios": "identidad",
+    "/login": "identidad",
+    "/identidad": "identidad"
+  },
+  "api_dirs": [
+    "lib"
+  ],
+  "paginas_sufijo": "",
+  "regiones_funcionales": {
+    "Acceso y registro": [
+      "identidad/Login*",
+      "identidad/Autoregistro*",
+      "identidad/Registro*",
+      "identidad/RecuperarPassword*",
+      "identidad/CambiarPassword"
+    ],
+    "Comisiones y docentes": [
+      "identidad/*"
+    ],
+    "Cuentas": [
+      "cuentas/*"
+    ],
+    "Materias": [
+      "banco-preguntas/*Materia*",
+      "banco-preguntas/Materias"
+    ],
+    "Banco de preguntas": [
+      "banco-preguntas/*"
+    ],
+    "Sesiones en vivo": [
+      "actividad-evaluativa/*SesionEnVivo*",
+      "actividad-evaluativa/SalaEspera*",
+      "actividad-evaluativa/Proyeccion*"
+    ],
+    "Evaluación del estudiante": [
+      "actividad-evaluativa/RendirEvaluacion",
+      "actividad-evaluativa/Revision*",
+      "actividad-evaluativa/EvaluacionSuspendida",
+      "actividad-evaluativa/FueraDePeriodo",
+      "actividad-evaluativa/Mis*"
+    ],
+    "Actividades": [
+      "actividad-evaluativa/*"
+    ],
+    "Analytics": [
+      "analytics/*"
+    ],
+    "Inicio": [
+      "Home*",
+      "Inicio"
+    ]
+  },
+  "actores": {
+    "rutas": "frontend/src/router.tsx",
+    "guarda_rol": "RequireRole",
+    "guarda_auth": "RequireAuth",
+    "atributo_rol": "rol",
+    "nombres": {
+      "publico": "Visitante público",
+      "administrador": "Administrador",
+      "docente": "Docente",
+      "estudiante": "Estudiante"
+    }
+  }
+}

@@ -21,7 +21,7 @@ from src.banco_preguntas.entities.regla_de_respuesta import (
 )
 
 
-def _validar_opciones(opciones: list[Opcion]) -> None:
+def validar_opciones(opciones: list[Opcion]) -> None:
     """Valida INV-BP-02 e INV-BP-03; levanta `OpcionesInvalidas` si no se cumplen."""
     if len(opciones) < 2:
         raise OpcionesInvalidas("Se requieren al menos 2 opciones.")
@@ -181,7 +181,7 @@ class PreguntaPlantillaOpcionMultiple:
         opciones: list[Opcion],
     ) -> PreguntaPlantillaOpcionMultiple:
         """Crea la pregunta validando INV-BP-02/03; levanta `OpcionesInvalidas` si no se cumplen."""
-        _validar_opciones(opciones)
+        validar_opciones(opciones)
 
         return PreguntaPlantillaOpcionMultiple(
             id=uuid4(),
@@ -199,7 +199,7 @@ class PreguntaPlantillaOpcionMultiple:
         if not self.activa:
             raise PreguntaInactiva(self.id)
 
-        _validar_opciones(opciones)
+        validar_opciones(opciones)
 
         self.metadatos = metadatos
         self.opciones = opciones

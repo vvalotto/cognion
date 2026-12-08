@@ -20,6 +20,9 @@ from src.actividad_evaluativa.entities.ports.event_store_port import EventStoreP
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
     crear_adaptador_de_comisiones,
 )
+from src.actividad_evaluativa.frameworks.adapters.constancia_pdf_port_fpdf import (
+    ConstanciaPdfPortFpdf,
+)
 from src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process import (
     crear_adaptador_de_estudiantes,
 )
@@ -73,6 +76,12 @@ from src.actividad_evaluativa.interface_adapters.controllers.canal_en_vivo_contr
 from src.actividad_evaluativa.interface_adapters.controllers.conduccion_en_vivo_controller import (
     ConduccionEnVivoController,
 )
+from src.actividad_evaluativa.interface_adapters.controllers.constancia_controller import (
+    ConstanciaController,
+)
+from src.actividad_evaluativa.interface_adapters.controllers.eliminacion_controller import (
+    EliminacionController,
+)
 from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_controller import (
     EvaluacionesController,
 )
@@ -114,6 +123,10 @@ from src.actividad_evaluativa.use_cases.crear_actividad_periodo_abierto import (
     CrearActividadPeriodoAbiertoUseCase,
 )
 from src.actividad_evaluativa.use_cases.crear_sesion_en_vivo import CrearSesionEnVivoUseCase
+from src.actividad_evaluativa.use_cases.eliminar_actividad import EliminarActividadUseCase
+from src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo import (
+    EliminarSesionEnVivoUseCase,
+)
 from src.actividad_evaluativa.use_cases.finalizar_evaluacion import FinalizarEvaluacionUseCase
 from src.actividad_evaluativa.use_cases.finalizar_sesion_en_vivo import (
     FinalizarSesionEnVivoUseCase,
@@ -138,6 +151,12 @@ from src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo import (
     MostrarOpcionesEnVivoUseCase,
 )
 from src.actividad_evaluativa.use_cases.obtener_actividad import ObtenerActividadUseCase
+from src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion import (
+    ObtenerConstanciaEvaluacionUseCase,
+)
+from src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia import (
+    ObtenerEncabezadoDeConstanciaUseCase,
+)
 from src.actividad_evaluativa.use_cases.obtener_estado_sesion import ObtenerEstadoSesionUseCase
 from src.actividad_evaluativa.use_cases.obtener_ranking import ObtenerRankingUseCase
 from src.actividad_evaluativa.use_cases.obtener_revision_evaluacion import (
@@ -206,6 +225,28 @@ def get_actividades_controller(session: SessionDep) -> ActividadesController:
             RelojDelSistema(),
         ),
         ModificarTituloActividadUseCase(event_store, comision_consulta, RelojDelSistema()),
+    )
+
+
+def get_eliminacion_controller(session: SessionDep) -> EliminacionController:
+    """Arma el `EliminacionController` de los dos tipos de actividad (`US-MF-02`)."""
+    event_store = SQLAlchemyEventStore(session)
+    comision_consulta = crear_adaptador_de_comisiones(session)
+    return EliminacionController(
+        EliminarActividadUseCase(
+            event_store,
+            SQLAlchemyActividadQueryRepository(session),
+            crear_adaptador_de_materias(session),
+            crear_adaptador_de_notificaciones(session),
+            VerificarAutorizacionComisionService(comision_consulta),
+            RelojDelSistema(),
+        ),
+        EliminarSesionEnVivoUseCase(
+            SesionesEnVivo(event_store),
+            get_canal_tiempo_real(),
+            comision_consulta,
+            RelojDelSistema(),
+        ),
     )
 
 
@@ -283,6 +324,26 @@ def get_revision_controller(session: SessionDep) -> RevisionController:
     pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return RevisionController(ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store))
+
+
+def get_constancia_controller(session: SessionDep) -> ConstanciaController:
+    """Arma el `ConstanciaController` (`US-MF-03`) con sus dependencias concretas."""
+    revision = ObtenerRevisionEvaluacionUseCase(
+        crear_adaptador_de_preguntas(session), SQLAlchemyEventStore(session)
+    )
+    return ConstanciaController(
+        ObtenerConstanciaEvaluacionUseCase(
+            revision,
+            ObtenerEncabezadoDeConstanciaUseCase(
+                SQLAlchemyActividadQueryRepository(session),
+                crear_adaptador_de_materias(session),
+                crear_adaptador_de_estudiantes(session),
+                crear_adaptador_de_comisiones(session),
+            ),
+            ConstanciaPdfPortFpdf(),
+            RelojDelSistema(),
+        )
+    )
 
 
 def build_verificar_vencimientos_use_case(session: AsyncSession) -> VerificarVencimientosUseCase:

@@ -89,6 +89,7 @@ class ActividadVisibleResponse(BaseModel):
     fecha_cierre: datetime
     estado: str
     evaluacion_id: UUID | None
+    comision_cerrada: bool
 
 
 class ModificarPeriodoDisponibilidadRequest(BaseModel):
@@ -351,3 +352,9 @@ class ResultadoPreguntaResponse(BaseModel):
 
     distribucion: list[OpcionDistribuidaResponse]
     ranking: list[RankingItemResponse]
+
+
+class EliminarActividadRequest(BaseModel):
+    """Pedido de eliminación de una actividad de período abierto (`US-MF-02`)."""
+
+    avisar_estudiantes: bool = False

@@ -14,9 +14,13 @@ from src.identidad.entities.ports.comision_query_port import (
 )
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
 from src.identidad.entities.ports.cuenta_query_port import CuentaQueryPort
-from src.identidad.entities.ports.evaluacion_consulta_port import EvaluacionConsultaPort
+from src.identidad.entities.ports.evaluacion_consulta_port import (
+    EvaluacionConsultaPort,
+    TrabajoEnCurso,
+)
 from src.identidad.entities.ports.invitacion_repository_port import InvitacionRepositoryPort
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
+from src.identidad.entities.ports.nombre_usuario_query_port import NombreUsuarioQueryPort
 from src.identidad.entities.ports.notificador_port import NotificadorPort
 from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.token_recuperacion_password_repository_port import (
@@ -162,9 +166,29 @@ class FakeComisionQueryRepository(ComisionQueryPort):
 class FakeEvaluacionConsultaPort(EvaluacionConsultaPort):
     def __init__(self) -> None:
         self.estudiantes_con_evaluaciones: set[UUID] = set()
+        self.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0)
+        self.consultas_de_trabajo: list[tuple[UUID, list[UUID]]] = []
 
     async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         return estudiante_id in self.estudiantes_con_evaluaciones
+
+    async def trabajo_en_curso(
+        self, comision_id: UUID, estudiantes_ids: list[UUID]
+    ) -> TrabajoEnCurso:
+        self.consultas_de_trabajo.append((comision_id, estudiantes_ids))
+        return self.trabajo
+
+
+class FakeNombreUsuarioQuery(NombreUsuarioQueryPort):
+    """Nombres de usuario en memoria (`US-MF-04a`)."""
+
+    def __init__(self, nombres: dict[UUID, str] | None = None) -> None:
+        """Arranca con los nombres dados."""
+        self.nombres = nombres or {}
+
+    async def obtener_nombres(self, ids: list[UUID]) -> dict[UUID, str]:
+        """Devuelve los nombres conocidos entre los ids pedidos."""
+        return {i: self.nombres[i] for i in ids if i in self.nombres}
 
 
 class FakeMateriaPort(MateriaPort):

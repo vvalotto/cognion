@@ -9,8 +9,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
+from src.analytics.entities.calculo.parametros import ParametrosDeCalculo
+from src.analytics.entities.resultado_de_cierre import FilaDeResultado, ResultadoDeCierre
 from src.analytics.use_cases.obtener_completitud_por_actividad import CompletitudPorActividad
 from src.analytics.use_cases.obtener_desempeno_estudiante import DesempenoEstudiante
 from src.analytics.use_cases.obtener_desempeno_por_comision import DesempenoComisionFila
@@ -272,4 +275,113 @@ def presentar_completitud(completitud: CompletitudPorActividad) -> CompletitudPo
             suspendidas=completitud.resumen.suspendidas,
             sin_iniciar=completitud.resumen.sin_iniciar,
         ),
+    )
+
+
+@dataclass(frozen=True)
+class FilaDeResultadoSalida:
+    """Resultado de un estudiante; cada componente es `None` si no existe (`US-MF-04b`)."""
+
+    estudiante_id: UUID
+    nombre: str
+    evaluaciones: float | None
+    en_vivo: float | None
+    final: float | None
+
+
+@dataclass(frozen=True)
+class ActividadConsideradaSalida:
+    """Una actividad que entró en el promedio de evaluaciones."""
+
+    id: UUID
+    titulo: str
+
+
+@dataclass(frozen=True)
+class SesionConsideradaSalida:
+    """Una sesión en vivo que entró en el componente en vivo."""
+
+    id: UUID
+    finalizada_en: datetime
+
+
+@dataclass(frozen=True)
+class ResultadoDeCierreSalida:
+    """Foto del resultado final de una comisión cerrada."""
+
+    comision_id: UUID
+    materia_nombre: str
+    horario: str
+    cerrada_en: datetime
+    cerrada_por_nombre: str
+    politica_id: str
+    peso_evaluaciones: float
+    no_realizada_cuenta_cero: bool
+    calculado_en: datetime
+    actividades: list[ActividadConsideradaSalida]
+    sesiones: list[SesionConsideradaSalida]
+    filas: list[FilaDeResultadoSalida]
+
+
+def _flotante(valor: Decimal | None) -> float | None:
+    """Un componente `Decimal` a número de la API; `None` se conserva."""
+    return None if valor is None else float(valor)
+
+
+def _filas(filas: tuple[FilaDeResultado, ...]) -> list[FilaDeResultadoSalida]:
+    """Las filas del cálculo como salida de la API."""
+    return [
+        FilaDeResultadoSalida(
+            f.estudiante_id,
+            f.nombre,
+            _flotante(f.evaluaciones),
+            _flotante(f.en_vivo),
+            _flotante(f.final),
+        )
+        for f in filas
+    ]
+
+
+@dataclass(frozen=True)
+class ParametrosDeCalculoSalida:
+    """Parámetros del cálculo de una comisión (`US-MF-04c`)."""
+
+    peso_evaluaciones: float
+    no_realizada_cuenta_cero: bool
+
+
+@dataclass(frozen=True)
+class VistaPreviaSalida:
+    """Resultado provisorio de una comisión abierta (`US-MF-04c`)."""
+
+    filas: list[FilaDeResultadoSalida]
+
+
+def presentar_parametros(parametros: ParametrosDeCalculo) -> ParametrosDeCalculoSalida:
+    """Parámetros del dominio a salida de la API."""
+    return ParametrosDeCalculoSalida(
+        float(parametros.peso_evaluaciones), parametros.no_realizada_cuenta_cero
+    )
+
+
+def presentar_vista_previa(filas: tuple[FilaDeResultado, ...]) -> VistaPreviaSalida:
+    """Filas provisorias a salida de la API."""
+    return VistaPreviaSalida(_filas(filas))
+
+
+def presentar_resultado_de_cierre(resultado: ResultadoDeCierre) -> ResultadoDeCierreSalida:
+    """Arma la salida de la API a partir de la foto del cierre."""
+    return ResultadoDeCierreSalida(
+        comision_id=resultado.comision_id,
+        materia_nombre=resultado.encabezado.materia_nombre,
+        horario=resultado.encabezado.horario,
+        cerrada_en=resultado.cerrada_en,
+        cerrada_por_nombre=resultado.encabezado.cerrada_por_nombre,
+        politica_id=resultado.politica_id,
+        peso_evaluaciones=float(resultado.parametros.peso_evaluaciones),
+        no_realizada_cuenta_cero=resultado.parametros.no_realizada_cuenta_cero,
+        calculado_en=resultado.calculado_en,
+        actividades=[ActividadConsideradaSalida(a.id, a.titulo) for a in resultado.actividades],
+        sesiones=[SesionConsideradaSalida(s.id, s.finalizada_en) for s in resultado.sesiones],
+        filas=_filas(resultado.filas),
     )

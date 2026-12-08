@@ -1,7 +1,7 @@
 {
   "nota": "Tope de advertencias de DesignReviewer (IQ-02). Solo baja: se actualiza con `python scripts/trinquete_designreviewer.py --bajar`. Subirlo es una decisión que se escribe acá con su motivo.",
   "fijado": "2026-12-02",
-  "total": 166,
+  "total": 165,
   "por_analizador": {
     "DataClumpsAnalyzer": 31,
     "FanOutAnalyzer": 3,
@@ -9,6 +9,7 @@
     "LCOMAnalyzer": 13,
     "LongMethodAnalyzer": 12,
     "LongParameterListAnalyzer": 35,
-    "PrimitiveObsessionAnalyzer": 55
-  }
+    "PrimitiveObsessionAnalyzer": 54
+  },
+  "subido": "2026-12-06 (US-MF-03): +2 en PrimitiveObsessionAnalyzer. `texto_de_respuesta` de las dos reglas de Banco recibe `contenido: dict`, igual que `validar`, `es_correcta` y `clave_de_histograma`; escribir la respuesta en Banco evita que Actividad Evaluativa conozca las claves del contenido (DM-05, guarda `test_guarda_de_tipos_de_pregunta`)."
 }

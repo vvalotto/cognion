@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: Importar preguntas desde JSON (US-MF-01)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que frontend/src/index.css y banco-preguntas-carga-filtrado.html */
+  :root {
+    --background: #f4f7f9; --foreground: #2b2b2b; --card: #fff; --muted: #707070;
+    --border: #e2e6e9; --primary: #1d75b5; --destructive: #dc2626; --destructive-bg: #fef2f2;
+    --destructive-border: #fecaca; --success: #2f7d50; --success-bg: #eef7f1; --success-border: #bfe2cc;
+    --warning: #8a5c10; --warning-bg: #fdf5e8; --warning-border: #f0ddb3; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, sans-serif; background: var(--background);
+         color: var(--foreground); font-size: 14px; }
+  .proto-nav { position: sticky; top: 0; z-index: 5; background: #2b2b2b; color: #fff; padding: 8px 16px;
+               display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .proto-nav button { background: #444; color: #fff; border: 0; border-radius: 6px; padding: 5px 9px;
+                      cursor: pointer; font-size: 12px; }
+  .proto-nav button.active { background: #fff; color: #2b2b2b; font-weight: 700; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+           font-weight: 700; color: var(--primary); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  .screen { display: none; } .screen.active { display: block; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 14px; margin: 24px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; } .end { justify-content: flex-end; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .btn { font: inherit; font-weight: 500; border: 1px solid var(--primary); background: var(--primary);
+         color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .drop { border: 2px dashed var(--border); border-radius: var(--radius); background: var(--card);
+          padding: 32px 16px; text-align: center; }
+  .alert { border: 1px solid; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+  .alert.error { background: var(--destructive-bg); border-color: var(--destructive-border); color: var(--destructive); }
+  .alert.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+  .alert.ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+  .destino { border-left: 4px solid var(--primary); }
+  .destino strong { display: block; font-size: 20px; }
+  .counters { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  .counter { flex: 1 1 150px; } .counter b { display: block; font-size: 24px; }
+  .badge { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700;
+           background: #e8f1f8; color: var(--primary); white-space: nowrap; }
+  .badge.new { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+  details { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+  summary { cursor: pointer; padding: 10px 12px; }
+  .meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0 16px; color: var(--muted); font-size: 12px; align-items: center; }
+  ul.opts { margin: 0; padding: 0 12px 12px 28px; list-style: none; }
+  ul.opts li { padding: 3px 0; } ul.opts li.ok { color: var(--success); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .tablewrap { overflow-x: auto; padding: 0; }
+  code { background: #eef1f3; border-radius: 4px; padding: 1px 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<nav class="proto-nav">
+  <span>Prototipo (no es parte del producto):</span>
+  <button data-go="banco">1. Banco</button>
+  <button data-go="elegir">2. Elegir archivo</button>
+  <button data-go="rechazado">3. Archivo rechazado</button>
+  <button data-go="errores">4. Con errores</button>
+  <button data-go="previa">5. Vista previa</button>
+  <button data-go="todas-dup">6. Todas duplicadas</button>
+  <button data-go="listo">7. Importado</button>
+</nav>
+<header>Cognión</header>
+
+<main>
+  <!-- 1 -->
+  <section class="screen" id="banco">
+    <div class="breadcrumb">Banco de preguntas / Materias / Ingeniería de Software</div>
+    <div class="row between">
+      <div><h1>Ingeniería de Software</h1><p class="sub">71 preguntas activas en el banco</p></div>
+      <div class="row">
+        <button class="btn outline" data-go="elegir">Importar desde JSON</button>
+        <button class="btn">+ Nueva pregunta</button>
+      </div>
+    </div>
+    <div class="card sub">Filtros y listado actuales, sin cambios.</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="screen" id="elegir">
+    <div class="breadcrumb">Banco de preguntas / Materias / Ingeniería de Software / Importar</div>
+    <h1>Importar preguntas</h1>
+    <p class="sub">Se agregan al banco de <b>Ingeniería de Software</b>. Nada se guarda hasta que confirmes.</p>
+    <div class="drop">
+      <p>Elegí un archivo <code>.json</code> de hasta 200 preguntas</p>
+      <button class="btn" data-go="previa">Elegir archivo…</button>
+    </div>
+    <p class="sub" style="margin-top:12px">¿No tenés el archivo? Lo genera el skill de Claude incluido en el repositorio. <a href="#elegir">Ver el formato</a></p>
+    <div class="row end"><button class="btn outline" data-go="banco">Cancelar</button></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="screen" id="rechazado">
+    <div class="breadcrumb">… / Ingeniería de Software / Importar</div>
+    <h1>Importar preguntas</h1>
+    <div class="alert error">
+      <b>No se pudo leer <code>unidad-3.json</code></b><br>
+      El archivo tiene 243 preguntas y el máximo es 200. Dividilo y volvé a subirlo.
+    </div>
+    <p class="sub">El mismo aviso se usa cuando el archivo no es un JSON válido, cuando falta <code>version</code> o no es <code>1</code>, o cuando no trae preguntas.</p>
+    <div class="row end">
+      <button class="btn outline" data-go="banco">Cancelar</button>
+      <button class="btn" data-go="elegir">Subir otro archivo</button>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="screen" id="errores">
+    <div class="breadcrumb">… / Ingeniería de Software / Importar</div>
+    <h1>Hay que corregir el archivo</h1>
+    <p class="sub"><code>unidad-3.json</code> · 24 preguntas · 3 errores en 2 preguntas</p>
+    <div class="alert error">No se importa ninguna pregunta mientras haya errores. Corregí el archivo y volvé a subirlo.</div>
+    <div class="card tablewrap">
+      <table>
+        <thead><tr><th>N.º</th><th>Enunciado</th><th>Campo</th><th>Problema</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td>¿Qué mide la cobertura de ramas?</td><td><code>opciones</code></td><td>Hay 2 opciones marcadas como correctas; debe haber exactamente una.</td></tr>
+          <tr><td>4</td><td>¿Qué mide la cobertura de ramas?</td><td><code>dificultad</code></td><td>«media» no es válido. Usá <code>alto</code>, <code>medio</code> o <code>bajo</code>.</td></tr>
+          <tr><td>11</td><td>Una revisión es una prueba dinámica.</td><td><code>respuesta_correcta</code></td><td>Falta el campo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row end">
+      <button class="btn outline" data-go="banco">Cancelar</button>
+      <button class="btn" data-go="elegir">Subir otro archivo</button>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="screen" id="previa">
+    <div class="breadcrumb">… / Ingeniería de Software / Importar</div>
+    <h1>Vista previa</h1>
+    <p class="sub"><code>unidad-3.json</code> · todavía no se guardó nada</p>
+    <div class="card destino">Se van a agregar al banco de<strong>Ingeniería de Software</strong></div>
+    <div class="counters">
+      <div class="card counter"><b>22</b>se importan</div>
+      <div class="card counter"><b>2</b>duplicadas, se omiten</div>
+      <div class="card counter"><b>0</b>errores</div>
+    </div>
+    <div class="alert warn">
+      <b>Unidades y temas que todavía no existen en este banco</b><br>
+      Calidad de software › Verificacion. Si es un error de tipeo, corregí el archivo antes de importar.
+    </div>
+
+    <h2>Se importan (22)</h2>
+    <details open>
+      <summary>1. ¿Cuál de las siguientes es una actividad de verificación?
+        <div class="meta"><span class="badge">Opción múltiple</span> Calidad de software · Verificación y validación · Dificultad medio · Importancia alto</div>
+      </summary>
+      <ul class="opts">
+        <li class="ok">✓ Revisión de código</li>
+        <li>○ Prueba de aceptación con el cliente</li>
+        <li>○ Relevamiento de requerimientos</li>
+      </ul>
+    </details>
+    <details>
+      <summary>2. Una prueba unitaria necesita la base de datos en ejecución.
+        <div class="meta"><span class="badge">Verdadero/Falso</span> Calidad de software · Pruebas · Dificultad bajo · Importancia medio</div>
+      </summary>
+      <ul class="opts"><li>○ Verdadero</li><li class="ok">✓ Falso</li></ul>
+    </details>
+    <details>
+      <summary>3. La inspección formal requiere un moderador.
+        <div class="meta"><span class="badge">Verdadero/Falso</span> Calidad de software · Verificacion <span class="badge new">nuevo</span> · Dificultad medio · Importancia bajo</div>
+      </summary>
+      <ul class="opts"><li class="ok">✓ Verdadero</li><li>○ Falso</li></ul>
+    </details>
+    <p class="sub">… 19 preguntas más, con el mismo formato.</p>
+
+    <h2>Duplicadas, se omiten (2)</h2>
+    <div class="card tablewrap">
+      <table>
+        <thead><tr><th>N.º</th><th>Enunciado</th><th>Motivo</th></tr></thead>
+        <tbody>
+          <tr><td>7</td><td>¿Qué es un caso de prueba?</td><td>Ya está en el banco</td></tr>
+          <tr><td>19</td><td>La inspección formal requiere un moderador.</td><td>Repite la pregunta 3 del archivo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row end">
+      <button class="btn outline" data-go="banco">Descartar</button>
+      <button class="btn" data-go="listo">Importar 22 preguntas</button>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="screen" id="todas-dup">
+    <div class="breadcrumb">… / Ingeniería de Software / Importar</div>
+    <h1>No hay preguntas nuevas</h1>
+    <div class="alert warn">Las 24 preguntas de <code>unidad-3.json</code> ya están en el banco de Ingeniería de Software. No hay nada para importar.</div>
+    <details>
+      <summary>Ver las 24 duplicadas</summary>
+      <ul class="opts"><li>1. ¿Qué es un caso de prueba? — ya está en el banco</li><li>…</li></ul>
+    </details>
+    <div class="row end">
+      <button class="btn outline" data-go="elegir">Subir otro archivo</button>
+      <button class="btn" data-go="banco">Volver al banco</button>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="screen" id="listo">
+    <div class="breadcrumb">… / Ingeniería de Software / Importar</div>
+    <h1>Importación terminada</h1>
+    <div class="alert ok">Se agregaron 22 preguntas al banco de Ingeniería de Software. Se omitieron 2 duplicadas.</div>
+    <p class="sub">El banco tiene ahora 93 preguntas activas.</p>
+    <div class="row end">
+      <button class="btn outline" data-go="elegir">Importar otro archivo</button>
+      <button class="btn" data-go="banco">Volver al banco</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  function ir(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    document.querySelectorAll('.proto-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => ir(b.dataset.go)));
+  ir('banco');
+</script>
+</body>
+</html>

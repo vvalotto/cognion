@@ -19,7 +19,7 @@ from uuid import UUID
 
 
 class NotificacionPort(ABC):
-    """Dispara las notificaciones de apertura y cierre de una Actividad Evaluativa (RF-14)."""
+    """Dispara las notificaciones de apertura, cierre y eliminación de una actividad (RF-14)."""
 
     @abstractmethod
     async def notificar_apertura(
@@ -43,7 +43,6 @@ class NotificacionPort(ABC):
         persistir `ActividadEvaluativaCreada`. Nunca propaga una excepción hacia quien la
         invoca — el manejo de fallos de envío es responsabilidad exclusiva de Notificaciones.
         """
-        ...
 
     @abstractmethod
     async def notificar_cierre(
@@ -65,4 +64,18 @@ class NotificacionPort(ABC):
         `ActividadEvaluativaCerrada` — solo ante cierre manual, nunca ante el vencimiento
         natural del período. Nunca propaga una excepción hacia quien la invoca.
         """
-        ...
+
+    @abstractmethod
+    async def notificar_eliminacion(
+        self,
+        actividad_id: UUID,
+        materia_id: UUID,
+        materia_nombre: str,
+        titulo: str,
+        comisiones_ids: list[UUID],
+    ) -> None:
+        """Notifica que una actividad se eliminó antes de que nadie la iniciara (`US-MF-02`).
+
+        La invoca `EliminarActividadUseCase` después de persistir, solo cuando el Docente lo
+        pidió. Mismos destinatarios que la apertura; nunca propaga un fallo de envío.
+        """

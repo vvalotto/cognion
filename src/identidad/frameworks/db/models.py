@@ -85,6 +85,13 @@ class ComisionModel(Base):
         PGUUID(as_uuid=True), ForeignKey("administrador.id"), nullable=False
     )
     activa: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    cerrada: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    cerrada_por: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    cerrada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reabierta_por: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    reabierta_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     docentes: Mapped[list[DocenteModel]] = relationship(secondary=comision_docentes)
 
 

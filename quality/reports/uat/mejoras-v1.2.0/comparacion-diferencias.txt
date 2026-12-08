@@ -1,0 +1,20 @@
+1 /analytics/materias/{id}/estudiantes/{id}/desempeno distinto finalizada_en "2026-12-07T22:18:15.895257Z" -> "2026-12-07T22:19:51.058605Z"
+1 /analytics/materias/{id}/estudiantes/{id}/desempeno distinto finalizada_en "2026-12-07T22:18:15.955173Z" -> "2026-12-07T22:19:51.071787Z"
+1 /analytics/materias/{id}/estudiantes/{id}/desempeno distinto finalizada_en "2026-12-07T22:18:16.038803Z" -> "2026-12-07T22:19:51.086358Z"
+1 /analytics/materias/{id}/estudiantes/{id}/desempeno distinto finalizada_en "2026-12-07T22:18:16.084465Z" -> "2026-12-07T22:19:51.100256Z"
+1 /analytics/materias/{id}/estudiantes/{id}/evolucion-temporal distinto finalizada_en "2026-12-07T22:18:15.895257Z" -> "2026-12-07T22:19:51.058605Z"
+1 /analytics/materias/{id}/estudiantes/{id}/evolucion-temporal distinto finalizada_en "2026-12-07T22:18:15.955173Z" -> "2026-12-07T22:19:51.071787Z"
+1 /analytics/materias/{id}/estudiantes/{id}/evolucion-temporal distinto finalizada_en "2026-12-07T22:18:16.038803Z" -> "2026-12-07T22:19:51.086358Z"
+1 /analytics/materias/{id}/estudiantes/{id}/evolucion-temporal distinto finalizada_en "2026-12-07T22:18:16.084465Z" -> "2026-12-07T22:19:51.100256Z"
+1 /analytics/materias/{id}/mi-desempeno distinto finalizada_en "2026-12-07T22:18:15.895257Z" -> "2026-12-07T22:19:51.058605Z"
+1 /analytics/materias/{id}/mi-desempeno distinto finalizada_en "2026-12-07T22:18:15.955173Z" -> "2026-12-07T22:19:51.071787Z"
+1 /analytics/materias/{id}/mi-desempeno distinto finalizada_en "2026-12-07T22:18:16.038803Z" -> "2026-12-07T22:19:51.086358Z"
+1 /analytics/materias/{id}/mi-desempeno distinto finalizada_en "2026-12-07T22:18:16.084465Z" -> "2026-12-07T22:19:51.100256Z"
+14 /comisiones/{id} agregado cerrada false
+14 /comisiones/{id} agregado cerrada_en null
+14 /comisiones/{id} agregado cerrada_por null
+14 /comisiones/{id} agregado cerrada_por_nombre null
+14 /comisiones/{id} agregado reabierta_en null
+14 /comisiones/{id} agregado reabierta_por null
+14 /comisiones/{id} agregado reabierta_por_nombre null
+14 /materias/{id}/comisiones agregado cerrada false

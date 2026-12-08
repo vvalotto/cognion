@@ -1,0 +1,147 @@
+[
+ {
+  "verificacion": "H3 /api/docs -> 404",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "verificacion": "H3 /api/redoc -> 404",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "verificacion": "H3 /api/docs/oauth2-redirect -> 404",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "verificacion": "H3 /api/health -> 200",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H3 /api/openapi.json -> 200",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H3 Content-Security-Policy en /",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H3 Content-Security-Policy en /login",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H3 Content-Security-Policy en /api/health",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H4 el estudiante ve el nombre de su materia (Identidad -> Banco)",
+  "ok": true,
+  "detalle": "[{\"id\": \"a7eb5073-3ee0-43df-9d02-dc063f7657f5\", \"nombre\": \"Materia H 02fe7d\"}]"
+ },
+ {
+  "verificacion": "H4 detalle de comisión responde",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H4 publicar avisa a la comisión (Notificaciones -> Identidad)",
+  "ok": true,
+  "detalle": "3/3 en el log"
+ },
+ {
+  "verificacion": "H2 período abierto, índice 1000 -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 período abierto, índice de 51 cifras -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 período abierto, índice negativo -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 período abierto, clave de más -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 período abierto, tipo equivocado -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 período abierto, texto en vez de entero -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 período abierto, vacío -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 tras los 422 la pregunta sigue disponible y el índice 999 se registra",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "verificacion": "H2 en vivo, índice 1000 -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 en vivo, índice de 51 cifras -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 en vivo, índice negativo -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 en vivo, clave de más -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 en vivo, tipo equivocado -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 en vivo, texto en vez de entero -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 en vivo, vacío -> 422",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H2 en vivo, tras los 422 la respuesta válida entra",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 eliminar un estudiante con evaluaciones lo deshabilita y lo conserva",
+  "ok": true,
+  "detalle": "200 200"
+ },
+ {
+  "verificacion": "H4 eliminar un estudiante sin evaluaciones lo borra",
+  "ok": true,
+  "detalle": "204 404"
+ }
+]

@@ -25,6 +25,7 @@ _CLASES: dict[str, Any] = {
         eventos.PeriodoDisponibilidadModificado,
         eventos.TituloActividadModificado,
         eventos.ActividadEvaluativaCerrada,
+        eventos.ActividadEvaluativaEliminada,
         eventos.EvaluacionIniciada,
         eventos.RespuestaRegistrada,
         eventos.EvaluacionSuspendida,
@@ -39,6 +40,7 @@ _CLASES: dict[str, Any] = {
         eventos_en_vivo.SesionEnVivoFinalizada,
         eventos_en_vivo.SesionEnVivoCancelada,
         eventos_en_vivo.RespuestaEnVivoRegistrada,
+        eventos_en_vivo.SesionEnVivoEliminada,
     )
 }
 

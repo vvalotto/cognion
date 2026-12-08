@@ -1,0 +1,252 @@
+{
+ "agregados_reconstruidos": 85,
+ "errores_de_reconstruccion": [],
+ "consultas": 1396,
+ "codigos": {
+  "200": 550,
+  "422": 108,
+  "403": 738
+ },
+ "diferencias": [
+  {
+   "rol": "administrador",
+   "ruta": "/materias/bc766913-fe92-486e-9129-5e0a1ef2c3a9/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/6202781a-0359-4c97-ab61-068ba45a07ed/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/4dc718e3-3659-4a0b-859d-362b6df24410/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/747b3895-62ca-4e64-90ce-9d1715e9eaab/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/b84e0363-2b21-4da8-a7fa-4e05a6585d64/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/8fa1382a-4f45-48b3-a7a5-cb1028c45481/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/cc86752d-323b-4750-bac6-fa361aebd1eb/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/e2f8530d-4d70-4d01-a473-b4188a1ce9d2/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/591c0cc4-4dc4-4a03-8ce2-418e43ebe638/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/110f1667-e15f-4037-8ebe-254ce9a1a796/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/49dccc36-977c-4738-af8d-47aaf6b47f8b/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/19e1e11d-f805-4f9f-959e-c2c013b81fad/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/8dbbdd7f-c230-490f-a966-6c46c0647167/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/materias/5b57b32c-59fb-4eb9-a297-2e1e2800166a/comisiones",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/afba9bd1-ff83-4085-a5c4-5e5960d0e82e",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/da0e335f-287a-4899-b41c-4a2182094df2",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/15458bf9-8a1e-47cc-aae3-893bf2b9771f",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/1d9191e4-dfba-4e5f-a256-516e9ab7aa20",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/700168ff-01f7-4b1e-b9bd-6a4118165c90",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/0e9c19e7-60c9-47c0-80be-fb3b6522335e",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/9556957e-309f-4e7f-b9d8-829ca62c0bb8",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/ea22dd2f-38b0-4df7-9a7c-863360d5ad94",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/dab22f88-e6d9-4839-9901-d8cea4a845d4",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/c94fa6d1-ca88-4256-9d5b-9f4b58832c5c",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/58a12ce4-9804-4ec5-a875-26febafb24ab",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/2e15333f-4660-4a65-b39a-7427a6581822",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/8bbbbddd-5afe-4bb5-bb39-a8621603d563",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "administrador",
+   "ruta": "/comisiones/d91315cf-83b9-4e60-9cb0-f34bf35684f6",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/e2f8530d-4d70-4d01-a473-b4188a1ce9d2/estudiantes/b2d0db04-1002-42ee-8108-b416bb819164/desempeno",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/e2f8530d-4d70-4d01-a473-b4188a1ce9d2/estudiantes/b2d0db04-1002-42ee-8108-b416bb819164/evolucion-temporal",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/591c0cc4-4dc4-4a03-8ce2-418e43ebe638/estudiantes/989b88e8-96ae-40aa-8a8c-ef2fe971256c/desempeno",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/591c0cc4-4dc4-4a03-8ce2-418e43ebe638/estudiantes/989b88e8-96ae-40aa-8a8c-ef2fe971256c/evolucion-temporal",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/110f1667-e15f-4037-8ebe-254ce9a1a796/estudiantes/cacc3c52-1e9f-42c8-ab2a-0359813c060e/desempeno",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/110f1667-e15f-4037-8ebe-254ce9a1a796/estudiantes/cacc3c52-1e9f-42c8-ab2a-0359813c060e/evolucion-temporal",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/5b57b32c-59fb-4eb9-a297-2e1e2800166a/estudiantes/70bd9507-7e91-4be5-bedd-d574c7a147cf/desempeno",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "docente",
+   "ruta": "/analytics/materias/5b57b32c-59fb-4eb9-a297-2e1e2800166a/estudiantes/70bd9507-7e91-4be5-bedd-d574c7a147cf/evolucion-temporal",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "estudiante",
+   "ruta": "/analytics/materias/e2f8530d-4d70-4d01-a473-b4188a1ce9d2/mi-desempeno",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "estudiante",
+   "ruta": "/analytics/materias/591c0cc4-4dc4-4a03-8ce2-418e43ebe638/mi-desempeno",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "estudiante",
+   "ruta": "/analytics/materias/110f1667-e15f-4037-8ebe-254ce9a1a796/mi-desempeno",
+   "antes": 200,
+   "despues": 200
+  },
+  {
+   "rol": "estudiante",
+   "ruta": "/analytics/materias/5b57b32c-59fb-4eb9-a297-2e1e2800166a/mi-desempeno",
+   "antes": 200,
+   "despues": 200
+  }
+ ]
+}

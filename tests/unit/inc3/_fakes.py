@@ -11,6 +11,7 @@ from src.actividad_evaluativa.entities.errors import (
 )
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
+    DatosEstudiante,
     EstudianteConsultaPort,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import (
@@ -40,6 +41,9 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
         self.estudiantes: set[UUID] = set()
         self.comisiones_por_estudiante: dict[UUID, UUID] = {}
         self.nombres_por_estudiante: dict[UUID, str] = {}
+        self.datos_por_estudiante: dict[UUID, DatosEstudiante] = {}
+        self.estudiantes_con_comision_cerrada: set[UUID] = set()
+        """Estudiantes cuya comisión está cerrada (`US-MF-04a`)."""
 
     async def existe(self, estudiante_id: UUID) -> bool:
         """Indica si el estudiante fue precargado como válido."""
@@ -48,6 +52,10 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
     async def obtener_comision_id(self, estudiante_id: UUID) -> UUID | None:
         """Devuelve la comisión precargada en `comisiones_por_estudiante`, si hay alguna."""
         return self.comisiones_por_estudiante.get(estudiante_id)
+
+    async def comision_esta_cerrada(self, estudiante_id: UUID) -> bool:
+        """Indica si el estudiante fue precargado con la comisión cerrada (`US-MF-04a`)."""
+        return estudiante_id in self.estudiantes_con_comision_cerrada
 
     async def obtener_nombres(self, ids: list[UUID]) -> dict[UUID, str]:
         """Devuelve los nombres precargados en `nombres_por_estudiante` (`US-6.3.1`).
@@ -60,6 +68,10 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
             for estudiante_id in ids
             if estudiante_id in self.nombres_por_estudiante
         }
+
+    async def obtener_datos(self, estudiante_id: UUID) -> DatosEstudiante | None:
+        """Devuelve los datos precargados en `datos_por_estudiante` (`US-MF-03`), si hay."""
+        return self.datos_por_estudiante.get(estudiante_id)
 
 
 class FakeComisionConsultaPort(ComisionConsultaPort):
@@ -77,10 +89,22 @@ class FakeComisionConsultaPort(ComisionConsultaPort):
         self.asignaciones: set[tuple[UUID, UUID]] = set()
         """Pares `(docente_id, comision_id)` asignados — precargar antes de ejercitar el
         chequeo de pertenencia; vacío = ningún Docente asignado a nada."""
+        self.horarios: dict[UUID, str] = {}
+        """`comision_id` → horario (para `obtener_horario`, `US-MF-03`)."""
+        self.cerradas: set[UUID] = set()
+        """Comisiones cerradas (para `esta_cerrada`, `US-MF-04a`)."""
 
     async def obtener_materia_id(self, comision_id: UUID) -> UUID | None:
         """Devuelve el `materia_id` precargado, o `None` si la comisión no fue precargada."""
         return self.materias.get(comision_id)
+
+    async def obtener_horario(self, comision_id: UUID) -> str | None:
+        """Devuelve el horario precargado en `horarios`, o `None` (`US-MF-03`)."""
+        return self.horarios.get(comision_id)
+
+    async def esta_cerrada(self, comision_id: UUID) -> bool:
+        """Indica si la comisión fue precargada en `cerradas` (`US-MF-04a`)."""
+        return comision_id in self.cerradas
 
     async def esta_asignado_a_comision(self, docente_id: UUID, comision_id: UUID) -> bool:
         """Indica si `(docente_id, comision_id)` fue precargado en `asignaciones`."""
@@ -127,7 +151,8 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
         self, materia_id: UUID, unidad: str | None = None, tema: str | None = None
     ) -> int:
         """Devuelve el conteo precargado para (materia, unidad, tema) según qué filtros se
-        pasen; 0 si no se precargó nada para esa combinación."""
+        pasen; 0 si no se precargó nada para esa combinación.
+        """
         if unidad is not None and tema is not None:
             return self.conteos_por_unidad_tema.get((materia_id, unidad, tema), 0)
         if tema is not None:
@@ -138,7 +163,8 @@ class FakePreguntaConsultaPort(PreguntaConsultaPort):
         self, materia_id: UUID, unidad: str | None = None, tema: str | None = None
     ) -> list[UUID]:
         """Devuelve los ids precargados para (materia, unidad, tema) según qué filtros se
-        pasen; lista vacía si no se precargó nada para esa combinación."""
+        pasen; lista vacía si no se precargó nada para esa combinación.
+        """
         if unidad is not None and tema is not None:
             return list(self.ids_activas_por_unidad_tema.get((materia_id, unidad, tema), []))
         if tema is not None:
@@ -187,6 +213,7 @@ class FakeNotificacionPort(NotificacionPort):
         """Inicializa el registro de llamadas."""
         self.aperturas: list[dict] = []
         self.cierres: list[dict] = []
+        self.eliminaciones: list[dict] = []
 
     async def notificar_apertura(
         self,
@@ -221,6 +248,25 @@ class FakeNotificacionPort(NotificacionPort):
     ) -> None:
         """Registra los argumentos recibidos en `cierres`."""
         self.cierres.append(
+            {
+                "actividad_id": actividad_id,
+                "materia_id": materia_id,
+                "materia_nombre": materia_nombre,
+                "titulo": titulo,
+                "comisiones_ids": comisiones_ids,
+            }
+        )
+
+    async def notificar_eliminacion(
+        self,
+        actividad_id: UUID,
+        materia_id: UUID,
+        materia_nombre: str,
+        titulo: str,
+        comisiones_ids: list[UUID],
+    ) -> None:
+        """Registra los argumentos recibidos en `eliminaciones`."""
+        self.eliminaciones.append(
             {
                 "actividad_id": actividad_id,
                 "materia_id": materia_id,

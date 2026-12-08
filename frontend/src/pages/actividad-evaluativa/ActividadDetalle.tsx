@@ -73,6 +73,9 @@ export function ActividadDetalle() {
     return <p className="text-sm text-muted-foreground">Cargando…</p>
   }
 
+  const sinUso =
+    actividad.cantidadEvaluacionesActivas + actividad.cantidadEvaluacionesFinalizadas === 0
+
   return (
     <div>
       <Breadcrumb
@@ -175,6 +178,26 @@ export function ActividadDetalle() {
           <p className="mt-1 text-center text-xs text-muted-foreground">
             "Extender plazo" solo permite mover el cierre hacia adelante. Para acortarlo, no
             puede haber estudiantes con evaluaciones activas.
+          </p>
+          {!sinUso && (
+            <p className="text-center text-xs text-muted-foreground">
+              No se puede eliminar: ya hay estudiantes que la iniciaron.
+            </p>
+          )}
+        </div>
+      )}
+
+      {sinUso && (
+        <div className="mt-4 flex flex-col gap-2">
+          <Button
+            variant="outline"
+            className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => navigate(`/actividad-evaluativa/actividades/${actividad.id}/eliminar`)}
+          >
+            Eliminar actividad
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Disponible porque ningún estudiante la inició.
           </p>
         </div>
       )}

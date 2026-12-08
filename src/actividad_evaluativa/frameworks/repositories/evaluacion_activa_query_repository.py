@@ -69,6 +69,7 @@ def _resumen_de_stream(eventos: list[EventoModel]) -> EvaluacionActivaResumen:
     return EvaluacionActivaResumen(
         evaluacion_id=primero.aggregate_id,
         actividad_id=UUID(primero.payload["actividad_id"]),
+        estudiante_id=UUID(primero.payload["estudiante_id"]),
         estado=_ESTADO_POR_ULTIMO_EVENTO[eventos[-1].event_type],
         ultima_actividad_en=_ultima_actividad_en(eventos),
     )

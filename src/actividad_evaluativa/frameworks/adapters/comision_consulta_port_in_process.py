@@ -34,6 +34,14 @@ class ComisionConsultaPortInProcess(ComisionConsultaPort):
         """Ver `ComisionConsultaPort.esta_asignado_a_comision`."""
         return await self._comisiones.docente_esta_en_comision(docente_id, comision_id)
 
+    async def obtener_horario(self, comision_id: UUID) -> str | None:
+        """Devuelve el horario de la Comisión (`US-MF-03`), o `None` si no existe."""
+        return await self._comisiones.horario_de(comision_id)
+
+    async def esta_cerrada(self, comision_id: UUID) -> bool:
+        """Ver `ComisionConsultaPort.esta_cerrada`."""
+        return await self._comisiones.esta_cerrada(comision_id)
+
 
 def crear_adaptador_de_comisiones(session: AsyncSession) -> ComisionConsultaPortInProcess:
     """Arma el adaptador con la interfaz de Identidad sobre `session`."""

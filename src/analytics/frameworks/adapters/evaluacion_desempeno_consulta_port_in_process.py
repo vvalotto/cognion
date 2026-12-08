@@ -20,7 +20,7 @@ from itertools import groupby
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, String, cast, select
+from sqlalchemy import ColumnElement, Select, String, cast, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
@@ -30,6 +30,9 @@ from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evalu
 from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel
+from src.analytics.entities.ports.actividades_de_comision_consulta_port import (
+    ActividadDeComision,
+)
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     ActividadResumen,
     EvaluacionDesempenoConsultaPort,
@@ -40,6 +43,7 @@ from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
 AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
 EVENT_TYPE_INICIADA = "EvaluacionIniciada"
+EVENT_TYPE_ACTIVIDAD_ELIMINADA = "ActividadEvaluativaEliminada"
 EVENT_TYPE_FINALIZADA = "EvaluacionFinalizada"
 EVENT_TYPE_RESPUESTA = "RespuestaRegistrada"
 _ESTADO_A_TEXTO = {
@@ -219,6 +223,9 @@ async def _materia_por_actividad(
 ) -> dict[UUID, UUID]:
     """Resuelve `materia_id` de cada `actividad_id` leyendo el primer evento de su stream.
 
+    Una actividad eliminada no figura en el resultado (`US-MF-02`): trae en la misma consulta su
+    evento de eliminación.
+
     `materia_id` no cambia después de creada la actividad — no hace falta replay completo.
     Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo.
     """
@@ -228,12 +235,22 @@ async def _materia_por_actividad(
         select(EventoModel).where(
             EventoModel.aggregate_type == AGGREGATE_TYPE_ACTIVIDAD,
             EventoModel.aggregate_id.in_(actividad_ids),
-            EventoModel.sequence_number == 1,
+            or_(
+                EventoModel.sequence_number == 1,
+                EventoModel.event_type == EVENT_TYPE_ACTIVIDAD_ELIMINADA,
+            ),
         )
     )
+    modelos = resultado.scalars().all()
+    eliminadas = {
+        modelo.aggregate_id
+        for modelo in modelos
+        if modelo.event_type == EVENT_TYPE_ACTIVIDAD_ELIMINADA
+    }
     return {
         modelo.aggregate_id: UUID(modelo.payload["materia_id"])
-        for modelo in resultado.scalars().all()
+        for modelo in modelos
+        if modelo.aggregate_id not in eliminadas
     }
 
 
@@ -260,7 +277,9 @@ def _resumenes_filtrados(
 def _resumen_de_stream(
     eventos: list[EventoModel], materia_por_actividad: dict[UUID, UUID]
 ) -> EvaluacionDesempenoResumen | None:
-    """Deriva el resumen de un stream de los estudiantes consultados, o `None` si no finalizó.
+    """Resumen de un stream de los estudiantes consultados.
+
+    `None` si no finalizó o si su actividad fue eliminada.
 
     Función de módulo (no método) — no depende de estado de la instancia, mismo criterio que
     `_stream_califica_para_materia`/`_respuestas_vigentes_de_stream` (mantener el WMC de
@@ -269,7 +288,7 @@ def _resumen_de_stream(
     evento_finalizada = next(
         (evento for evento in eventos if evento.event_type == EVENT_TYPE_FINALIZADA), None
     )
-    if evento_finalizada is None:
+    if evento_finalizada is None or _actividad_de(eventos) not in materia_por_actividad:
         return None
 
     primero = eventos[0]
@@ -286,6 +305,7 @@ def _resumen_de_stream(
         finalizada_en=evento_finalizada.occurred_at,
         cantidad_correctas=correctas,
         cantidad_incorrectas=incorrectas,
+        cantidad_asignadas=len(primero.payload["preguntas_asignadas"]),
     )
 
 
@@ -354,11 +374,7 @@ async def _streams_actividad_de_materia(
         )
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
-    modelos = resultado.scalars().all()
-    return [
-        [_a_evento_almacenado(evento) for evento in grupo_iter]
-        for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id)
-    ]
+    return _streams_vigentes(list(resultado.scalars().all()))
 
 
 async def _streams_de_actividades(
@@ -366,7 +382,7 @@ async def _streams_de_actividades(
 ) -> list[list[EventoAlmacenado]]:
     """Streams completos de `ActividadEvaluativaPeriodoAbierto` por id exacto (`US-ADJ-45`).
 
-    A diferencia de `_streams_actividad_de_materia` (filtra por `materia_id`, sin conocer los
+    A diferencia de `streams_actividad_de_materia` (filtra por `materia_id`, sin conocer los
     ids de antemano), acá ya se conocen los `actividad_id` exactos desde los resúmenes de
     evaluación — resolver por `aggregate_id.in_(...)` es más preciso y liviano.
     """
@@ -378,10 +394,16 @@ async def _streams_de_actividades(
         )
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
-    modelos = resultado.scalars().all()
+    return _streams_vigentes(list(resultado.scalars().all()))
+
+
+def _streams_vigentes(modelos: list[EventoModel]) -> list[list[EventoAlmacenado]]:
+    """Agrupa por actividad y omite las eliminadas (`US-MF-02`), antes de reconstruirlas."""
+    streams = [list(grupo) for _, grupo in groupby(modelos, key=lambda modelo: modelo.aggregate_id)]
     return [
-        [_a_evento_almacenado(evento) for evento in grupo_iter]
-        for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id)
+        [_a_evento_almacenado(evento) for evento in stream]
+        for stream in streams
+        if all(evento.event_type != EVENT_TYPE_ACTIVIDAD_ELIMINADA for evento in stream)
     ]
 
 
@@ -405,3 +427,23 @@ def _actividad_abierta_y_visible(
     if not actividad.fecha_apertura <= ahora <= actividad.fecha_cierre:
         return False
     return not actividad.comisiones_ids or comision_id in actividad.comisiones_ids
+
+
+async def actividades_visibles(
+    session: AsyncSession, materia_id: UUID, comision_id: UUID
+) -> list[ActividadDeComision]:
+    """Actividades de la materia visibles a la comisión, sin mirar si siguen vigentes, por título.
+
+    La usa `ActividadesDeComisionConsultaPortInProcess` (`US-MF-04b`); vive acá porque comparte la
+    lectura de streams y las excepciones de `ADR-026` de este módulo.
+    """
+    streams = await _streams_actividad_de_materia(session, materia_id)
+    actividades = [
+        ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos)) for eventos in streams
+    ]
+    visibles = [
+        ActividadDeComision(id=actividad.id, titulo=actividad.titulo)
+        for actividad in actividades
+        if not actividad.comisiones_ids or comision_id in actividad.comisiones_ids
+    ]
+    return sorted(visibles, key=lambda actividad: actividad.titulo.casefold())

@@ -140,6 +140,21 @@ describe("SalaEsperaDocente", () => {
     expect(vi.mocked(fetch).mock.calls.some(([, init]) => (init as RequestInit)?.method === "POST")).toBe(false)
   })
 
+  it("'Eliminar sesión' lleva a la confirmación sin tocar la sesión", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, estadoBase))
+      .mockResolvedValueOnce(jsonResponse(200, []))
+      .mockResolvedValueOnce(jsonResponse(200, comision))
+      .mockResolvedValueOnce(jsonResponse(200, materias))
+
+    renderSala()
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Eliminar sesión" }))
+
+    expect(navigateMock).toHaveBeenCalledWith("/sesiones-en-vivo/s1/eliminar")
+    expect(vi.mocked(fetch).mock.calls.some(([, init]) => init?.method === "POST")).toBe(false)
+  })
+
   it("los participantes aparecen en vivo por el canal, sin recargar", async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(jsonResponse(200, estadoBase))

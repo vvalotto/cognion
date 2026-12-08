@@ -12,6 +12,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.api.actividades_router import router as actividades_router
+from src.actividad_evaluativa.frameworks.api.constancia_router import router as constancia_router
+from src.actividad_evaluativa.frameworks.api.eliminacion_router import router as eliminacion_router
 from src.actividad_evaluativa.frameworks.api.evaluaciones_router import (
     router as evaluaciones_router,
 )
@@ -24,11 +26,13 @@ from src.actividad_evaluativa.frameworks.dependencies import (
 )
 from src.analytics.frameworks.api.analytics_router import router as analytics_router
 from src.banco_preguntas.frameworks.api.bancos_router import router as bancos_router
+from src.banco_preguntas.frameworks.api.importacion_router import router as importacion_router
 from src.banco_preguntas.frameworks.api.materias_router import router as materias_router
 from src.banco_preguntas.frameworks.api.preguntas_router import router as preguntas_router
 from src.composicion import conectar_contextos
 from src.identidad.frameworks.api.auth_router import router as auth_router
 from src.identidad.frameworks.api.autoregistro_router import router as autoregistro_router
+from src.identidad.frameworks.api.comision_cierre_router import router as comision_cierre_router
 from src.identidad.frameworks.api.comisiones_router import router as comisiones_router
 from src.identidad.frameworks.api.cuentas_router import router as cuentas_router
 from src.identidad.frameworks.api.estudiante_router import router as estudiante_router
@@ -120,12 +124,15 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Sin esto el navegador no lee el nombre del PDF de la constancia (`US-MF-03`) entre orígenes.
+    expose_headers=["Content-Disposition"],
 )
 
 app.include_router(usuarios_router)
 app.include_router(cuentas_router)
 app.include_router(perfil_router)
 app.include_router(comisiones_router)
+app.include_router(comision_cierre_router)
 app.include_router(identidad_materias_comisiones_router)
 app.include_router(estudiante_router)
 app.include_router(invitaciones_router)
@@ -136,11 +143,14 @@ app.include_router(recuperacion_password_router)
 app.include_router(auth_router)
 app.include_router(materias_router)
 app.include_router(preguntas_router)
+app.include_router(importacion_router)
 app.include_router(bancos_router)
 app.include_router(actividades_router)
 app.include_router(evaluaciones_router)
 app.include_router(revision_router)
+app.include_router(constancia_router)
 app.include_router(sesiones_en_vivo_router)
+app.include_router(eliminacion_router)
 app.include_router(analytics_router)
 
 

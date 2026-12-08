@@ -103,6 +103,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/actividades/{actividad_id}/eliminar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Eliminar Actividad
+         * @description Elimina una actividad sin evaluaciones; 404/422/403 si se rechaza.
+         *
+         *     403 si el Docente no tiene ninguna Comisión asignada en la materia de la actividad.
+         */
+        post: operations["eliminar_actividad_actividades__actividad_id__eliminar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/actividades/{actividad_id}/periodo": {
         parameters: {
             query?: never;
@@ -166,6 +188,103 @@ export interface paths {
         get: operations["obtener_completitud_por_actividad_analytics_actividades__actividad_id__completitud_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/comisiones/{comision_id}/parametros-de-calculo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Parametros De Calculo
+         * @description Parámetros del cálculo vigentes de una comisión (`US-MF-04c`).
+         *
+         *     Docente no asignado → 403; comisión inexistente → 404.
+         */
+        get: operations["consultar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_get"];
+        /**
+         * Guardar Parametros De Calculo
+         * @description Guarda los parámetros del cálculo de una comisión abierta (`US-MF-04c`).
+         *
+         *     Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido → 422.
+         */
+        put: operations["guardar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/comisiones/{comision_id}/resultado-final": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Resultado Final
+         * @description Resultado final de cada estudiante de una comisión cerrada (`US-MF-04b`).
+         *
+         *     Devuelve la foto del cierre; la primera vez la calcula y la guarda. Docente no asignado → 403;
+         *     comisión inexistente → 404; abierta → 409; sin estudiantes → 422.
+         */
+        get: operations["obtener_resultado_final_analytics_comisiones__comision_id__resultado_final_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/comisiones/{comision_id}/resultado-final/reporte.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Reporte De Cierre
+         * @description Devuelve el reporte PDF del resultado final de una comisión cerrada (`US-MF-04b`, `ADR-037`).
+         *
+         *     Las mismas reglas de acceso que el resultado. El nombre del archivo viaja en `Content-
+         *     Disposition`.
+         */
+        get: operations["obtener_reporte_de_cierre_analytics_comisiones__comision_id__resultado_final_reporte_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/comisiones/{comision_id}/resultado-final/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prever Resultado Final
+         * @description Resultado que daría el cierre ahora con esos parámetros, sin guardar nada (`US-MF-04c`).
+         *
+         *     Docente no asignado → 403; comisión inexistente → 404; cerrada → 409; peso inválido o comisión
+         *     sin estudiantes → 422.
+         */
+        post: operations["prever_resultado_final_analytics_comisiones__comision_id__resultado_final_vista_previa_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -436,6 +555,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/comisiones/{comision_id}/cerrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar Comision
+         * @description Cierra la comisión; solo un docente asignado.
+         *
+         *     403 si no está asignado, 404 si no existe, 409 si ya estaba cerrada y 422 si está
+         *     deshabilitada o si tiene evaluaciones o sesiones en vivo sin terminar (con las cantidades).
+         */
+        post: operations["cerrar_comision_comisiones__comision_id__cerrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/comisiones/{comision_id}/docentes": {
         parameters: {
             query?: never;
@@ -563,6 +705,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/comisiones/{comision_id}/reabrir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reabrir Comision
+         * @description Reabre una comisión cerrada; solo un docente asignado.
+         *
+         *     403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está
+         *     deshabilitada.
+         */
+        post: operations["reabrir_comision_comisiones__comision_id__reabrir_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/evaluaciones": {
         parameters: {
             query?: never;
@@ -579,6 +744,29 @@ export interface paths {
          *     Responde 404/422 ante los rechazos de dominio.
          */
         post: operations["iniciar_evaluacion_evaluaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evaluaciones/{evaluacion_id}/constancia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Constancia
+         * @description Devuelve la constancia en PDF de la evaluación finalizada del estudiante.
+         *
+         *     Solo el estudiante dueño (el docente recibe 403). 404 si no existe o no es suya; 422 si todavía
+         *     no fue finalizada. El nombre del archivo viaja en `Content-Disposition`.
+         */
+        get: operations["obtener_constancia_evaluaciones__evaluacion_id__constancia_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1096,6 +1284,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/preguntas/importacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importar Preguntas
+         * @description Importa las preguntas nuevas del archivo; las duplicadas se omiten.
+         *
+         *     Responde 422 si el archivo se rechaza o alguna pregunta tiene errores (no se guarda
+         *     ninguna), 404 si el banco no existe y 403 como la vista previa.
+         */
+        post: operations["importar_preguntas_preguntas_importacion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/preguntas/importacion/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Previsualizar Importacion
+         * @description Dice qué se importaría, sin escribir.
+         *
+         *     Responde 200 también si el archivo se rechaza o tiene errores, 404 si el banco no existe y
+         *     403 si el Docente no tiene ninguna Comisión asignada en la materia del banco.
+         */
+        post: operations["previsualizar_importacion_preguntas_importacion_vista_previa_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/preguntas/opcion-multiple": {
         parameters: {
             query?: never;
@@ -1277,6 +1511,28 @@ export interface paths {
          * @description Cierra la pregunta actual y transmite el resultado; 404/422/403 si se rechaza.
          */
         post: operations["cerrar_pregunta_en_vivo_sesiones_en_vivo__sesion_id__cerrar_pregunta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sesiones-en-vivo/{sesion_id}/eliminar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Eliminar Sesion En Vivo
+         * @description Elimina una sesión que nunca se inició; 404/422/403 si se rechaza.
+         *
+         *     403 si el Docente no está asignado a la Comisión de la sesión.
+         */
+        post: operations["eliminar_sesion_en_vivo_sesiones_en_vivo__sesion_id__eliminar_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1563,6 +1819,19 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * ActividadConsideradaResponse
+         * @description Una actividad que entró en el promedio de evaluaciones.
+         */
+        ActividadConsideradaResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Titulo */
+            titulo: string;
+        };
+        /**
          * ActividadResponse
          * @description Representación de una `ActividadEvaluativaPeriodoAbierto` devuelta por la API.
          */
@@ -1656,6 +1925,8 @@ export interface components {
          * @description Actividad con el `Badge` de estado desde la perspectiva del Estudiante (`US-3.4.5`).
          */
         ActividadVisibleResponse: {
+            /** Comision Cerrada */
+            comision_cerrada: boolean;
             /** Estado */
             estado: string;
             /** Evaluacion Id */
@@ -1820,6 +2091,14 @@ export interface components {
              * Format: uuid
              */
             administrador_id: string;
+            /** Cerrada */
+            cerrada: boolean;
+            /** Cerrada En */
+            cerrada_en: string | null;
+            /** Cerrada Por */
+            cerrada_por: string | null;
+            /** Cerrada Por Nombre */
+            cerrada_por_nombre?: string | null;
             /** Docentes Asignados */
             docentes_asignados: string[];
             /** Horario */
@@ -1834,6 +2113,12 @@ export interface components {
              * Format: uuid
              */
             materia_id: string;
+            /** Reabierta En */
+            reabierta_en: string | null;
+            /** Reabierta Por */
+            reabierta_por: string | null;
+            /** Reabierta Por Nombre */
+            reabierta_por_nombre?: string | null;
         };
         /**
          * ComisionResumenResponse
@@ -1845,6 +2130,8 @@ export interface components {
         ComisionResumenResponse: {
             /** Activa */
             activa: boolean;
+            /** Cerrada */
+            cerrada: boolean;
             /** Docentes Asignados */
             docentes_asignados: string[];
             /** Horario */
@@ -2140,6 +2427,18 @@ export interface components {
          */
         Dificultad: "alto" | "medio" | "bajo";
         /**
+         * DuplicadaResponse
+         * @description Una pregunta que se omite.
+         */
+        DuplicadaResponse: {
+            /** Enunciado */
+            enunciado: string;
+            /** Posicion */
+            posicion: number;
+            /** Posicion Original */
+            posicion_original: number | null;
+        };
+        /**
          * EditarComisionRequest
          * @description Body de la request de corrección del horario de una comisión existente.
          */
@@ -2185,6 +2484,31 @@ export interface components {
             texto: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * EliminarActividadRequest
+         * @description Pedido de eliminación de una actividad de período abierto (`US-MF-02`).
+         */
+        EliminarActividadRequest: {
+            /**
+             * Avisar Estudiantes
+             * @default false
+             */
+            avisar_estudiantes: boolean;
+        };
+        /**
+         * ErrorImportacionResponse
+         * @description Un problema de una pregunta del archivo.
+         */
+        ErrorImportacionResponse: {
+            /** Campo */
+            campo: string;
+            /** Enunciado */
+            enunciado: string | null;
+            /** Posicion */
+            posicion: number;
+            /** Problema */
+            problema: string;
         };
         /**
          * EstadoSesionEnVivo
@@ -2346,6 +2670,25 @@ export interface components {
             titulo_actividad: string;
         };
         /**
+         * FilaDeResultadoResponse
+         * @description Resultado de un estudiante; `None` = el componente no existe.
+         */
+        FilaDeResultadoResponse: {
+            /** En Vivo */
+            en_vivo: number | null;
+            /**
+             * Estudiante Id
+             * Format: uuid
+             */
+            estudiante_id: string;
+            /** Evaluaciones */
+            evaluaciones: number | null;
+            /** Final */
+            final: number | null;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
          * GenerarInvitacionGrupalRequest
          * @description Body de la generación de un link grupal; el dominio valida la duración (`US-ADJ-67`).
          */
@@ -2376,6 +2719,36 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * ImportacionRequest
+         * @description Body de la vista previa y de la importación.
+         *
+         *     `archivo` es el contenido del JSON tal cual: se valida después, para informar los errores de
+         *     todas las preguntas en lugar de cortar en el primer `422`.
+         */
+        ImportacionRequest: {
+            /** Archivo */
+            archivo: {
+                [key: string]: unknown;
+            };
+            /**
+             * Banco Id
+             * Format: uuid
+             */
+            banco_id: string;
+        };
+        /**
+         * ImportacionResponse
+         * @description Resultado de la importación.
+         */
+        ImportacionResponse: {
+            /** Agregadas */
+            agregadas: number;
+            /** Omitidas */
+            omitidas: number;
+            /** Total Activas */
+            total_activas: number;
         };
         /**
          * Importancia
@@ -2635,6 +3008,36 @@ export interface components {
             texto: string;
         };
         /**
+         * ParNuevoResponse
+         * @description Una unidad y tema que el banco todavía no usa.
+         */
+        ParNuevoResponse: {
+            /** Tema */
+            tema: string;
+            /** Unidad Tematica */
+            unidad_tematica: string;
+        };
+        /**
+         * ParametrosDeCalculoRequest
+         * @description Parámetros que el docente guarda o prueba (`US-MF-04c`).
+         */
+        ParametrosDeCalculoRequest: {
+            /** No Realizada Cuenta Cero */
+            no_realizada_cuenta_cero: boolean;
+            /** Peso Evaluaciones */
+            peso_evaluaciones: number;
+        };
+        /**
+         * ParametrosDeCalculoResponse
+         * @description Parámetros vigentes de una comisión (`US-MF-04c`).
+         */
+        ParametrosDeCalculoResponse: {
+            /** No Realizada Cuenta Cero */
+            no_realizada_cuenta_cero: boolean;
+            /** Peso Evaluaciones */
+            peso_evaluaciones: number;
+        };
+        /**
          * ParticipacionEnVivoResponse
          * @description Confirmación de unión de un Estudiante a una sesión en vivo (`US-6.1.3`).
          */
@@ -2741,6 +3144,26 @@ export interface components {
             unidad_tematica: string;
         };
         /**
+         * PreguntaPrevisualizadaResponse
+         * @description Una pregunta que se importaría.
+         */
+        PreguntaPrevisualizadaResponse: {
+            dificultad: components["schemas"]["Dificultad"];
+            importancia: components["schemas"]["Importancia"];
+            /** Opciones */
+            opciones: components["schemas"]["OpcionSchema"][] | null;
+            /** Posicion */
+            posicion: number;
+            /** Respuesta Correcta */
+            respuesta_correcta: boolean | null;
+            /** Tema */
+            tema: string;
+            /** Texto */
+            texto: string;
+            /** Unidad Tematica */
+            unidad_tematica: string;
+        };
+        /**
          * PreguntaVerdaderoFalsoResponse
          * @description Representación de una pregunta Verdadero/Falso devuelta por la API.
          */
@@ -2817,6 +3240,16 @@ export interface components {
             tema: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * RechazoResponse
+         * @description Por qué no se pudo leer el archivo.
+         */
+        RechazoResponse: {
+            /** Mensaje */
+            mensaje: string;
+            /** Motivo */
+            motivo: string;
         };
         /**
          * RegistrarEstudianteRequest
@@ -2967,6 +3400,45 @@ export interface components {
             pregunta_id: string;
         };
         /**
+         * ResultadoDeCierreResponse
+         * @description Foto del resultado final de una comisión cerrada (`US-MF-04b`).
+         */
+        ResultadoDeCierreResponse: {
+            /** Actividades */
+            actividades: components["schemas"]["ActividadConsideradaResponse"][];
+            /**
+             * Calculado En
+             * Format: date-time
+             */
+            calculado_en: string;
+            /**
+             * Cerrada En
+             * Format: date-time
+             */
+            cerrada_en: string;
+            /** Cerrada Por Nombre */
+            cerrada_por_nombre: string;
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+            /** Filas */
+            filas: components["schemas"]["FilaDeResultadoResponse"][];
+            /** Horario */
+            horario: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** No Realizada Cuenta Cero */
+            no_realizada_cuenta_cero: boolean;
+            /** Peso Evaluaciones */
+            peso_evaluaciones: number;
+            /** Politica Id */
+            politica_id: string;
+            /** Sesiones */
+            sesiones: components["schemas"]["SesionConsideradaResponse"][];
+        };
+        /**
          * ResultadoPreguntaResponse
          * @description Histograma + ranking de la pregunta actual ya cerrada (`US-6.3.3`).
          */
@@ -3008,6 +3480,22 @@ export interface components {
              * Format: uuid
              */
             evaluacion_id: string;
+        };
+        /**
+         * SesionConsideradaResponse
+         * @description Una sesión en vivo que entró en el componente en vivo.
+         */
+        SesionConsideradaResponse: {
+            /**
+             * Finalizada En
+             * Format: date-time
+             */
+            finalizada_en: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
         };
         /**
          * SesionEnVivoDetalleResponse
@@ -3180,6 +3668,31 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /**
+         * VistaPreviaImportacionResponse
+         * @description Resultado de la vista previa.
+         */
+        VistaPreviaImportacionResponse: {
+            /** A Importar */
+            a_importar: components["schemas"]["PreguntaPrevisualizadaResponse"][];
+            /** Duplicadas */
+            duplicadas: components["schemas"]["DuplicadaResponse"][];
+            /** Errores */
+            errores: components["schemas"]["ErrorImportacionResponse"][];
+            /** Pares Nuevos */
+            pares_nuevos: components["schemas"]["ParNuevoResponse"][];
+            rechazo: components["schemas"]["RechazoResponse"] | null;
+            /** Total */
+            total: number;
+        };
+        /**
+         * VistaPreviaResponse
+         * @description Resultado provisorio de una comisión abierta (`US-MF-04c`).
+         */
+        VistaPreviaResponse: {
+            /** Filas */
+            filas: components["schemas"]["FilaDeResultadoResponse"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -3346,6 +3859,39 @@ export interface operations {
             };
         };
     };
+    eliminar_actividad_actividades__actividad_id__eliminar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                actividad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EliminarActividadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     modificar_periodo_disponibilidad_actividades__actividad_id__periodo_patch: {
         parameters: {
             query?: never;
@@ -3434,6 +3980,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompletitudPorActividadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParametrosDeCalculoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    guardar_parametros_de_calculo_analytics_comisiones__comision_id__parametros_de_calculo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParametrosDeCalculoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParametrosDeCalculoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_resultado_final_analytics_comisiones__comision_id__resultado_final_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeCierreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_reporte_de_cierre_analytics_comisiones__comision_id__resultado_final_reporte_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prever_resultado_final_analytics_comisiones__comision_id__resultado_final_vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParametrosDeCalculoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaPreviaResponse"];
                 };
             };
             /** @description Validation Error */
@@ -3871,6 +4580,37 @@ export interface operations {
             };
         };
     };
+    cerrar_comision_comisiones__comision_id__cerrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     asignar_docente_comisiones__comision_id__docentes_post: {
         parameters: {
             query?: never;
@@ -4068,6 +4808,37 @@ export interface operations {
             };
         };
     };
+    reabrir_comision_comisiones__comision_id__reabrir_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     iniciar_evaluacion_evaluaciones_post: {
         parameters: {
             query?: never;
@@ -4088,6 +4859,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvaluacionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_constancia_evaluaciones__evaluacion_id__constancia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */
@@ -4796,6 +5598,72 @@ export interface operations {
             };
         };
     };
+    importar_preguntas_preguntas_importacion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportacionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportacionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previsualizar_importacion_preguntas_importacion_vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportacionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaPreviaImportacionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cargar_pregunta_opcion_multiple_preguntas_opcion_multiple_post: {
         parameters: {
             query?: never;
@@ -5103,6 +5971,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SesionEnVivoResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eliminar_sesion_en_vivo_sesiones_en_vivo__sesion_id__eliminar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sesion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

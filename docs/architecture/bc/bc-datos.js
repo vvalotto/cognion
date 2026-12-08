@@ -16,6 +16,16 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.actividad_evaluativa.frameworks.api.constancia_router",
+     "usa"
+    ],
+    [
+     "actor:web",
+     "src.actividad_evaluativa.frameworks.api.eliminacion_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.actividad_evaluativa.frameworks.api.evaluaciones_router",
      "usa"
     ],
@@ -50,6 +60,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
+     "src.actividad_evaluativa.entities.vigencia",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
      "src.actividad_evaluativa.entities.errors",
      "usa"
@@ -62,6 +77,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
      "src.actividad_evaluativa.entities.eventos_base",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
+     "src.actividad_evaluativa.entities.vigencia",
      "usa"
     ],
     [
@@ -82,6 +102,36 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.entities.conduccion_de_pregunta",
      "src.actividad_evaluativa.entities.pregunta_asignada",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.constancia",
+     "src.actividad_evaluativa.entities.revision_evaluacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.eliminacion",
+     "src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.eliminacion",
+     "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.eliminacion",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.eliminacion",
+     "src.actividad_evaluativa.entities.eventos",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.eliminacion",
+     "src.actividad_evaluativa.entities.eventos_en_vivo",
      "usa"
     ],
     [
@@ -180,6 +230,16 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "src.actividad_evaluativa.frameworks.adapters.constancia_pdf_port_fpdf",
+     "implementa"
+    ],
+    [
      "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
      "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process",
      "implementa"
@@ -250,8 +310,33 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.actividad_evaluativa.entities.vigencia",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.vigencia",
+     "src.actividad_evaluativa.entities.eventos",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.vigencia",
+     "src.actividad_evaluativa.entities.eventos_base",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.vigencia",
+     "src.actividad_evaluativa.entities.eventos_en_vivo",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process",
      "externo:identidad:codigo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.frameworks.adapters.constancia_pdf_port_fpdf",
+     "src.actividad_evaluativa.entities.constancia",
      "usa"
     ],
     [
@@ -302,6 +387,16 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.frameworks.api.actividades_router",
      "src.actividad_evaluativa.interface_adapters.presenters.actividad_presenter",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.frameworks.api.constancia_router",
+     "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.frameworks.api.eliminacion_router",
+     "src.actividad_evaluativa.interface_adapters.controllers.eliminacion_controller",
      "usa"
     ],
     [
@@ -387,6 +482,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.frameworks.repositories.actividad_query_repository",
      "src.actividad_evaluativa.entities.ports.event_store_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.frameworks.repositories.actividad_query_repository",
+     "src.actividad_evaluativa.entities.vigencia",
      "usa"
     ],
     [
@@ -535,6 +635,26 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
+     "src.actividad_evaluativa.interface_adapters.presenters.constancia_presenter",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.interface_adapters.controllers.eliminacion_controller",
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.interface_adapters.controllers.eliminacion_controller",
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_controller",
      "src.actividad_evaluativa.entities.ports.pregunta_consulta_port",
      "usa"
@@ -685,6 +805,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.interface_adapters.presenters.constancia_presenter",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.interface_adapters.presenters.evaluacion_presenter",
      "src.actividad_evaluativa.entities.evaluacion",
      "usa"
@@ -732,6 +857,16 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.interface_adapters.presenters.sesion_en_vivo_presenter",
      "src.actividad_evaluativa.use_cases.responder_pregunta_en_vivo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases._comision_abierta",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases._comision_abierta",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
      "usa"
     ],
     [
@@ -1046,11 +1181,96 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
+     "src.actividad_evaluativa.use_cases._comision_abierta",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
      "src.actividad_evaluativa.use_cases.sesiones_en_vivo",
      "usa"
     ],
     [
      "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.eliminacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.eventos_registro",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.ports.actividad_query_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.ports.event_store_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.ports.materia_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.entities.ports.notificacion_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.actividad_evaluativa.use_cases.verificar_autorizacion_comision",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "src.actividad_evaluativa.entities.eliminacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "src.actividad_evaluativa.entities.ports.canal_tiempo_real_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "src.actividad_evaluativa.use_cases.sesiones_en_vivo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
      "src.shared.entities.ports.reloj",
      "usa"
     ],
@@ -1445,6 +1665,71 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.entities.nombre_de_archivo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.actividad_evaluativa.use_cases.obtener_revision_evaluacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.constancia",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.actividad_query_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.ports.materia_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "src.actividad_evaluativa.entities.revision_evaluacion",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.use_cases.obtener_estado_sesion",
      "src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
      "usa"
@@ -1805,6 +2090,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.use_cases.verificar_autorizacion_comision",
+     "src.actividad_evaluativa.use_cases._comision_abierta",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.use_cases.verificar_vencimientos",
      "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
      "usa"
@@ -1827,6 +2117,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.verificar_vencimientos",
      "src.actividad_evaluativa.entities.ports.event_store_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.verificar_vencimientos",
+     "src.actividad_evaluativa.entities.vigencia",
      "usa"
     ],
     [
@@ -2052,6 +2347,29 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Constancia de una evaluación finalizada, lista para imprimir (`US-MF-03`, `RF-13`).",
+     "file": "src/actividad_evaluativa/entities/constancia.py",
+     "grupo": "Reglas y valores",
+     "id": "src.actividad_evaluativa.entities.constancia",
+     "items": [
+      "PreguntaDeConstancia",
+      "ConstanciaEvaluacion",
+      "ConstanciaGenerada",
+      "EncabezadoDeConstancia"
+     ],
+     "t": "constancia"
+    },
+    {
+     "col": "dominio",
+     "d": "Qué actividades se pueden eliminar: solo las que nadie inició (`US-MF-02`).",
+     "file": "src/actividad_evaluativa/entities/eliminacion.py",
+     "grupo": "Reglas y valores",
+     "id": "src.actividad_evaluativa.entities.eliminacion",
+     "items": [],
+     "t": "eliminacion"
+    },
+    {
+     "col": "dominio",
      "d": "Errores de infraestructura y de dominio del BC Actividad Evaluativa.",
      "file": "src/actividad_evaluativa/entities/errors.py",
      "grupo": "Errores",
@@ -2078,6 +2396,7 @@ window.BCDATA = {
       "EvaluacionNoSuspendida",
       "EvaluacionNoFinalizada",
       "ComisionNoExiste",
+      "ComisionCerrada",
       "TiempoLimiteInvalido",
       "SesionNoExiste",
       "SesionYaFinalizada",
@@ -2096,7 +2415,8 @@ window.BCDATA = {
       "ComisionRequerida",
       "ComisionNoAutorizada",
       "SesionYaCancelada",
-      "SinParticipantes"
+      "SinParticipantes",
+      "ActividadConEvaluaciones"
      ],
      "t": "errors"
     },
@@ -2115,7 +2435,8 @@ window.BCDATA = {
       "RespuestaRegistrada",
       "EvaluacionSuspendida",
       "EvaluacionReanudada",
-      "EvaluacionFinalizada"
+      "EvaluacionFinalizada",
+      "ActividadEvaluativaEliminada"
      ],
      "t": "eventos"
     },
@@ -2126,7 +2447,8 @@ window.BCDATA = {
      "grupo": "Eventos",
      "id": "src.actividad_evaluativa.entities.eventos_base",
      "items": [
-      "EventoDeDominio"
+      "EventoDeDominio",
+      "HechoSinDatos"
      ],
      "t": "eventos_base"
     },
@@ -2145,7 +2467,8 @@ window.BCDATA = {
       "PreguntaEnVivoCerrada",
       "SesionEnVivoFinalizada",
       "SesionEnVivoCancelada",
-      "RespuestaEnVivoRegistrada"
+      "RespuestaEnVivoRegistrada",
+      "SesionEnVivoEliminada"
      ],
      "t": "eventos_en_vivo"
     },
@@ -2162,6 +2485,15 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Nombre del archivo PDF de la constancia (`US-MF-03`).",
+     "file": "src/actividad_evaluativa/entities/nombre_de_archivo.py",
+     "grupo": "Reglas y valores",
+     "id": "src.actividad_evaluativa.entities.nombre_de_archivo",
+     "items": [],
+     "t": "nombre_de_archivo"
+    },
+    {
+     "col": "dominio",
      "d": "Puntaje de una respuesta en sesión en vivo (RF-10, spike 2026-09-17).",
      "file": "src/actividad_evaluativa/entities/puntaje_en_vivo.py",
      "grupo": "Reglas y valores",
@@ -2171,6 +2503,15 @@ window.BCDATA = {
       "NivelesDePregunta"
      ],
      "t": "puntaje_en_vivo"
+    },
+    {
+     "col": "dominio",
+     "d": "Si una actividad sigue existiendo: una eliminada no se puede reconstruir (`US-MF-02`).",
+     "file": "src/actividad_evaluativa/entities/vigencia.py",
+     "grupo": "Reglas y valores",
+     "id": "src.actividad_evaluativa.entities.vigencia",
+     "items": [],
+     "t": "vigencia"
     },
     {
      "col": "entrada",
@@ -2197,6 +2538,29 @@ window.BCDATA = {
       "POST /actividades/{actividad_id}/cerrar"
      ],
      "t": "actividades_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI de la constancia en PDF de una evaluación finalizada (`US-MF-03`, RF-13).",
+     "file": "src/actividad_evaluativa/frameworks/api/constancia_router.py",
+     "grupo": "Routers",
+     "id": "src.actividad_evaluativa.frameworks.api.constancia_router",
+     "items": [
+      "GET /evaluaciones/{evaluacion_id}/constancia"
+     ],
+     "t": "constancia_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI de la eliminación de actividades que nadie inició (`US-MF-02`).",
+     "file": "src/actividad_evaluativa/frameworks/api/eliminacion_router.py",
+     "grupo": "Routers",
+     "id": "src.actividad_evaluativa.frameworks.api.eliminacion_router",
+     "items": [
+      "POST /actividades/{actividad_id}/eliminar",
+      "POST /sesiones-en-vivo/{sesion_id}/eliminar"
+     ],
+     "t": "eliminacion_router"
     },
     {
      "col": "entrada",
@@ -2365,6 +2729,39 @@ window.BCDATA = {
       "ConduccionEnVivoController"
      ],
      "t": "ConduccionEnVivoController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de la API para la constancia en PDF de una evaluación finalizada (`US-MF-03`).",
+     "file": "src/actividad_evaluativa/interface_adapters/controllers/constancia_controller.py",
+     "grupo": "Controllers",
+     "id": "src.actividad_evaluativa.interface_adapters.controllers.constancia_controller",
+     "items": [
+      "ConstanciaController"
+     ],
+     "t": "ConstanciaController"
+    },
+    {
+     "col": "ia",
+     "d": "Presentador de la constancia en PDF (`US-MF-03`, `ADR-031`).",
+     "file": "src/actividad_evaluativa/interface_adapters/presenters/constancia_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.actividad_evaluativa.interface_adapters.presenters.constancia_presenter",
+     "items": [
+      "ConstanciaSalida"
+     ],
+     "t": "ConstanciaSalida"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de la API para eliminar actividades que nadie inició (`US-MF-02`).",
+     "file": "src/actividad_evaluativa/interface_adapters/controllers/eliminacion_controller.py",
+     "grupo": "Controllers",
+     "id": "src.actividad_evaluativa.interface_adapters.controllers.eliminacion_controller",
+     "items": [
+      "EliminacionController"
+     ],
+     "t": "EliminacionController"
     },
     {
      "col": "ia",
@@ -2538,11 +2935,23 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto que dibuja la constancia de una evaluación como PDF (`US-MF-03`, `ADR-037`).",
+     "file": "src/actividad_evaluativa/entities/ports/constancia_pdf_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.actividad_evaluativa.entities.ports.constancia_pdf_port",
+     "items": [
+      "ConstanciaPdfPort"
+     ],
+     "t": "ConstanciaPdfPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de consulta de `Usuario` con rol Estudiante, dueño de BC Identidad.",
      "file": "src/actividad_evaluativa/entities/ports/estudiante_consulta_port.py",
      "grupo": "Hacia otros BC",
      "id": "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
      "items": [
+      "DatosEstudiante",
       "EstudianteConsultaPort"
      ],
      "t": "EstudianteConsultaPort"
@@ -2704,6 +3113,17 @@ window.BCDATA = {
     },
     {
      "col": "salida",
+     "d": "Adaptador de `ConstanciaPdfPort` con `fpdf2` (`US-MF-03`, `ADR-037`).",
+     "file": "src/actividad_evaluativa/frameworks/adapters/constancia_pdf_port_fpdf.py",
+     "grupo": "Infraestructura",
+     "id": "src.actividad_evaluativa.frameworks.adapters.constancia_pdf_port_fpdf",
+     "items": [
+      "ConstanciaPdfPortFpdf"
+     ],
+     "t": "ConstanciaPdfPortFpdf"
+    },
+    {
+     "col": "salida",
      "d": "Adaptador de `EstudianteConsultaPort` — llamada in-process a BC Identidad.",
      "file": "src/actividad_evaluativa/frameworks/adapters/estudiante_consulta_port_in_process.py",
      "grupo": "Adaptadores a otros BC",
@@ -2859,6 +3279,15 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Verificación común: la comisión no está cerrada (`US-MF-04a`).",
+     "file": "src/actividad_evaluativa/use_cases/_comision_abierta.py",
+     "grupo": "Soporte compartido",
+     "id": "src.actividad_evaluativa.use_cases._comision_abierta",
+     "items": [],
+     "t": "_comision_abierta"
+    },
+    {
+     "col": "uc",
      "d": "Resolución compartida de nombres de Estudiantes en la sesión en vivo (`US-6.3.1`).",
      "file": "src/actividad_evaluativa/use_cases/_resolucion_nombres.py",
      "grupo": "Soporte compartido",
@@ -2953,6 +3382,28 @@ window.BCDATA = {
       "CrearSesionEnVivoUseCase"
      ],
      "t": "crear_sesion_en_vivo"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el Docente elimina una actividad de período abierto sin uso (`US-MF-02`).",
+     "file": "src/actividad_evaluativa/use_cases/eliminar_actividad.py",
+     "grupo": "Comandos",
+     "id": "src.actividad_evaluativa.use_cases.eliminar_actividad",
+     "items": [
+      "EliminarActividadUseCase"
+     ],
+     "t": "eliminar_actividad"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el Docente elimina una sesión en vivo que nunca inició (`US-MF-02`).",
+     "file": "src/actividad_evaluativa/use_cases/eliminar_sesion_en_vivo.py",
+     "grupo": "Comandos",
+     "id": "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "items": [
+      "EliminarSesionEnVivoUseCase"
+     ],
+     "t": "eliminar_sesion_en_vivo"
     },
     {
      "col": "uc",
@@ -3086,6 +3537,28 @@ window.BCDATA = {
       "ObtenerActividadUseCase"
      ],
      "t": "obtener_actividad"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el Estudiante descarga la constancia en PDF de su evaluación (`US-MF-03`, RF-13).",
+     "file": "src/actividad_evaluativa/use_cases/obtener_constancia_evaluacion.py",
+     "grupo": "Consultas",
+     "id": "src.actividad_evaluativa.use_cases.obtener_constancia_evaluacion",
+     "items": [
+      "ObtenerConstanciaEvaluacionUseCase"
+     ],
+     "t": "obtener_constancia_evaluacion"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: reúne los datos que rodean a la evaluación en la constancia (`US-MF-03`).",
+     "file": "src/actividad_evaluativa/use_cases/obtener_encabezado_de_constancia.py",
+     "grupo": "Consultas",
+     "id": "src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia",
+     "items": [
+      "ObtenerEncabezadoDeConstanciaUseCase"
+     ],
+     "t": "obtener_encabezado_de_constancia"
     },
     {
      "col": "uc",
@@ -3986,12 +4459,37 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.banco_preguntas.frameworks.api.importacion_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.banco_preguntas.frameworks.api.materias_router",
      "usa"
     ],
     [
      "actor:web",
      "src.banco_preguntas.frameworks.api.preguntas_router",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "src.banco_preguntas.entities.errors",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "src.banco_preguntas.entities.metadatos_pregunta",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "src.banco_preguntas.entities.opcion",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "src.banco_preguntas.entities.pregunta_plantilla",
      "usa"
     ],
     [
@@ -4102,6 +4600,21 @@ window.BCDATA = {
     [
      "src.banco_preguntas.frameworks.api.bancos_router",
      "src.banco_preguntas.interface_adapters.presenters.banco_presenter",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.frameworks.api.importacion_router",
+     "src.banco_preguntas.interface_adapters.controllers.importacion_controller",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.frameworks.api.importacion_router",
+     "src.banco_preguntas.interface_adapters.controllers.vista_previa_importacion_controller",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.frameworks.api.importacion_router",
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
      "usa"
     ],
     [
@@ -4240,6 +4753,46 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.banco_preguntas.interface_adapters.controllers.importacion_controller",
+     "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.importacion_controller",
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.importacion_controller",
+     "src.banco_preguntas.use_cases.importar_preguntas",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "src.banco_preguntas.entities.dificultad",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "src.banco_preguntas.entities.importancia",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "src.banco_preguntas.entities.metadatos_pregunta",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "src.banco_preguntas.entities.opcion",
+     "usa"
+    ],
+    [
      "src.banco_preguntas.interface_adapters.controllers.materias_controller",
      "src.banco_preguntas.interface_adapters.presenters.banco_presenter",
      "usa"
@@ -4340,6 +4893,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.banco_preguntas.interface_adapters.controllers.vista_previa_importacion_controller",
+     "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.vista_previa_importacion_controller",
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.controllers.vista_previa_importacion_controller",
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "usa"
+    ],
+    [
      "src.banco_preguntas.interface_adapters.importadores.json_importador",
      "src.banco_preguntas.entities.dificultad",
      "usa"
@@ -4417,6 +4985,31 @@ window.BCDATA = {
     [
      "src.banco_preguntas.interface_adapters.presenters.banco_presenter",
      "src.banco_preguntas.entities.resultado_paginado_preguntas",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "src.banco_preguntas.entities.dificultad",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "src.banco_preguntas.entities.importancia",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "src.banco_preguntas.interface_adapters.presenters.banco_presenter",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "src.banco_preguntas.use_cases.importar_preguntas",
      "usa"
     ],
     [
@@ -4725,6 +5318,26 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.banco_preguntas.use_cases.importar_preguntas",
+     "src.banco_preguntas.entities.errors",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.importar_preguntas",
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.importar_preguntas",
+     "src.banco_preguntas.entities.ports.pregunta_repository_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.importar_preguntas",
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "usa"
+    ],
+    [
      "src.banco_preguntas.use_cases.listar_materias",
      "src.banco_preguntas.entities.banco",
      "usa"
@@ -4762,6 +5375,31 @@ window.BCDATA = {
     [
      "src.banco_preguntas.use_cases.obtener_materia",
      "src.banco_preguntas.entities.ports.materia_repository_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "src.banco_preguntas.entities.errors",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "src.banco_preguntas.entities.importacion_preguntas",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "src.banco_preguntas.entities.ports.banco_repository_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "src.banco_preguntas.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "src.banco_preguntas.entities.ports.pregunta_repository_port",
      "usa"
     ],
     [
@@ -4974,7 +5612,8 @@ window.BCDATA = {
       "PreguntaNoExiste",
       "PreguntaInactiva",
       "PreguntaYaEliminada",
-      "FormaDeRespuestaInvalida"
+      "FormaDeRespuestaInvalida",
+      "ImportacionInvalida"
      ],
      "t": "errors"
     },
@@ -4992,6 +5631,21 @@ window.BCDATA = {
       "PreguntaEliminada"
      ],
      "t": "eventos"
+    },
+    {
+     "col": "dominio",
+     "d": "Análisis de un archivo de preguntas a importar (`US-MF-01`, `ADR-036`).",
+     "file": "src/banco_preguntas/entities/importacion_preguntas.py",
+     "grupo": "Reglas y valores",
+     "id": "src.banco_preguntas.entities.importacion_preguntas",
+     "items": [
+      "ErrorDePregunta",
+      "PreguntaPorImportar",
+      "LecturaDePregunta",
+      "Duplicada",
+      "AnalisisDeImportacion"
+     ],
+     "t": "importacion_preguntas"
     },
     {
      "col": "dominio",
@@ -5036,6 +5690,18 @@ window.BCDATA = {
      "id": "src.banco_preguntas.frameworks.cli.cargar_datos_iniciales",
      "items": [],
      "t": "cargar_datos_iniciales"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI de la importación de preguntas desde JSON (`US-MF-01`).",
+     "file": "src/banco_preguntas/frameworks/api/importacion_router.py",
+     "grupo": "Routers",
+     "id": "src.banco_preguntas.frameworks.api.importacion_router",
+     "items": [
+      "POST /preguntas/importacion/vista-previa",
+      "POST /preguntas/importacion"
+     ],
+     "t": "importacion_router"
     },
     {
      "col": "entrada",
@@ -5117,6 +5783,17 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller del comando: importar preguntas desde un archivo (`US-MF-01`).",
+     "file": "src/banco_preguntas/interface_adapters/controllers/importacion_controller.py",
+     "grupo": "Controllers",
+     "id": "src.banco_preguntas.interface_adapters.controllers.importacion_controller",
+     "items": [
+      "ImportacionController"
+     ],
+     "t": "ImportacionController"
+    },
+    {
+     "col": "ia",
      "d": "Controller de la API para operaciones sobre materias.",
      "file": "src/banco_preguntas/interface_adapters/controllers/materias_controller.py",
      "grupo": "Controllers",
@@ -5150,6 +5827,17 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller de la consulta: vista previa de una importación (`US-MF-01`).",
+     "file": "src/banco_preguntas/interface_adapters/controllers/vista_previa_importacion_controller.py",
+     "grupo": "Controllers",
+     "id": "src.banco_preguntas.interface_adapters.controllers.vista_previa_importacion_controller",
+     "items": [
+      "VistaPreviaImportacionController"
+     ],
+     "t": "VistaPreviaImportacionController"
+    },
+    {
+     "col": "ia",
      "d": "Presenters de Banco de Preguntas (`ADR-031`): entidades -> tipos de salida de la API.",
      "file": "src/banco_preguntas/interface_adapters/presenters/banco_presenter.py",
      "grupo": "Presenters",
@@ -5167,12 +5855,42 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Presenter de la importación de preguntas (`US-MF-01`, `ADR-031`).",
+     "file": "src/banco_preguntas/interface_adapters/presenters/importacion_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.banco_preguntas.interface_adapters.presenters.importacion_presenter",
+     "items": [
+      "RechazoSalida",
+      "ErrorImportacionSalida",
+      "PreguntaPrevisualizadaSalida",
+      "DuplicadaSalida",
+      "ParNuevoSalida",
+      "VistaPreviaSalida",
+      "ImportacionSalida"
+     ],
+     "t": "importacion_presenter"
+    },
+    {
+     "col": "ia",
      "d": "Lee un archivo JSON de materia y preguntas (`US-8.7.1`).",
      "file": "src/banco_preguntas/interface_adapters/importadores/json_importador.py",
      "grupo": "Importadores",
      "id": "src.banco_preguntas.interface_adapters.importadores.json_importador",
      "items": [],
      "t": "json_importador"
+    },
+    {
+     "col": "ia",
+     "d": "Datos de entrada de la importación, en primitivos, y su paso al dominio (`US-MF-01`).",
+     "file": "src/banco_preguntas/interface_adapters/controllers/lectura_importada.py",
+     "grupo": "Controllers",
+     "id": "src.banco_preguntas.interface_adapters.controllers.lectura_importada",
+     "items": [
+      "DatosLeidos",
+      "PreguntaLeida",
+      "ArchivoLeido"
+     ],
+     "t": "lectura_importada"
     },
     {
      "col": "ia",
@@ -5387,6 +6105,18 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Caso de uso: importación de preguntas al banco (`US-MF-01`).",
+     "file": "src/banco_preguntas/use_cases/importar_preguntas.py",
+     "grupo": "Comandos",
+     "id": "src.banco_preguntas.use_cases.importar_preguntas",
+     "items": [
+      "ResultadoImportacion",
+      "ImportarPreguntasUseCase"
+     ],
+     "t": "importar_preguntas"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: listado de materias con la cantidad de preguntas activas de cada una.",
      "file": "src/banco_preguntas/use_cases/listar_materias.py",
      "grupo": "Consultas",
@@ -5406,6 +6136,17 @@ window.BCDATA = {
       "ObtenerMateriaUseCase"
      ],
      "t": "obtener_materia"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: vista previa de una importación de preguntas (`US-MF-01`).",
+     "file": "src/banco_preguntas/use_cases/previsualizar_importacion.py",
+     "grupo": "Comandos",
+     "id": "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "items": [
+      "PrevisualizarImportacionUseCase"
+     ],
+     "t": "previsualizar_importacion"
     },
     {
      "col": "uc",
@@ -5455,6 +6196,11 @@ window.BCDATA = {
     [
      "actor:web",
      "src.identidad.frameworks.api.autoregistro_router",
+     "usa"
+    ],
+    [
+     "actor:web",
+     "src.identidad.frameworks.api.comision_cierre_router",
      "usa"
     ],
     [
@@ -5510,6 +6256,16 @@ window.BCDATA = {
     [
      "src.identidad.entities.bloqueo_cuenta",
      "src.identidad.entities.usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.entities.comision",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.entities.comision_con_nombres",
+     "src.identidad.entities.comision",
      "usa"
     ],
     [
@@ -5644,6 +6400,16 @@ window.BCDATA = {
     ],
     [
      "src.identidad.frameworks.api.autoregistro_router",
+     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.api.comision_cierre_router",
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.api.comision_cierre_router",
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "usa"
     ],
@@ -5963,6 +6729,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "src.identidad.use_cases.cerrar_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "src.identidad.use_cases.reabrir_comision",
+     "usa"
+    ],
+    [
      "src.identidad.interface_adapters.controllers.comisiones_controller",
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "usa"
@@ -6134,6 +6915,11 @@ window.BCDATA = {
     ],
     [
      "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.presenters.identidad_presenter",
      "src.identidad.entities.invitacion",
      "usa"
     ],
@@ -6175,6 +6961,21 @@ window.BCDATA = {
     [
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "src.identidad.use_cases.registrar_estudiante_con_materia",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._nombres_de_cierre",
+     "src.identidad.entities.comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._nombres_de_cierre",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._nombres_de_cierre",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
      "usa"
     ],
     [
@@ -6365,6 +7166,51 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.cambiar_password",
      "src.identidad.use_cases.politica_bloqueo",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.comision_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.evaluacion_consulta_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.use_cases._nombres_de_cierre",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.identidad.use_cases.autorizacion_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cerrar_comision",
+     "src.shared.entities.ports.reloj",
      "usa"
     ],
     [
@@ -6704,7 +7550,7 @@ window.BCDATA = {
     ],
     [
      "src.identidad.use_cases.obtener_comision",
-     "src.identidad.entities.comision",
+     "src.identidad.entities.comision_con_nombres",
      "usa"
     ],
     [
@@ -6715,6 +7561,16 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.obtener_comision",
      "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.obtener_comision",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.obtener_comision",
+     "src.identidad.use_cases._nombres_de_cierre",
      "usa"
     ],
     [
@@ -6790,6 +7646,36 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.politica_bloqueo",
      "src.identidad.entities.usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.entities.comision_con_nombres",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.entities.ports.nombre_usuario_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.use_cases._nombres_de_cierre",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.use_cases.autorizacion_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.shared.entities.ports.reloj",
      "usa"
     ],
     [
@@ -6921,6 +7807,11 @@ window.BCDATA = {
      "src.shared.entities.ports.jwt_issuer_port",
      "src.shared.frameworks.security.jwt_pyjwt",
      "implementa"
+    ],
+    [
+     "src.shared.entities.ports.reloj",
+     "src.shared.frameworks.reloj",
+     "implementa"
     ]
    ],
    "cadenas": [
@@ -7010,6 +7901,17 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Una comisión junto con los nombres de quien la cerró y la reabrió (`US-MF-04a`).",
+     "file": "src/identidad/entities/comision_con_nombres.py",
+     "grupo": "Entidades",
+     "id": "src.identidad.entities.comision_con_nombres",
+     "items": [
+      "ComisionConNombres"
+     ],
+     "t": "ComisionConNombres"
+    },
+    {
+     "col": "dominio",
      "d": "Invitación de un Docente para que Estudiantes se registren en su comisión.",
      "file": "src/identidad/entities/invitacion.py",
      "grupo": "Entidades",
@@ -7075,6 +7977,11 @@ window.BCDATA = {
       "EmailYaRegistrado",
       "UsuarioNoEsDocente",
       "ComisionNoExiste",
+      "ComisionYaCerrada",
+      "ComisionNoCerrada",
+      "ComisionDeshabilitada",
+      "ComisionCerrada",
+      "ComisionConTrabajoEnCurso",
       "DocenteNoAsignadoAComision",
       "InvitacionInvalida",
       "InvitacionVencida",
@@ -7160,6 +8067,18 @@ window.BCDATA = {
       "ContrasenasNoCoinciden"
      ],
      "t": "bootstrap_administrador"
+    },
+    {
+     "col": "entrada",
+     "d": "Rutas para cerrar y reabrir una comisión (`US-MF-04a`).",
+     "file": "src/identidad/frameworks/api/comision_cierre_router.py",
+     "grupo": "Routers",
+     "id": "src.identidad.frameworks.api.comision_cierre_router",
+     "items": [
+      "POST /comisiones/{comision_id}/cerrar",
+      "POST /comisiones/{comision_id}/reabrir"
+     ],
+     "t": "comision_cierre_router"
     },
     {
      "col": "entrada",
@@ -7393,6 +8312,17 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller del cierre y la reapertura de una comisión (`US-MF-04a`).",
+     "file": "src/identidad/interface_adapters/controllers/comision_cierre_controller.py",
+     "grupo": "Controllers",
+     "id": "src.identidad.interface_adapters.controllers.comision_cierre_controller",
+     "items": [
+      "ComisionCierreController"
+     ],
+     "t": "ComisionCierreController"
+    },
+    {
+     "col": "ia",
      "d": "Controller de la API para operaciones sobre comisiones.",
      "file": "src/identidad/interface_adapters/controllers/comisiones_controller.py",
      "grupo": "Controllers",
@@ -7581,6 +8511,7 @@ window.BCDATA = {
      "grupo": "Hacia otros BC",
      "id": "src.identidad.entities.ports.evaluacion_consulta_port",
      "items": [
+      "TrabajoEnCurso",
       "EvaluacionConsultaPort"
      ],
      "t": "EvaluacionConsultaPort"
@@ -7654,6 +8585,17 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto del reloj: la hora de un hecho se toma una sola vez y se pasa al dominio (`ADR-002`).",
+     "file": "src/shared/entities/ports/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.entities.ports.reloj",
+     "items": [
+      "Reloj"
+     ],
+     "t": "Reloj"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de persistencia de `TokenRecuperacionPassword`, implementado en frameworks/.",
      "file": "src/identidad/entities/ports/token_recuperacion_password_repository_port.py",
      "grupo": "Repositorios",
@@ -7706,6 +8648,17 @@ window.BCDATA = {
       "PyJWTIssuer"
      ],
      "t": "PyJWTIssuer"
+    },
+    {
+     "col": "salida",
+     "d": "Implementación del puerto `Reloj` sobre el reloj del sistema.",
+     "file": "src/shared/frameworks/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.frameworks.reloj",
+     "items": [
+      "RelojDelSistema"
+     ],
+     "t": "RelojDelSistema"
     },
     {
      "col": "salida",
@@ -7806,6 +8759,15 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Resuelve los nombres de quien cerró y reabrió una comisión (`US-MF-04a`).",
+     "file": "src/identidad/use_cases/_nombres_de_cierre.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases._nombres_de_cierre",
+     "items": [],
+     "t": "_nombres_de_cierre"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: reactivar una comisión previamente deshabilitada.",
      "file": "src/identidad/use_cases/activar_comision.py",
      "grupo": "Comandos",
@@ -7889,6 +8851,17 @@ window.BCDATA = {
       "CambiarPasswordUseCase"
      ],
      "t": "cambiar_password"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el docente cierra una comisión cuyos estudiantes terminaron de cursar (`US-MF-04a`).",
+     "file": "src/identidad/use_cases/cerrar_comision.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.cerrar_comision",
+     "items": [
+      "CerrarComisionUseCase"
+     ],
+     "t": "cerrar_comision"
     },
     {
      "col": "uc",
@@ -8102,6 +9075,17 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Caso de uso: el docente reabre una comisión cerrada (`US-MF-04a`).",
+     "file": "src/identidad/use_cases/reabrir_comision.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.reabrir_comision",
+     "items": [
+      "ReabrirComisionUseCase"
+     ],
+     "t": "reabrir_comision"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: registro de un Estudiante vía invitación.",
      "file": "src/identidad/use_cases/registrar_estudiante.py",
      "grupo": "Comandos",
@@ -8207,6 +9191,16 @@ window.BCDATA = {
     ],
     [
      "src.notificaciones.use_cases.notificar_cierre",
+     "src.notificaciones.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.notificaciones.use_cases.notificar_eliminacion",
+     "src.notificaciones.entities.ports.canal_envio_port",
+     "usa"
+    ],
+    [
+     "src.notificaciones.use_cases.notificar_eliminacion",
      "src.notificaciones.entities.ports.comision_consulta_port",
      "usa"
     ]
@@ -8323,6 +9317,17 @@ window.BCDATA = {
       "NotificarCierreUseCase"
      ],
      "t": "notificar_cierre"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: aviso de una actividad eliminada antes de que nadie la iniciara (`US-MF-02`).",
+     "file": "src/notificaciones/use_cases/notificar_eliminacion.py",
+     "grupo": "Reacciones",
+     "id": "src.notificaciones.use_cases.notificar_eliminacion",
+     "items": [
+      "NotificarEliminacionUseCase"
+     ],
+     "t": "notificar_eliminacion"
     }
    ],
    "nombre": "Notificaciones",
@@ -8355,13 +9360,13 @@ window.BCDATA = {
   "bc": {
    "actividad_evaluativa": {
     "capas": {
-     "entities": 27,
-     "frameworks": 22,
-     "interface_adapters": 16,
-     "use_cases": 33
+     "entities": 32,
+     "frameworks": 25,
+     "interface_adapters": 19,
+     "use_cases": 38
     },
     "persistencia": "Event Sourcing",
-    "shared": 41,
+    "shared": 46,
     "shared_usa": [
      "Base",
      "Conflicto",
@@ -8408,13 +9413,13 @@ window.BCDATA = {
    },
    "banco_preguntas": {
     "capas": {
-     "entities": 15,
-     "frameworks": 11,
-     "interface_adapters": 7,
-     "use_cases": 13
+     "entities": 16,
+     "frameworks": 13,
+     "interface_adapters": 11,
+     "use_cases": 15
     },
     "persistencia": "Estado en tablas",
-    "shared": 14,
+    "shared": 15,
     "shared_usa": [
      "Base",
      "Conflicto",
@@ -8434,13 +9439,13 @@ window.BCDATA = {
    },
    "identidad": {
     "capas": {
-     "entities": 20,
-     "frameworks": 29,
-     "interface_adapters": 13,
-     "use_cases": 32
+     "entities": 21,
+     "frameworks": 30,
+     "interface_adapters": 14,
+     "use_cases": 35
     },
     "persistencia": "Estado en tablas",
-    "shared": 38,
+    "shared": 42,
     "shared_usa": [
      "Base",
      "Conexion",
@@ -8453,6 +9458,8 @@ window.BCDATA = {
      "NoEncontrado",
      "PyJWTIssuer",
      "ReglaViolada",
+     "Reloj",
+     "RelojDelSistema",
      "SessionDep",
      "TipoPerfil",
      "build_get_current_user",
@@ -8467,7 +9474,7 @@ window.BCDATA = {
      "entities": 2,
      "frameworks": 3,
      "interface_adapters": 0,
-     "use_cases": 2
+     "use_cases": 3
     },
     "persistencia": "Sin persistencia",
     "shared": 3,
