@@ -247,7 +247,8 @@
     <div class="eyebrow"><span class="dot"></span> BC Banco de Preguntas · Incremento 2 · Iteración 0 — Modelado</div>
     <h1>Event storming, en línea de tiempo</h1>
     <p class="subtitle">
-      La vista narrativa del modelo — un único actor (Docente), sin Policy ni disparadores
+      La vista narrativa del modelo — dos actores (Administrador para las materias, Docente para
+      las preguntas), sin Policy ni disparadores
       automáticos: cada comando lo emite una persona, en el momento en que decide hacerlo. Para
       la estructura de aggregates y el ciclo de vida de <code>PreguntaPlantilla</code>, ver
       <code>BC-banco-preguntas-modelo-diagramas.html</code>.
@@ -271,10 +272,11 @@
       <div class="diagram-wrap">
 <pre class="mermaid">
 flowchart TB
-    subgraph MATERIA["🧑‍🏫 Docente — sobre Materia + Banco"]
+    subgraph MATERIA["🛠️ Administrador — sobre Materia + Banco"]
         direction LR
         C1["CrearMateria(nombre)\ncrea Materia y Banco juntos — US-2.1.1"] --> E1["MateriaCreada"]
         C1 --> E1b["BancoCreado"]
+        M2["EditarMateria · ActivarMateria\nEliminarMateria (sin eventos)"]
     end
 
     subgraph PREGUNTA["🧑‍🏫 Docente — sobre PreguntaPlantilla"]
@@ -284,7 +286,13 @@ flowchart TB
         E3 --> C4["EliminarPregunta"] --> E4["PreguntaEliminada (baja lógica)"]
     end
 
+    subgraph IMPORTAR["🧑‍🏫 Docente — importar un archivo (US-MF-01)"]
+        direction LR
+        I1{{"PrevisualizarImportacion"}} --> I2["ImportarPreguntas\ntodo o nada, sin eventos"]
+    end
+
     E1b -. banco_id habilita .-> C2
+    E1b -. banco_id habilita .-> I1
 
     subgraph CONSULTA["🔍 Consultas — sin comando ni evento de dominio"]
         direction LR
@@ -295,9 +303,9 @@ flowchart TB
     E2 -. read model .-> Q1
     E1 -. read model .-> Q2
 
-    class C1,C2,C3,C4 cmd
+    class C1,C2,C3,C4,M2,I2 cmd
     class E1,E1b,E2,E3,E4 evt
-    class Q1,Q2 pol
+    class Q1,Q2,I1 pol
 
     classDef cmd fill:#dce7fb,stroke:#5b8def,color:#1b2a4a,stroke-width:1px
     classDef evt fill:#f6e3c4,stroke:#c98a2e,color:#5a3a10,stroke-width:1px
@@ -332,7 +340,7 @@ flowchart TB
 
   <footer>
     <span>Cognión — BC Banco de Preguntas</span>
-    <span>Modelado en sesión con Víctor, 2026-07-31 · Event storming agregado 2026-08-26</span>
+    <span>Modelado en sesión con Víctor, 2026-07-31 · Event storming agregado 2026-08-26 · actualizado 2026-12-08</span>
   </footer>
 
 </div>

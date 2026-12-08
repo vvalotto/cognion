@@ -22,6 +22,12 @@
 
 > **Nota de vigencia (Incremento 10.1, 2026-11-12, contrastada con la `1.0.0`).** El modelo coincide con el código en eventos e invariantes (`INV-BP-*`). Falta mencionar un puerto que se agregó después: `ComisionConsultaPort` (Banco → Identidad, `tiene_comisiones` y `esta_asignado_a_materia`), con el que se impide borrar una materia con comisiones y se verifica que el docente esté asignado. Además, `ADR-026` permite a Analytics leer `PreguntaPlantillaModel` para los metadatos de las preguntas. Vista de componentes: `docs/architecture/11-componentes-banco-preguntas.md`.
 
+> **Actualización 2026-12-08 (revisión técnica).** Las materias las crea, edita, da de baja y reactiva
+> el **Administrador**, no el Docente (rutas `/materias`). `Materia` tiene además `activa`: `EliminarMateria`
+> la deshabilita si tiene preguntas o comisiones y la borra con su banco si no tiene ninguna. Desde
+> `US-MF-01` el Docente importa preguntas de un archivo (`PrevisualizarImportacion`, `ImportarPreguntas`,
+> `ADR-036`). Estas operaciones no emiten eventos. Las tablas de las secciones 1 a 3 son anteriores.
+
 ---
 
 ## 1. Actores

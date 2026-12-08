@@ -283,8 +283,8 @@
     <p class="subtitle">
       Complemento visual de <code>BC-actividad-evaluativa-modelo.md</code> — los dos aggregates,
       sus relaciones a través de puertos, y el ciclo de vida de <strong>Evaluacion</strong>, con
-      sus disparadores manuales y automáticos. Alcance: exclusivamente período abierto
-      (RF-11, RF-11b, RF-12, RF-13).
+      sus disparadores manuales y automáticos. Secciones 01 a 03: período abierto
+      (RF-11, RF-11b, RF-12, RF-13). Sección 04: modo en vivo (RF-08 a RF-10).
     </p>
     <div class="meta-row">
       <span>Estado: <code>vigente</code> — aprobado, Incremento 3 validado (<code>BL-004</code>)</span>
@@ -428,6 +428,8 @@ stateDiagram-v2
 stateDiagram-v2
     [*] --> Abierta : CrearActividadPeriodoAbierto
     Abierta --> Abierta : ModificarPeriodoDisponibilidad\n(fecha_cierre pasada NO bloquea extender)
+    Abierta --> Eliminada : EliminarActividad\n(sin evaluaciones)
+    CerradaManualmente --> Eliminada : EliminarActividad\n(sin evaluaciones)
     Abierta --> CerradaManualmente : CerrarActividad\n(Docente — opcional, terminal)
     CerradaManualmente --> CerradaManualmente : ModificarPeriodoDisponibilidad\n❌ ActividadYaCerrada
 </pre>
@@ -448,6 +450,29 @@ stateDiagram-v2
           <code style="font-family: var(--font-mono);">CerrarActividad</code> la cierra de verdad.
         </div>
       </div>
+    </section>
+
+    <section id="en-vivo">
+      <h2><span class="num">04</span> Modo en vivo — ciclo de vida de la sesión</h2>
+      <p class="lede">
+        Agregados <code style="font-family: var(--font-mono);">ActividadEvaluativaEnVivo</code> (Docente) y
+        <code style="font-family: var(--font-mono);">ParticipacionEnVivo</code> (un stream por estudiante y sesión).
+      </p>
+    <figure>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+stateDiagram-v2
+    [*] --> EnEspera : CrearSesionEnVivo
+    EnEspera --> EnCurso : IniciarSesionEnVivo\n(al menos un participante)
+    EnEspera --> Cancelada : CancelarSesionEnVivo
+    EnEspera --> Eliminada : EliminarSesionEnVivo
+    Cancelada --> Eliminada : EliminarSesionEnVivo
+    EnCurso --> EnCurso : mostrar opciones, cerrar\npregunta, avanzar
+    EnCurso --> Finalizada : FinalizarSesionEnVivo
+</pre>
+      </div>
+      <figcaption>Agregado en la revisión técnica del 2026-12-08, según el código. Atributos, invariantes y read models: modelo escrito, §§14-15.</figcaption>
+    </figure>
     </section>
 
   </main>

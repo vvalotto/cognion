@@ -433,6 +433,38 @@ flowchart TB
       </div>
     </section>
 
+    <section>
+      <div class="eyebrow"><span class="dot"></span> Resultado final de una comisión · <code>US-MF-04b</code> y <code>04c</code></div>
+      <figure>
+        <div class="diagram-wrap">
+<pre class="mermaid">
+flowchart TB
+    subgraph DOC3["🧑‍🏫 Docente — resultado final de la comisión"]
+        direction LR
+        C1["Guardar parámetros (comisión abierta)"]
+        Q1["Vista previa (comisión abierta)"]
+        Q2["Resultado final (comisión cerrada)"]
+        Q3["Reporte PDF"]
+    end
+    F["Foto: resultado_de_cierre\n(se guarda al primer pedido)"]
+    P["parametros_de_calculo"]
+    O["Actividades, evaluaciones y sesiones (Actividad Evaluativa)\nComisión y padrón (Identidad) · materia (Banco)"]
+
+    C1 --> P
+    Q1 --> O
+    Q2 --> F
+    F --> O
+    F --> P
+    Q3 --> F
+
+    classDef cmd fill:#dce7fb,stroke:#5b8def,color:#1b2a4a,stroke-width:1px
+    class C1 cmd
+</pre>
+        </div>
+        <figcaption>Agregado en la revisión técnica del 2026-12-08, según el código. Es la única parte del contexto que escribe.</figcaption>
+      </figure>
+    </section>
+
   </main>
 
   <footer>

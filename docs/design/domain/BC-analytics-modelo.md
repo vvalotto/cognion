@@ -30,6 +30,8 @@
 
 > **Nota de vigencia (Incremento 10.1, 2026-11-12, contrastada con la `1.0.0`).** Dos diferencias con el código. (1) `ADR-026` autoriza a Analytics, y solo a él, a leer **modelos ORM** de otro BC desde adaptadores de lectura: hoy `EventoModel` y `RankingPorSesionModel` (Actividad Evaluativa) y `PreguntaPlantillaModel` (Banco de Preguntas); a Identidad lo consulta por sus gateways. Donde este modelo dice "vía puertos, sin imports directos", el puerto es de Analytics y su adaptador de `frameworks/adapters/` es el único punto de cruce. (2) Los puertos reales son cinco: `ComisionConsultaPort`, `EstudianteConsultaPort` (existencia de un estudiante, que este modelo no lista), `EvaluacionDesempenoConsultaPort`, `SesionEnVivoDesempenoConsultaPort` y `PreguntaMetadatoConsultaPort`. Los puertos `ActividadQueryPort`, `EvaluacionActivaQueryPort`, `EvaluacionEstudianteQueryPort`, `ComisionRepositoryPort` y `UsuarioRepositoryPort` que aparecen en el texto son de otros BC y se mencionan como lo que se **evaluó y descartó reusar**. Vista de componentes: `docs/architecture/13-componentes-analytics.md`.
 
+> **Revisión técnica (2026-12-08, contrastada con `78b9179`).** Los puertos son hoy **diez** (a los cinco de la nota anterior se suman los de §9 y §10). Los adaptadores de lectura sí importan entidades de Actividad Evaluativa para reconstruir los agregados (`ADR-026` lo admite). Identidad y Banco (salvo el metadato de pregunta) se consultan por `publico.py` (`ADR-033`). Hallazgos: `docs/revision-tecnica-2026-12/analytics/04-diseno.md`.
+
 ---
 
 ## 1. Actores
@@ -101,9 +103,8 @@ Decisiones de Víctor: el acumulado de período abierto y el de vivo se muestran
 ### `EvaluacionDesempenoConsultaPort` → BC Actividad Evaluativa
 
 Implementado por un adapter in-process propio en `src/analytics/frameworks/adapters/`, que
-consulta directamente la tabla `events` (misma tabla física, mismo proceso — no importa código
-Python de `src/actividad_evaluativa/`, mismo patrón que los adapters in-process ya usados para
-`MateriaPort`/`MateriaConsultaPort`).
+consulta directamente la tabla `events` (misma tabla física, mismo proceso) y reconstruye los
+agregados con las entidades de `src/actividad_evaluativa/` (excepción de `ADR-026`).
 
 | Método | Devuelve |
 |---|---|
@@ -280,6 +281,9 @@ evidencia de lo que se entregó y no puede cambiar si después cambia el criteri
 - **Cálculo:** motor puro en `entities/calculo/` — dos calculadores de componente (evaluaciones, en vivo) y una
   política versionada (`ponderada-v1`) en un registro único. Los parámetros son datos.
 - **Cuándo se toma:** al primer pedido después del cierre. Sin comando ni evento de dominio propio.
+- **Qué actividades entran:** las de período abierto asignadas a la comisión o sin comisiones, **sin mirar fechas**.
+  Por eso una actividad programada, o creada después del cierre y antes de la foto, cuenta como 0
+  (`ANA-DI-01`, `ANA-DI-02`).
 - **Puertos nuevos:** `ActividadesDeComisionConsultaPort`, `MateriaConsultaPort`,
   `ResultadoDeCierreRepositoryPort` (el único de escritura) y `ReporteDeCierrePdfPort`.
 

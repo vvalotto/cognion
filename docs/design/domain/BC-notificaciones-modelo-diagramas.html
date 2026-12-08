@@ -291,7 +291,7 @@
       <h2><span class="num">01</span> Puertos — contratos y DTOs</h2>
       <p class="lede">
         Tres puertos, cada uno con un dueño y un propósito distinto: uno de <strong>disparo</strong>
-        (Actividad Evaluativa lo posee, Notificaciones lo implementa), y dos hacia BC dueños
+        (Actividad Evaluativa lo posee y lo implementa sobre <code>notificaciones.publico</code>), y dos hacia BC dueños
         para resolver destinatarios y enviar el email. Ninguno se comparte con otro BC, mismo
         criterio de puertos angostos ya aplicado en Analytics/Banco de Preguntas.
       </p>
@@ -310,6 +310,7 @@ classDiagram
         &lt;&lt;Puerto de disparo — dueño Actividad Evaluativa&gt;&gt;
         notificar_apertura(actividad_id, materia_id, materia_nombre, titulo, fecha_apertura, fecha_cierre, comisiones_ids) None
         notificar_cierre(actividad_id, materia_id, materia_nombre, titulo, comisiones_ids) None
+        notificar_eliminacion(actividad_id, materia_id, materia_nombre, titulo, comisiones_ids) None
     }
 
     class ComisionConsultaPort_Notif["ComisionConsultaPort (copia propia de Notificaciones)"] {
@@ -327,7 +328,7 @@ classDiagram
 
     class CanalEnvioPort {
         &lt;&lt;Puerto — propio de Notificaciones&gt;&gt;
-        enviar(destinatario_email, asunto, cuerpo) None
+        enviar(destinatario_email, asunto, cuerpo, materia_id) None
     }
 
     class Comision {
@@ -346,8 +347,8 @@ classDiagram
         <figcaption>
           <strong>Lo que hay que ver acá:</strong> <code>NotificacionPort</code> lo define y
           posee Actividad Evaluativa (mismo patrón que <code>ComisionConsultaPort</code> de
-          Banco de Preguntas hacia Identidad) — Notificaciones lo implementa con un adapter
-          in-process que invoca directamente sus propios Use Case. La copia de
+          Banco de Preguntas hacia Identidad) — lo implementa un adapter de Actividad
+          Evaluativa que usa la interfaz pública de Notificaciones. La copia de
           <code>ComisionConsultaPort</code> de Notificaciones es la única de las tres que
           existen en el proyecto (Analytics, Banco de Preguntas, Notificaciones) que expone
           <code>email</code> — las otras dos solo traen <code>id</code>/<code>nombre</code>,
@@ -384,17 +385,17 @@ sequenceDiagram
 
     UC->>UC: persiste ActividadEvaluativaCreada
     UC->>NP: notificar_apertura(actividad_id, materia_id, ...)
-    NP->>NUC: invoca directo (in-process, misma transacción de proceso)
+    NP->>NUC: vía publico.py (in-process, dentro del mismo request)
     NUC->>CCP: listar_destinatarios(comisiones_ids o listar_comisiones_por_materia)
     CCP-->>NUC: List~DestinatarioNotificacion~
     loop por cada destinatario
-        NUC->>CEP: enviar(email, asunto, cuerpo)
+        NUC->>CEP: enviar(email, asunto, cuerpo, materia_id)
         alt envío falla
             NUC->>NUC: log.warning(estudiante_id, email, tipo) — continúa
         end
     end
     NUC-->>NP: sin retorno (None)
-    NP-->>UC: sin retorno (None) — nunca propaga excepción
+    NP-->>UC: sin retorno (None) — un envío que falla no propaga
 </pre>
         </div>
         <figcaption>

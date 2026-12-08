@@ -1,6 +1,6 @@
 # 12 Componentes — Actividad Evaluativa (C4 nivel 3)
 
-> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 2). Plantilla: `_plantilla-vista.md`.
+> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 2). Plantilla: `_plantilla-vista.md`. Corregida contra `78b9179` en la revisión técnica del 2026-12-08.
 
 ## Propósito
 Mostrar cómo está armado por dentro el BC central de Cognión: el ciclo de vida de las actividades evaluativas, el event store y el tiempo real.
@@ -29,17 +29,19 @@ flowchart TB
         WebSocketCanalTiempoReal"]
         es["event_store/
         SQLAlchemyEventStore"]
-        qr["adapters/ (consultas SQL)
-        y puertos a otros BC"]
+        qr["repositories/
+        consultas y proyecciones"]
+        ad["adapters/
+        otros BC y PDF"]
         db["db/models.py
         events · ranking_por_sesion
         distribucion_por_pregunta"]
     end
     subgraph ia["interface_adapters"]
-        ctl["controllers (12)
+        ctl["controllers (14)
         presenters"]
     end
-    subgraph uc["use_cases (31)"]
+    subgraph uc["use_cases (36)"]
         u["período abierto · evaluación
         sesión en vivo · ranking
         verificar_vencimientos"]
@@ -49,7 +51,7 @@ flowchart TB
         Evaluacion
         ActividadEvaluativaEnVivo
         ParticipacionEnVivo"]
-        p["ports/ (14)"]
+        p["ports/ (15)"]
     end
     banco["Banco de Preguntas"]
     idn["Identidad"]
@@ -63,9 +65,10 @@ flowchart TB
     qr -. implementa .-> p
     es --> db
     qr --> db
-    qr --> banco
-    qr --> idn
-    qr --> notif
+    ad -. implementa .-> p
+    ad --> banco
+    ad --> idn
+    ad --> notif
     an -. lee .-> db
     cliente["Navegadores"] -->|"WebSocket /canal"| ws
     cliente -->|"REST"| r
@@ -79,7 +82,7 @@ flowchart TB
 | entities | `Evaluacion` (+ `PreguntaAsignada`, `RevisionEvaluacion`), `constancia`, `nombre_de_archivo` (`US-MF-03`) | Intento de un estudiante: iniciar, responder, suspender, reanudar, finalizar y revisar |
 | entities | `ActividadEvaluativaEnVivo`, `ParticipacionEnVivo`, `puntaje_en_vivo` | Sesión conducida por el docente, participantes, respuestas y puntaje (RF-10) |
 | entities | `ConduccionDePregunta` | Iniciar, avanzar, mostrar las opciones y cerrar la pregunta actual de una sesión (`US-12.3.2`) |
-| entities | `eventos`, `eventos_en_vivo`, `eventos_base`, `eventos_registro` | Los 18 eventos tipados, cada uno con su forma persistida, y la única traducción con el event store según `event_type` y `schema_version`. Cada operación de un agregado valida, emite su evento, lo aplica con la misma función que reconstruye y lo devuelve (`ADR-002`) |
+| entities | `eventos`, `eventos_en_vivo`, `eventos_base`, `eventos_registro` | Los 20 eventos tipados, cada uno con su forma persistida, y la única traducción con el event store según `event_type` y `schema_version`. Cada operación de un agregado valida, emite su evento, lo aplica con la misma función que reconstruye y lo devuelve (`ADR-002`) |
 | entities/ports | `EventStorePort`, `ProyeccionesEnVivoPort`, `CanalTiempoRealPort` | Event store, read models del ranking y difusión |
 | entities/ports | `MateriaConsultaPort`, `PreguntaConsultaPort`, `ComisionConsultaPort`, `EstudianteConsultaPort`, `NotificacionPort` | Cruces hacia Banco, Identidad y Notificaciones |
 | entities/ports | `ConstanciaPdfPort` (`US-MF-03`) | Dibuja la constancia en PDF; lo implementa `fpdf2` (`ADR-037`) |
@@ -90,10 +93,11 @@ flowchart TB
 | use_cases | `verificar_vencimientos`, `verificar_autorizacion_comision` | Cierre automático por vencimiento; el docente debe estar asignado |
 | use_cases | `_comision_abierta` (`US-MF-04a`) | Rechaza con `ComisionCerrada` (422) crear actividades, iniciar evaluaciones y crear, iniciar o unirse a sesiones en una comisión cerrada; `ComisionConsultaPort.esta_cerrada` y `EstudianteConsultaPort.comision_esta_cerrada` lo consultan a Identidad. `EvaluacionesDeActividad.trabajo_en_curso` cuenta lo que impide cerrar (`publico.py`) |
 | use_cases | `sesiones_en_vivo` | Carga y guarda el stream de una sesión, compartido por sus siete casos de uso de conducción. Los casos de uso que emiten eventos toman la hora del puerto `Reloj` (`shared/`) |
-| interface_adapters | 12 controllers y 3 presenters (`actividad`, `evaluacion`, `sesion_en_vivo`) | Delegan en casos de uso y devuelven tipos de salida; `EvaluacionesController` y `EvaluacionesEstadoController` enriquecen la evaluación con el contenido de sus preguntas (`ADR-031`) |
+| interface_adapters | 14 controllers y 4 presenters (`actividad`, `evaluacion`, `sesion_en_vivo`, `constancia`) | Delegan en casos de uso y devuelven tipos de salida; `EvaluacionesController` y `EvaluacionesEstadoController` enriquecen la evaluación con el contenido de sus preguntas (`ADR-031`) |
 | frameworks | `SQLAlchemyEventStore` | Guarda y lee eventos de la tabla `events` |
 | frameworks | `ConnectionManager`, `WebSocketCanalTiempoReal` | Difusión por sesión a los navegadores conectados |
-| frameworks | 12 adaptadores | 7 consultas y proyecciones propias (`*_repository`) y 5 cruces con otros BC (`*_port_in_process`: comisión, estudiante, materia, pregunta y notificación) |
+| frameworks | 7 repositorios (`repositories/`) | Consultas y proyecciones propias sobre `events` y las dos tablas del modo en vivo |
+| frameworks | 6 adaptadores (`adapters/`) | 5 cruces con otros BC (`*_port_in_process`: comisión, estudiante, materia, pregunta y notificación) y el PDF de la constancia |
 
 ## Rutas públicas
 Bajo `/api`.
@@ -124,12 +128,18 @@ Bajo `/api`.
 
 ## Restricciones y calidad
 - **Tiempo real:** el ranking se actualiza al responder (read model síncrono), sin esperar el cierre de la pregunta; la difusión por WebSocket es en proceso, sin broker.
-- **Vencimientos:** el `VerificadorDeVencimientos` corre en el ciclo de vida de la aplicación (`src/servidor.py`) con una cadencia configurable (`verificador_vencimientos_cadencia_segundos`); aplica dos reglas con actor `sistema`: suspende las evaluaciones inactivas (regla 1) y finaliza las que superaron el vencimiento del período (regla 2). Reutiliza `SuspenderEvaluacion` y `FinalizarEvaluacion`.
+- **Vencimientos:** el `VerificadorDeVencimientos` corre en el ciclo de vida de la aplicación (`src/app.py`) con una cadencia configurable (`verificador_vencimientos_cadencia_segundos`); aplica dos reglas con actor `sistema`: suspende las evaluaciones inactivas (regla 1) y finaliza las que superaron el vencimiento del período (regla 2). Reutiliza `SuspenderEvaluacion` y `FinalizarEvaluacion`.
 - **Capas y aislamiento:** los cruces a otros BC viven solo en `frameworks/adapters/` (`import-linter`).
 - **Continuidad:** reiniciar el proceso corta los WebSockets; el cliente reconecta y consulta el estado por HTTP (`RNF_v1.md`, continuidad).
 
+## Control de acceso: lo que hoy no se comprueba
+Detalle y reproducciones en `docs/revision-tecnica-2026-12/actividad-evaluativa/04-diseno.md`.
+
+- `POST /evaluaciones` no comprueba que el estudiante sea de la materia ni de las comisiones de la actividad (`ACT-DI-01`).
+- `GET /evaluaciones/{id}/revision` y `GET /sesiones-en-vivo` no limitan al docente a sus comisiones (`ACT-DI-04`).
+
 ## Cómo verificar esta vista contra el código
-- `ls src/actividad_evaluativa/{entities,entities/ports,use_cases,interface_adapters/controllers,frameworks/adapters}`.
+- `ls src/actividad_evaluativa/{entities,entities/ports,use_cases,interface_adapters/controllers,frameworks/adapters,frameworks/repositories}`.
 - `grep -n "@router" src/actividad_evaluativa/frameworks/api/*_router.py`.
 - `grep -n "^from src" src/actividad_evaluativa/frameworks/adapters/*.py` y `uv run lint-imports`.
 
