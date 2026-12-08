@@ -1,0 +1,2510 @@
+{
+ "results": [
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/app.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (107 > 100 characters)",
+   "file": "src/app.py",
+   "line": 66
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (101 > 100 characters)",
+   "file": "src/app.py",
+   "line": 74
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (101 > 100 characters)",
+   "file": "src/app.py",
+   "line": 76
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/app.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'health' is never used (60% confidence)",
+   "file": "src/app.py",
+   "line": 157
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'health_ready' is never used (60% confidence)",
+   "file": "src/app.py",
+   "line": 163
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 72.7 (grade A)",
+   "file": "src/app.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "pylint execution timed out (>10s)",
+   "file": "src/app.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'mata' should be 'meta,'",
+   "file": "src/app.py",
+   "line": 98
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/app.py",
+   "line": 165
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/app.py",
+   "line": 167
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/app.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/app.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'conectar_contextos' is never used (60% confidence)",
+   "file": "src/composicion/conectar.py",
+   "line": 17
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/composicion/conectar.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/composicion/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'MateriasDesdeBanco' is never used (60% confidence)",
+   "file": "src/composicion/adaptadores.py",
+   "line": 24
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'EvaluacionesDesdeActividad' is never used (60% confidence)",
+   "file": "src/composicion/adaptadores.py",
+   "line": 41
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'tiene_evaluaciones' is never used (60% confidence)",
+   "file": "src/composicion/adaptadores.py",
+   "line": 48
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'ComisionesDesdeIdentidad' is never used (60% confidence)",
+   "file": "src/composicion/adaptadores.py",
+   "line": 60
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'listar_comisiones_por_materia' is never used (60% confidence)",
+   "file": "src/composicion/adaptadores.py",
+   "line": 67
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'listar_destinatarios' is never used (60% confidence)",
+   "file": "src/composicion/adaptadores.py",
+   "line": 71
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 67.5 (grade A)",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/composicion/adaptadores.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/servidor.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/servidor.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/servidor.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'servidor' is never used (60% confidence)",
+   "file": "src/servidor.py",
+   "line": 107
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 74.1 (grade A)",
+   "file": "src/servidor.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 9.78/10 (>= 8.0)",
+   "file": "src/servidor.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/servidor.py",
+   "line": 77
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'Responde' should be 'Respond,'",
+   "file": "src/servidor.py",
+   "line": 87
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/servidor.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/servidor.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "Security [B105]: Possible hardcoded password: 'cambiar-por-un-secreto-seguro'",
+   "file": "src/settings.py",
+   "line": 10
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (113 > 100 characters)",
+   "file": "src/settings.py",
+   "line": 42
+  },
+  {
+   "check": "Complexity",
+   "severity": "warning",
+   "message": "Complexity: Settings._validar_entorno_estricto has cyclomatic complexity 14 (grade C). Consider refactoring into smaller functions.",
+   "file": "src/settings.py",
+   "line": 75
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'port' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 20
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'user' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 21
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'password' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 22
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'model_config' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 35
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'log_level' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 39
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'log_format' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 40
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'db_pool' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 44
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'db_pool_size' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 45
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'db_max_overflow' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 46
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'db_pool_timeout' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 47
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'algorithm' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 49
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'access_token_expire_minutes' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 50
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'smtp_port' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 52
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'smtp_user' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 53
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'smtp_password' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 54
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'verificador_vencimientos_cadencia_segundos' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 57
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'verificador_vencimientos_umbral_inactividad_minutos' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 58
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'administrador_bloqueo_temporal_minutos' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 59
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method '_rechazar_origen_comodin' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 63
+  },
+  {
+   "check": "DeadCode",
+   "severity": "error",
+   "message": "Dead code: variable 'cls' is never used (100% confidence)",
+   "file": "src/settings.py",
+   "line": 65
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method '_validar_entorno_estricto' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 74
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'settings' is never used (60% confidence)",
+   "file": "src/settings.py",
+   "line": 137
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 50.3 (grade A)",
+   "file": "src/settings.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 9.88/10 (>= 8.0)",
+   "file": "src/settings.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'caracteres' should be 'characters'",
+   "file": "src/settings.py",
+   "line": 90
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'ser' should be 'set'",
+   "file": "src/settings.py",
+   "line": 91
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'ser' should be 'set'",
+   "file": "src/settings.py",
+   "line": 99
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'ser' should be 'set'",
+   "file": "src/settings.py",
+   "line": 118
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/settings.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "error",
+   "message": "pylint execution timed out (>5s)",
+   "file": "src/settings.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/interface_adapters/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/salud.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/salud.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/salud.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'comprobar_base' is never used (60% confidence)",
+   "file": "src/shared/frameworks/salud.py",
+   "line": 65
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/frameworks/salud.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/frameworks/salud.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/shared/frameworks/salud.py",
+   "line": 4
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/shared/frameworks/salud.py",
+   "line": 44
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/salud.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/salud.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'RelojDelSistema' is never used (60% confidence)",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": 10
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'ahora' is never used (60% confidence)",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": 13
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 8.33/10 (>= 8.0)",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/db.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (106 > 100 characters)",
+   "file": "src/shared/frameworks/db.py",
+   "line": 32
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (113 > 100 characters)",
+   "file": "src/shared/frameworks/db.py",
+   "line": 33
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/db.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'Base' is never used (60% confidence)",
+   "file": "src/shared/frameworks/db.py",
+   "line": 23
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'SessionDep' is never used (60% confidence)",
+   "file": "src/shared/frameworks/db.py",
+   "line": 96
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 84.3 (grade A)",
+   "file": "src/shared/frameworks/db.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 8.89/10 (>= 8.0)",
+   "file": "src/shared/frameworks/db.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'cliente' should be 'client,'",
+   "file": "src/shared/frameworks/db.py",
+   "line": 100
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/db.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "error",
+   "message": "pylint execution timed out (>5s)",
+   "file": "src/shared/frameworks/db.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'format' is never used (60% confidence)",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": 60
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'configurar_logging' is never used (60% confidence)",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": 111
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 75.7 (grade A)",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'argumentos' should be 'arguments'",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": 74
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/logging_config.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/version.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (105 > 100 characters)",
+   "file": "src/shared/frameworks/version.py",
+   "line": 3
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/version.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'obtener_version' is never used (60% confidence)",
+   "file": "src/shared/frameworks/version.py",
+   "line": 15
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 95.7 (grade A)",
+   "file": "src/shared/frameworks/version.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 9.09/10 (>= 8.0)",
+   "file": "src/shared/frameworks/version.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/version.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/version.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/version.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'Conexion' is never used (60% confidence)",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": 19
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'registrar' is never used (60% confidence)",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": 27
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'desregistrar' is never used (60% confidence)",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": 31
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'obtener' is never used (60% confidence)",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": 35
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 86.3 (grade A)",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/conexiones.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'enviar_email' is never used (60% confidence)",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": 101
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 76.4 (grade A)",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/smtp.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'hora_argentina' is never used (60% confidence)",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": 15
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 95.1 (grade A)",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/hora_argentina.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'TipoPerfil' is never used (60% confidence)",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": 8
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'ADMINISTRADOR' is never used (60% confidence)",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": 11
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'DOCENTE' is never used (60% confidence)",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": 12
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'ESTUDIANTE' is never used (60% confidence)",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": 13
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/tipo_perfil.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'detalle' is never used (60% confidence)",
+   "file": "src/shared/entities/errors.py",
+   "line": 22
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'NoEncontrado' is never used (60% confidence)",
+   "file": "src/shared/entities/errors.py",
+   "line": 29
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'NoAutorizado' is never used (60% confidence)",
+   "file": "src/shared/entities/errors.py",
+   "line": 33
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'ReglaViolada' is never used (60% confidence)",
+   "file": "src/shared/entities/errors.py",
+   "line": 41
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'Conflicto' is never used (60% confidence)",
+   "file": "src/shared/entities/errors.py",
+   "line": 45
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'JWTInvalido' is never used (60% confidence)",
+   "file": "src/shared/entities/errors.py",
+   "line": 49
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'JWTExpirado' is never used (60% confidence)",
+   "file": "src/shared/entities/errors.py",
+   "line": 57
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 86.8 (grade A)",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/errors.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/jwt.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/jwt.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/entities/jwt.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'JWT' is never used (60% confidence)",
+   "file": "src/shared/entities/jwt.py",
+   "line": 12
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'token' is never used (60% confidence)",
+   "file": "src/shared/entities/jwt.py",
+   "line": 16
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'rol' is never used (60% confidence)",
+   "file": "src/shared/entities/jwt.py",
+   "line": 17
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'expira_en' is never used (60% confidence)",
+   "file": "src/shared/entities/jwt.py",
+   "line": 18
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'JWTPayload' is never used (60% confidence)",
+   "file": "src/shared/entities/jwt.py",
+   "line": 21
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'usuario_id' is never used (60% confidence)",
+   "file": "src/shared/entities/jwt.py",
+   "line": 25
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'rol' is never used (60% confidence)",
+   "file": "src/shared/entities/jwt.py",
+   "line": 26
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/entities/jwt.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/entities/jwt.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/jwt.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/jwt.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/interface_adapters/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'require_rol' is never used (60% confidence)",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": 13
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 93.9 (grade A)",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": 26
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/interface_adapters/security/require_rol.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'build_get_current_user' is never used (60% confidence)",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": 17
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 91.5 (grade A)",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": 30
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/interface_adapters/security/get_current_user.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "warning",
+   "message": "PEP8: E501 line too long (102 > 100 characters)",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": 18
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'PyJWTIssuer' is never used (60% confidence)",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": 17
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'emitir' is never used (60% confidence)",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": 20
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'verificar' is never used (60% confidence)",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": 37
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 81.2 (grade A)",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 9.63/10 (>= 8.0)",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'cliente' should be 'client,'",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": 23
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/security/jwt_pyjwt.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/security/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "Security [B101]: Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 56
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'AZUL' is never used (60% confidence)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 19
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'VERDE' is never used (60% confidence)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 22
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'ROJO' is never used (60% confidence)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 23
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: variable 'TEXTO' is never used (60% confidence)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 24
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'DocumentoPdf' is never used (60% confidence)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 29
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'footer' is never used (60% confidence)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 42
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'alto_de' is never used (60% confidence)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": 53
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 74.6 (grade A)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/pdf/documento.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/pdf/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: function 'registrar_manejador' is never used (60% confidence)",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": 50
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 85.5 (grade A)",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "warning",
+   "message": "Spelling: 'responde' should be 'respond,'",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": 4
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/api/errores.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/frameworks/api/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'Reloj' is never used (60% confidence)",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": 9
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'ahora' is never used (60% confidence)",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": 12
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 8.00/10 (>= 8.0)",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/ports/reloj.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ No complex functions detected",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "info",
+   "message": "✓ No dead code detected",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "error",
+   "message": "Could not extract pylint score from output",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/ports/__init__.py",
+   "line": null
+  },
+  {
+   "check": "Security",
+   "severity": "info",
+   "message": "✓ No security issues detected",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  },
+  {
+   "check": "PEP8",
+   "severity": "info",
+   "message": "✓ PEP8 compliant",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  },
+  {
+   "check": "Complexity",
+   "severity": "info",
+   "message": "✓ All functions below complexity threshold (≤10)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: class 'JWTIssuerPort' is never used (60% confidence)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": 12
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'emitir' is never used (60% confidence)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": 15
+  },
+  {
+   "check": "DeadCode",
+   "severity": "error",
+   "message": "Dead code: variable 'nombre' is never used (100% confidence)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": 16
+  },
+  {
+   "check": "DeadCode",
+   "severity": "error",
+   "message": "Dead code: variable 'rol' is never used (100% confidence)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": 16
+  },
+  {
+   "check": "DeadCode",
+   "severity": "error",
+   "message": "Dead code: variable 'usuario_id' is never used (100% confidence)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": 16
+  },
+  {
+   "check": "DeadCode",
+   "severity": "warning",
+   "message": "Dead code: method 'verificar' is never used (60% confidence)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": 19
+  },
+  {
+   "check": "DeadCode",
+   "severity": "error",
+   "message": "Dead code: variable 'token' is never used (100% confidence)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": 20
+  },
+  {
+   "check": "Maintainability",
+   "severity": "info",
+   "message": "✓ Maintainability index: 100.0 (grade A)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  },
+  {
+   "check": "Pylint",
+   "severity": "info",
+   "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  },
+  {
+   "check": "Spelling",
+   "severity": "info",
+   "message": "✓ No spelling errors detected",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  },
+  {
+   "check": "Types",
+   "severity": "info",
+   "message": "✓ No type errors detected",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  },
+  {
+   "check": "UnusedImports",
+   "severity": "info",
+   "message": "✓ No unused imports detected",
+   "file": "src/shared/entities/ports/jwt_issuer_port.py",
+   "line": null
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+"""Reproduce hipótesis de Identidad contra la API en proceso y una base descartable."""
+
+import asyncio
+import collections
+import uuid
+
+import httpx
+from sqlalchemy import text
+
+from src.app import app
+from src.identidad.entities.usuario import Usuario
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
+from src.settings import settings
+from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.db import unidad_de_trabajo
+
+assert settings.database_url.endswith("_test"), "solo contra una base descartable"
+settings.email_modo = "consola"
+CLAVE = "Clave-Segura-123!"
+SUF = uuid.uuid4().hex[:6]
+
+
+def mail(nombre: str) -> str:
+    return f"{nombre}-{SUF}@example.test"
+
+
+async def crear_admin() -> uuid.UUID:
+    async with unidad_de_trabajo() as session:
+        admin = Usuario.crear("Admin", mail("admin"), BcryptPasswordHasher().hash(CLAVE),
+                              TipoPerfil.ADMINISTRADOR)
+        await SQLAlchemyUsuarioRepository(session).guardar(admin)
+    return admin.id
+
+
+async def sql(consulta: str, **p):
+    async with unidad_de_trabajo() as session:
+        return (await session.execute(text(consulta), p)).all()
+
+
+async def main() -> None:
+    admin_id = await crear_admin()
+    transporte = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transporte, base_url="http://t", timeout=120) as c:
+
+        async def entrar(email, clave=CLAVE):
+            return await c.post("/identidad/login", json={"email": email, "password": clave})
+
+        async def auth(email):
+            r = await entrar(email)
+            assert r.status_code == 200, r.text
+            return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+        def ok(r):
+            assert r.status_code < 300, (r.request.url, r.status_code, r.text)
+            return r.json()
+
+        ha = await auth(mail("admin"))
+        materia = ok(await c.post("/materias", json={"nombre": f"M {SUF}"}, headers=ha))
+        docente = ok(await c.post("/usuarios", headers=ha, json={
+            "nombre": "Doc", "email": mail("doc"), "password": CLAVE, "perfil": "docente"}))
+        hd = await auth(mail("doc"))
+
+        async def comision(horario):
+            com = ok(await c.post("/comisiones", headers=ha, json={
+                "materia_id": materia["id"], "horario": horario, "administrador_id": str(admin_id)}))
+            ok(await c.post(f"/comisiones/{com['id']}/docentes", headers=ha,
+                            json={"docente_id": docente["id"]}))
+            return com["id"]
+
+        async def invitacion(com):
+            return ok(await c.post(f"/comisiones/{com}/invitaciones", headers=hd,
+                                   json={"docente_id": docente["id"]}))["token"]
+
+        async def registrar(token, nombre):
+            return await c.post("/identidad/registro", json={
+                "token": token, "nombre": nombre, "email": mail(nombre), "password": CLAVE})
+
+        # H1 — invitación individual usada en paralelo
+        com = await comision("lunes")
+        token = await invitacion(com)
+        rs = await asyncio.gather(*[registrar(token, f"p{i}") for i in range(8)])
+        print("H1 invitación individual, 8 registros a la vez:",
+              dict(collections.Counter(r.status_code for r in rs)))
+
+        # H2 — invitación emitida antes de cerrar la comisión
+        com2 = await comision("martes")
+        token2 = await invitacion(com2)
+        ok(await c.post(f"/comisiones/{com2}/cerrar", headers=hd))
+        r = await registrar(token2, "tarde")
+        print("H2 registro con invitación en comisión CERRADA:", r.status_code)
+
+        # H3 — autoregistro en comisión deshabilitada
+        com3 = await comision("miércoles")
+        ok(await registrar(await invitacion(com3), "ocupante"))
+        r = await c.delete(f"/comisiones/{com3}", headers=ha)
+        r2 = await c.post("/identidad/autoregistro/estudiante", json={
+            "nombre": "x", "email": mail("fantasma"), "password": CLAVE, "comision_id": com3})
+        print("H3 baja de comisión:", r.status_code, "| autoregistro posterior:", r2.status_code)
+
+        # H4 — fuerza bruta en paralelo contra una cuenta
+        ok(await c.post("/usuarios", headers=ha, json={
+            "nombre": "Vic", "email": mail("victima"), "password": CLAVE, "perfil": "docente"}))
+        rs = await asyncio.gather(*[entrar(mail("victima"), f"mala-{i}") for i in range(30)])
+        mensajes = collections.Counter((r.status_code, r.text[:70]) for r in rs)
+        print("H4 30 claves erróneas a la vez:", dict(mensajes))
+        print("   estado en base:", await sql(
+            "select intentos_fallidos_login, bloqueada from usuario where email=:e",
+            e=mail("victima")))
+
+        # H4b — ¿la clave correcta mezclada en la ráfaga entra?
+        ok(await c.post("/usuarios", headers=ha, json={
+            "nombre": "Vic2", "email": mail("victima2"), "password": CLAVE, "perfil": "docente"}))
+        claves = [f"mala-{i}" for i in range(29)] + [CLAVE]
+        rs = await asyncio.gather(*[entrar(mail("victima2"), k) for k in claves])
+        print("H4b clave correcta en el puesto 30 de la ráfaga:", rs[-1].status_code)
+
+        # H5 — el token de una cuenta deshabilitada sigue sirviendo
+        alumno = ok(await registrar(await invitacion(com), "baja"))
+        he = await auth(mail("baja"))
+        await sql("update usuario set deshabilitada=true where email=:e returning id",
+                  e=mail("baja"))
+        r = await c.get("/identidad/estudiante/materias", headers=he)
+        print("H5 token de cuenta deshabilitada:", r.status_code, "| login:",
+              (await entrar(mail("baja"))).status_code, alumno.get("id", "")[:0])
+
+        # H6 — clave de más de 72 bytes
+        larga = "Aa1!" + "x" * 80
+        r = await c.post("/identidad/autoregistro/docente", json={
+            "nombre": "L", "email": mail("larga"), "password": larga})
+        r2 = await entrar(mail("doc"), larga)
+        print("H6 clave de 84 caracteres: alta", r.status_code, "| login", r2.status_code)
+
+        # H7 — mismo correo con distinta capitalización
+        r = await c.post("/identidad/autoregistro/docente", json={
+            "nombre": "D2", "email": mail("doc").upper(), "password": CLAVE})
+        r2 = await entrar(mail("doc").capitalize())
+        print("H7 alta del mismo correo en mayúsculas:", r.status_code,
+              "| login con inicial mayúscula:", r2.status_code)
+
+
+asyncio.run(main())
