@@ -1,6 +1,6 @@
 # 20 Mapa de contexto — integraciones entre Bounded Contexts
 
-> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 2). Plantilla: `_plantilla-vista.md`. Reemplaza a la v0 del 2026-09-29. Columna «Patrón» revisada el 2026-11-30 contra los adaptadores.
+> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`). Plantilla: `_plantilla-vista.md`. Reemplaza a la v0 del 2026-09-29. Columna «Patrón» revisada el 2026-11-30 contra los adaptadores.
 
 ## Propósito
 Documentar cómo colaboran los cinco BC en tiempo de ejecución: quién depende de quién, por qué puerto y con qué patrón de *context mapping* de DDD.
@@ -37,7 +37,7 @@ flowchart LR
     identidad -->|"EvaluacionConsultaPort
     (US-9.4.3)"| actividad
     identidad -->|"canal de recuperación
-    (SmtpCanalEnvio)"| notif
+    (recuperación)"| notif
 
     banco -->|"ComisionConsultaPort
     (US-9.4.1)"| identidad
@@ -52,6 +52,7 @@ flowchart LR
 
     analytics -->|"ComisionConsultaPort
     EstudianteConsultaPort"| identidad
+    analytics -->|"MateriaConsultaPort"| banco
     analytics -.->|"lee EventoModel y
     RankingPorSesionModel
     (ADR-026)"| actividad
@@ -80,7 +81,8 @@ Línea punteada con texto: lectura de un modelo ORM ajeno (solo Analytics) o de 
 | Actividad Evaluativa | Identidad | `ComisionConsultaPort`, `EstudianteConsultaPort` | **Interfaz pública** `identidad.publico` (`US-12.4.2`) | Customer-Supplier | `actividad_evaluativa/…/comision_consulta_…`, `estudiante_consulta_…` |
 | Actividad Evaluativa | Notificaciones | `NotificacionPort` | **Interfaz pública** `notificaciones.publico` (`US-12.4.3`) | Customer-Supplier (`ADR-006`) | `actividad_evaluativa/…/notificacion_port_in_process.py` |
 | Analytics | Identidad | `ComisionConsultaPort`, `EstudianteConsultaPort` | **Interfaz pública** `identidad.publico` (`US-12.4.2`) | Customer-Supplier | `analytics/…/comision_consulta_…`, `estudiante_consulta_…` |
-| Analytics | Actividad Evaluativa | `EvaluacionDesempenoConsultaPort`, `SesionEnVivoDesempenoConsultaPort` | **Modelo ORM** `EventoModel`, `RankingPorSesionModel` | Conformist, por datos (`ADR-002`, `ADR-026`) | `analytics/…/evaluacion_desempeno_…`, `sesion_en_vivo_desempeno_…` |
+| Analytics | Actividad Evaluativa | `EvaluacionDesempenoConsultaPort`, `SesionEnVivoDesempenoConsultaPort` | **Modelo ORM** `EventoModel`, `RankingPorSesionModel`, y **entidades del dominio** para reconstruir los agregados | Conformist, por datos y modelo (`ADR-002`, `ADR-026`, `ADR-032`) | `analytics/…/evaluacion_desempeno_…`, `sesion_en_vivo_desempeno_…` |
+| Analytics | Banco | `MateriaConsultaPort` | **Interfaz pública** `banco_preguntas.publico` | Customer-Supplier | `analytics/…/materia_consulta_…` |
 | Analytics | Banco | `PreguntaMetadatoConsultaPort` | **Modelo ORM** `PreguntaPlantillaModel` | Conformist, por datos (`ADR-026`) | `analytics/…/pregunta_metadato_…` |
 | Notificaciones | Identidad | `ComisionConsultaPort` | **Interfaz pública** `identidad.publico`, conectada desde `src/composicion/` (`US-12.4.3`) | Customer-Supplier | `composicion/adaptadores.py` (`ComisionesDesdeIdentidad`) |
 
@@ -92,13 +94,15 @@ Todos los cruces usan un puerto del consumidor y un adaptador. Eso es inversión
 |---|---|---|
 | **ACL** (Anticorruption Layer) | El adaptador traduce conceptos de otro modelo para que no entren en el del consumidor | 1: Actividad Evaluativa → Banco, en las preguntas (corrección, contenido, niveles y errores propios). Es además Customer-Supplier |
 | **Conformist** | El consumidor depende del modelo del proveedor tal como es | 2: Analytics → Actividad Evaluativa (tablas, formato de eventos y agregados) y Analytics → Banco (modelo ORM) |
-| **Customer-Supplier** | El proveedor atiende lo que el consumidor necesita y cruzan datos simples | 9: las ocho restantes y la del ACL |
+| **Customer-Supplier** | El proveedor atiende lo que el consumidor necesita y cruzan datos simples | 10: las nueve restantes y la del ACL |
 
 Cada contexto publica una interfaz (`publico.py`, `ADR-033`) y los demás solo usan eso; la excepción es la lectura de datos de Analytics (`ADR-026`). Las dependencias siguen un orden: `analytics → actividad_evaluativa → banco_preguntas → identidad → notificaciones`. Las tres que iban al revés (Identidad → Banco, Identidad → Actividad Evaluativa y Notificaciones → Identidad) las declara el consumidor en `frameworks/conexiones.py` y las registra `src/composicion/` al armar la aplicación (`src/app.py`): para saber quién contesta un puerto invertido hay que mirar ahí. `shared/` es el Shared Kernel.
 
 **Transversal (`shared/`, `ADR-019`):** la validación del JWT y los roles, el acceso a base y el envío SMTP viven en `src/shared/` y no son una relación entre BC. Identidad emite el token; el resto solo lo verifica con `shared`.
 
 Sin servicio externo aparte del SMTP: el correo de invitación de Identidad usa su propio adaptador (`src/identidad/frameworks/smtp/`), independiente de Notificaciones.
+
+**Referencias entre contextos.** No hay claves foráneas entre contextos: una actividad guarda los identificadores de materia, comisiones y preguntas. Que no queden apuntando a algo borrado depende de que el proveedor pregunte antes de borrar, y hoy no siempre pregunta (`APP-DI-01` y `02`, `ACT-DI-03`).
 
 ## Qué impone el CI
 `import-linter` (`uv run lint-imports`, 12 contratos en `pyproject.toml`; los principales):

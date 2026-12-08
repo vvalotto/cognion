@@ -1,0 +1,94 @@
+"""Reproduce hipótesis de Identidad contra la API en proceso y una base descartable."""
+
+import asyncio
+import collections
+import uuid
+
+import httpx
+from sqlalchemy import text
+
+from src.app import app
+from src.identidad.entities.usuario import Usuario
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
+from src.settings import settings
+from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.db import unidad_de_trabajo
+
+assert settings.database_url.endswith("_test"), "solo contra una base descartable"
+settings.email_modo = "consola"
+CLAVE = "Clave-Segura-123!"
+SUF = uuid.uuid4().hex[:6]
+
+
+def mail(nombre: str) -> str:
+    return f"{nombre}-{SUF}@example.test"
+
+
+async def crear_admin() -> uuid.UUID:
+    async with unidad_de_trabajo() as session:
+        admin = Usuario.crear("Admin", mail("admin"), BcryptPasswordHasher().hash(CLAVE),
+                              TipoPerfil.ADMINISTRADOR)
+        await SQLAlchemyUsuarioRepository(session).guardar(admin)
+    return admin.id
+
+
+async def sql(consulta: str, **p):
+    async with unidad_de_trabajo() as session:
+        return (await session.execute(text(consulta), p)).all()
+
+
+async def main() -> None:
+    admin_id = await crear_admin()
+    transporte = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transporte, base_url="http://t", timeout=120) as c:
+
+        async def entrar(email, clave=CLAVE):
+            return await c.post("/identidad/login", json={"email": email, "password": clave})
+
+        async def auth(email):
+            r = await entrar(email)
+            assert r.status_code == 200, r.text
+            return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+        def ok(r):
+            assert r.status_code < 300, (r.request.url, r.status_code, r.text)
+            return r.json()
+
+        ha = await auth(mail("admin"))
+        materia = ok(await c.post("/materias", json={"nombre": f"M {SUF}"}, headers=ha))
+        docente = ok(await c.post("/usuarios", headers=ha, json={
+            "nombre": "Doc", "email": mail("doc"), "password": CLAVE, "perfil": "docente"}))
+        hd = await auth(mail("doc"))
+
+        async def comision(horario):
+            com = ok(await c.post("/comisiones", headers=ha, json={
+                "materia_id": materia["id"], "horario": horario, "administrador_id": str(admin_id)}))
+            ok(await c.post(f"/comisiones/{com['id']}/docentes", headers=ha,
+                            json={"docente_id": docente["id"]}))
+            return com["id"]
+
+        async def invitacion(com):
+            return ok(await c.post(f"/comisiones/{com}/invitaciones", headers=hd,
+                                   json={"docente_id": docente["id"]}))["token"]
+
+        async def registrar(token, nombre):
+            return await c.post("/identidad/registro", json={
+                "token": token, "nombre": nombre, "email": mail(nombre), "password": CLAVE})
+
+        # H8 — borrar una comisión con una invitación pendiente y sin estudiantes
+        com = await comision("jueves")
+        await invitacion(com)
+        r = await c.delete(f"/comisiones/{com}", headers=ha)
+        com_b = await comision("viernes")
+        r2 = await c.delete(f"/comisiones/{com_b}", headers=ha)
+        print("H8 borrar comisión con invitación:", r.status_code, "| recién asignada sin invitación:", r2.status_code)
+
+        # H9 — validación de datos de entrada
+        r = await c.post("/identidad/autoregistro/docente", json={"nombre": "S", "email": f"sin-arroba-{SUF}", "password": CLAVE})
+        r2 = await c.patch(f"/usuarios/{docente['id']}", headers=ha, json={"nombre": "n" * 300, "email": mail("doc")})
+        print("H9 alta con correo sin @:", r.status_code, "| editar con nombre de 300:", r2.status_code)
+
+
+
+asyncio.run(main())

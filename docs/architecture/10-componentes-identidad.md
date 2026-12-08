@@ -1,6 +1,6 @@
 # 10 Componentes — Identidad (C4 nivel 3)
 
-> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 2). Plantilla: `_plantilla-vista.md`.
+> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 2) y revisada contra `78b9179` el 2026-12-08 (`docs/revision-tecnica-2026-12/identidad/`). Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 Mostrar cómo está armado por dentro el BC Identidad: cuentas, comisiones, invitaciones, autenticación y recuperación de contraseña.
@@ -31,9 +31,11 @@ flowchart TB
         NotificadorSmtp (invitaciones)"]
         cli["cli/
         bootstrap_administrador"]
+        gw["repositories/ (7)"]
         ad["adapters/
-        materia · evaluacion
         canal de recuperación"]
+        con["conexiones
+        MATERIAS · EVALUACIONES"]
         db["db/models.py
         7 tablas + comision_docentes"]
     end
@@ -41,7 +43,7 @@ flowchart TB
         ctl["controllers (13)
         presenters"]
     end
-    subgraph uc["use_cases (30)"]
+    subgraph uc["use_cases (32)"]
         u["sesión y bloqueo · cuentas
         comisiones (alta, cierre y reapertura)
         invitaciones · registro · recuperación"]
@@ -64,8 +66,9 @@ flowchart TB
     ad -. implementa .-> p
     gw --> db
     cli --> u
-    ad --> banco
-    ad --> act
+    con --> p
+    banco -. contesta vía src/composicion .-> con
+    act -. contesta vía src/composicion .-> con
     ad --> notif
 ```
 
@@ -88,7 +91,7 @@ flowchart TB
 | (raíz del BC) | `publico.py`: `ComisionesDeIdentidad`, `CuentasDeIdentidad` y sus tipos | Interfaz que otros BC pueden importar, separada en comisiones y cuentas (`ADR-033`, `ADR-034`, `US-12.4.2`) |
 | frameworks | `conexiones.py`: `MATERIAS` y `EVALUACIONES` | Declara lo que Identidad necesita de Banco y de Actividad Evaluativa; lo registra `src/composicion/` al armar la aplicación (`ADR-033`, `US-12.4.3`) |
 | entities/ports | 12 puertos: repositorios (usuario, comisión, invitación, token), consultas (`ComisionQueryPort`, `CuentaQueryPort`, `NombreUsuarioQueryPort`), `PasswordHasherPort`, `NotificadorPort`, `CanalRecuperacionPort`, `MateriaPort`, `EvaluacionConsultaPort` | Contratos hacia persistencia, seguridad y otros BC |
-| interface_adapters | 12 controllers y `presenters/identidad_presenter` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`) |
+| interface_adapters | 13 controllers y `presenters/identidad_presenter` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`) |
 | frameworks | `PasswordHasher` | bcrypt en un ejecutor propio, para no bloquear el event loop (`ADR-014`, `US-ADJ-63`) |
 | frameworks | `NotificadorSmtp` | Correo de invitación, adaptador propio (`ADR-012`) |
 | frameworks | CLI `bootstrap_administrador` | Primer administrador al instalar (`ADR-016`) |
@@ -114,7 +117,7 @@ Bajo `/api`. "Autenticado" = cualquier usuario con token válido.
 | Hacia | Qué | Mecanismo |
 |---|---|---|
 | Banco de Preguntas | Validar que una materia exista y su nombre | `MateriaPort`, que Banco contesta por `banco_preguntas.publico` conectado desde `src/composicion/` (`US-12.4.3`) |
-| Actividad Evaluativa | Saber qué evaluaciones tiene un estudiante (portal) | `EvaluacionConsultaPort`, que contesta `actividad_evaluativa.publico` conectado desde `src/composicion/` (`US-12.4.3`) |
+| Actividad Evaluativa | Saber si un estudiante tiene evaluaciones (baja de cuenta) y el trabajo en curso (cierre de comisión) | `EvaluacionConsultaPort`, que contesta `actividad_evaluativa.publico` conectado desde `src/composicion/` (`US-12.4.3`) |
 | Notificaciones | Enviar el correo de recuperación | `CanalRecuperacionPort` → interfaz pública `notificaciones.publico` (`US-12.4.3`) |
 | **Lo consumen** Actividad Evaluativa, Analytics y Banco | Comisiones, asignación de docentes, estudiantes y nombres | **Interfaz pública** `identidad.publico`: `ComisionesDeIdentidad` y `CuentasDeIdentidad`, con tipos propios (`ADR-033`, `ADR-034`, `US-12.4.2`) |
 | **Lo consume** Notificaciones | Estudiantes de una comisión con su email | Su puerto `ComisionConsultaPort`, que `src/composicion/` conecta con `identidad.publico` (`destinatarios_de`, `US-12.4.3`) |
@@ -124,8 +127,10 @@ Bajo `/api`. "Autenticado" = cualquier usuario con token válido.
 
 ## Restricciones y calidad
 - **Seguridad:** el bloqueo limita los intentos de adivinar una contraseña. Un bloqueo temporal (último administrador) responde 403 con `codigo: cuenta_bloqueada_temporal` y los segundos que faltan. Hash bcrypt asíncrono.
-- **Capas y aislamiento:** `import-linter` impide importar capas externas y a otros BC fuera de `frameworks/adapters/`. Los 8 repositorios SQL viven en `frameworks/repositories/` (`ADR-030`) y no tienen excepción en el contrato de capas.
+- **Capas y aislamiento:** `import-linter` impide importar capas externas y a otros BC fuera de `frameworks/adapters/`. Los 7 repositorios SQL viven en `frameworks/repositories/` (`ADR-030`) y no tienen excepción en el contrato de capas.
 - Los tokens de invitación no se imprimen en el log de acceso (`US-ADJ-68`).
+
+- ⚠ El bloqueo no resiste peticiones simultáneas y hay reglas de alta que no se aplican en todos los caminos (`IDE-DI-01` a `06` de la revisión de diciembre 2026).
 
 ## Cómo verificar esta vista contra el código
 - `ls src/identidad/{entities,entities/ports,use_cases,interface_adapters,frameworks}`.

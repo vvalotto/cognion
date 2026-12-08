@@ -1,0 +1,145 @@
+"""Reproduce hipótesis de Banco de Preguntas contra la API en proceso y una base descartable."""
+
+import asyncio
+from datetime import UTC, datetime, timedelta
+import uuid
+
+import httpx
+from sqlalchemy import text
+
+from src.app import app
+from src.identidad.entities.usuario import Usuario
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
+from src.settings import settings
+from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.db import unidad_de_trabajo
+
+assert settings.database_url.endswith("_test"), "solo contra una base descartable"
+settings.email_modo = "consola"
+CLAVE = "Clave-Segura-123!"
+SUF = uuid.uuid4().hex[:6]
+
+
+def mail(nombre: str) -> str:
+    return f"{nombre}-{SUF}@example.test"
+
+
+async def crear_admin() -> uuid.UUID:
+    async with unidad_de_trabajo() as session:
+        admin = Usuario.crear("Admin", mail("admin"), BcryptPasswordHasher().hash(CLAVE),
+                              TipoPerfil.ADMINISTRADOR)
+        await SQLAlchemyUsuarioRepository(session).guardar(admin)
+    return admin.id
+
+
+async def sql(consulta: str, **p):
+    async with unidad_de_trabajo() as session:
+        return (await session.execute(text(consulta), p)).all()
+
+
+async def main() -> None:
+    admin_id = await crear_admin()
+    transporte = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transporte, base_url="http://t", timeout=120) as c:
+
+        async def entrar(email, clave=CLAVE):
+            return await c.post("/identidad/login", json={"email": email, "password": clave})
+
+        async def auth(email):
+            r = await entrar(email)
+            assert r.status_code == 200, r.text
+            return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+        def ok(r):
+            assert r.status_code < 300, (r.request.url, r.status_code, r.text)
+            return r.json()
+
+        ha = await auth(mail("admin"))
+        materia = ok(await c.post("/materias", json={"nombre": f"M {SUF}"}, headers=ha))
+        docente = ok(await c.post("/usuarios", headers=ha, json={
+            "nombre": "Doc", "email": mail("doc"), "password": CLAVE, "perfil": "docente"}))
+        hd = await auth(mail("doc"))
+
+        async def nueva_comision(materia_id, horario="lunes"):
+            r = await c.post("/comisiones", headers=ha, json={
+                "materia_id": materia_id, "horario": horario, "administrador_id": str(admin_id)})
+            if r.status_code < 300:
+                ok(await c.post(f"/comisiones/{r.json()['id']}/docentes", headers=ha,
+                                json={"docente_id": docente["id"]}))
+            return r
+
+        com = ok(await nueva_comision(materia["id"]))
+        token = ok(await c.post(f"/comisiones/{com['id']}/invitaciones", headers=hd,
+                                json={"docente_id": docente["id"]}))["token"]
+        ok(await c.post("/identidad/registro", json={
+            "token": token, "nombre": "alu", "email": mail("alu"), "password": CLAVE}))
+        he = await auth(mail("alu"))
+        banco = materia["banco_id"]
+        base = {"banco_id": banco, "unidad_tematica": "U1", "tema": "T1",
+                "dificultad": "bajo", "importancia": "bajo"}
+
+        def ops(*pares):
+            return [{"texto": t, "es_correcta": c_} for t, c_ in pares]
+
+        om = ok(await c.post("/preguntas/opcion-multiple", headers=hd, json=base | {
+            "texto": "Capital de Francia", "opciones": ops(("París", True), ("Roma", False), ("Lima", False))}))
+        ahora = datetime.now(UTC)
+
+        async def actividad(materia_id):
+            return await c.post("/actividades", headers=hd, json={
+                "materia_id": materia_id, "titulo": "A", "cantidad_preguntas": 1,
+                "cantidad_intentos_permitidos": 1,
+                "fecha_apertura": (ahora - timedelta(minutes=1)).isoformat(),
+                "fecha_cierre": (ahora + timedelta(days=1)).isoformat()})
+
+        # H1 — editar una pregunta ya respondida
+        act = ok(await actividad(materia["id"]))
+        ev = ok(await c.post("/evaluaciones", headers=he, json={"actividad_id": act["id"]}))
+        evid = ev.get("id") or ev.get("evaluacion_id")
+        resp = ok(await c.post(f"/evaluaciones/{evid}/respuestas", headers=he,
+                               json={"pregunta_id": om["id"], "contenido": {"opcion_indice": 0}}))
+        ok(await c.post(f"/evaluaciones/{evid}/finalizar", headers=he))
+        antes = ok(await c.get(f"/evaluaciones/{evid}/revision", headers=he))
+        ok(await c.put(f"/preguntas/{om['id']}", headers=hd, json={
+            "texto": "Capital de Francia", "unidad_tematica": "U1", "tema": "T1",
+            "dificultad": "bajo", "importancia": "bajo",
+            "opciones": ops(("Roma", False), ("Lima", False), ("París", True))}))
+        despues = ok(await c.get(f"/evaluaciones/{evid}/revision", headers=he))
+        print("H1 antes:", antes)
+        print("H1 después:", despues)
+
+        # H2 — editar un V/F sin mandar la respuesta correcta
+        vf = ok(await c.post("/preguntas/verdadero-falso", headers=hd,
+                             json=base | {"texto": "VF", "respuesta_correcta": True}))
+        r = await c.put(f"/preguntas/{vf['id']}", headers=hd, json={
+            "texto": "VF corregida", "unidad_tematica": "U1", "tema": "T1",
+            "dificultad": "bajo", "importancia": "bajo"})
+        print("H2:", r.status_code, "respuesta_correcta quedó en", r.json().get("respuesta_correcta"))
+
+        # H3 — materia dada de baja
+        r = await c.delete(f"/materias/{materia['id']}", headers=ha)
+        print("H3 baja:", r.status_code, r.json().get("activa"))
+        r1 = await c.post("/preguntas/verdadero-falso", headers=hd,
+                          json=base | {"texto": "VF2", "respuesta_correcta": True})
+        r2 = await actividad(materia["id"])
+        r3 = await nueva_comision(materia["id"], "martes")
+        print("H3 cargar pregunta:", r1.status_code, "| crear actividad:", r2.status_code,
+              "| crear comisión:", r3.status_code)
+
+        # H4 — nombres de materia
+        r1 = await c.post("/materias", json={"nombre": f"m {SUF}"}, headers=ha)
+        r2 = await c.post("/materias", json={"nombre": "   "}, headers=ha)
+        rs = await asyncio.gather(*[c.post("/materias", json={"nombre": f"Doble {SUF}"}, headers=ha)
+                                    for _ in range(8)])
+        print("H4 mismo nombre en minúsculas:", r1.status_code, "| solo espacios:", r2.status_code,
+              "| 8 altas simultáneas:", sorted(x.status_code for x in rs))
+
+        # H5 — entradas de pregunta
+        r1 = await c.post("/preguntas/opcion-multiple", headers=hd, json=base | {
+            "texto": "   ", "opciones": ops(("a", True), ("a", False))})
+        r2 = await c.get(f"/bancos/{banco}/preguntas?pagina={10**19}&tamanio_pagina=10", headers=hd)
+        print("H5 enunciado en blanco y opciones repetidas:", r1.status_code, "| página enorme:", r2.status_code)
+
+
+asyncio.run(main())

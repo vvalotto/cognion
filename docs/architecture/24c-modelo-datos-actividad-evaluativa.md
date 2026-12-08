@@ -84,8 +84,9 @@ sin tabla propia ni esquema distinto (`ADR-015`).
 | N (repetible) | `RespuestaEnVivoRegistrada` | `US-6.2.4` |
 
 Stream con `aggregate_id` determinístico (`uuid5(sesion_id:estudiante_id)`) — no un UUID
-random como los demás aggregates, para que una reconexión o una unión repetida resuelva
-siempre al mismo stream sin necesidad de consultarlo primero (`US-6.1.3`).
+random, para que una reconexión o una unión repetida resuelva
+siempre al mismo stream sin necesidad de consultarlo primero (`US-6.1.3`). `Evaluacion` hace lo mismo
+con `uuid5(actividad_id:estudiante_id)`: es lo que sostiene un solo intento por estudiante (INV-AE-06).
 
 `_aplicar_evento` en cada aggregate hace dispatch por `event_type` durante el replay — no
 asume que el primer evento es siempre el mismo tipo ni que el resto sigue un orden fijo

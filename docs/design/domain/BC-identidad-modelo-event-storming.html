@@ -280,12 +280,17 @@ flowchart TB
         C2["CrearComision(materia_id, horario)"] --> E2["ComisionCreada"]
         E2 --> C3["AsignarDocenteAComision"] --> E3["DocenteAsignado"]
         C4["ResetearPassword(usuario_id, nueva)"] --> E4a["PasswordReseteada"]
+        C14["EliminarCuenta / ActivarCuenta\n(sin evento)"]
+        C15["EditarComision / EliminarComision /\nActivarComision (sin evento)"]
         E4a --> E4b["CuentaDesbloqueada (si estaba bloqueada)"]
     end
 
     subgraph DOCENTE["🧑‍🏫 Docente"]
         direction LR
         C5["GenerarInvitacion(comision_id)"] --> E5["InvitacionGenerada"]
+        C16["GenerarInvitacionGrupal(comision_id, duración)"] --> E16["InvitacionGrupalGenerada"]
+        C17["RevocarInvitacionGrupal"] --> E17["InvitacionGrupalRevocada"]
+        C18["CerrarComision / ReabrirComision\n(sin evento)"]
     end
 
     E3 -. requiere docente asignado, INV-ID-08 .-> C5
@@ -297,6 +302,8 @@ flowchart TB
     end
 
     E5 -. token vigente, INV-ID-03 .-> C6
+    E16 -. token vigente, varios usos .-> C6
+    C18 -. cerrada: sin invitaciones ni autoregistro, INV-ID-24 .-> C5
 
     subgraph AUTH["🔐 Docente · Administrador · Estudiante — sobre Usuario"]
         direction LR
@@ -319,8 +326,8 @@ flowchart TB
     E9 -. rechaza .-> C8
     E4b -. desbloquea .-> C7
 
-    class C1,C2,C3,C4,C5,C6,C7,C8 cmd
-    class E1,E2,E3,E4a,E4b,E5,E6a,E6b,E7,E8,E9 evt
+    class C1,C2,C3,C4,C5,C6,C7,C8,C14,C15,C16,C17,C18 cmd
+    class E1,E2,E3,E4a,E4b,E5,E6a,E6b,E7,E8,E9,E16,E17 evt
     class P1 pol
 
     classDef cmd fill:#dce7fb,stroke:#5b8def,color:#1b2a4a,stroke-width:1px
@@ -368,7 +375,7 @@ flowchart TB
     subgraph RECUP["🔑 Sin autenticar — recuperación de contraseña"]
         direction LR
         C10["SolicitarRecuperacionPassword(email)"] --> E10["RecuperacionPasswordSolicitada"]
-        E10 -. envía email vía CanalEnvioPort .-> C11["ConfirmarNuevaPassword(token, nueva)"]
+        E10 -. envía email vía CanalRecuperacionPort .-> C11["ConfirmarNuevaPassword(token, nueva)"]
         C11 --> E11["PasswordRecuperada"]
     end
 

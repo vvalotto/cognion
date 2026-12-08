@@ -32,8 +32,8 @@ de cómo colaboran en runtime (eso vive en `20-context-map-integrations.md`).
 | BC | Tipo DDD | Estado de modelado | Incremento(s) |
 |----|----------|---------------------|------------|
 | **Identidad** | Generic | Implementado — RF-01, RF-02, RF-03, RF-19, RF-24, RF-25 `Validado`; amplía RF-01 (portal de entrada, gestión de Comisiones) y autoservicio de contraseña en incrementos posteriores | Incremento 1; ampliado en 3-ADJ, 4-ADJ, 5-ADJ, 6-ADJ |
-| **Banco de Preguntas** | Supporting | Implementado — RF-04, RF-05, RF-06 `Validado`; RF-07 (import PDF) `Planificado` | Incremento 2; ampliado en 4-ADJ, 6-ADJ |
-| **Actividad Evaluativa** | Core Domain | Implementado (antes "Sesiones", ver `ADR-015`) — RF-11/RF-11b/RF-12/RF-13 (período abierto) `Validado`; RF-08/RF-09/RF-10 (modo en vivo, agregado hermano `ActividadEvaluativaPeriodoAbierto`/`ActividadEvaluativaEnVivo`) `Implementado`, `Validado` recién al cierre de `BL-011` | Incremento 3 (período abierto); Incremento 6 + 6-ADJ (modo en vivo) |
+| **Banco de Preguntas** | Supporting | Implementado — RF-04 a RF-07 `Validado` (RF-07 importa desde JSON, `ADR-036`) | Incremento 2; ampliado en 4-ADJ, 6-ADJ |
+| **Actividad Evaluativa** | Core Domain | Implementado (antes "Sesiones", ver `ADR-015`) — RF-11/RF-11b/RF-12/RF-13 (período abierto) `Validado`; RF-08/RF-09/RF-10 (modo en vivo, agregado hermano `ActividadEvaluativaPeriodoAbierto`/`ActividadEvaluativaEnVivo`) `Validado` | Incremento 3 (período abierto); Incremento 6 + 6-ADJ (modo en vivo) |
 | **Analytics** | Supporting | Implementado — RF-15 a RF-17 y RF-20 a RF-23 `Validado`; RF-18 `Planificado` | Incremento 4; ampliado en 5-ADJ, 6-ADJ |
 | **Notificaciones** | Generic | Implementado — RF-14 `Validado`, primer BC puramente reactivo (sin aggregate ni persistencia propia) | Incremento 5 |
 
@@ -84,7 +84,7 @@ RF-17).
 
 **Lenguaje ubicuo:** ReadModel, Proyección, MétricaDeActividadEvaluativa.
 
-**Frontera:** no tiene estado propio de escritura ni lógica de negocio de escritura: es de solo lectura y se calcula al consultar. Lee el event store y los read models de Actividad Evaluativa y los metadatos de pregunta de Banco directamente por sus modelos ORM (excepción de `ADR-026`, solo en adaptadores de lectura), y a Identidad por sus gateways. No modifica el estado de ningún otro BC.
+**Frontera:** los reportes se calculan al consultar. Lo único que escribe son las fotos del resultado final de una comisión cerrada y sus parámetros de cálculo (`ADR-038`). Lee el event store y los read models de Actividad Evaluativa y los metadatos de pregunta de Banco directamente por sus modelos ORM (excepción de `ADR-026`, solo en adaptadores de lectura), y a Identidad por sus gateways. No modifica el estado de ningún otro BC.
 
 ### Notificaciones
 
@@ -94,18 +94,15 @@ evaluativa de período abierto (RF-14); extensible a otros canales.
 **Lenguaje ubicuo:** Notificación, Canal, Evento de integración.
 
 **Frontera:** no conoce el dominio de Actividad Evaluativa más allá del evento puntual que
-dispara cada notificación. Recibe la orden de notificar desde Actividad Evaluativa vía llamada
-directa a su Use Case (`ADR-006`), no consume el event store completo.
+dispara cada notificación. Recibe la orden de notificar por su interfaz pública, desde Actividad
+Evaluativa (`ADR-006`) y desde Identidad (recuperación de contraseña), no consume el event store completo.
 
-**Nota:** BC Identidad ya tiene, desde el Incremento 1, su propio mecanismo de envío de email
-para invitaciones (`ADR-012`), independiente del de este BC — deuda técnica consciente,
-revisada en `US-5.1.1`: se mantienen dos adaptadores SMTP separados por BC, pero
-`SmtpCanalEnvio` reutiliza la misma técnica (`smtplib` + `asyncio.to_thread`) que
-`SmtpNotificador` de Identidad, sin sumar una dependencia async nueva.
+**Nota:** Identidad envía sus invitaciones con un adaptador propio (`ADR-012`); los dos usan el
+mismo envío de `shared/frameworks/smtp.py` (`ADR-023`).
 
 ## Regla de comunicación entre BCs
 
-Ningún BC importa código de otro fuera de `frameworks/adapters/`. Toda comunicación cruza por puertos definidos en `entities/ports/` del BC consumidor, y su implementación es un adaptador en `frameworks/adapters/`. Las capas dentro de cada BC (`entities ← use_cases ← interface_adapters ← frameworks`) y este aislamiento **los hace cumplir `import-linter` en el CI** (`uv run lint-imports`, 4 contratos en `pyproject.toml`); el detalle está en `20-context-map-integrations.md`.
+Ningún BC importa código de otro fuera de `frameworks/adapters/`. Toda comunicación cruza por puertos definidos en `entities/ports/` del BC consumidor, y su implementación es un adaptador en `frameworks/adapters/`. Las capas dentro de cada BC (`entities ← use_cases ← interface_adapters ← frameworks`) y este aislamiento **los hace cumplir `import-linter` en el CI** (`uv run lint-imports`, 12 contratos en `pyproject.toml`); el detalle está en `20-context-map-integrations.md`.
 
 Excepciones documentadas:
 - Actividad Evaluativa → Notificaciones por llamada directa a sus casos de uso (`ADR-006`).

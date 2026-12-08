@@ -1,6 +1,6 @@
 # 60 Vista de despliegue
 
-> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 4). Plantilla: `_plantilla-vista.md`. Los pasos de instalación están en `docs/INSTALACION.md`; esta vista explica la forma de cada instalación.
+> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`). Plantilla: `_plantilla-vista.md`. Los pasos de instalación están en `docs/INSTALACION.md`; esta vista explica la forma de cada instalación.
 
 ## Propósito
 Mostrar dónde corre Cognión en cada variante de instalación, qué se publica a la red, cómo se actualiza y cómo se respalda.
@@ -57,7 +57,7 @@ flowchart TB
 - Memoria: `COGNION_MEM_DB` y `COGNION_MEM_APP` (1 GB cada una por defecto; 64 MB para Caddy). En GCP la composición fija 300 MB para la base y 300 MB para la aplicación, por la VM de 1 GB.
 - La base se configura con `max_connections=100` como margen: la aplicación usa un pool de hasta 30 conexiones (`ADR-018`, enmendado en `US-12.2.5`).
 - **La aplicación es un solo proceso, y debe seguir siéndolo** (`IM-05`): el canal de la sesión en vivo guarda las conexiones en la memoria del proceso y el pool es de un proceso. El `Dockerfile` no fija `--workers`, una guarda de test lo custodia y `docs/INSTALACION.md` lo advierte. El verificador de vencimientos toma un bloqueo consultivo de PostgreSQL por corrida, así que no se duplica si arrancan dos procesos.
-- La aplicación tiene `healthcheck` en `/api/health`; Caddy espera a que esté sana.
+- La aplicación tiene `healthcheck` (en A, `/api/health/ready`, que también comprueba la base; en C, `/api/health`); Caddy espera a que esté sana.
 - Los registros salen por el driver `json-file` de Docker, con rotación (`10m` × 3).
 
 ## Topología de B (local)
@@ -103,7 +103,7 @@ flowchart LR
 - Con `ENTORNO=produccion` la aplicación exige SMTP real y no arranca en modo consola (`40-cross-cutting-concerns.md`). Todas las variantes se probaron con `ENTORNO=local`.
 
 ## Decisiones reflejadas
-`ADR-018` (`NullPool`), `ADR-022` y `ADR-035` (respaldo y actualización), `ADR-024` (dominio y acceso), `ADR-025` (despliegue de prueba en GCP). **No hay un ADR para la variante A** (servidor Linux con Docker de la `1.0.0`): `ADR-021` y `ADR-024` hablan de Fly.io y siguen "En revisión".
+`ADR-018` (pool de conexiones), `ADR-022` y `ADR-035` (respaldo y actualización), `ADR-024` (dominio y acceso), `ADR-025` (despliegue de prueba en GCP). **No hay un ADR para la variante A** (servidor Linux con Docker de la `1.0.0`): `ADR-021` y `ADR-024` hablan de Fly.io y siguen "En revisión".
 
 ## Restricciones y calidad
 - **Continuidad** (`RNF_v1.md`): reiniciar la aplicación corta los WebSockets de una sesión en vivo; los clientes reconectan.

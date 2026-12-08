@@ -1,6 +1,6 @@
 # 40 Preocupaciones transversales
 
-> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 4). Plantilla: `_plantilla-vista.md`.
+> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`). Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 Reunir lo que atraviesa a todos los Bounded Contexts: seguridad, configuración, logging, salud, errores, persistencia y accesibilidad. Cada tema dice dónde vive y qué debe respetar quien toque el código.
@@ -28,10 +28,16 @@ Preocupaciones comunes de la aplicación. No incluye el despliegue (`60-deployme
 | Logging | Formato, nivel y enmascarado de tokens | `shared/frameworks/logging_config.py` |
 | Salud | Comprobación de la base | `shared/frameworks/salud.py` |
 | Versión | Lee el archivo `VERSION` | `shared/frameworks/version.py` |
+| Errores | Cinco categorías de error de dominio y su traducción a HTTP | `shared/entities/errors.py`, `shared/frameworks/api/errores.py` |
+| Conexiones | Puertos que un contexto declara y otro cumple (`ADR-033`) | `shared/frameworks/conexiones.py`; se registran en `src/composicion/` |
+| Reloj y hora | Puerto `Reloj` y formato de hora argentina | `shared/entities/ports/reloj.py`, `shared/frameworks/reloj.py`, `shared/entities/hora_argentina.py` |
+| PDF | Base de los documentos (`ADR-037`) | `shared/frameworks/pdf/` |
 
 ## 1. Seguridad
 
 **Autenticación.** Identidad emite un JWT (`HS256`, 8 horas por defecto desde `US-12.1.3` —eran 60 minutos y la sesión se cerraba en mitad de la clase—, **sin refresh**, `ADR-013`). El cliente lo manda en `Authorization: Bearer`. `get_current_user` responde `401` si falta o no es válido. El canal WebSocket lo recibe en `?token=` porque el navegador no permite fijar cabeceras en el handshake, y además exige pertenecer a la comisión de la sesión (`US-12.1.1`). Desde `US-12.1.2` la misma regla (`AutorizarAccesoSesionEnVivoUseCase`) protege `unirse`, `GET /sesiones-en-vivo/{id}` y su `/ranking`, con 403 si no se pertenece y 404 si la sesión no existe.
+
+**Una baja no es inmediata.** Verificar un token no consulta la cuenta: desactivarla o cambiarle la contraseña impide volver a ingresar, pero el token ya emitido sirve hasta que vence (`TRA-DI-01`, sin resolver).
 
 **Autorización (RBAC).** `require_rol([...])` compone sobre `get_current_user` y responde `403` si el rol no está permitido. Tres roles: administrador, docente y estudiante (`ADR-007`, `ADR-019`). Hay combinaciones listas para usar: `require_administrador`, `require_docente`, `require_estudiante` y `require_docente_o_administrador`. Además de la regla de rol, los casos de uso del docente verifican que esté **asignado a la comisión o a la materia** (`ComisionNoAutorizada`, `MateriaNoAutorizada`).
 
@@ -42,6 +48,8 @@ Preocupaciones comunes de la aplicación. No incluye el despliegue (`60-deployme
 **Secretos.** `SECRET_KEY` de al menos 32 caracteres y distinta del valor de ejemplo en los entornos `local`, `staging` y `produccion`; la aplicación no arranca si no. Los mensajes de error de configuración no incluyen el valor.
 
 **CORS.** Se lista explícitamente en `CORS_ALLOWED_ORIGINS`; `*` está rechazado porque la API usa credenciales.
+
+**Cabeceras.** `src/servidor.py` manda `Content-Security-Policy` (solo el propio origen) y no publica `/api/docs` ni `/api/redoc`.
 
 **En el navegador.** La sesión (`token` y `rol`) se guarda en `localStorage` bajo `cognion.session` (`frontend/src/lib/session.ts`). Queda expuesta a cualquier script que corra en la página; se acepta para esta escala y no hay refresh token.
 
@@ -66,9 +74,9 @@ Toda la configuración sale de variables de entorno (`.env`) leídas por `src/se
 
 ## 3. Logging
 
-- Formato `texto` (por defecto) o `json` (`LOG_FORMAT`); nivel `LOG_LEVEL`. Los registros de la aplicación (`src.*`) llegan a la salida estándar, junto con los de `uvicorn`.
+- Formato `texto` (por defecto) o `json` (`LOG_FORMAT`); nivel `LOG_LEVEL`. Los registros de la aplicación (`src.*`) salen por la salida de errores, junto con los de `uvicorn`.
 - **Enmascarado de credenciales** (`US-ADJ-64`, `US-ADJ-68`): el log de acceso reemplaza por `***` el `token=` de una query (JWT del canal, invitación de `/registro`), el token de `/recuperar-password/<token>` y el de `/invitaciones/<token>`. También se enmascara en los tracebacks.
-- Con `EMAIL_MODO=consola` los links de recuperación de contraseña quedan en el log; por eso no se permite en `staging` ni `produccion`.
+- Con `EMAIL_MODO=consola` los links de recuperación de contraseña quedan en el log; por eso no se permite en `staging` ni `produccion`. Con `LOG_FORMAT=json` salen enmascarados y no se pueden usar (`TRA-DI-03`).
 - Los envíos de correo fallidos se registran con nivel `warning`, sin interrumpir la operación.
 
 ## 4. Salud y operación
@@ -78,7 +86,7 @@ Toda la configuración sale de variables de entorno (`.env`) leídas por `src/se
 | `GET /api/health` | El proceso está vivo; devuelve `{"status": "ok", "version": "…"}` |
 | `GET /api/health/ready` | Además comprueba la base (`SELECT 1`, tope de 2 segundos); `503` sin detalles ni credenciales si falla |
 
-La imagen Docker usa `/api/health` como `healthcheck`. Con `ADR-010` como decisión base y `US-8.3.3` como ampliación.
+La composición del servidor usa `/api/health/ready` como `healthcheck` (la de GCP, `/api/health`). Con `ADR-010` como decisión base y `US-8.3.3` como ampliación.
 
 ## 5. Errores
 
@@ -91,7 +99,7 @@ La imagen Docker usa `/api/health` como `healthcheck`. Con `ADR-010` como decisi
 ## 6. Persistencia
 
 - Una sola base PostgreSQL, un solo `Base` y un solo engine (`ADR-017`) con pool de conexiones en ejecución y `NullPool` en los tests, que lo piden con `DB_POOL=nula` (`ADR-018`, enmendado en `US-12.2.5`); `max_connections=100` queda como margen. Un solo proceso (`IM-05`).
-- Las migraciones son de Alembic (`migrations/versions/`, 19 en esta versión) y se aplican antes de arrancar; `alembic downgrade base` funciona.
+- Las migraciones son de Alembic (`migrations/versions/`, 23 en esta versión) y se aplican antes de arrancar; `alembic downgrade base` funciona.
 - **Transacciones (`ADR-028`, `US-12.2.1`).** La transacción de un request la maneja una unidad de trabajo, la dependencia `SessionDep` de `shared/frameworks/db.py` (con `scope="function"`, obligatorio: con el alcance por defecto un `commit()` que falla llega después de que el cliente recibió el 200). Los repositorios de Identidad y Banco hacen `flush()` y no confirman: lo hace la unidad de trabajo al terminar bien o ante un **error controlado** (el resultado de una regla de negocio o de un control de seguridad, como el intento fallido de login que cuenta para el bloqueo de cuenta) y la revierte ante un **error no controlado** (una falla técnica: acceso a la base, pérdida de la conexión, un error del código). `es_error_controlado(exc)` decide: lo son un `HTTPException` menor a 500 y toda clase definida en un `entities/errors.py`. Fuera de un request (CLI, tests) se usa `unidad_de_trabajo()`. Con esto, una operación que escribe dos veces se confirma o se revierte entera.
 - **Excepción: Actividad Evaluativa.** El event store conserva su `commit()` en `append`, porque el canal en vivo publica justo después de persistir; el evento y los read models se confirman juntos ahí. Un caso de uso que necesite escribir en dos streams a la vez no podría hacerlo de forma atómica (`DM-04`, limitación conocida; hoy ninguno lo necesita).
 - **Un error controlado levantado entre dos escrituras dejaría media operación.** Hoy solo hay tres casos de uso que escriben y después levantan un error, y es intencional (`iniciar_sesion`, `cambiar_password` y `rechazar_si_bloqueada`); una guarda los fija.
@@ -107,7 +115,7 @@ shadcn/ui sobre Tailwind (copiado al proyecto, no como dependencia opaca), nivel
 `VERSION` es la única fuente. Debe coincidir con `pyproject.toml`, `frontend/package.json` y `uv.lock`; `/api/health` la informa y el CD no publica un tag que no coincida.
 
 ## Decisiones reflejadas
-`ADR-007`, `009`, `010`, `011`, `013`, `014`, `017`, `018`, `019`, `023`.
+`ADR-007`, `009`, `010`, `011`, `013`, `014`, `017`, `018`, `019`, `023`, `028`, `029`, `031`, `033`, `037`.
 
 ## Restricciones y calidad
 - **Seguridad:** `RNF_v1.md`, escenario de control de acceso por rol.
@@ -116,7 +124,7 @@ shadcn/ui sobre Tailwind (copiado al proyecto, no como dependencia opaca), nivel
 
 ## Cómo verificar esta vista contra el código
 - Configuración: `src/settings.py` (campos y validaciones por entorno).
-- Seguridad: `src/shared/interface_adapters/security/` y las constantes `require_*` de `src/identidad/frameworks/dependencies.py`.
+- Seguridad: `src/shared/interface_adapters/security/` y las constantes `require_*` del `frameworks/dependencies.py` de cada contexto.
 - Logging: `src/shared/frameworks/logging_config.py`.
 - Salud: `src/app.py` (`/health`, `/health/ready`) y `src/shared/frameworks/salud.py`.
 
