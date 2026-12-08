@@ -7,7 +7,7 @@
 | Fecha cierre | 2026-12-07 |
 | Git tag inicial | `v1.1.0` (`BL-019`) |
 | Git tag cierre | `v1.2.0` |
-| Milestone | [Mejoras funcionales v1.2.0](https://github.com/vvalotto/cognion/milestone/19) (6 Issues cerrados, 0 abiertos; se cierra al publicar la versión) |
+| Milestone | [Mejoras funcionales v1.2.0](https://github.com/vvalotto/cognion/milestone/19) (6 Issues cerrados, 0 abiertos; cerrado al publicar la versión) |
 | Estado | ✅ Completado, con los límites de *No verificado* |
 | DoD | [Plan](../../docs/plans/mejoras-v1.2.0/plan.md) §6: historias mergeadas; suite, contratos y guardas en verde; UAT en navegador real sin hallazgos 🔴; documentación viva al día |
 
@@ -73,7 +73,14 @@ ningún ajuste (`US-ADJ`) en este plan.
 - **Uso en una clase real.**
 - **Servidor con dominio, certificado y firewall** (Issue #624), incluidos `desplegar` y `rollback` con las migraciones nuevas.
 - **Celular real** y **envío real de correo**.
-- **Job `release` del CD e imagen `ghcr.io/vvalotto/cognion:v1.2.0`:** se ejecutan recién con el tag.
+
+---
+
+## Publicación (2026-12-07)
+
+PR [#755](https://github.com/vvalotto/cognion/pull/755) a `main` (`a88d66e`) con el CI en verde y tag `v1.2.0`. CD del tag en verde:
+imagen `ghcr.io/vvalotto/cognion:v1.2.0` y [release](https://github.com/vvalotto/cognion/releases/tag/v1.2.0) con
+`cognion-1.2.0-instalacion.tar.gz`. La imagen publicada no se instaló en ningún servidor.
 
 ---
 
