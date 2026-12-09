@@ -85,7 +85,7 @@ class TestPreguntaPlantillaOpcionMultipleEditar:
             Opcion(texto="Concordia", es_correcta=True),
         ]
 
-        pregunta.editar(
+        nueva = pregunta.nueva_version(
             metadatos=MetadatosPregunta(
                 texto="¿Cuál es la capital de la provincia de Entre Ríos?",
                 unidad_tematica="Unidad 2",
@@ -96,12 +96,19 @@ class TestPreguntaPlantillaOpcionMultipleEditar:
             opciones=nuevas_opciones,
         )
 
-        assert pregunta.texto == "¿Cuál es la capital de la provincia de Entre Ríos?"
-        assert pregunta.opciones == nuevas_opciones
-        assert pregunta.unidad_tematica == "Unidad 2"
-        assert pregunta.tema == "Geografía"
-        assert pregunta.dificultad == Dificultad.BAJO
-        assert pregunta.importancia == Importancia.MEDIO
+        assert nueva.id != pregunta.id
+        assert nueva.texto == "¿Cuál es la capital de la provincia de Entre Ríos?"
+        assert nueva.opciones == nuevas_opciones
+        assert nueva.unidad_tematica == "Unidad 2"
+        assert nueva.tema == "Geografía"
+        assert nueva.dificultad == Dificultad.BAJO
+        assert nueva.importancia == Importancia.MEDIO
+        assert nueva.banco_id == pregunta.banco_id
+        assert nueva.fecha_creacion == pregunta.fecha_creacion
+        assert nueva.activa is True
+        # la actual no se toca: darla de baja es del caso de uso, tras verificar el uso
+        assert pregunta.activa is True
+        assert pregunta.texto == "¿Cuál es la capital de Entre Ríos?"
 
     def test_rechaza_edicion_que_deja_sin_opcion_correcta(self):
         pregunta = _crear(
@@ -112,7 +119,7 @@ class TestPreguntaPlantillaOpcionMultipleEditar:
         )
 
         with pytest.raises(OpcionesInvalidas):
-            pregunta.editar(
+            pregunta.nueva_version(
                 metadatos=MetadatosPregunta(
                     texto=pregunta.texto,
                     unidad_tematica=pregunta.unidad_tematica,
@@ -136,7 +143,7 @@ class TestPreguntaPlantillaOpcionMultipleEditar:
         pregunta.activa = False
 
         with pytest.raises(PreguntaInactiva):
-            pregunta.editar(
+            pregunta.nueva_version(
                 metadatos=MetadatosPregunta(
                     texto=pregunta.texto,
                     unidad_tematica=pregunta.unidad_tematica,
@@ -207,7 +214,7 @@ class TestPreguntaPlantillaVerdaderoFalsoEditar:
     def test_edita_texto_y_respuesta(self):
         pregunta = _crear_vf(True)
 
-        pregunta.editar(
+        nueva = pregunta.nueva_version(
             metadatos=MetadatosPregunta(
                 texto="La luna es una estrella.",
                 unidad_tematica="Unidad 2",
@@ -218,19 +225,36 @@ class TestPreguntaPlantillaVerdaderoFalsoEditar:
             respuesta_correcta=False,
         )
 
-        assert pregunta.texto == "La luna es una estrella."
-        assert pregunta.respuesta_correcta is False
-        assert pregunta.unidad_tematica == "Unidad 2"
-        assert pregunta.tema == "Geografía"
-        assert pregunta.dificultad == Dificultad.BAJO
-        assert pregunta.importancia == Importancia.MEDIO
+        assert nueva.id != pregunta.id
+        assert nueva.texto == "La luna es una estrella."
+        assert nueva.respuesta_correcta is False
+        assert nueva.tema == "Geografía"
+        assert pregunta.activa is True
+        assert pregunta.respuesta_correcta is True
+
+    def test_sin_cambios_devuelve_la_misma_y_sigue_activa(self):
+        pregunta = _crear_vf(True)
+
+        misma = pregunta.nueva_version(
+            metadatos=MetadatosPregunta(
+                texto=pregunta.texto,
+                unidad_tematica=pregunta.unidad_tematica,
+                tema=pregunta.tema,
+                dificultad=pregunta.dificultad,
+                importancia=pregunta.importancia,
+            ),
+            respuesta_correcta=pregunta.respuesta_correcta,
+        )
+
+        assert misma is pregunta
+        assert pregunta.activa is True
 
     def test_rechaza_edicion_de_pregunta_inactiva(self):
         pregunta = _crear_vf(True)
         pregunta.activa = False
 
         with pytest.raises(PreguntaInactiva):
-            pregunta.editar(
+            pregunta.nueva_version(
                 metadatos=MetadatosPregunta(
                     texto=pregunta.texto,
                     unidad_tematica=pregunta.unidad_tematica,

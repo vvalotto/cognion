@@ -20,10 +20,12 @@ from src.banco_preguntas.use_cases.eliminar_pregunta import EliminarPreguntaUseC
 from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
     VerificarAutorizacionMateriaService,
 )
+from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from tests.unit.inc2._fakes import (
     FakeBancoRepository,
     FakeComisionConsultaPort,
     FakePreguntaRepository,
+    FakeUsoDePreguntasPort,
 )
 
 
@@ -38,9 +40,12 @@ def _controller(banco_repo: FakeBancoRepository, pregunta_repo: FakePreguntaRepo
 def _edicion_controller(banco_repo: FakeBancoRepository, pregunta_repo: FakePreguntaRepository):
     comision_consulta = FakeComisionConsultaPort()
     verificador_autorizacion = VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
+    verificador_uso = VerificarPreguntaEnUsoService(
+        FakeUsoDePreguntasPort(), pregunta_repo, banco_repo
+    )
     return PreguntasEdicionController(
-        EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion),
-        EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta),
+        EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion, verificador_uso),
+        EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta, verificador_uso),
     )
 
 

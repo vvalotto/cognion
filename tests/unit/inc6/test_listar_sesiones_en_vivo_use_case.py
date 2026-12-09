@@ -26,6 +26,10 @@ class _FakeSesionesEnVivoQueryPort(SesionesEnVivoQueryPort):
         """Inicializa el almacenamiento en memoria."""
         self.sesiones: list[SesionEnVivoResumen] = []
 
+    async def listar_sin_terminar_con_pregunta(self, pregunta_id) -> list[SesionEnVivoResumen]:
+        """No las usa nadie en estos tests (`US-RT-01`)."""
+        return []
+
     async def listar(
         self, comision_id, estados: list[EstadoSesionEnVivo]
     ) -> list[SesionEnVivoResumen]:

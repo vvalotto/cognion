@@ -193,7 +193,7 @@ class TestSQLAlchemyPreguntaRepositoryIntegration:
         await pregunta_repo.guardar(pregunta)
         await session.commit()
 
-        pregunta.editar(
+        nueva = pregunta.nueva_version(
             metadatos=MetadatosPregunta(
                 texto="¿Cuál es la capital de la provincia de Entre Ríos?",
                 unidad_tematica="Unidad 2",
@@ -206,13 +206,14 @@ class TestSQLAlchemyPreguntaRepositoryIntegration:
                 Opcion(texto="Concordia", es_correcta=True),
             ],
         )
-        await pregunta_repo.actualizar(pregunta)
+        await pregunta_repo.reemplazar(pregunta, nueva)
         await session.commit()
 
         resultado = await session.execute(
-            select(PreguntaPlantillaModel).where(PreguntaPlantillaModel.id == pregunta.id)
+            select(PreguntaPlantillaModel).where(PreguntaPlantillaModel.id == nueva.id)
         )
         fila = resultado.scalar_one()
+        assert fila.activa is True
         assert fila.texto == "¿Cuál es la capital de la provincia de Entre Ríos?"
         assert fila.opciones == [
             {"texto": "Paraná", "es_correcta": False},
@@ -238,7 +239,7 @@ class TestSQLAlchemyPreguntaRepositoryIntegration:
         await pregunta_repo.guardar(pregunta)
         await session.commit()
 
-        pregunta.editar(
+        nueva = pregunta.nueva_version(
             metadatos=MetadatosPregunta(
                 texto="La luna es una estrella.",
                 unidad_tematica="Unidad 2",
@@ -248,15 +249,24 @@ class TestSQLAlchemyPreguntaRepositoryIntegration:
             ),
             respuesta_correcta=False,
         )
-        await pregunta_repo.actualizar(pregunta)
+        await pregunta_repo.reemplazar(pregunta, nueva)
         await session.commit()
 
         resultado = await session.execute(
-            select(PreguntaPlantillaModel).where(PreguntaPlantillaModel.id == pregunta.id)
+            select(PreguntaPlantillaModel).where(PreguntaPlantillaModel.id == nueva.id)
         )
         fila = resultado.scalar_one()
+        assert fila.activa is True
         assert fila.texto == "La luna es una estrella."
         assert fila.respuesta_correcta is False
+        anterior = (
+            await session.execute(
+                select(PreguntaPlantillaModel).where(PreguntaPlantillaModel.id == pregunta.id)
+            )
+        ).scalar_one()
+        assert anterior.activa is False
+        assert anterior.texto == "El sol es una estrella."
+        assert anterior.respuesta_correcta is True
 
     async def test_actualizar_pregunta_eliminada_persiste_activa_false(self, session):
         banco = await _banco_persistido(session)

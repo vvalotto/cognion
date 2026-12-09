@@ -5,11 +5,17 @@ from __future__ import annotations
 from uuid import UUID
 
 from src.banco_preguntas.entities.banco import Banco
+from src.banco_preguntas.entities.errors import PreguntaInactiva
 from src.banco_preguntas.entities.materia import Materia
 from src.banco_preguntas.entities.ports.banco_repository_port import BancoRepositoryPort
 from src.banco_preguntas.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.banco_preguntas.entities.ports.materia_repository_port import MateriaRepositoryPort
 from src.banco_preguntas.entities.ports.pregunta_repository_port import PreguntaRepositoryPort
+from src.banco_preguntas.entities.ports.uso_de_preguntas_port import (
+    ActividadQueSortea,
+    SesionEnVivoSinTerminar,
+    UsoDePreguntasPort,
+)
 from src.banco_preguntas.entities.pregunta_plantilla import (
     PreguntaPlantillaOpcionMultiple,
     PreguntaPlantillaVerdaderoFalso,
@@ -123,6 +129,17 @@ class FakePreguntaRepository(PreguntaRepositoryPort):
         """Persiste los cambios de una pregunta ya existente."""
         self.preguntas[pregunta.id] = pregunta
 
+    async def reemplazar(
+        self,
+        anterior: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
+        nueva: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
+    ) -> None:
+        """Guarda la nueva y la baja de la anterior; rechaza si la anterior no está guardada."""
+        if anterior.id not in self.preguntas:
+            raise PreguntaInactiva(anterior.id)
+        self.preguntas[anterior.id] = anterior
+        self.preguntas[nueva.id] = nueva
+
     async def existen_preguntas(self, banco_id: UUID) -> bool:
         """Indica si el banco tiene alguna pregunta, activa o no."""
         return any(pregunta.banco_id == banco_id for pregunta in self.preguntas.values())
@@ -156,3 +173,22 @@ class FakePreguntaRepository(PreguntaRepositoryPort):
             inicio = (pagina - 1) * tamanio_pagina
             coincidencias = coincidencias[inicio : inicio + tamanio_pagina]
         return ResultadoPaginadoPreguntas(preguntas=coincidencias, total=total)
+
+
+class FakeUsoDePreguntasPort(UsoDePreguntasPort):
+    """Puerto de uso de preguntas en memoria: las listas se precargan a mano (`US-RT-01`)."""
+
+    def __init__(self) -> None:
+        """Arranca sin actividades ni sesiones que usen preguntas."""
+        self.actividades: list[ActividadQueSortea] = []
+        self.sesiones: list[SesionEnVivoSinTerminar] = []
+        self.materias_consultadas: list[UUID] = []
+
+    async def actividades_que_pueden_iniciarse(self, materia_id: UUID) -> list[ActividadQueSortea]:
+        """Devuelve las actividades precargadas y anota la materia consultada."""
+        self.materias_consultadas.append(materia_id)
+        return list(self.actividades)
+
+    async def sesiones_sin_terminar_con(self, pregunta_id: UUID) -> list[SesionEnVivoSinTerminar]:
+        """Devuelve las sesiones precargadas, sin importar la pregunta."""
+        return list(self.sesiones)
