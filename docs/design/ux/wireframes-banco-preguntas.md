@@ -199,7 +199,7 @@ agregan estos estados de rechazo. El texto de cada aviso lo arma el servidor; la
 | Estado | Cuándo | Contenido | Acciones |
 |---|---|---|---|
 | Baja rechazada: actividad | La actividad que todavía puede iniciarse quedaría con menos preguntas de las que sortea | Aviso de error «No se puede eliminar esta pregunta» con el nombre de la actividad y la cuenta («sortea 5, quedarían 4»); ayuda: agregar otra pregunta al tema o cerrar la actividad. Se mantiene el texto de la pregunta. Si la necesitan varias, nombra todas | "Volver al banco" (sin «Sí, eliminar») |
-| Baja rechazada: sesión en vivo | La pregunta está en una sesión en vivo en espera o en curso | Mismo aviso, con el nombre de la sesión; ayuda: esperar a que termine o cancelarla | "Volver al banco" |
+| Baja rechazada: sesión en vivo | La pregunta está en una sesión en vivo en espera o en curso | Mismo aviso, que identifica la sesión por su fecha de creación (no tienen nombre); ayuda: esperar a que termine o cancelarla | "Volver al banco" |
 | Edición rechazada: unidad o tema | Cambiar la unidad o el tema deja a una actividad sin preguntas suficientes | Aviso de error arriba del formulario, que conserva lo escrito, con el campo del tema marcado; ayuda: dejar unidad y tema como estaban o agregar otra pregunta primero | "Guardar cambios", "Cancelar" |
 | Edición sobre una pregunta ya modificada | Dos ediciones de la misma pregunta a la vez, o la pregunta ya estaba dada de baja (`409`) | Aviso de advertencia «Esta pregunta ya fue modificada» que reemplaza al formulario | "Volver al banco" |
 
