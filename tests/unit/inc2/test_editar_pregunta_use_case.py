@@ -35,7 +35,9 @@ def _caso(pregunta_repo, banco_repo=None, comision_consulta=None):
     banco_repo = banco_repo or FakeBancoRepository()
     return EditarPreguntaUseCase(
         pregunta_repo,
-        VerificarAutorizacionMateriaService(banco_repo, comision_consulta or FakeComisionConsultaPort()),
+        VerificarAutorizacionMateriaService(
+            banco_repo, comision_consulta or FakeComisionConsultaPort()
+        ),
         VerificarPreguntaEnUsoService(FakeUsoDePreguntasPort(), pregunta_repo, banco_repo),
     )
 
