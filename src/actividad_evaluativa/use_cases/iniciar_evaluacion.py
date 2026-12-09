@@ -10,6 +10,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
 )
 from src.actividad_evaluativa.entities.errors import (
     ActividadNoExiste,
+    ActividadSinPreguntasSuficientes,
     ComisionCerrada,
     ConcurrenciaOptimistaError,
     EstudianteNoExiste,
@@ -86,6 +87,10 @@ class IniciarEvaluacionUseCase:
         ids_disponibles = await self._pregunta_consulta.listar_ids_activas_por_materia(
             materia_id, actividad.unidad_tematica, actividad.tema
         )
+        if len(ids_disponibles) < cantidad_preguntas:
+            raise ActividadSinPreguntasSuficientes(
+                actividad_id, cantidad_preguntas, len(ids_disponibles)
+            )
         muestra = random.sample(ids_disponibles, k=cantidad_preguntas)
         preguntas_asignadas = Evaluacion.armar_preguntas_asignadas(muestra)
 

@@ -6,11 +6,15 @@ Lo único de este contexto que otros pueden importar. Entrega solo tipos propios
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import EstadoSesionEnVivo
+from src.actividad_evaluativa.frameworks.repositories.actividad_query_repository import (
+    SQLAlchemyActividadQueryRepository,
+)
 from src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository import (
     SQLAlchemyEstudianteEvaluacionesQueryRepository,
 )
@@ -59,3 +63,53 @@ class EvaluacionesDeActividad:
             comision_id, [EstadoSesionEnVivo.EN_ESPERA, EstadoSesionEnVivo.EN_CURSO]
         )
         return TrabajoEnCursoPublicado(len(evaluaciones), len(sesiones))
+
+
+@dataclass(frozen=True)
+class ActividadQueSortearaPublicada:
+    """Una actividad que todavía puede iniciarse: de dónde sortea y cuántas preguntas (`US-RT-01`).
+
+    `unidad_tematica` y `tema` en `None` significan «cualquiera».
+    """
+
+    titulo: str
+    cantidad_preguntas: int
+    unidad_tematica: str | None
+    tema: str | None
+
+
+@dataclass(frozen=True)
+class SesionSinTerminarPublicada:
+    """Una sesión en vivo en espera o en curso, identificada por cuándo se creó (`US-RT-01`)."""
+
+    creada_en: datetime
+
+
+class UsoDePreguntas:
+    """Qué actividades y sesiones están usando las preguntas de un banco (`US-RT-01`)."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        """Usa la sesión del consumidor."""
+        self._actividades = SQLAlchemyActividadQueryRepository(session)
+        self._sesiones = SQLAlchemySesionesEnVivoQueryRepository(session)
+
+    async def actividades_que_pueden_iniciarse(
+        self, materia_id: UUID
+    ) -> list[ActividadQueSortearaPublicada]:
+        """Actividades de período abierto de la materia programadas o abiertas.
+
+        No incluye las cerradas, las vencidas ni las eliminadas.
+        """
+        ahora = datetime.now(UTC)
+        return [
+            ActividadQueSortearaPublicada(a.titulo, a.cantidad_preguntas, a.unidad_tematica, a.tema)
+            for a in await self._actividades.listar_por_materia(materia_id)
+            if not a.cerrada(ahora)
+        ]
+
+    async def sesiones_sin_terminar_con(
+        self, pregunta_id: UUID
+    ) -> list[SesionSinTerminarPublicada]:
+        """Sesiones en vivo en espera o en curso que tienen la pregunta en su conjunto."""
+        sesiones = await self._sesiones.listar_sin_terminar_con_pregunta(pregunta_id)
+        return [SesionSinTerminarPublicada(s.creada_en) for s in sesiones]

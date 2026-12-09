@@ -63,6 +63,22 @@ class PreguntaInactiva(Conflicto):
         super().__init__(f"La pregunta '{pregunta_id}' está inactiva y no puede editarse.")
 
 
+class PreguntaEnUso(Conflicto):
+    """Se intentó dar de baja, o sacar de su unidad y tema, una pregunta que algo necesita.
+
+    La necesita una actividad que todavía puede iniciarse (quedaría con menos preguntas de las que
+    sortea) o una sesión en vivo sin terminar (`US-RT-01`). `codigo` lo lee el frontend.
+    """
+
+    codigo = "pregunta_en_uso"
+
+    def __init__(self, pregunta_id: object, motivos: list[str]) -> None:
+        """Guarda el id y arma el mensaje con todos los motivos."""
+        self.pregunta_id = pregunta_id
+        self.motivos = motivos
+        super().__init__("La pregunta está en uso: " + "; ".join(motivos) + ".")
+
+
 class PreguntaYaEliminada(Conflicto):
     """Se intentó eliminar una `PreguntaPlantilla` que ya tiene `activa = false`."""
 

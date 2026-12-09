@@ -103,12 +103,15 @@ async def editar_pregunta(
     usuario: JWTPayload = Depends(get_current_user),
     controller: PreguntasEdicionController = Depends(get_preguntas_edicion_controller),
 ) -> PreguntaSalida:
-    """Edita una pregunta existente (texto, opciones/respuesta, metadatos).
+    """Edita una pregunta creando su versión siguiente (`US-RT-01`).
 
-    El tipo de la pregunta (Opción Múltiple / Verdadero-Falso) no es editable.
-    Responde 404 si la pregunta no existe, 409 si está inactiva, 422 si las opciones editadas
-    son inválidas, 403 si el Docente no tiene ninguna Comisión asignada en la materia del
-    banco de la pregunta (`US-ADJ-57`).
+    La respuesta es la pregunta nueva, con otro id; la anterior queda inactiva y conserva su
+    contenido. Si nada cambia, devuelve la misma. El tipo (Opción Múltiple / Verdadero-Falso)
+    no es editable. Responde 404 si la pregunta no existe, 409 si está inactiva (también si otra
+    edición se adelantó) o si cambiar la unidad temática o el tema dejaría a una actividad con
+    menos preguntas de las que sortea (`detail.codigo = "pregunta_en_uso"`), 422 si las
+    opciones editadas son inválidas, 403 si el Docente no tiene ninguna Comisión asignada en
+    la materia del banco de la pregunta (`US-ADJ-57`).
     """
     return await controller.editar_pregunta(
         pregunta_id=pregunta_id,
@@ -138,7 +141,10 @@ async def eliminar_pregunta(
     """Elimina (baja lógica) una pregunta existente.
 
     La fila persiste con `activa = false` — no se borra físicamente (INV-BP-04).
-    Responde 404 si la pregunta no existe, 409 si ya estaba eliminada, 403 si el Docente no
-    tiene ninguna Comisión asignada en la materia del banco de la pregunta (`US-ADJ-57`).
+    Responde 404 si la pregunta no existe, 409 si ya estaba eliminada o si está en uso: una
+    actividad que todavía puede iniciarse quedaría con menos preguntas de las que sortea, o una
+    sesión en vivo sin terminar la tiene (`detail.codigo = "pregunta_en_uso"`, `US-RT-01`), 403
+    si el Docente no tiene ninguna Comisión asignada en la materia del banco de la pregunta
+    (`US-ADJ-57`).
     """
     await controller.eliminar_pregunta(pregunta_id=pregunta_id, docente_id=usuario.usuario_id)

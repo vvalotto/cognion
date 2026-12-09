@@ -42,7 +42,7 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-02 | Identidad | 1 | US-1.1.4, US-1.1.5 (backend); US-1.1.6, US-1.1.7 (frontend) | Validado |
 | RF-03 | Identidad | 2 | US-2.2.1, US-2.2.2, US-2.2.3, US-2.2.4 (backend); US-2.2.6, US-2.2.7, US-2.2.9 (frontend) | Validado |
 | RF-04 | Banco de preguntas | 2 | US-2.1.1, US-2.1.3, US-2.1.4 (backend); US-2.1.8, US-2.1.9, US-2.1.11 (frontend) | Validado |
-| RF-05 | Banco de preguntas | 2 | US-2.1.3, US-2.1.4, US-2.1.5 (backend); US-2.1.11, US-2.1.12 (frontend) | Validado |
+| RF-05 | Banco de preguntas | 2 | US-2.1.3, US-2.1.4, US-2.1.5 (backend); US-2.1.11, US-2.1.12 (frontend); US-RT-01 (`Correctiva v1.2.1`: editar crea una versión y una pregunta en uso no se da de baja, [`ADR-039`](../adr/ADR-039-versionado-de-preguntas-y-pregunta-en-uso.md); se valida al cerrar la versión) | Validado |
 | RF-06 | Banco de preguntas | 2 | US-2.1.7 (backend); US-2.1.10 (frontend) | Validado |
 | RF-07 | Banco de preguntas | Mejoras v1.2.0 | US-MF-01 (backend, frontend y skill). Importa desde JSON y no desde PDF: [`ADR-036`](../adr/ADR-036-importacion-de-preguntas-desde-json.md) | Validado |
 | RF-08 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.1.1, US-6.1.2, US-6.1.3, US-6.1.4, US-6.2.8, US-6.2.9 (backend); US-6.3.2, US-6.3.4, US-6.3.5, US-6.3.8, US-6.3.10 (Iteración 3, cerradas); US-ADJ-58 (`Incremento 6-ADJ`: cancelar e iniciar solo con participantes); US-MF-02 (`Mejoras v1.2.0`: eliminar una sesión que no se inició; validada en `BL-020`) | Validado |

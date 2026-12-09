@@ -41,10 +41,14 @@ class PreguntaCargada:
 
 @dataclass(frozen=True)
 class PreguntaEditada:
-    """Se editó una pregunta existente del banco."""
+    """Se editó una pregunta del banco: `pregunta_id` es la versión nueva (`US-RT-01`).
+
+    `version_anterior_id` es la que quedó inactiva; es `None` si la edición no cambió nada.
+    """
 
     pregunta_id: UUID
     banco_id: UUID
+    version_anterior_id: UUID | None = None
     ocurrido_en: datetime = field(default_factory=_ahora)
 
 

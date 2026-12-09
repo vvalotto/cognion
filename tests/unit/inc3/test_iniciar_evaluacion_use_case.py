@@ -5,6 +5,7 @@ import pytest
 
 from src.actividad_evaluativa.entities.errors import (
     ActividadNoExiste,
+    ActividadSinPreguntasSuficientes,
     ComisionCerrada,
     ConcurrenciaOptimistaError,
     EstudianteNoExiste,
@@ -110,6 +111,23 @@ class _EventStoreConCarreraSimulada(FakeEventStore):
 
 
 class TestIniciarEvaluacionUseCase:
+    async def test_rechaza_con_409_si_hay_menos_preguntas_activas_que_las_que_sortea(self):
+        """`US-RT-01`: antes fallaba con `ValueError` de `random.sample` (500)."""
+        materia_id, estudiante_id = uuid4(), uuid4()
+        event_store = FakeEventStore()
+        actividad_id = await _actividad_vigente(event_store, materia_id, cantidad_preguntas=5)
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(4)]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_consulta.estudiantes.add(estudiante_id)
+        use_case = _use_case(estudiante_consulta, pregunta_consulta, event_store)
+
+        with pytest.raises(ActividadSinPreguntasSuficientes) as error:
+            await use_case.execute(actividad_id, estudiante_id)
+
+        assert (error.value.solicitadas, error.value.disponibles) == (5, 4)
+        assert await event_store.load(AGGREGATE_TYPE_EVALUACION, uuid4()) == []
+
     async def test_crea_evaluacion_con_set_aleatorio(self):
         materia_id, estudiante_id = uuid4(), uuid4()
         event_store = FakeEventStore()

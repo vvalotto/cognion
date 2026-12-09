@@ -18,11 +18,24 @@ from src.banco_preguntas.entities.pregunta_plantilla import (
     PreguntaPlantillaVerdaderoFalso,
 )
 from src.banco_preguntas.use_cases.eliminar_pregunta import EliminarPreguntaUseCase
+from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from tests.unit.inc2._fakes import (
     FakeBancoRepository,
     FakeComisionConsultaPort,
     FakePreguntaRepository,
+    FakeUsoDePreguntasPort,
 )
+
+
+def _uso(pregunta_repo, banco_repo):
+    return VerificarPreguntaEnUsoService(FakeUsoDePreguntasPort(), pregunta_repo, banco_repo)
+
+
+async def _con_banco(pregunta, banco_repo):
+    """Registra el banco de la pregunta, que el verificador de uso consulta."""
+    banco = Banco.crear(uuid.uuid4())
+    pregunta.banco_id = banco.id
+    await banco_repo.guardar(banco)
 
 
 def _pregunta_om() -> PreguntaPlantillaOpcionMultiple:
@@ -59,10 +72,12 @@ def _pregunta_vf() -> PreguntaPlantillaVerdaderoFalso:
 class TestEliminarPreguntaUseCase:
     async def test_elimina_pregunta_opcion_multiple(self):
         pregunta_repo = FakePreguntaRepository()
+        banco_repo = FakeBancoRepository()
         pregunta = _pregunta_om()
+        await _con_banco(pregunta, banco_repo)
         await pregunta_repo.guardar(pregunta)
         use_case = EliminarPreguntaUseCase(
-            pregunta_repo, FakeBancoRepository(), FakeComisionConsultaPort()
+            pregunta_repo, banco_repo, FakeComisionConsultaPort(), _uso(pregunta_repo, banco_repo)
         )
 
         eliminada, evento = await use_case.execute(pregunta_id=pregunta.id)
@@ -75,10 +90,12 @@ class TestEliminarPreguntaUseCase:
 
     async def test_elimina_pregunta_verdadero_falso(self):
         pregunta_repo = FakePreguntaRepository()
+        banco_repo = FakeBancoRepository()
         pregunta = _pregunta_vf()
+        await _con_banco(pregunta, banco_repo)
         await pregunta_repo.guardar(pregunta)
         use_case = EliminarPreguntaUseCase(
-            pregunta_repo, FakeBancoRepository(), FakeComisionConsultaPort()
+            pregunta_repo, banco_repo, FakeComisionConsultaPort(), _uso(pregunta_repo, banco_repo)
         )
 
         eliminada, evento = await use_case.execute(pregunta_id=pregunta.id)
@@ -88,8 +105,9 @@ class TestEliminarPreguntaUseCase:
 
     async def test_rechaza_pregunta_inexistente(self):
         pregunta_repo = FakePreguntaRepository()
+        banco_repo = FakeBancoRepository()
         use_case = EliminarPreguntaUseCase(
-            pregunta_repo, FakeBancoRepository(), FakeComisionConsultaPort()
+            pregunta_repo, banco_repo, FakeComisionConsultaPort(), _uso(pregunta_repo, banco_repo)
         )
 
         with pytest.raises(PreguntaNoExiste):
@@ -97,11 +115,13 @@ class TestEliminarPreguntaUseCase:
 
     async def test_rechaza_pregunta_ya_eliminada(self):
         pregunta_repo = FakePreguntaRepository()
+        banco_repo = FakeBancoRepository()
         pregunta = _pregunta_vf()
         pregunta.activa = False
+        await _con_banco(pregunta, banco_repo)
         await pregunta_repo.guardar(pregunta)
         use_case = EliminarPreguntaUseCase(
-            pregunta_repo, FakeBancoRepository(), FakeComisionConsultaPort()
+            pregunta_repo, banco_repo, FakeComisionConsultaPort(), _uso(pregunta_repo, banco_repo)
         )
 
         with pytest.raises(PreguntaYaEliminada):
@@ -117,7 +137,9 @@ class TestEliminarPreguntaUseCase:
         pregunta.banco_id = banco.id
         await pregunta_repo.guardar(pregunta)
         await banco_repo.guardar(banco)
-        use_case = EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta)
+        use_case = EliminarPreguntaUseCase(
+            pregunta_repo, banco_repo, comision_consulta, _uso(pregunta_repo, banco_repo)
+        )
 
         with pytest.raises(MateriaNoAutorizada):
             await use_case.execute(pregunta_id=pregunta.id, docente_id=uuid.uuid4())

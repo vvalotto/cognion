@@ -9,6 +9,10 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Fixed
+- **Editar una pregunta ya usada no cambia lo que vieron los estudiantes** (`US-RT-01`, `ADR-039`): cada edición crea una versión nueva y deja la anterior inactiva; la revisión, la constancia y la corrección de una evaluación en curso siguen leyendo la pregunta tal como se sorteó. Sin migración.
+- **No se puede dar de baja, ni mover de unidad o tema, una pregunta que una actividad necesita**: si una actividad que todavía puede iniciarse quedaría con menos preguntas de las que sortea, o una sesión en vivo sin terminar la contiene (solo en la baja), se rechaza con el motivo. Antes la actividad quedaba sin poder iniciarse y el primer estudiante recibía un error 500; ahora, si pasara, recibe un 409 con un mensaje.
+
 ## [1.2.0] - 2026-12-07
 
 Cuatro mejoras funcionales sobre la `1.1.0`. **Al actualizar hay tres migraciones:** correr `cognion.sh migrar`.

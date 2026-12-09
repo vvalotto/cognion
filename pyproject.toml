@@ -324,7 +324,7 @@ layers = [
     "src.notificaciones",
 ]
 
-# `ADR-033`, `US-12.4.3`: las tres dependencias al revés se conectan desde `src/composicion/`, que ningún contexto importa.
+# `ADR-033`, `US-12.4.3`: las dependencias al revés se conectan desde `src/composicion/`, que ningún contexto importa.
 [[tool.importlinter.contracts]]
 name = "ADR-033: ningún contexto importa la composición"
 type = "forbidden"
@@ -352,6 +352,8 @@ forbidden_modules = [
 ]
 ignore_imports = [
     "src.composicion.** -> src.actividad_evaluativa.publico",
+    "src.composicion.** -> src.banco_preguntas.entities.ports.uso_de_preguntas_port",
+    "src.composicion.** -> src.banco_preguntas.frameworks.conexiones",
     "src.composicion.** -> src.banco_preguntas.publico",
     "src.composicion.** -> src.identidad.publico",
     "src.composicion.** -> src.identidad.entities.ports.evaluacion_consulta_port",

@@ -191,6 +191,14 @@ la fila. Una pregunta inactiva no aparece en `FiltrarBanco` ni queda disponible 
 sesiones, pero se preserva para no romper el historial de sesiones pasadas que ya la usaron
 (Incremento 3, BC Sesiones).
 
+> **Enmienda `US-RT-01` (`ADR-039`).** Dos reglas más sobre la misma pregunta. (1) **Editar crea una versión nueva**:
+> `EditarPregunta` devuelve una pregunta con `id` nuevo (mismo banco y tipo, misma `fecha_creacion`) y deja la
+> anterior `activa = false` con su contenido, para que lo respondido se siga leyendo como el estudiante lo vio; sin
+> cambios no crea nada. (2) **Una pregunta en uso no sale de su conjunto**: `EliminarPregunta`, o `EditarPregunta` si
+> cambia unidad o tema, se rechaza con `PreguntaEnUso` (409) cuando una actividad que todavía puede iniciarse quedaría
+> con menos preguntas activas que las que sortea o, solo al eliminar, cuando una sesión en vivo en espera o en curso la
+> contiene.
+
 ### Value Objects
 
 - **`Dificultad`** — `Alto | Medio | Bajo` (RF-06).

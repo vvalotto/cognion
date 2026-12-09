@@ -102,6 +102,8 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
     "ADR-033: ningún contexto importa la composición": [],
     "ADR-033: la composición solo importa interfaces públicas y los puertos que conecta": [
         "src.composicion.** -> src.actividad_evaluativa.publico",
+        "src.composicion.** -> src.banco_preguntas.entities.ports.uso_de_preguntas_port",
+        "src.composicion.** -> src.banco_preguntas.frameworks.conexiones",
         "src.composicion.** -> src.banco_preguntas.publico",
         "src.composicion.** -> src.identidad.publico",
         "src.composicion.** -> src.identidad.entities.ports.evaluacion_consulta_port",

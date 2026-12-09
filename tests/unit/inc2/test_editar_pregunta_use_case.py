@@ -22,11 +22,31 @@ from src.banco_preguntas.use_cases.editar_pregunta import EditarPreguntaUseCase
 from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
     VerificarAutorizacionMateriaService,
 )
+from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from tests.unit.inc2._fakes import (
     FakeBancoRepository,
     FakeComisionConsultaPort,
     FakePreguntaRepository,
+    FakeUsoDePreguntasPort,
 )
+
+
+def _caso(pregunta_repo, banco_repo=None, comision_consulta=None):
+    banco_repo = banco_repo or FakeBancoRepository()
+    return EditarPreguntaUseCase(
+        pregunta_repo,
+        VerificarAutorizacionMateriaService(
+            banco_repo, comision_consulta or FakeComisionConsultaPort()
+        ),
+        VerificarPreguntaEnUsoService(FakeUsoDePreguntasPort(), pregunta_repo, banco_repo),
+    )
+
+
+async def _con_banco(pregunta, banco_repo):
+    """Registra el banco de la pregunta, que el verificador de uso consulta."""
+    banco = Banco.crear(uuid.uuid4())
+    pregunta.banco_id = banco.id
+    await banco_repo.guardar(banco)
 
 
 def _pregunta_om() -> PreguntaPlantillaOpcionMultiple:
@@ -64,11 +84,10 @@ class TestEditarPreguntaUseCase:
     async def test_edita_pregunta_opcion_multiple(self):
         pregunta_repo = FakePreguntaRepository()
         pregunta = _pregunta_om()
+        banco_repo = FakeBancoRepository()
+        await _con_banco(pregunta, banco_repo)
         await pregunta_repo.guardar(pregunta)
-        use_case = EditarPreguntaUseCase(
-            pregunta_repo,
-            VerificarAutorizacionMateriaService(FakeBancoRepository(), FakeComisionConsultaPort()),
-        )
+        use_case = _caso(pregunta_repo, banco_repo)
         nuevas_opciones = [
             Opcion(texto="Paraná", es_correcta=False),
             Opcion(texto="Concordia", es_correcta=True),
@@ -88,19 +107,22 @@ class TestEditarPreguntaUseCase:
 
         assert editada.texto == "¿Cuál es la capital de la provincia de Entre Ríos?"
         assert editada.opciones == nuevas_opciones
-        assert pregunta_repo.preguntas[pregunta.id].opciones == nuevas_opciones
+        assert editada.id != pregunta.id
+        assert pregunta_repo.preguntas[editada.id].opciones == nuevas_opciones
+        assert pregunta_repo.preguntas[pregunta.id].activa is False
+        assert pregunta_repo.preguntas[pregunta.id].texto == "¿Cuál es la capital de Entre Ríos?"
         assert isinstance(evento, PreguntaEditada)
-        assert evento.pregunta_id == pregunta.id
+        assert evento.pregunta_id == editada.id
+        assert evento.version_anterior_id == pregunta.id
         assert evento.banco_id == pregunta.banco_id
 
     async def test_edita_pregunta_verdadero_falso(self):
         pregunta_repo = FakePreguntaRepository()
         pregunta = _pregunta_vf()
+        banco_repo = FakeBancoRepository()
+        await _con_banco(pregunta, banco_repo)
         await pregunta_repo.guardar(pregunta)
-        use_case = EditarPreguntaUseCase(
-            pregunta_repo,
-            VerificarAutorizacionMateriaService(FakeBancoRepository(), FakeComisionConsultaPort()),
-        )
+        use_case = _caso(pregunta_repo, banco_repo)
 
         editada, evento = await use_case.execute(
             pregunta_id=pregunta.id,
@@ -120,10 +142,7 @@ class TestEditarPreguntaUseCase:
 
     async def test_rechaza_pregunta_inexistente(self):
         pregunta_repo = FakePreguntaRepository()
-        use_case = EditarPreguntaUseCase(
-            pregunta_repo,
-            VerificarAutorizacionMateriaService(FakeBancoRepository(), FakeComisionConsultaPort()),
-        )
+        use_case = _caso(pregunta_repo)
 
         with pytest.raises(PreguntaNoExiste):
             await use_case.execute(
@@ -142,10 +161,7 @@ class TestEditarPreguntaUseCase:
         pregunta_repo = FakePreguntaRepository()
         pregunta = _pregunta_om()
         await pregunta_repo.guardar(pregunta)
-        use_case = EditarPreguntaUseCase(
-            pregunta_repo,
-            VerificarAutorizacionMateriaService(FakeBancoRepository(), FakeComisionConsultaPort()),
-        )
+        use_case = _caso(pregunta_repo)
 
         with pytest.raises(OpcionesInvalidas):
             await use_case.execute(
@@ -168,10 +184,7 @@ class TestEditarPreguntaUseCase:
         pregunta = _pregunta_vf()
         pregunta.activa = False
         await pregunta_repo.guardar(pregunta)
-        use_case = EditarPreguntaUseCase(
-            pregunta_repo,
-            VerificarAutorizacionMateriaService(FakeBancoRepository(), FakeComisionConsultaPort()),
-        )
+        use_case = _caso(pregunta_repo)
 
         with pytest.raises(PreguntaInactiva):
             await use_case.execute(
@@ -196,9 +209,7 @@ class TestEditarPreguntaUseCase:
         pregunta.banco_id = banco.id
         await pregunta_repo.guardar(pregunta)
         await banco_repo.guardar(banco)
-        use_case = EditarPreguntaUseCase(
-            pregunta_repo, VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
-        )
+        use_case = _caso(pregunta_repo, banco_repo, comision_consulta)
 
         with pytest.raises(MateriaNoAutorizada):
             await use_case.execute(
