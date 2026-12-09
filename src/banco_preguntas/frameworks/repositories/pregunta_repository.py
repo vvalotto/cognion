@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from typing import Any, cast
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.banco_preguntas.entities.errors import PreguntaInactiva
 from src.banco_preguntas.entities.metadatos_pregunta import MetadatosPregunta
 from src.banco_preguntas.entities.opcion import Opcion
 from src.banco_preguntas.entities.ports.pregunta_repository_port import PreguntaRepositoryPort
@@ -152,6 +155,21 @@ class SQLAlchemyPreguntaRepository(PreguntaRepositoryPort):
 
         self._session.add(modelo)
         await self._session.flush()
+
+    async def reemplazar(
+        self,
+        anterior: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
+        nueva: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
+    ) -> None:
+        """Da de baja `anterior` solo si sigue activa y guarda `nueva`; si no, `PreguntaInactiva`."""
+        baja = await self._session.execute(
+            update(PreguntaPlantillaModel)
+            .where(PreguntaPlantillaModel.id == anterior.id, PreguntaPlantillaModel.activa)
+            .values(activa=False)
+        )
+        if cast(CursorResult[Any], baja).rowcount != 1:
+            raise PreguntaInactiva(anterior.id)
+        await self.guardar(nueva)
 
     async def obtener_por_id(
         self, pregunta_id: UUID

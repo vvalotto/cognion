@@ -7,7 +7,12 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.actividad_evaluativa.publico import EvaluacionesDeActividad
+from src.actividad_evaluativa.publico import EvaluacionesDeActividad, UsoDePreguntas
+from src.banco_preguntas.entities.ports.uso_de_preguntas_port import (
+    ActividadQueSortea,
+    SesionEnVivoSinTerminar,
+    UsoDePreguntasPort,
+)
 from src.banco_preguntas.publico import MateriasDeBanco
 from src.identidad.entities.ports.evaluacion_consulta_port import (
     EvaluacionConsultaPort,
@@ -84,3 +89,25 @@ class ComisionesDesdeIdentidad(ComisionConsultaPort):
                     ),
                 )
         return list(destinatarios.values())
+
+
+class UsoDePreguntasDesdeActividad(UsoDePreguntasPort):
+    """`UsoDePreguntasPort` de Banco contestado por la interfaz pública de Actividad Evaluativa."""
+
+    def __init__(self, uso: UsoDePreguntas) -> None:
+        """Recibe la interfaz de uso de preguntas de Actividad Evaluativa."""
+        self._uso = uso
+
+    async def actividades_que_pueden_iniciarse(self, materia_id: UUID) -> list[ActividadQueSortea]:
+        """Actividades programadas o abiertas de la materia, con de dónde sortean."""
+        return [
+            ActividadQueSortea(a.titulo, a.cantidad_preguntas, a.unidad_tematica, a.tema)
+            for a in await self._uso.actividades_que_pueden_iniciarse(materia_id)
+        ]
+
+    async def sesiones_sin_terminar_con(self, pregunta_id: UUID) -> list[SesionEnVivoSinTerminar]:
+        """Sesiones en vivo en espera o en curso que tienen la pregunta."""
+        return [
+            SesionEnVivoSinTerminar(s.creada_en)
+            for s in await self._uso.sesiones_sin_terminar_con(pregunta_id)
+        ]
