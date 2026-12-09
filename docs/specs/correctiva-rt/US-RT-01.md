@@ -1,6 +1,6 @@
 # US-RT-01: Una pregunta en uso no se reescribe ni se da de baja
 
-**Estado**: `Aprobada` (Víctor, 2026-12-09); el gate UX sigue pendiente
+**Estado**: `Aprobada` (Víctor, 2026-12-09)
 **Iteración / Sprint**: Iteración correctiva — Revisión técnica, historia 1 de 4
 **Tipo**: `feature` (backend; frontend mínimo, ver «Fuente de verdad UX»)
 **Bounded Context**: `Banco de Preguntas` (consulta a `Actividad Evaluativa`)
@@ -13,14 +13,9 @@
 
 ## Fuente de verdad UX
 
-Pendiente. La edición no cambia de pantalla, pero la baja y la edición pasan a poder responder un rechazo
-con motivo, y hoy la pantalla de baja no maneja errores. Antes del código hay que producir y aprobar:
-
-- ampliación de [`wireframes-banco-preguntas.md`](../../design/ux/wireframes-banco-preguntas.md) con el estado
-  «rechazada porque la necesita una actividad» en la baja y en la edición;
-- prototipo `docs/design/ux/prototipos/banco-pregunta-en-uso.html`.
-
-Si el prototipo contradice a este texto, manda el prototipo y se corrige el texto.
+- [`wireframes-banco-preguntas.md`](../../design/ux/wireframes-banco-preguntas.md) §2.10 (aprobado el 2026-12-09).
+- Prototipo [`banco-pregunta-en-uso.html`](../../design/ux/prototipos/banco-pregunta-en-uso.html) (aprobado el
+  2026-12-09). Si contradice a este texto, manda el prototipo y se corrige el texto.
 
 ---
 
