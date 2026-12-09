@@ -47,3 +47,12 @@ class SesionesEnVivoQueryPort(ABC):
 
         Orden: más recientes primero (`creada_en` descendente). Lista vacía si no hay ninguna.
         """
+
+    @abstractmethod
+    async def listar_sin_terminar_con_pregunta(
+        self, pregunta_id: UUID
+    ) -> list[SesionEnVivoResumen]:
+        """Sesiones de cualquier Comisión en espera o en curso que tienen la pregunta en su set.
+
+        No incluye las eliminadas (`US-MF-02`). Más recientes primero (`US-RT-01`).
+        """

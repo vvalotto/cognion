@@ -9,12 +9,14 @@ nueva, sin riesgo de que la proyección se desincronice.
 from __future__ import annotations
 
 from itertools import groupby
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import EstadoSesionEnVivo
+from src.actividad_evaluativa.entities.eventos_en_vivo import SesionEnVivoCreada
 from src.actividad_evaluativa.entities.ports.sesiones_en_vivo_query_port import (
     SesionEnVivoResumen,
     SesionesEnVivoQueryPort,
@@ -42,23 +44,51 @@ class SQLAlchemySesionesEnVivoQueryRepository(SesionesEnVivoQueryPort):
         self, comision_id: UUID, estados: list[EstadoSesionEnVivo]
     ) -> list[SesionEnVivoResumen]:
         """Agrupa todos los eventos de la sesión por stream, filtra por Comisión y estados."""
-        resultado = await self._session.execute(
-            select(EventoModel)
-            .where(EventoModel.aggregate_type == AGGREGATE_TYPE_SESION)
-            .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
-        )
-        modelos = resultado.scalars().all()
-
-        resumenes = []
-        for _, grupo_iter in groupby(modelos, key=lambda modelo: modelo.aggregate_id):
-            eventos = list(grupo_iter)
-            if any(evento.event_type == _EVENT_TYPE_ELIMINADA for evento in eventos):
-                continue
-            resumen = _resumen_de_stream(eventos)
-            if resumen.comision_id == comision_id and resumen.estado in estados:
-                resumenes.append(resumen)
+        resumenes = [
+            resumen
+            for eventos in await _streams_vigentes(self._session)
+            if (resumen := _resumen_de_stream(eventos)).comision_id == comision_id
+            and resumen.estado in estados
+        ]
         resumenes.sort(key=lambda resumen: resumen.creada_en, reverse=True)
         return resumenes
+
+    async def listar_sin_terminar_con_pregunta(
+        self, pregunta_id: UUID
+    ) -> list[SesionEnVivoResumen]:
+        """Las sesiones en espera o en curso cuyo set fijado al crearse incluye la pregunta."""
+        sin_terminar = (EstadoSesionEnVivo.EN_ESPERA, EstadoSesionEnVivo.EN_CURSO)
+        resumenes = [
+            _resumen_de_stream(eventos)
+            for eventos in await _streams_vigentes(self._session)
+            if _tiene_la_pregunta(eventos[0].payload, pregunta_id)
+            and _resumen_de_stream(eventos).estado in sin_terminar
+        ]
+        resumenes.sort(key=lambda resumen: resumen.creada_en, reverse=True)
+        return resumenes
+
+
+async def _streams_vigentes(session: AsyncSession) -> list[list[EventoModel]]:
+    """Los eventos de cada sesión, en orden, sin las que fueron eliminadas."""
+    resultado = await session.execute(
+        select(EventoModel)
+        .where(EventoModel.aggregate_type == AGGREGATE_TYPE_SESION)
+        .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
+    )
+    streams = [
+        list(grupo) for _, grupo in groupby(resultado.scalars().all(), key=lambda m: m.aggregate_id)
+    ]
+    return [
+        eventos
+        for eventos in streams
+        if not any(evento.event_type == _EVENT_TYPE_ELIMINADA for evento in eventos)
+    ]
+
+
+def _tiene_la_pregunta(payload: dict[str, Any], pregunta_id: UUID) -> bool:
+    """Indica si el set de preguntas del evento de creación incluye `pregunta_id`."""
+    creada = SesionEnVivoCreada.desde_payload(payload)
+    return any(p.pregunta_id == pregunta_id for p in creada.preguntas)
 
 
 def _resumen_de_stream(eventos: list[EventoModel]) -> SesionEnVivoResumen:
