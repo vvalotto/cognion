@@ -8,6 +8,7 @@ import {
   eliminarPregunta,
   filtrarBanco,
   listarMaterias,
+  PreguntaEnUsoError,
   type MateriaListItemResponse,
   type PreguntaResponse,
 } from "@/lib/banco-preguntas-api"
@@ -19,6 +20,7 @@ export function EliminarPregunta() {
 
   const [materia, setMateria] = useState<MateriaListItemResponse | null>(null)
   const [pregunta, setPregunta] = useState<PreguntaResponse | null | undefined>(undefined)
+  const [motivoDeRechazo, setMotivoDeRechazo] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -39,7 +41,15 @@ export function EliminarPregunta() {
 
   async function handleEliminar() {
     if (!preguntaId) return
-    await eliminarPregunta(preguntaId)
+    try {
+      await eliminarPregunta(preguntaId)
+    } catch (err) {
+      if (err instanceof PreguntaEnUsoError) {
+        setMotivoDeRechazo(err.message)
+        return
+      }
+      throw err
+    }
     void navigate(`/materias/${materiaId}/banco`)
   }
 
@@ -66,29 +76,51 @@ export function EliminarPregunta() {
       />
       <h1 className="text-lg font-semibold">Eliminar pregunta</h1>
 
+      {motivoDeRechazo && (
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          <p className="font-medium">No se puede eliminar esta pregunta</p>
+          <p>{motivoDeRechazo}</p>
+          <p className="mt-1.5 text-foreground">
+            Agregá otra pregunta a ese tema, cerrá la actividad o esperá a que termine la sesión, y
+            volvé a intentarlo.
+          </p>
+        </div>
+      )}
+
       <Card className="mt-4 p-4">
         <p className="text-sm text-muted-foreground">Pregunta a eliminar:</p>
         <p className="mt-1 font-medium">{pregunta.texto}</p>
       </Card>
 
-      <div
-        role="alert"
-        className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
-      >
-        <p>
-          Esta es una baja lógica: la pregunta deja de estar disponible para el banco y nuevas
-          sesiones, pero las sesiones pasadas que ya la usaron no se ven afectadas.
-        </p>
-      </div>
+      {motivoDeRechazo ? (
+        <div className="mt-4 flex gap-2">
+          <Button onClick={handleCancelar}>Volver al banco</Button>
+        </div>
+      ) : (
+        <>
+          <div
+            role="alert"
+            className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+          >
+            <p>
+              Esta es una baja lógica: la pregunta deja de estar disponible para el banco y nuevas
+              sesiones, pero las sesiones pasadas que ya la usaron no se ven afectadas.
+            </p>
+          </div>
 
-      <div className="mt-4 flex gap-2">
-        <Button variant="destructive-solid" onClick={handleEliminar}>
-          Sí, eliminar
-        </Button>
-        <Button variant="outline" onClick={handleCancelar}>
-          Cancelar
-        </Button>
-      </div>
+          <div className="mt-4 flex gap-2">
+            <Button variant="destructive-solid" onClick={handleEliminar}>
+              Sí, eliminar
+            </Button>
+            <Button variant="outline" onClick={handleCancelar}>
+              Cancelar
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   )
 }

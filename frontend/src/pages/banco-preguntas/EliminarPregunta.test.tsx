@@ -117,4 +117,25 @@ describe("EliminarPregunta", () => {
       await screen.findByText("No se encontró la pregunta a eliminar."),
     ).toBeInTheDocument()
   })
+
+  it("si la pregunta está en uso muestra el motivo del servidor y no vuelve al banco (US-RT-01)", async () => {
+    const mensaje =
+      "La pregunta está en uso: la actividad «Parcial 1» sortea 5 preguntas del tema X y quedarían 4."
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, materiaResponse))
+      .mockResolvedValueOnce(jsonResponse(200, paginado(preguntasResponse)))
+      .mockResolvedValueOnce(jsonResponse(409, { detail: { codigo: "pregunta_en_uso", mensaje } }))
+    const user = userEvent.setup()
+
+    renderEliminacion("p1")
+    await screen.findByText(preguntaOpcionMultiple.texto)
+    await user.click(screen.getByText("Sí, eliminar"))
+
+    expect(await screen.findByText("No se puede eliminar esta pregunta")).toBeInTheDocument()
+    expect(screen.getByText(mensaje)).toBeInTheDocument()
+    expect(screen.queryByText("Sí, eliminar")).not.toBeInTheDocument()
+    expect(screen.queryByText("Banco")).not.toBeInTheDocument()
+    await user.click(screen.getByText("Volver al banco"))
+    expect(await screen.findByText("Banco")).toBeInTheDocument()
+  })
 })
