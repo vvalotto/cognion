@@ -187,6 +187,24 @@ que realmente se agregó y se omitió.
 
 En pantallas angostas las tablas scrollean horizontalmente (§3).
 
+### 2.10 Pregunta en uso: baja y edición rechazadas (`US-RT-01`)
+
+> Estado de esta sección: **vigente** — aprobada por Víctor el 2026-12-09.
+> Prototipo aprobado por Víctor el 2026-12-09:
+> `docs/design/ux/prototipos/banco-pregunta-en-uso.html`. Spec: `docs/specs/correctiva-rt/US-RT-01.md`.
+
+Completa §2.7 y §2.8. Las pantallas de edición y de baja no cambian mientras la operación se acepta: solo se
+agregan estos estados de rechazo. El texto de cada aviso lo arma el servidor; la pantalla lo muestra tal cual.
+
+| Estado | Cuándo | Contenido | Acciones |
+|---|---|---|---|
+| Baja rechazada: actividad | La actividad que todavía puede iniciarse quedaría con menos preguntas de las que sortea | Aviso de error «No se puede eliminar esta pregunta» con el nombre de la actividad y la cuenta («sortea 5, quedarían 4»); ayuda: agregar otra pregunta al tema o cerrar la actividad. Se mantiene el texto de la pregunta. Si la necesitan varias, nombra todas | "Volver al banco" (sin «Sí, eliminar») |
+| Baja rechazada: sesión en vivo | La pregunta está en una sesión en vivo en espera o en curso | Mismo aviso, con el nombre de la sesión; ayuda: esperar a que termine o cancelarla | "Volver al banco" |
+| Edición rechazada: unidad o tema | Cambiar la unidad o el tema deja a una actividad sin preguntas suficientes | Aviso de error arriba del formulario, que conserva lo escrito, con el campo del tema marcado; ayuda: dejar unidad y tema como estaban o agregar otra pregunta primero | "Guardar cambios", "Cancelar" |
+| Edición sobre una pregunta ya modificada | Dos ediciones de la misma pregunta a la vez, o la pregunta ya estaba dada de baja (`409`) | Aviso de advertencia «Esta pregunta ya fue modificada» que reemplaza al formulario | "Volver al banco" |
+
+Guardar una edición sigue volviendo al listado; la pregunta ocupa el mismo lugar.
+
 ---
 
 ## 3. Responsive
