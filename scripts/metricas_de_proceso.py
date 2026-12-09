@@ -40,6 +40,9 @@ OTRA_ITERACION = {f"US-1.1.{n}": "Inc1-Iter2" for n in range(6, 10)}
 # El plan de mejoras sobre `v1.1.0` (`US-MF-NN`) no es un incremento: se agrupa aparte, al final.
 ETIQUETA_MEJORAS = "Mejoras"
 GRUPO_MEJORAS = 99
+# La iteración correctiva de la revisión técnica (`US-RT-NN`, `v1.2.1`) tampoco es un incremento.
+ETIQUETA_CORRECTIVA = "Correctiva"
+GRUPO_CORRECTIVA = 100
 
 
 def leer_ajustes(raiz: Path) -> dict[str, dict[str, str]]:
@@ -72,6 +75,8 @@ def ubicar(us_id: str, ajustes: dict[str, dict[str, str]]) -> tuple[str, str]:
         return ajustes[us_id]["incremento"], ajustes[us_id]["iteracion"]
     if re.fullmatch(r"US-MF-\d+[a-z]?", us_id):
         return ETIQUETA_MEJORAS, "Mejoras-v1.2.0"
+    if re.fullmatch(r"US-RT-\d+", us_id):
+        return ETIQUETA_CORRECTIVA, "Correctiva-v1.2.1"
     partes = re.fullmatch(r"US-(\d+)\.(\d+)\.\d+", us_id)
     if partes is None:
         raise ValueError(f"{us_id}: no se puede deducir su incremento")
@@ -133,6 +138,8 @@ def numero_de_incremento(etiqueta: str) -> int:
         return 2
     if etiqueta == ETIQUETA_MEJORAS:
         return GRUPO_MEJORAS
+    if etiqueta == ETIQUETA_CORRECTIVA:
+        return GRUPO_CORRECTIVA
     partes = re.match(r"Inc(\d+)", etiqueta)
     if partes is None:
         raise ValueError(f"Etiqueta de incremento desconocida: {etiqueta!r}")
@@ -213,7 +220,9 @@ def informe(historias: list[dict[str, Any]], por_incremento: list[dict[str, Any]
             ["Incremento", "Historias medidas", "Mediana (min)", "Total (h)", "Parciales"],
             [
                 [
-                    ETIQUETA_MEJORAS if numero == GRUPO_MEJORAS else numero,
+                    {GRUPO_MEJORAS: ETIQUETA_MEJORAS, GRUPO_CORRECTIVA: ETIQUETA_CORRECTIVA}.get(
+                        numero, numero
+                    ),
                     len(grupo),
                     resumir(grupo)["median"],
                     resumir(grupo)["total_h"],
