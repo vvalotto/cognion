@@ -44,9 +44,7 @@ from tests.step_defs.actividad_evaluativa._eliminacion_api import (
     eliminar_sesion,
 )
 from tests.unit.inc3._fakes import FakeEventStore, FakePreguntaConsultaPort
-from tests.unit.inc3.test_cerrar_actividad_use_case import (
-    _crear_actividad as _crear_en_store,
-)
+from tests.unit.inc3.test_cerrar_actividad_use_case import _crear_actividad as _crear_en_store
 from tests.unit.inc3.test_cerrar_actividad_use_case import (
     _EventStoreQueChoca,
     _iniciar_evaluacion,
@@ -56,19 +54,17 @@ from tests.unit.inc3.test_cerrar_actividad_use_case import (
 from tests.unit.inc3.test_modificar_periodo_disponibilidad_use_case import (
     FakeEvaluacionActivaQueryPort,
 )
-from tests.unit.inc3.test_verificar_vencimientos_use_case import (
-    _crear_actividad as _crear_vencible,
-)
+from tests.unit.inc3.test_verificar_vencimientos_use_case import _crear_actividad as _crear_vencible
 from tests.unit.inc3.test_verificar_vencimientos_use_case import (
     _crear_evaluacion_en_curso,
-    _resumen_en_curso,
 )
 from tests.unit.inc3.test_verificar_vencimientos_use_case import (
     _EventStoreQueChoca as _StoreQueChocaVerificador,
 )
 from tests.unit.inc3.test_verificar_vencimientos_use_case import (
-    _use_case as _verificador,
+    _resumen_en_curso,
 )
+from tests.unit.inc3.test_verificar_vencimientos_use_case import _use_case as _verificador
 
 pytestmark = pytest.mark.historia("US-RT-03")
 

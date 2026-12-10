@@ -84,7 +84,9 @@ class CerrarActividadUseCase:
         await self._finalizar_las_de(actividad_id)
 
         if primer_cierre:
-            await self._avisar_cierre(actividad)
+            await self._avisar_cierre(
+                actividad.id, actividad.materia_id, actividad.titulo, actividad
+            )
         return actividad
 
     async def _finalizar_las_de(self, actividad_id: UUID) -> None:
@@ -97,14 +99,20 @@ class CerrarActividadUseCase:
             except ConcurrenciaOptimistaError:
                 continue
 
-    async def _avisar_cierre(self, actividad: ActividadEvaluativaPeriodoAbierto) -> None:
+    async def _avisar_cierre(
+        self,
+        actividad_id: UUID,
+        materia_id: UUID,
+        titulo: str,
+        actividad: ActividadEvaluativaPeriodoAbierto,
+    ) -> None:
         """Avisa por correo del cierre, con el nombre de la materia."""
-        materia = await self._materia_consulta.obtener(actividad.materia_id)
+        materia = await self._materia_consulta.obtener(materia_id)
         await self._notificacion.notificar_cierre(
-            actividad.id,
-            actividad.materia_id,
+            actividad_id,
+            materia_id,
             materia.nombre if materia else "",
-            actividad.titulo,
+            titulo,
             list(actividad.comisiones_ids),
         )
 

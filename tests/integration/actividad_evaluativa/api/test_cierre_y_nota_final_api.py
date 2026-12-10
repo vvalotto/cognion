@@ -10,7 +10,6 @@ import pytest
 from sqlalchemy import text
 
 from src.shared.frameworks.db import unidad_de_trabajo
-from tests.step_defs.actividad_evaluativa._eliminacion_api import eliminar_sesion
 from tests.step_defs.actividad_evaluativa._constancia_api import (
     Aula,
     crear_actividad,
@@ -21,6 +20,7 @@ from tests.step_defs.actividad_evaluativa._constancia_api import (
     preparar_aula,
     responder,
 )
+from tests.step_defs.actividad_evaluativa._eliminacion_api import eliminar_sesion
 
 pytestmark = pytest.mark.historia("US-RT-03")
 
