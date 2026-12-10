@@ -95,6 +95,10 @@ export function RendirEvaluacion() {
       })
       .catch((err) => {
         if (controller.signal.aborted) return
+        if (err instanceof ApiError && err.status === 403) {
+          navigate(`/mis-actividades/${actividadId}/no-es-tu-comision`, { replace: true })
+          return
+        }
         if (err instanceof ApiError && err.status === 422) {
           navigate(`/mis-actividades/${actividadId}/fuera-de-periodo`, { replace: true })
           return

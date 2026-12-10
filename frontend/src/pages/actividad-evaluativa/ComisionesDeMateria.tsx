@@ -27,7 +27,7 @@ interface ResumenComision {
 }
 
 function aplicaAComision(actividad: ActividadResumenResponse, comisionId: string): boolean {
-  return actividad.comisionesIds.length === 0 || actividad.comisionesIds.includes(comisionId)
+  return actividad.comisionesIds.includes(comisionId)
 }
 
 /**

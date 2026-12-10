@@ -31,6 +31,7 @@ export function NuevaActividad() {
   const [materia, setMateria] = useState<MateriaListItemResponse | null>(null)
   const [comisiones, setComisiones] = useState<ComisionResumenResponse[]>([])
   const [comisionesSeleccionadas, setComisionesSeleccionadas] = useState<Set<string>>(new Set())
+  const [comisionesTocadas, setComisionesTocadas] = useState(false)
   const [preguntas, setPreguntas] = useState<PreguntaResponse[]>([])
   const [unidadTematica, setUnidadTematica] = useState("")
   const [tema, setTema] = useState("")
@@ -79,7 +80,10 @@ export function NuevaActividad() {
   ).length
   const hayRestriccion = Boolean(unidadTematica || tema)
 
+  const sinMarcar = comisiones.length > 0 && comisionesTocadas && comisionesSeleccionadas.size === 0
+
   function alternarComision(comisionId: string) {
+    setComisionesTocadas(true)
     setComisionesSeleccionadas((actual) => {
       const siguiente = new Set(actual)
       if (siguiente.has(comisionId)) siguiente.delete(comisionId)
@@ -114,6 +118,8 @@ export function NuevaActividad() {
       setError("Los intentos permitidos deben ser un número entero de al menos 1.")
       return
     }
+
+    if (comisionesSeleccionadas.size === 0) return
 
     if (!materiaId) return
     try {
@@ -207,15 +213,26 @@ export function NuevaActividad() {
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label>Comisiones</Label>
+              <Label>
+                Comisiones <span className="text-destructive">*</span>
+              </Label>
               {comisiones.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Esta materia todavía no tiene comisiones — la actividad queda visible para
-                  todos sus estudiantes.
-                </p>
+                <div
+                  role="alert"
+                  className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+                >
+                  <strong className="block">Esta materia todavía no tiene comisiones</strong>
+                  Una actividad se asigna a una o más comisiones, y sus estudiantes son quienes la
+                  rinden. Pedile al administrador que cree una comisión y te asigne. Mientras
+                  tanto no se puede crear la actividad.
+                </div>
               ) : (
                 <>
-                  <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3">
+                  <div
+                    className={`flex flex-col gap-2 rounded-lg border bg-muted/30 p-3 ${
+                      sinMarcar ? "border-destructive" : "border-border"
+                    }`}
+                  >
                     {comisiones.map((comision) => (
                       <label
                         key={comision.id}
@@ -233,11 +250,26 @@ export function NuevaActividad() {
                       </label>
                     ))}
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {comisionesSeleccionadas.size === 0
-                      ? "Ninguna marcada: la actividad queda visible para todas las comisiones de la materia."
-                      : "Solo los estudiantes de las comisiones marcadas van a ver esta actividad."}
-                  </p>
+                  {sinMarcar ? (
+                    <p className="text-xs text-destructive" role="alert">
+                      Marcá al menos una comisión: solo sus estudiantes pueden rendir la
+                      actividad.
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Solo los estudiantes de las comisiones marcadas pueden ver y rendir esta
+                      actividad.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="self-start text-xs text-primary underline"
+                    onClick={() =>
+                      setComisionesSeleccionadas(new Set(comisiones.map((comision) => comision.id)))
+                    }
+                  >
+                    Marcar todas
+                  </button>
                 </>
               )}
             </div>
@@ -320,7 +352,9 @@ export function NuevaActividad() {
               la materia.
             </p>
             <div className="flex gap-2 border-t border-border pt-5">
-              <Button type="submit">Crear actividad</Button>
+              <Button type="submit" disabled={comisionesSeleccionadas.size === 0}>
+                Crear actividad
+              </Button>
               <Button
                 type="button"
                 variant="outline"
