@@ -72,7 +72,7 @@ class Escenario:
         self.fotos = FakeFotos()
         lector = LectorDeDatosDeCierre(
             self.comisiones,
-            LectorDePeriodoAbierto(self.evaluaciones, self.evaluaciones),
+            LectorDePeriodoAbierto(self.evaluaciones, self.evaluaciones, RelojFijo()),
             self.sesiones,
             FakeMaterias(),
         )
@@ -106,6 +106,15 @@ async def test_calcula_y_guarda_la_foto_la_primera_vez() -> None:
 
 
 @pytest.mark.asyncio
+async def test_las_actividades_se_piden_al_instante_del_reloj() -> None:
+    """`US-RT-03`: la lectura necesita `ahora` para dejar afuera las que no terminaron."""
+    e = Escenario()
+
+    await e.caso.execute(e.comision, e.docente)
+
+    assert e.evaluaciones.ahora_pedida == AHORA
+
+
 async def test_el_segundo_pedido_devuelve_la_misma_foto_sin_recalcular() -> None:
     e = Escenario()
     primera = await e.caso.execute(e.comision, e.docente)

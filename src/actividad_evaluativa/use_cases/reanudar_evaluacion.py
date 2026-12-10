@@ -31,7 +31,7 @@ class ReanudarEvaluacionUseCase:
         Levanta `EvaluacionNoExiste` si `evaluacion_id` no tiene stream o no pertenece al
         estudiante autenticado, `EvaluacionNoSuspendida`/`EvaluacionYaFinalizada` según
         INV-AE-11 (`Evaluacion.validar_para_reanudar`), `FueraDePeriodo` si la actividad ya no
-        está dentro de su ventana vigente.
+        está abierta: fuera de su ventana o cerrada a mano (`US-RT-03`).
         """
         eventos = await self._event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         if not eventos:
@@ -47,11 +47,9 @@ class ReanudarEvaluacionUseCase:
             AGGREGATE_TYPE_ACTIVIDAD, evaluacion.actividad_id
         )
         actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos_actividad))
-        fecha_apertura = actividad.fecha_apertura
-        fecha_cierre = actividad.fecha_cierre
 
         ahora = self._reloj.ahora()
-        if ahora < fecha_apertura or ahora > fecha_cierre:
+        if not actividad.esta_abierta(ahora):
             raise FueraDePeriodo(evaluacion.actividad_id, ahora)
 
         evento = evaluacion.reanudar(ahora)

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
+from src.actividad_evaluativa.entities.errors import ConcurrenciaOptimistaError
 from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evaluacion
 from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import (
     EvaluacionActivaQueryPort,
@@ -92,7 +93,81 @@ def _use_case(
     )
 
 
+def _resumen_en_curso(actividad_id: UUID, evaluacion_id: UUID) -> EvaluacionActivaResumen:
+    return EvaluacionActivaResumen(
+        estudiante_id=uuid4(),
+        evaluacion_id=evaluacion_id,
+        actividad_id=actividad_id,
+        estado=EstadoEvaluacion.EN_CURSO,
+        ultima_actividad_en=datetime.now(UTC),
+    )
+
+
+class _EventStoreQueChoca(FakeEventStore):
+    """Rechaza una vez la finalización de `choca_en`, como un estudiante que escribió antes."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.choca_en: UUID | None = None
+
+    async def append(self, aggregate_type, aggregate_id, expected_sequence_number, events):  # type: ignore[no-untyped-def]
+        if aggregate_id == self.choca_en and events[0].event_type == "EvaluacionFinalizada":
+            self.choca_en = None
+            raise ConcurrenciaOptimistaError(
+                aggregate_type, aggregate_id, expected_sequence_number, expected_sequence_number + 1
+            )
+        await super().append(aggregate_type, aggregate_id, expected_sequence_number, events)
+
+
 class TestVerificarVencimientosUseCase:
+    async def test_regla_2_finaliza_lo_que_un_cierre_manual_dejo_sin_terminar(self):
+        """`US-RT-03`: una actividad cerrada a mano cuenta como terminada aunque su fecha no pasó."""
+        event_store = FakeEventStore()
+        actividad_id = await _crear_actividad(event_store, datetime.now(UTC) + timedelta(days=5))
+        await event_store.append(
+            AGGREGATE_TYPE_ACTIVIDAD,
+            actividad_id,
+            1,
+            [
+                EventoParaAlmacenar(
+                    event_type="ActividadEvaluativaCerrada",
+                    payload={
+                        "actividad_id": str(actividad_id),
+                        "ocurrido_en": datetime.now(UTC).isoformat(),
+                    },
+                )
+            ],
+        )
+        evaluacion_id = await _crear_evaluacion_en_curso(event_store, actividad_id)
+        use_case = _use_case(event_store, [_resumen_en_curso(actividad_id, evaluacion_id)])
+
+        resultado = await use_case.execute()
+
+        assert resultado.finalizadas == 1
+        stream = await event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
+        assert stream[-1].event_type == "EvaluacionFinalizada"
+
+    async def test_un_choque_de_concurrencia_no_corta_la_pasada(self):
+        """`ACT-DI-10`: pasa a la siguiente evaluación y reintenta la que chocó en la corrida que sigue."""
+        event_store = _EventStoreQueChoca()
+        actividad_id = await _crear_actividad(event_store, datetime(2020, 1, 1, tzinfo=UTC))
+        primera = await _crear_evaluacion_en_curso(event_store, actividad_id)
+        segunda = await _crear_evaluacion_en_curso(event_store, actividad_id)
+        event_store.choca_en = primera
+        use_case = _use_case(
+            event_store,
+            [_resumen_en_curso(actividad_id, primera), _resumen_en_curso(actividad_id, segunda)],
+        )
+
+        primera_corrida = await use_case.execute()
+        segunda_corrida = await use_case.execute()
+
+        assert primera_corrida.finalizadas == 1
+        assert segunda_corrida.finalizadas == 1
+        for evaluacion_id in (primera, segunda):
+            stream = await event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
+            assert stream[-1].event_type == "EvaluacionFinalizada"
+
     async def test_regla_1_suspende_evaluacion_inactiva(self):
         event_store = FakeEventStore()
         actividad_id = await _crear_actividad(event_store, datetime(2099, 1, 1, tzinfo=UTC))

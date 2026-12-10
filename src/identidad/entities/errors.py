@@ -83,18 +83,21 @@ class ComisionCerrada(ReglaViolada):
 
 
 class ComisionConTrabajoEnCurso(ReglaViolada):
-    """No se puede cerrar una comisión con evaluaciones o sesiones en vivo sin terminar."""
+    """No se cierra una comisión con evaluaciones, sesiones en vivo o actividades sin terminar."""
 
     codigo = "comision_con_trabajo_en_curso"
 
-    def __init__(self, comision_id: UUID, evaluaciones: int, sesiones: int) -> None:
+    def __init__(
+        self, comision_id: UUID, evaluaciones: int, sesiones: int, actividades: int
+    ) -> None:
         """Guarda las cantidades y arma el mensaje de la excepción."""
         self.comision_id = comision_id
         self.evaluaciones = evaluaciones
         self.sesiones = sesiones
+        self.actividades = actividades
         super().__init__(
-            f"La comisión tiene trabajo en curso: {evaluaciones} evaluaciones y "
-            f"{sesiones} sesiones en vivo."
+            f"La comisión tiene trabajo en curso: {evaluaciones} evaluaciones, "
+            f"{sesiones} sesiones en vivo y {actividades} actividades abiertas o programadas."
         )
 
     def detalle(self) -> dict[str, Any]:
@@ -104,6 +107,7 @@ class ComisionConTrabajoEnCurso(ReglaViolada):
             "mensaje": str(self),
             "evaluaciones": self.evaluaciones,
             "sesiones": self.sesiones,
+            "actividades": self.actividades,
         }
 
 

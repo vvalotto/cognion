@@ -37,7 +37,6 @@ from src.analytics.use_cases.obtener_tasa_error_por_tema import (
 
 
 class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
-
     def __init__(
         self,
         resumenes_por_estudiante: dict | None = None,
@@ -78,7 +77,6 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
 
 
 class _ComisionConsultaPortFake(ComisionConsultaPort):
-
     async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
 
         return None

@@ -32,6 +32,8 @@ class TrabajoEnCursoPublicado:
 
     evaluaciones: int
     sesiones: int
+    actividades: int
+    """Actividades de la comisión que siguen abiertas o programadas (`US-RT-03`)."""
 
 
 class EvaluacionesDeActividad:
@@ -42,18 +44,19 @@ class EvaluacionesDeActividad:
         self._consultas = SQLAlchemyEstudianteEvaluacionesQueryRepository(session)
         self._activas = SQLAlchemyEvaluacionActivaQueryRepository(session)
         self._sesiones = SQLAlchemySesionesEnVivoQueryRepository(session)
+        self._actividades = SQLAlchemyActividadQueryRepository(session)
 
     async def estudiante_tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         """Si el estudiante inició alguna vez una evaluación, en cualquier estado."""
         return await self._consultas.tiene_evaluaciones_iniciadas(estudiante_id)
 
     async def trabajo_en_curso(
-        self, comision_id: UUID, estudiantes_ids: list[UUID]
+        self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCursoPublicado:
-        """Cuenta lo que una comisión tiene sin terminar (`US-MF-04a`).
+        """Cuenta lo que una comisión tiene sin terminar (`US-MF-04a`, `US-RT-03`).
 
-        Evaluaciones en curso o suspendidas de esos estudiantes, y sesiones en vivo de la comisión
-        en espera o en curso.
+        Evaluaciones en curso o suspendidas de esos estudiantes, sesiones en vivo de la comisión
+        en espera o en curso y actividades de la comisión abiertas o programadas a `ahora`.
         """
         estudiantes = set(estudiantes_ids)
         evaluaciones = [
@@ -62,7 +65,12 @@ class EvaluacionesDeActividad:
         sesiones = await self._sesiones.listar(
             comision_id, [EstadoSesionEnVivo.EN_ESPERA, EstadoSesionEnVivo.EN_CURSO]
         )
-        return TrabajoEnCursoPublicado(len(evaluaciones), len(sesiones))
+        sin_terminar = [
+            a
+            for a in await self._actividades.listar_por_materia(materia_id)
+            if comision_id in a.comisiones_ids and not a.cerrada(ahora)
+        ]
+        return TrabajoEnCursoPublicado(len(evaluaciones), len(sesiones), len(sin_terminar))
 
 
 @dataclass(frozen=True)

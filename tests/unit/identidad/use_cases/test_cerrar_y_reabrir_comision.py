@@ -75,17 +75,31 @@ class TestCerrarComision:
 
         await e.cerrar().execute(e.comision.id, e.docente)
 
-        assert e.evaluaciones.consultas_de_trabajo == [(e.comision.id, [estudiante.id])]
+        assert e.evaluaciones.consultas_de_trabajo == [
+            (e.comision.id, e.comision.materia_id, [estudiante.id], AHORA)
+        ]
 
     async def test_con_trabajo_en_curso_no_cierra_e_informa_las_cantidades(self):
         e = _Escenario()
-        e.evaluaciones.trabajo = TrabajoEnCurso(evaluaciones=2, sesiones=1)
+        e.evaluaciones.trabajo = TrabajoEnCurso(evaluaciones=2, sesiones=1, actividades=3)
 
         with pytest.raises(ComisionConTrabajoEnCurso) as error:
             await e.cerrar().execute(e.comision.id, e.docente)
 
         assert error.value.detalle()["evaluaciones"] == 2
         assert error.value.detalle()["sesiones"] == 1
+        assert error.value.detalle()["actividades"] == 3
+        assert e.repo.comisiones[e.comision.id].cerrada is False
+
+    async def test_una_actividad_sin_terminar_alcanza_para_no_cerrar(self):
+        """`US-RT-03`: sin evaluaciones ni sesiones, una actividad abierta o programada bloquea."""
+        e = _Escenario()
+        e.evaluaciones.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0, actividades=1)
+
+        with pytest.raises(ComisionConTrabajoEnCurso) as error:
+            await e.cerrar().execute(e.comision.id, e.docente)
+
+        assert "1 actividades" in str(error.value)
         assert e.repo.comisiones[e.comision.id].cerrada is False
 
     async def test_docente_no_asignado(self):

@@ -38,7 +38,8 @@ class CerrarComisionUseCase:
 
         Lanza `ComisionNoExiste` (404), `ComisionNoAutorizada` (403) si el docente no está
         asignado, `ComisionDeshabilitada` (422), `ComisionYaCerrada` (409) o
-        `ComisionConTrabajoEnCurso` (422, con las cantidades) si queda algo sin terminar.
+        `ComisionConTrabajoEnCurso` (422, con las cantidades) si queda algo sin terminar: evaluaciones,
+        sesiones en vivo o actividades abiertas o programadas (`US-RT-03`).
         """
         comision = await exigir_docente_asignado(
             self._comision_repositorio, comision_id, docente_id
@@ -46,12 +47,15 @@ class CerrarComisionUseCase:
         comision.exigir_cerrable()
 
         estudiantes = await self._comision_query.listar_estudiantes(comision_id)
+        ahora = self._reloj.ahora()
         trabajo = await self._evaluacion_consulta.trabajo_en_curso(
-            comision_id, [e.id for e in estudiantes]
+            comision_id, comision.materia_id, [e.id for e in estudiantes], ahora
         )
         if trabajo.hay:
-            raise ComisionConTrabajoEnCurso(comision_id, trabajo.evaluaciones, trabajo.sesiones)
+            raise ComisionConTrabajoEnCurso(
+                comision_id, trabajo.evaluaciones, trabajo.sesiones, trabajo.actividades
+            )
 
-        comision.cerrar(docente_id, self._reloj.ahora())
+        comision.cerrar(docente_id, ahora)
         await self._comision_repositorio.actualizar(comision)
         return await con_nombres(comision, self._nombre_query)

@@ -25,8 +25,7 @@ async def escuchar(ws_url: str, token: str, nombre: str) -> None:
             mensaje = json.loads(crudo)
             hora = datetime.now().strftime("%H:%M:%S.%f")[:-3]
             print(
-                f"[{nombre}] {hora} {mensaje['tipo']}: "
-                f"{json.dumps(mensaje, ensure_ascii=False)}",
+                f"[{nombre}] {hora} {mensaje['tipo']}: {json.dumps(mensaje, ensure_ascii=False)}",
                 flush=True,
             )
 

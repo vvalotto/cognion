@@ -3,7 +3,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from src.actividad_evaluativa.entities.errors import ActividadNoExiste, ActividadYaCerrada
+from src.actividad_evaluativa.entities.errors import ActividadNoExiste, ConcurrenciaOptimistaError
 from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evaluacion
 from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import (
     EvaluacionActivaResumen,
@@ -113,6 +113,31 @@ async def _iniciar_evaluacion(event_store: FakeEventStore, actividad_id: UUID) -
     return evaluacion_id
 
 
+class _EventStoreQueChoca(FakeEventStore):
+    """Falla una vez al finalizar la evaluación `choca_en`, como si el estudiante hubiera escrito antes."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.choca_en: UUID | None = None
+
+    async def append(self, aggregate_type, aggregate_id, expected_sequence_number, events):  # type: ignore[no-untyped-def]
+        if aggregate_id == self.choca_en and events[0].event_type == "EvaluacionFinalizada":
+            raise ConcurrenciaOptimistaError(
+                aggregate_type, aggregate_id, expected_sequence_number, expected_sequence_number + 1
+            )
+        await super().append(aggregate_type, aggregate_id, expected_sequence_number, events)
+
+
+def _resumen_de(actividad_id: UUID, evaluacion_id: UUID) -> EvaluacionActivaResumen:
+    return EvaluacionActivaResumen(
+        estudiante_id=uuid4(),
+        evaluacion_id=evaluacion_id,
+        actividad_id=actividad_id,
+        estado=EstadoEvaluacion.EN_CURSO,
+        ultima_actividad_en=datetime.now(UTC),
+    )
+
+
 class TestCerrarActividadUseCase:
     async def test_cierra_actividad_sin_evaluaciones_activas(self):
         event_store = FakeEventStore()
@@ -162,18 +187,54 @@ class TestCerrarActividadUseCase:
 
         assert actividad.cerrada_manualmente is True
 
-    async def test_rechaza_actividad_ya_cerrada(self):
+    async def test_repetir_el_cierre_no_agrega_eventos_y_responde_bien(self):
+        """`US-RT-03`: cerrar una actividad ya cerrada ya no falla (`ACT-DI-02`)."""
         event_store = FakeEventStore()
         apertura, cierre = _fechas()
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
         use_case = _use_case(event_store, FakeEvaluacionActivaQueryPort())
         await use_case.execute(actividad_id)
 
-        with pytest.raises(ActividadYaCerrada):
-            await use_case.execute(actividad_id)
+        actividad = await use_case.execute(actividad_id)
 
+        assert actividad.cerrada_manualmente is True
         stream = await event_store.load(AGGREGATE_TYPE, actividad_id)
         assert len(stream) == 2
+
+    async def test_repetir_el_cierre_finaliza_lo_que_haya_quedado(self):
+        event_store = FakeEventStore()
+        apertura, cierre = _fechas()
+        actividad_id = await _crear_actividad(event_store, apertura, cierre)
+        sin_tocar = await _iniciar_evaluacion(event_store, actividad_id)
+        query = FakeEvaluacionActivaQueryPort([_resumen_de(actividad_id, sin_tocar)])
+        use_case = _use_case(event_store, query)
+        await use_case.execute(actividad_id)
+        stream = await event_store.load(AGGREGATE_TYPE_EVALUACION, sin_tocar)
+        # Simula un cierre que dejó a la evaluación sin finalizar: se quita su evento de cierre.
+        event_store._streams[(AGGREGATE_TYPE_EVALUACION, sin_tocar)] = stream[:-1]
+
+        await use_case.execute(actividad_id)
+
+        final = await event_store.load(AGGREGATE_TYPE_EVALUACION, sin_tocar)
+        assert final[-1].event_type == "EvaluacionFinalizada"
+
+    async def test_un_choque_de_concurrencia_no_corta_el_resto(self):
+        """`US-RT-03`: antes el primer choque cortaba la cascada y devolvía 409."""
+        event_store = _EventStoreQueChoca()
+        apertura, cierre = _fechas()
+        actividad_id = await _crear_actividad(event_store, apertura, cierre)
+        evaluaciones = [await _iniciar_evaluacion(event_store, actividad_id) for _ in range(3)]
+        event_store.choca_en = evaluaciones[0]
+        query = FakeEvaluacionActivaQueryPort([_resumen_de(actividad_id, e) for e in evaluaciones])
+        use_case = _use_case(event_store, query)
+
+        await use_case.execute(actividad_id)
+
+        finales = [
+            (await event_store.load(AGGREGATE_TYPE_EVALUACION, e))[-1].event_type
+            for e in evaluaciones
+        ]
+        assert finales == ["EvaluacionIniciada", "EvaluacionFinalizada", "EvaluacionFinalizada"]
 
     async def test_rechaza_actividad_inexistente(self):
         event_store = FakeEventStore()
@@ -215,7 +276,7 @@ class TestCerrarActividadUseCase:
         assert cierre_notificado["titulo"] == "Parcial 1"
         assert cierre_notificado["comisiones_ids"] == [comision_a]
 
-    async def test_no_dispara_notificacion_si_ya_estaba_cerrada(self):
+    async def test_no_vuelve_a_notificar_si_ya_estaba_cerrada(self):
         event_store = FakeEventStore()
         apertura, cierre = _fechas()
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
@@ -225,7 +286,6 @@ class TestCerrarActividadUseCase:
         )
         await use_case.execute(actividad_id)
 
-        with pytest.raises(ActividadYaCerrada):
-            await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id)
 
         assert len(notificacion.cierres) == 1

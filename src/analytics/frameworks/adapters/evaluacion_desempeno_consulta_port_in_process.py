@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
     es_de_comision,
+    esta_terminada,
 )
 from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evaluacion
 from src.actividad_evaluativa.entities.eventos_registro import historia
@@ -427,9 +428,9 @@ def _actividad_abierta_y_visible(
 
 
 async def actividades_visibles(
-    session: AsyncSession, materia_id: UUID, comision_id: UUID
+    session: AsyncSession, materia_id: UUID, comision_id: UUID, ahora: datetime
 ) -> list[ActividadDeComision]:
-    """Actividades de la materia visibles a la comisión, sin mirar si siguen vigentes, por título.
+    """Actividades de la comisión que ya terminaron a `ahora` (`US-RT-03`), por título.
 
     La usa `ActividadesDeComisionConsultaPortInProcess` (`US-MF-04b`); vive acá porque comparte la
     lectura de streams y las excepciones de `ADR-026` de este módulo.
@@ -442,5 +443,6 @@ async def actividades_visibles(
         ActividadDeComision(id=actividad.id, titulo=actividad.titulo)
         for actividad in actividades
         if es_de_comision(actividad.comisiones_ids, comision_id)
+        and esta_terminada(actividad, ahora)
     ]
     return sorted(visibles, key=lambda actividad: actividad.titulo.casefold())

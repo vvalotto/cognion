@@ -5,6 +5,7 @@ Cada uno traduce la interfaz pública del contexto proveedor al puerto del consu
 
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import UUID
 
 from src.actividad_evaluativa.publico import EvaluacionesDeActividad, UsoDePreguntas
@@ -55,11 +56,17 @@ class EvaluacionesDesdeActividad(EvaluacionConsultaPort):
         return await self._evaluaciones.estudiante_tiene_evaluaciones(estudiante_id)
 
     async def trabajo_en_curso(
-        self, comision_id: UUID, estudiantes_ids: list[UUID]
+        self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCurso:
-        """Evaluaciones y sesiones en vivo sin terminar de la comisión (`US-MF-04a`)."""
-        trabajo = await self._evaluaciones.trabajo_en_curso(comision_id, estudiantes_ids)
-        return TrabajoEnCurso(evaluaciones=trabajo.evaluaciones, sesiones=trabajo.sesiones)
+        """Evaluaciones, sesiones en vivo y actividades sin terminar de la comisión."""
+        trabajo = await self._evaluaciones.trabajo_en_curso(
+            comision_id, materia_id, estudiantes_ids, ahora
+        )
+        return TrabajoEnCurso(
+            evaluaciones=trabajo.evaluaciones,
+            sesiones=trabajo.sesiones,
+            actividades=trabajo.actividades,
+        )
 
 
 class ComisionesDesdeIdentidad(ComisionConsultaPort):

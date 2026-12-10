@@ -30,10 +30,10 @@ Feature: Docente cierra una actividad manualmente antes de tiempo (US-3.3.2)
     Then la Evaluacion pasa a Finalizada
 
   @backend @error
-  Scenario: Cerrar una actividad ya cerrada es rechazado
+  Scenario: Cerrar una actividad ya cerrada responde bien sin repetir el evento
     Given una ActividadEvaluativaPeriodoAbierto con cerrada_manualmente = true
     When el Docente ejecuta CerrarActividad de nuevo
-    Then se rechaza con ActividadYaCerrada
+    Then responde bien (`US-RT-03`: el cierre se puede repetir)
     And no se emite un segundo ActividadEvaluativaCerrada
 
   @backend @error

@@ -281,9 +281,10 @@ evidencia de lo que se entregó y no puede cambiar si después cambia el criteri
 - **Cálculo:** motor puro en `entities/calculo/` — dos calculadores de componente (evaluaciones, en vivo) y una
   política versionada (`ponderada-v1`) en un registro único. Los parámetros son datos.
 - **Cuándo se toma:** al primer pedido después del cierre. Sin comando ni evento de dominio propio.
-- **Qué actividades entran:** las de período abierto asignadas a la comisión o sin comisiones, **sin mirar fechas**.
-  Por eso una actividad programada, o creada después del cierre y antes de la foto, cuenta como 0
-  (`ANA-DI-01`, `ANA-DI-02`).
+- **Qué actividades entran:** las de período abierto asignadas a la comisión, **terminadas** (cerradas a mano o
+  pasada su fecha de cierre) y no eliminadas (`US-RT-03`, `ADR-041`; antes entraban sin mirar fechas y una
+  programada contaba 0, `ANA-DI-01`). Lo mismo vale para la vista previa. Una actividad creada después del cierre y
+  antes de la foto sigue pudiendo entrar si ya terminó (`ANA-DI-02`).
 - **Puertos nuevos:** `ActividadesDeComisionConsultaPort`, `MateriaConsultaPort`,
   `ResultadoDeCierreRepositoryPort` (el único de escritura) y `ReporteDeCierrePdfPort`.
 

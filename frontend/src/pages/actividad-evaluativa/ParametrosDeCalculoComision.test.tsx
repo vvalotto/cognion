@@ -75,6 +75,7 @@ describe("ParametrosDeCalculoComision", () => {
     await user.click(screen.getByRole("button", { name: "Ver vista previa" }))
 
     expect(await screen.findByText(/no es el resultado final/)).toBeInTheDocument()
+    expect(screen.getByText(/Solo cuentan las actividades terminadas/)).toBeInTheDocument()
     const sinDato = screen.getByText("Benítez, Lucas").closest("tr") as HTMLElement
     expect(within(sinDato).getByLabelText("sin dato")).toBeInTheDocument()
     expect(String(vi.mocked(fetch).mock.calls[1][0])).toContain("/resultado-final/vista-previa")

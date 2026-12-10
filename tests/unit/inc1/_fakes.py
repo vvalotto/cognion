@@ -166,16 +166,16 @@ class FakeComisionQueryRepository(ComisionQueryPort):
 class FakeEvaluacionConsultaPort(EvaluacionConsultaPort):
     def __init__(self) -> None:
         self.estudiantes_con_evaluaciones: set[UUID] = set()
-        self.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0)
-        self.consultas_de_trabajo: list[tuple[UUID, list[UUID]]] = []
+        self.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0, actividades=0)
+        self.consultas_de_trabajo: list[tuple[UUID, UUID, list[UUID], datetime]] = []
 
     async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         return estudiante_id in self.estudiantes_con_evaluaciones
 
     async def trabajo_en_curso(
-        self, comision_id: UUID, estudiantes_ids: list[UUID]
+        self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCurso:
-        self.consultas_de_trabajo.append((comision_id, estudiantes_ids))
+        self.consultas_de_trabajo.append((comision_id, materia_id, estudiantes_ids, ahora))
         return self.trabajo
 
 

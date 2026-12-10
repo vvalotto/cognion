@@ -173,7 +173,7 @@ para el caso en que el docente quiere terminar la actividad antes de lo planeado
 respondieron todos, o se decidió invalidarla). A diferencia de llegar pasivamente a
 `fecha_cierre`, es una decisión deliberada y terminal: finaliza en cascada las `Evaluacion`
 activas de inmediato (mismo efecto que la Regla 2) y no admite reabrir con
-`ModificarPeriodoDisponibilidad` después (INV-AE-04b, §5).
+`ModificarPeriodoDisponibilidad` después (INV-AE-04b, §5). **`US-RT-03` (`ADR-041`):** repetir el cierre no falla ni agrega eventos, y termina las evaluaciones que hayan quedado; una actividad cerrada a mano no admite responder ni reanudar (`FueraDePeriodo`) y el verificador de vencimientos también finaliza sus evaluaciones.
 
 ---
 
@@ -183,7 +183,7 @@ activas de inmediato (mismo efecto que la Regla 2) y no admite reabrir con
 |---|---|---|---|---|
 | `CrearActividadPeriodoAbierto(materia_id, fecha_apertura, fecha_cierre, cantidad_preguntas, cantidad_intentos_permitidos)` | Docente | `ActividadEvaluativaPeriodoAbierto` (crea) | `ActividadEvaluativaCreada` | `MateriaNoExiste`, `ComisionesRequeridas` (INV-AE-13), `PeriodoInvalido` (INV-AE-02), `CantidadIntentosInvalida` (INV-AE-03), `PreguntasInsuficientes` (INV-AE-01) |
 | `ModificarPeriodoDisponibilidad(actividad_id, nueva_fecha_cierre)` | Docente | `ActividadEvaluativaPeriodoAbierto` (modifica) | `PeriodoDisponibilidadModificado` | `ActividadNoExiste`, `PeriodoInvalido`, `NoSePuedeAcortarConEvaluacionesActivas` (INV-AE-04, RF-11b), `ActividadYaCerrada` (INV-AE-04b) |
-| `CerrarActividad(actividad_id)` — **opcional** | Docente | `ActividadEvaluativaPeriodoAbierto` (cierra, terminal) | `ActividadEvaluativaCerrada` | `ActividadNoExiste`, `ActividadYaCerrada` |
+| `CerrarActividad(actividad_id)` — **opcional** | Docente | `ActividadEvaluativaPeriodoAbierto` (cierra, terminal) | `ActividadEvaluativaCerrada` (solo la primera vez; repetible, `US-RT-03`, `ADR-041`) | `ActividadNoExiste` |
 | `IniciarEvaluacion(actividad_id, estudiante_id)` | Estudiante | `Evaluacion` (crea, o retoma si ya existe una en curso — idempotente) | `EvaluacionIniciada` | `ActividadNoExiste`, `FueraDePeriodo` (antes de `fecha_apertura`, después de `fecha_cierre` vigente, o actividad cerrada manualmente) |
 | `RegistrarRespuesta(evaluacion_id, pregunta_id, respuesta)` | Estudiante | `Evaluacion` (agrega una `Respuesta` nueva a la colección) | `RespuestaRegistrada` | `EvaluacionNoExiste`, `EvaluacionYaFinalizada`, `EvaluacionSuspendida` (INV-AE-12), `PreguntaNoAsignada` (INV-AE-07), `IntentosAgotados` (INV-AE-08), `FueraDePeriodo` |
 | `SuspenderEvaluacion(evaluacion_id)` | Estudiante, o Sistema tras un período de inactividad configurable | `Evaluacion` (suspende) | `EvaluacionSuspendida` | `EvaluacionNoExiste`, `EvaluacionYaFinalizada`, `EvaluacionYaSuspendida` |
