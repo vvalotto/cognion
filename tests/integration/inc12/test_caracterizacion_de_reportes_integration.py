@@ -78,7 +78,6 @@ ACTIVIDADES = [_id(f"actividad-{n}") for n in range(4)]
 
 
 class _Comisiones(ComisionConsultaPort):
-
     async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
 
         return None

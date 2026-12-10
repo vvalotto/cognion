@@ -9,8 +9,8 @@
   "timeline": {
     "started_at": "2026-12-10T20:13:28.344913+00:00",
     "completed_at": null,
-    "total_elapsed_seconds": 339,
-    "effective_seconds": 339,
+    "total_elapsed_seconds": 759,
+    "effective_seconds": 759,
     "paused_seconds": 0
   },
   "phases": [
@@ -141,6 +141,17 @@
       "phase_number": 4,
       "phase_name": "Tests unitarios",
       "started_at": "2026-12-10T20:19:07.989059+00:00",
+      "completed_at": "2026-12-10T20:26:07.415472+00:00",
+      "elapsed_seconds": 419,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Integración",
+      "started_at": "2026-12-10T20:26:07.577855+00:00",
       "completed_at": null,
       "elapsed_seconds": 0,
       "status": "in_progress",
@@ -153,7 +164,7 @@
   "summary": {
     "total_tasks": 6,
     "completed_tasks": 6,
-    "total_phases": 5,
+    "total_phases": 6,
     "estimated_total_minutes": 160.0,
     "actual_total_minutes": 1.92,
     "variance_minutes": -158.08,

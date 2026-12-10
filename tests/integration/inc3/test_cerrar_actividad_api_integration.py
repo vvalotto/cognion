@@ -150,7 +150,9 @@ class TestCerrarActividadAPIIntegration:
         assert response.status_code == 200
         assert revision.status_code == 200
 
-    async def test_rechazo_al_cerrar_una_actividad_ya_cerrada(self, docente_headers, admin_headers):
+    async def test_cerrar_una_actividad_ya_cerrada_responde_bien(
+        self, docente_headers, admin_headers
+    ):
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             materia_id = await _crear_materia_con_preguntas(
@@ -167,7 +169,8 @@ class TestCerrarActividadAPIIntegration:
                 f"/actividades/{actividad_id}/cerrar", headers=docente_headers
             )
 
-        assert response.status_code == 422
+        # `US-RT-03`: repetir el cierre ya no es un error.
+        assert response.status_code == 200
 
     async def test_rechazo_al_modificar_periodo_de_actividad_cerrada(
         self, docente_headers, admin_headers

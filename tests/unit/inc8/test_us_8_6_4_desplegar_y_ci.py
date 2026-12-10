@@ -103,9 +103,7 @@ def test_desplegar_exige_proyecto_y_version(tmp_path: Path) -> None:
 )
 def test_los_scripts_tienen_sintaxis_valida_y_son_ejecutables(script: str) -> None:
     """`bash -n` y permiso de ejecución."""
-    assert (
-        subprocess.run(["bash", "-n", str(GCP / script)], check=False).returncode == 0
-    )  # noqa: S603,S607
+    assert subprocess.run(["bash", "-n", str(GCP / script)], check=False).returncode == 0  # noqa: S603,S607
     assert (GCP / script).stat().st_mode & stat.S_IXUSR
 
 

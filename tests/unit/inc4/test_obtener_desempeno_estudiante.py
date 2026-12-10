@@ -51,7 +51,6 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
 
 
 class _SesionEnVivoDesempenoConsultaPortFake(SesionEnVivoDesempenoConsultaPort):
-
     async def listar_puntajes_de_comision(self, comision_id):  # type: ignore[no-untyped-def]
 
         return []
@@ -68,7 +67,6 @@ class _SesionEnVivoDesempenoConsultaPortFake(SesionEnVivoDesempenoConsultaPort):
 
 
 class _ComisionConsultaPortFake(ComisionConsultaPort):
-
     async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
 
         return None
@@ -201,7 +199,6 @@ class TestObtenerDesempenoEstudianteUseCase:
         recibidos: dict[str, object] = {}
 
         class _PuertoQueRegistraLlamada(EvaluacionDesempenoConsultaPort):
-
             async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
                 recibidos["estudiante_ids"] = estudiante_ids
                 recibidos["materia_id"] = materia_id
