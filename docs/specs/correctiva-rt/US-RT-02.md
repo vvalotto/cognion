@@ -1,6 +1,6 @@
 # US-RT-02: Una actividad la rinden solo los estudiantes de sus comisiones
 
-**Estado**: `Borrador` (pendiente de aprobación de Víctor)
+**Estado**: `Aprobada` (Víctor, 2026-12-10)
 **Iteración / Sprint**: Iteración correctiva — Revisión técnica, historia 2 de 4
 **Tipo**: `feature` (backend, migración de datos y frontend)
 **Bounded Context**: `Actividad Evaluativa` (Analytics consume la regla)
