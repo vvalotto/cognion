@@ -424,18 +424,22 @@ class TestListarEvaluacionesFinalizadas:
 class TestListarActividadesAbiertas:
     """Tests de `listar_actividades_abiertas` (`US-ADJ-44`, RF-20)."""
 
-    async def test_actividad_vigente_sin_restriccion_aparece_para_cualquier_comision(self, session):
+    async def test_actividad_vigente_aparece_solo_para_su_comision(self, session):
         store = SQLAlchemyEventStore(session)
         adapter = EvaluacionDesempenoConsultaPortInProcess(session)
-        materia_id, actividad_id = uuid4(), uuid4()
+        materia_id, actividad_id, comision_id = uuid4(), uuid4(), uuid4()
         ahora = datetime.now(UTC)
         await _crear_actividad_completa(
-            store, actividad_id, materia_id, ahora - timedelta(days=1), ahora + timedelta(days=1)
+            store,
+            actividad_id,
+            materia_id,
+            ahora - timedelta(days=1),
+            ahora + timedelta(days=1),
+            frozenset({comision_id}),
         )
 
-        resultado = await adapter.listar_actividades_abiertas(materia_id, uuid4())
-
-        assert resultado == [actividad_id]
+        assert await adapter.listar_actividades_abiertas(materia_id, comision_id) == [actividad_id]
+        assert await adapter.listar_actividades_abiertas(materia_id, uuid4()) == []
 
     async def test_actividad_cerrada_manualmente_no_aparece(self, session):
         store = SQLAlchemyEventStore(session)

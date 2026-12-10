@@ -62,7 +62,9 @@ def filas_de_eventos(tipo: str, agregado: uuid.UUID, hechos: list[Any]) -> list[
     return filas
 
 
-def actividad_cerrada(materia_id: uuid.UUID, titulo: str) -> tuple[uuid.UUID, list[dict[str, Any]]]:
+def actividad_cerrada(
+    materia_id: uuid.UUID, titulo: str, comision_id: uuid.UUID
+) -> tuple[uuid.UUID, list[dict[str, Any]]]:
     actividad_id = uuid.uuid4()
     creada = eventos.ActividadEvaluativaCreada(
         actividad_id=actividad_id,
@@ -72,6 +74,7 @@ def actividad_cerrada(materia_id: uuid.UUID, titulo: str) -> tuple[uuid.UUID, li
         cantidad_preguntas=len(PREGUNTAS),
         cantidad_intentos_permitidos=1,
         titulo=titulo,
+        comisiones_ids=frozenset({comision_id}),
         ocurrido_en=PASADO - timedelta(days=30),
     )
     return actividad_id, filas_de_eventos(

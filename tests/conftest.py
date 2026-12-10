@@ -37,3 +37,19 @@ def contextos_conectados() -> None:
     from src.composicion import conectar_contextos
 
     conectar_contextos()
+
+
+@pytest.fixture(autouse=True)
+def actividades_con_comision(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest) -> None:
+    """Los tests de la API anteriores a `US-RT-02` crean actividades sin comisión: se les completa.
+
+    Solo actúa en los tests que usan la base y cuando el cuerpo no trae `comisiones_ids`.
+    """
+    partes = Path(str(request.node.path)).resolve().relative_to(_RAIZ_TESTS).parts
+    if partes[0] not in _CARPETAS_QUE_USAN_LA_BASE:
+        return
+    import httpx
+
+    from tests._comisiones_de_actividad import parchear_post
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", parchear_post(httpx.AsyncClient.post))

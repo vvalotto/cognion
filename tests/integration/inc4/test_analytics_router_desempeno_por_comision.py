@@ -98,7 +98,7 @@ async def _crear_actividad(
             "fecha_cierre": cierre.isoformat(),
             "cantidad_preguntas": 1,
             "cantidad_intentos_permitidos": 1,
-            "comisiones_ids": comisiones_ids or [],
+            **({"comisiones_ids": comisiones_ids} if comisiones_ids else {}),
         },
         headers=docente_headers,
     )
