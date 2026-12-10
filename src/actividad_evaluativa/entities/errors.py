@@ -301,15 +301,6 @@ class EstudianteFueraDeLaActividad(NoAutorizado):
         super().__init__("Esta actividad no es de tu comisión.")
 
 
-class ComisionesYaAsignadas(ReglaViolada):
-    """La actividad ya tiene comisiones: no se le reasignan (`US-RT-02`)."""
-
-    def __init__(self, actividad_id: object) -> None:
-        """Guarda el id de la actividad y arma el mensaje."""
-        self.actividad_id = actividad_id
-        super().__init__("La actividad ya tiene comisiones asignadas.")
-
-
 class TiempoLimiteInvalido(ReglaViolada):
     """`tiempo_limite_por_pregunta_segundos` no es mayor a 0 (INV-AEV-02)."""
 

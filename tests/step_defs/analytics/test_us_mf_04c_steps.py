@@ -143,7 +143,9 @@ async def _sembrar_comision(context, evaluaciones: tuple[int, ...], puntos: tupl
     ids = [e for e, _ in await crear_estudiantes(str(context["comision"]), 2)]
     context["estudiante"] = ids[0]
     for numero in range(max(1, len(evaluaciones))):
-        actividad_id, filas = actividad_cerrada(context["materia"], f"Parcial {numero + 1}", context["comision"])
+        actividad_id, filas = actividad_cerrada(
+            context["materia"], f"Parcial {numero + 1}", context["comision"]
+        )
         await sembrar(filas, [])
         context.setdefault("actividades", []).append(actividad_id)
         if numero < len(evaluaciones):

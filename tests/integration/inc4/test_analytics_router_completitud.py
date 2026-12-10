@@ -180,7 +180,9 @@ class TestAnalyticsRouterCompletitud:
         assert estados_por_id[str(nunca_inicio.id)] == "sin_iniciar"
         assert len(data["detalle"]) == 4
 
-    async def test_actividad_de_varias_comisiones_agrega_el_padron_de_todas(self, session, docente_headers):
+    async def test_actividad_de_varias_comisiones_agrega_el_padron_de_todas(
+        self, session, docente_headers
+    ):
         materia_id = uuid4()
         await asignar_docente_a_materia(str(materia_id), docente_headers)
         comision_1, estudiantes_1 = await _comision_con_estudiantes(session, materia_id, 1)

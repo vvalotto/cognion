@@ -7,12 +7,9 @@ import pytest
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
+    es_de_comision,
 )
-from src.actividad_evaluativa.entities.errors import (
-    ComisionesRequeridas,
-    ComisionesYaAsignadas,
-)
-from src.actividad_evaluativa.entities.eventos import ComisionesAsignadas
+from src.actividad_evaluativa.entities.eventos import ActividadEvaluativaCreada, ComisionesAsignadas
 from src.actividad_evaluativa.entities.eventos_registro import desde_almacen, para_almacenar
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 
@@ -33,24 +30,17 @@ def _actividad(comisiones: frozenset | None) -> ActividadEvaluativaPeriodoAbiert
     )
 
 
-def test_crear_sin_comisiones_se_rechaza():
-    with pytest.raises(ComisionesRequeridas):
-        ActividadEvaluativaPeriodoAbierto.crear(
-            uuid4(), AHORA, AHORA + timedelta(days=1), 5, 1, ahora=AHORA
-        )
-
-
 def test_es_de_comision_solo_con_las_suyas():
     propia = uuid4()
     actividad = _actividad(frozenset({propia}))
 
-    assert actividad.es_de_comision(propia)
-    assert not actividad.es_de_comision(uuid4())
-    assert not actividad.es_de_comision(None)
+    assert es_de_comision(actividad.comisiones_ids, propia)
+    assert not es_de_comision(actividad.comisiones_ids, uuid4())
+    assert not es_de_comision(actividad.comisiones_ids, None)
 
 
 def test_sin_comisiones_no_es_de_ninguna():
-    assert not _actividad(None).es_de_comision(uuid4())
+    assert not es_de_comision(_actividad(None).comisiones_ids, uuid4())
 
 
 @pytest.mark.parametrize(
@@ -64,26 +54,25 @@ def test_esta_abierta(desplazamiento, cerrada, esperada):
     assert actividad.esta_abierta(AHORA + timedelta(days=desplazamiento)) is esperada
 
 
-def test_asignar_comisiones_completa_una_actividad_sin_ellas():
-    comisiones = frozenset({uuid4(), uuid4()})
-    actividad = _actividad(None)
+def test_reconstruir_aplica_las_comisiones_asignadas():
+    actividad_id, comisiones = uuid4(), frozenset({uuid4(), uuid4()})
+    creada = ActividadEvaluativaCreada(
+        actividad_id=actividad_id,
+        materia_id=uuid4(),
+        fecha_apertura=AHORA,
+        fecha_cierre=AHORA + timedelta(days=1),
+        cantidad_preguntas=5,
+        cantidad_intentos_permitidos=1,
+        ocurrido_en=AHORA,
+    )
+    asignadas = ComisionesAsignadas(
+        actividad_id=actividad_id, comisiones_ids=comisiones, ocurrido_en=AHORA
+    )
 
-    evento = actividad.asignar_comisiones(comisiones, AHORA)
+    actividad = ActividadEvaluativaPeriodoAbierto.reconstruir([creada, asignadas])
 
     assert actividad.comisiones_ids == comisiones
-    assert evento.comisiones_ids == comisiones
-
-
-def test_asignar_comisiones_no_reasigna():
-    actividad = _actividad(frozenset({uuid4()}))
-
-    with pytest.raises(ComisionesYaAsignadas):
-        actividad.asignar_comisiones(frozenset({uuid4()}), AHORA)
-
-
-def test_asignar_comisiones_vacias_se_rechaza():
-    with pytest.raises(ComisionesRequeridas):
-        _actividad(None).asignar_comisiones(frozenset(), AHORA)
+    assert es_de_comision(actividad.comisiones_ids, next(iter(comisiones)))
 
 
 def test_el_evento_va_y_vuelve_del_almacen():

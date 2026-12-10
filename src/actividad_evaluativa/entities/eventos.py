@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -101,7 +102,7 @@ class ComisionesAsignadas:
         }
 
     @classmethod
-    def desde_payload(cls, payload: dict[str, Any]) -> ComisionesAsignadas:
+    def desde_payload(cls, payload: Mapping[str, Any]) -> ComisionesAsignadas:
         """Inverso de `a_payload`."""
         return cls(
             actividad_id=UUID(payload["actividad_id"]),

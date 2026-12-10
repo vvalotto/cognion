@@ -7,6 +7,7 @@ from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
+    es_de_comision,
 )
 from src.actividad_evaluativa.entities.errors import (
     ActividadNoExiste,
@@ -68,7 +69,7 @@ class IniciarEvaluacionUseCase:
 
         actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos_actividad))
         comision_id = await self._estudiante_consulta.obtener_comision_id(estudiante_id)
-        if not actividad.es_de_comision(comision_id):
+        if not es_de_comision(actividad.comisiones_ids, comision_id):
             raise EstudianteFueraDeLaActividad(actividad_id)
         materia_id = actividad.materia_id
         cantidad_preguntas = actividad.cantidad_preguntas

@@ -9,8 +9,6 @@ from uuid import UUID, uuid4
 from src.actividad_evaluativa.entities.errors import (
     ActividadYaCerrada,
     CantidadIntentosInvalida,
-    ComisionesRequeridas,
-    ComisionesYaAsignadas,
     NoSePuedeAcortarConEvaluacionesActivas,
     PeriodoInvalido,
 )
@@ -74,8 +72,6 @@ class ActividadEvaluativaPeriodoAbierto:
         Banco de Preguntas vía puerto, responsabilidad del Use Case
         (`CrearActividadPeriodoAbiertoUseCase`).
         """
-        if not comisiones_ids:
-            raise ComisionesRequeridas
         if fecha_apertura >= fecha_cierre:
             raise PeriodoInvalido(fecha_apertura, fecha_cierre)
         if cantidad_intentos_permitidos < 1:
@@ -89,7 +85,7 @@ class ActividadEvaluativaPeriodoAbierto:
             cantidad_preguntas=cantidad_preguntas,
             cantidad_intentos_permitidos=cantidad_intentos_permitidos,
             titulo=titulo,
-            comisiones_ids=comisiones_ids,
+            comisiones_ids=comisiones_ids or frozenset(),
             unidad_tematica=unidad_tematica or None,
             tema=tema or None,
             ocurrido_en=ahora,
@@ -114,27 +110,9 @@ class ActividadEvaluativaPeriodoAbierto:
             _aplicar_evento(actividad, evento)
         return actividad
 
-    def es_de_comision(self, comision_id: UUID | None) -> bool:
-        """Si `comision_id` es una de las comisiones de la actividad; sin comisión, nunca (`US-RT-02`)."""
-        return comision_id is not None and comision_id in self.comisiones_ids
-
     def esta_abierta(self, ahora: datetime) -> bool:
         """Si `ahora` cae en la ventana vigente y la actividad no se cerró a mano."""
         return not self.cerrada_manualmente and self.fecha_apertura <= ahora <= self.fecha_cierre
-
-    def asignar_comisiones(
-        self, comisiones_ids: frozenset[UUID], ahora: datetime
-    ) -> ComisionesAsignadas:
-        """Completa las comisiones de una actividad que no tenía ninguna (`US-RT-02`)."""
-        if self.comisiones_ids:
-            raise ComisionesYaAsignadas(self.id)
-        if not comisiones_ids:
-            raise ComisionesRequeridas
-        evento = ComisionesAsignadas(
-            actividad_id=self.id, comisiones_ids=comisiones_ids, ocurrido_en=ahora
-        )
-        _aplicar_evento(self, evento)
-        return evento
 
     def modificar_periodo(
         self, nueva_fecha_cierre: datetime, hay_evaluaciones_activas: bool, ahora: datetime
@@ -182,6 +160,14 @@ class ActividadEvaluativaPeriodoAbierto:
         """
         if self.cerrada_manualmente:
             raise ActividadYaCerrada(self.id)
+
+
+def es_de_comision(comisiones_ids: frozenset[UUID], comision_id: UUID | None) -> bool:
+    """Si `comision_id` es una de las `comisiones_ids` de una actividad; sin comisión, nunca (`US-RT-02`).
+
+    Es la única forma de preguntarlo: lo usan el listado, el inicio de la evaluación y Analytics.
+    """
+    return comision_id is not None and comision_id in comisiones_ids
 
 
 def _desde_creacion(evento: ActividadEvaluativaCreada) -> ActividadEvaluativaPeriodoAbierto:

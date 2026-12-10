@@ -40,7 +40,9 @@ def contextos_conectados() -> None:
 
 
 @pytest.fixture(autouse=True)
-def actividades_con_comision(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest) -> None:
+def actividades_con_comision(
+    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> None:
     """Los tests de la API anteriores a `US-RT-02` crean actividades sin comisión: se les completa.
 
     Solo actúa en los tests que usan la base y cuando el cuerpo no trae `comisiones_ids`.

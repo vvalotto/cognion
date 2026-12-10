@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID
 
+from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import es_de_comision
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
 from src.actividad_evaluativa.entities.ports.actividad_query_port import (
     ActividadQueryPort,
@@ -63,7 +64,7 @@ class ListarActividadesVisiblesUseCase:
         resumenes = [
             resumen
             for resumen in await self._actividad_query.listar_por_materia(materia_id)
-            if comision_estudiante is not None and comision_estudiante in resumen.comisiones_ids
+            if es_de_comision(resumen.comisiones_ids, comision_estudiante)
         ]
         evaluacion_id_por_actividad = {
             resumen.id: Evaluacion.id_para(resumen.id, estudiante_id) for resumen in resumenes
