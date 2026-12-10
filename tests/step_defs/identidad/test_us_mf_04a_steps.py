@@ -5,12 +5,21 @@ from __future__ import annotations
 import asyncio
 import re
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from pytest_bdd import given, parsers, scenario, then, when
+from sqlalchemy import text
 
+from src.actividad_evaluativa.entities.eventos import ActividadEvaluativaCreada
+from src.actividad_evaluativa.entities.eventos_registro import para_almacenar
+from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
+    SQLAlchemyEventStore,
+)
 from src.notificaciones.frameworks.adapters.smtp_canal_envio import SmtpCanalEnvio
 from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.db import unidad_de_trabajo
+from tests.integration.conftest import asignar_docente_a_comision_existente
 from tests.integration.inc6._helpers import crear_estudiante, headers_de
 from tests.step_defs.actividad_evaluativa._eliminacion_api import (
     Aula,
@@ -167,27 +176,32 @@ def cerrada_y_deshabilitada(context):
     assert baja.status_code in (200, 204), baja.text
 
 
+async def _comision_abierta(aula: Aula, context) -> str:
+    """Crea otra comisión, abierta, de la misma materia y un estudiante suyo."""
+    admin = headers_de(uuid.uuid4(), TipoPerfil.ADMINISTRADOR)
+    administrador_id = (await _leer(aula))["administrador_id"]
+    otra = await pedir(
+        "POST",
+        "/comisiones",
+        admin,
+        json={
+            "materia_id": aula.materia_id,
+            "horario": "ma 14-16",
+            "administrador_id": administrador_id,
+        },
+    )
+    assert otra.status_code == 201, otra.text
+    context["otra_comision"] = otra.json()["id"]
+    context["otro_estudiante"] = (await crear_estudiante(context["otra_comision"]))[1]
+    await asignar_docente_a_comision_existente(context["otra_comision"], aula.docente)
+    return context["otra_comision"]
+
+
 @given("la comisión está cerrada y hay otra comisión abierta de la misma materia")
 def cerrada_y_otra_abierta(context):
     aula = _aula(context)
     run(_cancelar_la_sesion(aula))
-    admin = headers_de(uuid.uuid4(), TipoPerfil.ADMINISTRADOR)
-    administrador_id = run(_leer(aula))["administrador_id"]
-    otra = run(
-        pedir(
-            "POST",
-            "/comisiones",
-            admin,
-            json={
-                "materia_id": aula.materia_id,
-                "horario": "ma 14-16",
-                "administrador_id": administrador_id,
-            },
-        )
-    )
-    assert otra.status_code == 201, otra.text
-    context["otra_comision"] = otra.json()["id"]
-    context["otro_estudiante"] = run(crear_estudiante(context["otra_comision"]))[1]
+    run(_comision_abierta(aula, context))
     assert run(_cerrar(aula)).status_code == 200
 
 
@@ -262,14 +276,45 @@ def crea_actividad_con_comision(context):
 
 @when("el docente crea una actividad sin comisiones indicadas")
 def crea_actividad_sin_comisiones(context):
+    """Desde `US-RT-02` toda actividad indica sus comisiones: la de «toda la materia» es la de las dos."""
     aula = _aula(context)
-    context["actividad_id"] = run(crear_actividad(aula))
+    context["actividad_id"] = run(_actividad_de_las_dos(aula, context["otra_comision"]))
+
+
+async def _actividad_de_las_dos(aula: Aula, otra_comision: str) -> str:
+    """Una actividad de la comisión cerrada y de la abierta, como si se hubiera creado antes del cierre."""
+    return await _actividad_por_eventos(aula, {aula.comision_id, otra_comision})
+
+
+async def _actividad_por_eventos(aula: Aula, comisiones: set[str]) -> str:
+    """Escribe el evento de creación directo: la API ya no admite una comisión cerrada."""
+    ahora = datetime.now(UTC)
+    actividad_id = uuid.uuid4()
+    creada = ActividadEvaluativaCreada(
+        actividad_id=actividad_id,
+        materia_id=uuid.UUID(aula.materia_id),
+        fecha_apertura=ahora - timedelta(days=1),
+        fecha_cierre=ahora + timedelta(days=1),
+        cantidad_preguntas=1,
+        cantidad_intentos_permitidos=1,
+        titulo="Parcial 1",
+        comisiones_ids=frozenset(uuid.UUID(c) for c in comisiones),
+        ocurrido_en=ahora,
+    )
+    async with unidad_de_trabajo() as session:
+        await SQLAlchemyEventStore(session).append(
+            "ActividadEvaluativaPeriodoAbierto", actividad_id, 0, [para_almacenar(creada)]
+        )
+    return str(actividad_id)
 
 
 @when("se crea una actividad de toda la materia")
 def se_crea_actividad_de_la_materia(context, correos):
+    """Se crea una actividad de la otra comisión de la materia (la cerrada ya no admite actividades)."""
     correos.clear()
-    context["actividad_id"] = run(crear_actividad(_aula(context)))
+    aula = _aula(context)
+    otra = run(_comision_abierta(aula, context))
+    context["actividad_id"] = run(crear_actividad(aula, comisiones=[otra]))
 
 
 @when("el docente crea o inicia una sesión en vivo para ella, o un estudiante intenta unirse")
@@ -363,7 +408,7 @@ def queda_cerrada(context):
 @then("el estudiante no puede iniciar una evaluación ni unirse a una sesión en vivo")
 def estudiante_bloqueado(context):
     aula = _aula(context)
-    actividad_id = run(crear_actividad(aula))
+    actividad_id = run(_actividad_por_eventos(aula, {aula.comision_id}))
     assert run(_iniciar_evaluacion(aula, aula.estudiante, actividad_id)).status_code == 422
     unirse = run(pedir("POST", f"/sesiones-en-vivo/{aula.sesion_id}/unirse", aula.estudiante))
     assert unirse.status_code == 422
@@ -438,8 +483,24 @@ def ve_y_descarga(context):
 
 
 @then("los estudiantes de la comisión cerrada no figuran entre los destinatarios del aviso")
-def sin_aviso(correos):
-    assert correos == []
+def sin_aviso(context, correos):
+    """Avisan los estudiantes de la comisión abierta y ninguno de la cerrada."""
+    aula = _aula(context)
+
+    async def _emails():
+        async with unidad_de_trabajo() as session:
+            filas = await session.execute(
+                text(
+                    "SELECT u.email FROM usuario u JOIN estudiante e ON e.id = u.id "
+                    "WHERE e.comision_id = CAST(:c AS uuid)"
+                ),
+                {"c": aula.comision_id},
+            )
+            return {fila[0] for fila in filas}
+
+    destinatarios = {destinatario for destinatario, _asunto in correos}
+    assert destinatarios
+    assert not destinatarios & run(_emails())
 
 
 @then("se rechaza con 422 hasta que se active")

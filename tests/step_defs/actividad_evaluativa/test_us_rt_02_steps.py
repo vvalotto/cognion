@@ -95,7 +95,9 @@ def _cuerpo(materia_id: str, **extra) -> dict:
 
 async def _comision_nueva(materia_id: str) -> str:
     async with unidad_de_trabajo() as session:
-        admin_id = (await session.execute(text("SELECT id FROM administrador LIMIT 1"))).scalar_one()
+        admin_id = (
+            await session.execute(text("SELECT id FROM administrador LIMIT 1"))
+        ).scalar_one()
         comision = Comision.crear(uuid.UUID(materia_id), "ma 18-20", admin_id)
         await SQLAlchemyComisionRepository(session).guardar(comision)
     return str(comision.id)
@@ -137,9 +139,7 @@ async def _anterior(materia_id: str) -> uuid.UUID:
 async def _tipos(actividad_id) -> list[str]:
     async with unidad_de_trabajo() as session:
         filas = await session.execute(
-            text(
-                "SELECT event_type FROM events WHERE aggregate_id = :a ORDER BY sequence_number"
-            ),
+            text("SELECT event_type FROM events WHERE aggregate_id = :a ORDER BY sequence_number"),
             {"a": actividad_id},
         )
         return [fila[0] for fila in filas]
@@ -226,7 +226,9 @@ def anterior_sin_materia(ctx):
 def crear_sin_comisiones(ctx):
     aula = ctx["aula"]
     ctx["respuesta"] = run(
-        pedir("POST", "/actividades", aula.docente, json=_cuerpo(aula.materia_id, comisiones_ids=[]))
+        pedir(
+            "POST", "/actividades", aula.docente, json=_cuerpo(aula.materia_id, comisiones_ids=[])
+        )
     )
 
 
@@ -332,6 +334,7 @@ def rechazada_como_hoy(ctx):
 @then("recibe 403 y no se crea ninguna evaluación")
 def r403(ctx):
     assert ctx["respuesta"].status_code == 403, ctx["respuesta"].text
+
     async def _contar():
         async with unidad_de_trabajo() as session:
             return (

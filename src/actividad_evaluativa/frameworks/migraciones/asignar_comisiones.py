@@ -30,9 +30,9 @@ _ACTIVIDADES_SIN_COMISIONES = """
 _INSERTAR = """
     INSERT INTO events (id, aggregate_type, aggregate_id, sequence_number, event_type,
                         payload, occurred_at, schema_version)
-    SELECT gen_random_uuid(), 'ActividadEvaluativaPeriodoAbierto', :actividad_id, :secuencia,
+    SELECT gen_random_uuid(), 'ActividadEvaluativaPeriodoAbierto', CAST(:actividad_id AS uuid), :secuencia,
            'ComisionesAsignadas',
-           jsonb_build_object('actividad_id', CAST(:actividad_id AS text),
+           jsonb_build_object('actividad_id', CAST(CAST(:actividad_id AS uuid) AS text),
                               'comisiones_ids', to_jsonb(CAST(:comisiones AS text[])),
                               'ocurrido_en', to_char(now() AT TIME ZONE 'UTC',
                                                      'YYYY-MM-DD"T"HH24:MI:SS.US"+00:00"')),
@@ -61,7 +61,7 @@ def asignar_comisiones(conexion: Connection) -> list[str]:
         conexion.execute(
             text(_INSERTAR),
             {
-                "actividad_id": fila["actividad_id"],
+                "actividad_id": str(fila["actividad_id"]),
                 "secuencia": fila["ultima_secuencia"] + 1,
                 "comisiones": comisiones,
             },

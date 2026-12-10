@@ -66,7 +66,9 @@ def _cuerpo(aula: Aula, **extra) -> dict:
 async def _otra_comision_de(aula: Aula) -> str:
     """Una segunda comisión de la misma materia, con un estudiante propio."""
     async with unidad_de_trabajo() as session:
-        admin_id = (await session.execute(text("SELECT id FROM administrador LIMIT 1"))).scalar_one()
+        admin_id = (
+            await session.execute(text("SELECT id FROM administrador LIMIT 1"))
+        ).scalar_one()
         comision = Comision.crear(uuid.UUID(aula.materia_id), "ma 18-20", admin_id)
         await SQLAlchemyComisionRepository(session).guardar(comision)
     return str(comision.id)
@@ -79,18 +81,26 @@ async def _iniciar(headers: dict[str, str], actividad_id: str):
 async def _evaluaciones_guardadas() -> int:
     async with unidad_de_trabajo() as session:
         return (
-            await session.execute(text("SELECT count(*) FROM events WHERE aggregate_type = 'Evaluacion'"))
+            await session.execute(
+                text("SELECT count(*) FROM events WHERE aggregate_type = 'Evaluacion'")
+            )
         ).scalar_one()
 
 
 async def test_crear_sin_comisiones_se_rechaza_y_no_guarda_nada():
     aula = await preparar_aula()
 
-    respuesta = await pedir("POST", "/actividades", aula.docente, json=_cuerpo(aula, comisiones_ids=[]))
+    respuesta = await pedir(
+        "POST", "/actividades", aula.docente, json=_cuerpo(aula, comisiones_ids=[])
+    )
 
     assert respuesta.status_code == 422, respuesta.text
     async with unidad_de_trabajo() as session:
-        creadas = (await session.execute(text(f"SELECT count(*) FROM events WHERE aggregate_type = '{_AGREGADO}'"))).scalar_one()
+        creadas = (
+            await session.execute(
+                text(f"SELECT count(*) FROM events WHERE aggregate_type = '{_AGREGADO}'")
+            )
+        ).scalar_one()
     assert creadas == 0
 
 
@@ -146,8 +156,12 @@ async def test_el_listado_del_estudiante_solo_trae_las_de_su_comision():
     _, headers_de_la_otra = await crear_estudiante(otra)
     await crear_actividad(aula, 1)
 
-    propia = await pedir("GET", f"/actividades/mis-actividades?materia_id={aula.materia_id}", aula.estudiante)
-    ajena = await pedir("GET", f"/actividades/mis-actividades?materia_id={aula.materia_id}", headers_de_la_otra)
+    propia = await pedir(
+        "GET", f"/actividades/mis-actividades?materia_id={aula.materia_id}", aula.estudiante
+    )
+    ajena = await pedir(
+        "GET", f"/actividades/mis-actividades?materia_id={aula.materia_id}", headers_de_la_otra
+    )
 
     assert propia.status_code == 200 and len(propia.json()) == 1, propia.text
     assert ajena.status_code == 200 and ajena.json() == [], ajena.text

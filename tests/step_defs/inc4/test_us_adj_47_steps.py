@@ -215,16 +215,18 @@ def estados_mixtos(context):
     run_async(_setup())
 
 
-@given("una actividad sin comisiones_ids visible a toda la materia con 2 comisiones")
+@given("una actividad de las dos comisiones de la materia")
 def actividad_sin_restriccion_dos_comisiones(context):
     async def _setup():
         async with unidad_de_trabajo() as session:
             materia_id = uuid4()
-            _comision_1, estudiantes_1 = await _comision_con_estudiantes(session, materia_id, 1)
-            _comision_2, estudiantes_2 = await _comision_con_estudiantes(session, materia_id, 1)
+            comision_1, estudiantes_1 = await _comision_con_estudiantes(session, materia_id, 1)
+            comision_2, estudiantes_2 = await _comision_con_estudiantes(session, materia_id, 1)
             store = SQLAlchemyEventStore(session)
             actividad_id = uuid4()
-            await _actividad_creada(store, actividad_id, materia_id)
+            await _actividad_creada(
+                store, actividad_id, materia_id, frozenset({comision_1.id, comision_2.id})
+            )
             return actividad_id, materia_id, estudiantes_1 + estudiantes_2
 
     context["actividad_id"], materia_id, context["estudiantes"] = run_async(_setup())
