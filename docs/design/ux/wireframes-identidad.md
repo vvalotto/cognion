@@ -212,7 +212,7 @@ que se puede reabrir. Acciones: «Cancelar» y «Cerrar comisión» (rojo).
 ### 6.2 Docente — no se puede cerrar (`#bloqueado`)
 
 Aviso rojo («No se puede cerrar la comisión todavía») con cuántas evaluaciones en curso o suspendidas y cuántas
-sesiones en vivo en espera o en curso hay, y un enlace a la sesión. Solo cantidades, no nombres. Queda hasta que se
+sesiones en vivo en espera o en curso hay, y un enlace a la sesión. Desde `US-RT-03` suma una línea con cuántas actividades de la comisión siguen abiertas o programadas («esperá a que terminen, cerralas o eliminalas»). Solo cantidades, no nombres. Queda hasta que se
 vuelve a intentar.
 
 ### 6.3 Docente — comisión cerrada (`#cerrada`)
@@ -306,7 +306,7 @@ Reemplaza a §7.1 en lo que decía que la comisión abierta no muestra nada del 
 ### 8.2 Vista previa (`#s2`)
 
 Calcula con los valores del formulario, guardados o no (la tabla es la de §7.2), y con lo entregado hasta ese momento. Aviso ámbar que dice
-que no es el resultado final, con qué valores se calculó y que las evaluaciones en curso no cuentan. Misma tabla que
+que no es el resultado final, con qué valores se calculó, que solo cuentan las actividades terminadas (`US-RT-03`) y que las evaluaciones en curso no cuentan. Misma tabla que
 §7.2. Al cambiar un valor la tabla se oculta. Sin estudiantes: el texto de §7.3.
 
 ### 8.3 Guardado y errores (`#s3`)

@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "us_id": "US-RT-03",
+    "us_title": "El cierre de una actividad no queda a medias y la nota final cuenta lo correcto",
+    "us_points": 11,
+    "producto": "correctiva-rt",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-10T20:13:28.344913+00:00",
+    "completed_at": null,
+    "total_elapsed_seconds": 58,
+    "effective_seconds": 58,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de contexto",
+      "started_at": "2026-12-10T20:13:28.923359+00:00",
+      "completed_at": "2026-12-10T20:14:26.494774+00:00",
+      "elapsed_seconds": 57,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 0,
+    "completed_tasks": 0,
+    "total_phases": 1,
+    "estimated_total_minutes": 0,
+    "actual_total_minutes": 0,
+    "variance_minutes": 0,
+    "variance_percent": 0.0
+  }
+}
