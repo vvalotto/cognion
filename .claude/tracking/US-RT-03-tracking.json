@@ -9,8 +9,8 @@
   "timeline": {
     "started_at": "2026-12-10T20:13:28.344913+00:00",
     "completed_at": null,
-    "total_elapsed_seconds": 137,
-    "effective_seconds": 137,
+    "total_elapsed_seconds": 159,
+    "effective_seconds": 159,
     "paused_seconds": 0
   },
   "phases": [
@@ -35,13 +35,24 @@
       "tasks": [],
       "auto_approved": true,
       "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan",
+      "started_at": "2026-12-10T20:16:07.420654+00:00",
+      "completed_at": null,
+      "elapsed_seconds": 0,
+      "status": "in_progress",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
     }
   ],
   "pauses": [],
   "summary": {
     "total_tasks": 0,
     "completed_tasks": 0,
-    "total_phases": 2,
+    "total_phases": 3,
     "estimated_total_minutes": 0,
     "actual_total_minutes": 0,
     "variance_minutes": 0,
