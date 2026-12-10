@@ -284,6 +284,11 @@ def valida_rechaza_actividad_ya_cerrada(context):
     assert context["response"].status_code == 422
 
 
+@then("responde bien (`US-RT-03`: el cierre se puede repetir)")
+def valida_cierre_repetido_responde_bien(context):
+    assert context["response"].status_code == 200
+
+
 @then("no se emite un segundo ActividadEvaluativaCerrada")
 def valida_sin_segundo_evento(context):
     assert (

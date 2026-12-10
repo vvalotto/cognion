@@ -213,6 +213,9 @@ def evaluacion_finalizada_y_cerrada(context):
     finalizada = run(pedir("POST", f"/evaluaciones/{evaluacion['id']}/finalizar", aula.estudiante))
     assert finalizada.status_code == 200, finalizada.text
     context["evaluacion_id"] = evaluacion["id"]
+    # `US-RT-03`: una comisión no cierra con actividades abiertas; esta se cierra antes.
+    terminada = run(pedir("POST", f"/actividades/{actividad_id}/cerrar", aula.docente))
+    assert terminada.status_code == 200, terminada.text
     run(_cerrada(aula))
 
 

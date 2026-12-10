@@ -400,7 +400,9 @@ def _finalizada(ctx):
 @then("la segunda queda finalizada y la primera se reintenta en la corrida siguiente")
 def _reintento(ctx):
     store, pares = ctx["verificador"]
-    tipo = lambda par: run(store.load(AGGREGATE_TYPE_EVALUACION, par[1]))[-1].event_type  # noqa: E731
+    tipo = lambda par: run(store.load(AGGREGATE_TYPE_EVALUACION, par[1]))[
+        -1
+    ].event_type  # noqa: E731
     assert tipo(pares[1]) == "EvaluacionFinalizada"
     assert tipo(pares[0]) == "EvaluacionIniciada"
     run(ctx["caso_v"].execute())
