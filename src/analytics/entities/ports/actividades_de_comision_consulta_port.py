@@ -25,6 +25,6 @@ class ActividadesDeComisionConsultaPort(ABC):
         """Actividades de período abierto visibles a `comision_id`, en cualquier estado.
 
         No mira si están vigentes ahora: el resultado final cuenta todas las que la comisión tuvo.
-        Visible es `comisiones_ids` vacío o con `comision_id`. Las eliminadas (`US-MF-02`) no
+        Visible es tener a `comision_id` entre sus `comisiones_ids` (`US-RT-02`). Las eliminadas (`US-MF-02`) no
         aparecen. Ordenadas por título.
         """

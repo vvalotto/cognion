@@ -8,7 +8,11 @@ from uuid import UUID
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
 )
-from src.actividad_evaluativa.entities.errors import MateriaNoExiste, PreguntasInsuficientes
+from src.actividad_evaluativa.entities.errors import (
+    ComisionesRequeridas,
+    MateriaNoExiste,
+    PreguntasInsuficientes,
+)
 from src.actividad_evaluativa.entities.eventos import ActividadEvaluativaCreada
 from src.actividad_evaluativa.entities.eventos_registro import para_almacenar
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
@@ -80,7 +84,9 @@ class CrearActividadPeriodoAbiertoUseCase:
             raise MateriaNoExiste(materia_id)
 
         await self._autorizacion.verificar_materia(docente_id, materia_id)
-        for comision_id in comisiones_ids or frozenset():
+        if not comisiones_ids:
+            raise ComisionesRequeridas
+        for comision_id in comisiones_ids:
             await self._autorizacion.verificar_comision(docente_id, comision_id)
             await self._autorizacion.verificar_abierta(comision_id)
 

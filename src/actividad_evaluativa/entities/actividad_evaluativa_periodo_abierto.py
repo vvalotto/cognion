@@ -9,12 +9,15 @@ from uuid import UUID, uuid4
 from src.actividad_evaluativa.entities.errors import (
     ActividadYaCerrada,
     CantidadIntentosInvalida,
+    ComisionesRequeridas,
+    ComisionesYaAsignadas,
     NoSePuedeAcortarConEvaluacionesActivas,
     PeriodoInvalido,
 )
 from src.actividad_evaluativa.entities.eventos import (
     ActividadEvaluativaCerrada,
     ActividadEvaluativaCreada,
+    ComisionesAsignadas,
     PeriodoDisponibilidadModificado,
     TituloActividadModificado,
 )
@@ -39,11 +42,8 @@ class ActividadEvaluativaPeriodoAbierto:
     cerrada_manualmente: bool = field(default=False)
     titulo: str = field(default="")
     comisiones_ids: frozenset[UUID] = field(default_factory=frozenset)
-    """Comisiones a las que se restringe la visibilidad de la actividad — vacío (default)
-    significa "todas las Comisiones de la Materia", mismo comportamiento que antes de que
-    existiera este campo (hallazgo de la prueba manual E2E del portal Docente: sin esto,
-    cualquier actividad era visible para cualquier Comisión de la Materia, sin forma de
-    dirigirla a una en particular)."""
+    """Comisiones cuyos estudiantes pueden ver y rendir la actividad (`US-RT-02`). Una actividad
+    creada hoy siempre tiene al menos una; sin comisiones no es de ninguna."""
     unidad_tematica: str | None = field(default=None)
     """Unidad temática del banco de preguntas de la que sale el set aleatorio — `None`
     (default) significa "cualquier unidad", combinable con `tema` (AND, mismo criterio que el
@@ -74,6 +74,8 @@ class ActividadEvaluativaPeriodoAbierto:
         Banco de Preguntas vía puerto, responsabilidad del Use Case
         (`CrearActividadPeriodoAbiertoUseCase`).
         """
+        if not comisiones_ids:
+            raise ComisionesRequeridas
         if fecha_apertura >= fecha_cierre:
             raise PeriodoInvalido(fecha_apertura, fecha_cierre)
         if cantidad_intentos_permitidos < 1:
@@ -87,7 +89,7 @@ class ActividadEvaluativaPeriodoAbierto:
             cantidad_preguntas=cantidad_preguntas,
             cantidad_intentos_permitidos=cantidad_intentos_permitidos,
             titulo=titulo,
-            comisiones_ids=comisiones_ids or frozenset(),
+            comisiones_ids=comisiones_ids,
             unidad_tematica=unidad_tematica or None,
             tema=tema or None,
             ocurrido_en=ahora,
@@ -111,6 +113,28 @@ class ActividadEvaluativaPeriodoAbierto:
         for evento in eventos[1:]:
             _aplicar_evento(actividad, evento)
         return actividad
+
+    def es_de_comision(self, comision_id: UUID | None) -> bool:
+        """Si `comision_id` es una de las comisiones de la actividad; sin comisión, nunca (`US-RT-02`)."""
+        return comision_id is not None and comision_id in self.comisiones_ids
+
+    def esta_abierta(self, ahora: datetime) -> bool:
+        """Si `ahora` cae en la ventana vigente y la actividad no se cerró a mano."""
+        return not self.cerrada_manualmente and self.fecha_apertura <= ahora <= self.fecha_cierre
+
+    def asignar_comisiones(
+        self, comisiones_ids: frozenset[UUID], ahora: datetime
+    ) -> ComisionesAsignadas:
+        """Completa las comisiones de una actividad que no tenía ninguna (`US-RT-02`)."""
+        if self.comisiones_ids:
+            raise ComisionesYaAsignadas(self.id)
+        if not comisiones_ids:
+            raise ComisionesRequeridas
+        evento = ComisionesAsignadas(
+            actividad_id=self.id, comisiones_ids=comisiones_ids, ocurrido_en=ahora
+        )
+        _aplicar_evento(self, evento)
+        return evento
 
     def modificar_periodo(
         self, nueva_fecha_cierre: datetime, hay_evaluaciones_activas: bool, ahora: datetime
@@ -178,7 +202,9 @@ def _desde_creacion(evento: ActividadEvaluativaCreada) -> ActividadEvaluativaPer
 
 def _aplicar_evento(actividad: ActividadEvaluativaPeriodoAbierto, evento: EventoDeDominio) -> None:
     """Cambia el estado según el evento: la usan las operaciones al emitir y `reconstruir`."""
-    if isinstance(evento, PeriodoDisponibilidadModificado):
+    if isinstance(evento, ComisionesAsignadas):
+        actividad.comisiones_ids = evento.comisiones_ids
+    elif isinstance(evento, PeriodoDisponibilidadModificado):
         actividad.fecha_cierre = evento.nueva_fecha_cierre
     elif isinstance(evento, ActividadEvaluativaCerrada):
         actividad.cerrada_manualmente = True

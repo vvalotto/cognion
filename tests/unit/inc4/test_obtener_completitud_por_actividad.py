@@ -127,25 +127,28 @@ class TestObtenerCompletitudPorActividadUseCase:
         assert len(resultado.detalle) == 4
 
     @pytest.mark.asyncio
-    async def test_sin_restriccion_de_comision_agrega_todas_las_de_la_materia(self):
+    async def test_agrega_el_padron_de_todas_las_comisiones_de_la_actividad(self):
         materia_id = uuid4()
-        comision_1, comision_2 = uuid4(), uuid4()
+        comision_1, comision_2, ajena = uuid4(), uuid4(), uuid4()
         estudiante_1 = EstudianteResumen(id=uuid4(), nombre="A")
         estudiante_2 = EstudianteResumen(id=uuid4(), nombre="B")
+        estudiante_ajeno = EstudianteResumen(id=uuid4(), nombre="C")
         use_case = ObtenerCompletitudPorActividadUseCase(
             _EvaluacionDesempenoConsultaPortFake(
                 actividad_resumen=ActividadResumen(
-                    materia_id=materia_id, comisiones_ids=frozenset()
+                    materia_id=materia_id, comisiones_ids=frozenset({comision_1, comision_2})
                 ),
             ),
             _ComisionConsultaPortFake(
                 comisiones=[
                     ComisionResumen(id=comision_1, horario="lu 10-12"),
                     ComisionResumen(id=comision_2, horario="ma 10-12"),
+                    ComisionResumen(id=ajena, horario="mi 10-12"),
                 ],
                 estudiantes_por_comision={
                     comision_1: [estudiante_1],
                     comision_2: [estudiante_2],
+                    ajena: [estudiante_ajeno],
                 },
             ),
         )

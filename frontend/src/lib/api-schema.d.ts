@@ -2216,10 +2216,7 @@ export interface components {
             cantidad_intentos_permitidos: number;
             /** Cantidad Preguntas */
             cantidad_preguntas: number;
-            /**
-             * Comisiones Ids
-             * @default []
-             */
+            /** Comisiones Ids */
             comisiones_ids: string[];
             /**
              * Fecha Apertura

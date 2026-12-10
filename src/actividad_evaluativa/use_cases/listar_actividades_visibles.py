@@ -56,16 +56,14 @@ class ListarActividadesVisiblesUseCase:
     async def execute(self, materia_id: UUID, estudiante_id: UUID) -> list[ActividadVisible]:
         """Devuelve cada actividad de `materia_id` con el `Badge` del Estudiante `estudiante_id`.
 
-        Una actividad con `comisiones_ids` no vacío solo es visible para un Estudiante de una
-        de esas Comisiones — `comisiones_ids` vacío (default) sigue siendo visible para
-        cualquier Comisión de la Materia, mismo comportamiento que antes de que existiera este
-        campo.
+        Una actividad solo es visible para un Estudiante de una de sus Comisiones; sin comisión,
+        el Estudiante no ve ninguna (`US-RT-02`).
         """
         comision_estudiante = await self._estudiante_consulta.obtener_comision_id(estudiante_id)
         resumenes = [
             resumen
             for resumen in await self._actividad_query.listar_por_materia(materia_id)
-            if not resumen.comisiones_ids or comision_estudiante in resumen.comisiones_ids
+            if comision_estudiante is not None and comision_estudiante in resumen.comisiones_ids
         ]
         evaluacion_id_por_actividad = {
             resumen.id: Evaluacion.id_para(resumen.id, estudiante_id) for resumen in resumenes

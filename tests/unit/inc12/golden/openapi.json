@@ -805,11 +805,11 @@
       "type": "integer"
      },
      "comisiones_ids": {
-      "default": [],
       "items": {
        "format": "uuid",
        "type": "string"
       },
+      "minItems": 1,
       "title": "Comisiones Ids",
       "type": "array"
      },
@@ -861,7 +861,8 @@
      "fecha_apertura",
      "fecha_cierre",
      "cantidad_preguntas",
-     "cantidad_intentos_permitidos"
+     "cantidad_intentos_permitidos",
+     "comisiones_ids"
     ],
     "title": "CrearActividadRequest",
     "type": "object"

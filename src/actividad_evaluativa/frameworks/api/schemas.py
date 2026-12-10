@@ -29,8 +29,8 @@ class CrearActividadRequest(BaseModel):
     cantidad_preguntas: int = Field(..., ge=1)
     cantidad_intentos_permitidos: int = Field(..., ge=1)
     titulo: str = ""
-    comisiones_ids: list[UUID] = []
-    """Vacío (default) = visible para todas las Comisiones de la Materia."""
+    comisiones_ids: list[UUID] = Field(..., min_length=1)
+    """Al menos una: solo sus estudiantes pueden ver y rendir la actividad (`US-RT-02`)."""
     unidad_tematica: str | None = None
     """`None`/omitido (default) = las preguntas salen de cualquier unidad temática del banco,
     combinable con `tema` (AND)."""
