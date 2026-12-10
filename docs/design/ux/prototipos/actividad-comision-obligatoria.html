@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: la actividad tiene comisión (US-RT-02)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que frontend/src/index.css y banco-preguntas-importar-json.html */
+  :root {
+    --background: #f4f7f9; --foreground: #2b2b2b; --card: #fff; --muted: #707070;
+    --border: #e2e6e9; --primary: #1d75b5; --destructive: #dc2626; --destructive-bg: #fef2f2;
+    --destructive-border: #fecaca; --warning: #8a5c10; --warning-bg: #fdf5e8; --warning-border: #f0ddb3;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, sans-serif; background: var(--background);
+         color: var(--foreground); font-size: 14px; }
+  .proto-nav { position: sticky; top: 0; z-index: 5; background: #2b2b2b; color: #fff; padding: 8px 16px;
+               display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .proto-nav button { background: #444; color: #fff; border: 0; border-radius: 6px; padding: 5px 9px;
+                      cursor: pointer; font-size: 12px; }
+  .proto-nav button.active { background: #fff; color: #2b2b2b; font-weight: 700; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+           font-weight: 700; color: var(--primary); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .screen { display: none; } .screen.active { display: block; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  .nota { background: #eef1f3; border-radius: 8px; padding: 8px 12px; margin: 0 0 16px; font-size: 12px;
+          color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .end { justify-content: flex-end; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+          margin-bottom: 14px; }
+  .card .etiqueta { color: var(--muted); font-size: 13px; margin: 0; }
+  .card .valor { margin: 4px 0 0; font-weight: 500; }
+  .btn { font: inherit; font-weight: 500; border: 1px solid var(--primary); background: var(--primary);
+         color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn.danger { background: var(--destructive); border-color: var(--destructive); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .alert { border: 1px solid; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+  .alert.error { background: var(--destructive-bg); border-color: var(--destructive-border); color: var(--destructive); }
+  .alert.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+  .alert strong { display: block; margin-bottom: 2px; }
+  .alert .ayuda { display: block; margin-top: 6px; color: var(--foreground); }
+  label { display: block; font-weight: 500; margin: 12px 0 4px; }
+  input, select, textarea { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+         border-radius: 8px; background: #fff; }
+  input.malo { border-color: var(--destructive); }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .par { grid-template-columns: 1fr; } }
+  .check { display: flex; align-items: center; gap: 10px; font-weight: 400; margin: 6px 0; }
+  .check input { width: auto; }
+  .caja { border: 1px solid var(--border); background: #f4f7f9; border-radius: 8px; padding: 10px 12px; }
+  .ayuda { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .centro { text-align: center; padding: 30px 16px; }
+  .centro .icono { font-size: 34px; }
+</style>
+</head>
+<body>
+<nav class="proto-nav">
+  <span>Prototipo (no es parte del producto):</span>
+  <button data-go="nueva" class="active">1. Nueva actividad</button>
+  <button data-go="sin-marcar">2. Ninguna comisión marcada</button>
+  <button data-go="sin-comisiones">3. Materia sin comisiones</button>
+  <button data-go="ajena">4. Estudiante: no es de tu comisión</button>
+</nav>
+<header>Cognión</header>
+<main>
+
+<section class="screen active" id="nueva">
+  <div class="breadcrumb">Actividades › Ingeniería de Software › Nueva actividad</div>
+  <h1>Nueva actividad</h1>
+  <p class="nota">Cambia respecto de hoy: la comisión es obligatoria. Se quita «sin selección = todas». Para dar la
+    actividad a todas, se marcan todas (con un atajo).</p>
+  <div class="card">
+    <label>Título</label><input value="Parcial 1" />
+    <div class="par"><div><label>Apertura</label><input value="2026-12-14 09:00" /></div>
+      <div><label>Cierre</label><input value="2026-12-14 11:00" /></div></div>
+    <label>Comisiones <span style="color:var(--destructive)">*</span></label>
+    <div class="caja">
+      <label class="check"><input type="checkbox" checked /> Lunes 10–12</label>
+      <label class="check"><input type="checkbox" checked /> Miércoles 18–20</label>
+      <label class="check"><input type="checkbox" /> Viernes 08–10</label>
+    </div>
+    <p class="ayuda">Solo los estudiantes de las comisiones marcadas pueden ver y rendir esta actividad.
+      <a href="#" onclick="return false">Marcar todas</a></p>
+    <div class="row end"><button class="btn outline">Cancelar</button><button class="btn">Crear actividad</button></div>
+  </div>
+</section>
+
+<section class="screen" id="sin-marcar">
+  <div class="breadcrumb">Actividades › Ingeniería de Software › Nueva actividad</div>
+  <h1>Nueva actividad</h1>
+  <div class="card">
+    <label>Título</label><input value="Parcial 1" />
+    <label>Comisiones <span style="color:var(--destructive)">*</span></label>
+    <div class="caja" style="border-color:var(--destructive)">
+      <label class="check"><input type="checkbox" /> Lunes 10–12</label>
+      <label class="check"><input type="checkbox" /> Miércoles 18–20</label>
+      <label class="check"><input type="checkbox" /> Viernes 08–10</label>
+    </div>
+    <p class="ayuda" style="color:var(--destructive)">Marcá al menos una comisión: solo sus estudiantes pueden rendir la actividad.</p>
+    <div class="row end"><button class="btn outline">Cancelar</button><button class="btn" disabled>Crear actividad</button></div>
+  </div>
+</section>
+
+<section class="screen" id="sin-comisiones">
+  <div class="breadcrumb">Actividades › Análisis Matemático › Nueva actividad</div>
+  <h1>Nueva actividad</h1>
+  <div class="alert warn" role="alert"><strong>Esta materia todavía no tiene comisiones</strong>
+    Una actividad se asigna a una o más comisiones, y sus estudiantes son quienes la rinden. Pedile al
+    administrador que cree una comisión y te asigne.<span class="ayuda">Mientras tanto no se puede crear la actividad.</span></div>
+  <div class="card">
+    <label>Título</label><input value="" disabled />
+    <div class="row end"><button class="btn outline">Volver</button><button class="btn" disabled>Crear actividad</button></div>
+  </div>
+</section>
+
+<section class="screen" id="ajena">
+  <div class="breadcrumb">Mis materias › Ingeniería de Software › Actividades</div>
+  <p class="nota">Pantalla del estudiante (<code>#est-no-es-tu-comision</code>, nueva): se llega por el 403 al iniciar o
+    abriendo un enlace directo. No dice de qué comisiones es la actividad.</p>
+  <div class="card centro">
+    <div class="icono">🚫</div>
+    <h1>Esta actividad no es de tu comisión</h1>
+    <p class="ayuda">Si creés que es un error, consultá a tu docente.</p>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn">Volver a mis actividades</button></div>
+  </div>
+</section>
+
+</main>
+<script>
+  const botones = document.querySelectorAll('.proto-nav button');
+  botones.forEach(b => b.addEventListener('click', () => {
+    botones.forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === b.dataset.go));
+  }));
+</script>
+</body>
+</html>
