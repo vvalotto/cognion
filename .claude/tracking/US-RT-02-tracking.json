@@ -8,9 +8,9 @@
   },
   "timeline": {
     "started_at": "2026-12-10T11:10:35.182005+00:00",
-    "completed_at": null,
-    "total_elapsed_seconds": 345,
-    "effective_seconds": 345,
+    "completed_at": "2026-12-10T14:03:13.735063+00:00",
+    "total_elapsed_seconds": 10358,
+    "effective_seconds": 10358,
     "paused_seconds": 0
   },
   "phases": [
@@ -62,9 +62,9 @@
       "phase_number": 4,
       "phase_name": "Tests unitarios",
       "started_at": "2026-12-10T11:16:20.541688+00:00",
-      "completed_at": null,
-      "elapsed_seconds": 0,
-      "status": "in_progress",
+      "completed_at": "2026-12-10T14:01:37.425066+00:00",
+      "elapsed_seconds": 9916,
+      "status": "completed",
       "tasks": [],
       "auto_approved": true,
       "user_approval_time_seconds": 0
