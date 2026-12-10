@@ -170,6 +170,15 @@ def es_de_comision(comisiones_ids: frozenset[UUID], comision_id: UUID | None) ->
     return comision_id is not None and comision_id in comisiones_ids
 
 
+def esta_terminada(actividad: ActividadEvaluativaPeriodoAbierto, ahora: datetime) -> bool:
+    """Si la actividad ya no puede rendirse: cerrada a mano o con la fecha de cierre pasada (`US-RT-03`).
+
+    «Abierta» y «terminada» son excluyentes; una actividad que no es ninguna de las dos está
+    programada. La nota final cuenta solo las terminadas y una comisión no se cierra con las demás.
+    """
+    return actividad.cerrada_manualmente or ahora > actividad.fecha_cierre
+
+
 def _desde_creacion(evento: ActividadEvaluativaCreada) -> ActividadEvaluativaPeriodoAbierto:
     """Estado inicial que fija el primer evento del stream."""
     return ActividadEvaluativaPeriodoAbierto(

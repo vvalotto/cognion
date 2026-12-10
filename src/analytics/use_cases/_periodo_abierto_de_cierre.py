@@ -17,6 +17,7 @@ from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     agrupar_por_estudiante,
 )
 from src.analytics.entities.resultado_de_cierre import ActividadConsiderada
+from src.shared.entities.ports.reloj import Reloj
 
 
 @dataclass(frozen=True)
@@ -34,18 +35,20 @@ class LectorDePeriodoAbierto:
         self,
         actividades_consulta: ActividadesDeComisionConsultaPort,
         evaluacion_consulta: EvaluacionDesempenoConsultaPort,
+        reloj: Reloj,
     ) -> None:
-        """Recibe los dos puertos de lectura."""
+        """Recibe los dos puertos de lectura y el reloj que dice qué actividades ya terminaron."""
         self._actividades = actividades_consulta
         self._evaluaciones = evaluacion_consulta
+        self._reloj = reloj
 
     async def leer(
         self, cierre: CierreDeComision, estudiante_ids: Sequence[UUID]
     ) -> PeriodoAbiertoDeCierre:
-        """Actividades visibles a la comisión y evaluaciones finalizadas en ellas."""
+        """Actividades terminadas de la comisión y evaluaciones finalizadas en ellas (`US-RT-03`)."""
         materia_id = cierre.materia_id
         actividades = await self._actividades.listar_actividades_de_comision(
-            materia_id, cierre.comision_id
+            materia_id, cierre.comision_id, self._reloj.ahora()
         )
         finalizadas = await self._evaluaciones.listar_evaluaciones_finalizadas(
             list(estudiante_ids), materia_id

@@ -9,8 +9,8 @@
   "timeline": {
     "started_at": "2026-12-10T20:13:28.344913+00:00",
     "completed_at": null,
-    "total_elapsed_seconds": 159,
-    "effective_seconds": 159,
+    "total_elapsed_seconds": 339,
+    "effective_seconds": 339,
     "paused_seconds": 0
   },
   "phases": [
@@ -40,6 +40,107 @@
       "phase_number": 2,
       "phase_name": "Plan",
       "started_at": "2026-12-10T20:16:07.420654+00:00",
+      "completed_at": "2026-12-10T20:17:03.661817+00:00",
+      "elapsed_seconds": 56,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-10T20:17:03.821385+00:00",
+      "completed_at": "2026-12-10T20:19:07.842622+00:00",
+      "elapsed_seconds": 124,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "t1",
+          "task_name": "esta_terminada y responder/reanudar",
+          "task_type": "implementation",
+          "estimated_minutes": 20.0,
+          "started_at": "2026-12-10T20:17:09.043496+00:00",
+          "completed_at": "2026-12-10T20:17:18.335586+00:00",
+          "elapsed_seconds": 9,
+          "actual_minutes": 0.15,
+          "variance_minutes": -19.85,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t3",
+          "task_name": "cierre idempotente",
+          "task_type": "implementation",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-12-10T20:17:18.480115+00:00",
+          "completed_at": "2026-12-10T20:17:27.400243+00:00",
+          "elapsed_seconds": 8,
+          "actual_minutes": 0.13,
+          "variance_minutes": -29.87,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t4",
+          "task_name": "verificador",
+          "task_type": "implementation",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-12-10T20:17:27.547556+00:00",
+          "completed_at": "2026-12-10T20:17:30.920528+00:00",
+          "elapsed_seconds": 3,
+          "actual_minutes": 0.05,
+          "variance_minutes": -24.95,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t5",
+          "task_name": "analytics solo terminadas",
+          "task_type": "implementation",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-12-10T20:17:31.075337+00:00",
+          "completed_at": "2026-12-10T20:17:50.148186+00:00",
+          "elapsed_seconds": 19,
+          "actual_minutes": 0.32,
+          "variance_minutes": -29.68,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t6",
+          "task_name": "bloqueo del cierre de la comision",
+          "task_type": "implementation",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-12-10T20:17:50.292231+00:00",
+          "completed_at": "2026-12-10T20:18:22.973907+00:00",
+          "elapsed_seconds": 32,
+          "actual_minutes": 0.53,
+          "variance_minutes": -29.47,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t7",
+          "task_name": "frontend avisos",
+          "task_type": "implementation",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-12-10T20:18:23.116785+00:00",
+          "completed_at": "2026-12-10T20:19:07.690155+00:00",
+          "elapsed_seconds": 44,
+          "actual_minutes": 0.73,
+          "variance_minutes": -24.27,
+          "file_created": null,
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests unitarios",
+      "started_at": "2026-12-10T20:19:07.989059+00:00",
       "completed_at": null,
       "elapsed_seconds": 0,
       "status": "in_progress",
@@ -50,12 +151,12 @@
   ],
   "pauses": [],
   "summary": {
-    "total_tasks": 0,
-    "completed_tasks": 0,
-    "total_phases": 3,
-    "estimated_total_minutes": 0,
-    "actual_total_minutes": 0,
-    "variance_minutes": 0,
-    "variance_percent": 0.0
+    "total_tasks": 6,
+    "completed_tasks": 6,
+    "total_phases": 5,
+    "estimated_total_minutes": 160.0,
+    "actual_total_minutes": 1.92,
+    "variance_minutes": -158.08,
+    "variance_percent": -98.8
   }
 }

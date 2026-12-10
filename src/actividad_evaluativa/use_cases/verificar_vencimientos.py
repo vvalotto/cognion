@@ -13,7 +13,9 @@ from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
+    esta_terminada,
 )
+from src.actividad_evaluativa.entities.errors import ConcurrenciaOptimistaError
 from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion
 from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import (
@@ -66,10 +68,10 @@ class VerificarVencimientosUseCase:
         """
         resumen = await self._evaluacion_activa_query.listar_no_finalizadas()
         ahora = self._reloj.ahora()
-        cache_fecha_cierre: dict[UUID, datetime | None] = {}
+        cache_terminada: dict[UUID, bool] = {}
 
         suspendidas = await self._aplicar_regla_inactividad(resumen, ahora)
-        finalizadas = await self._aplicar_regla_vencimiento(resumen, ahora, cache_fecha_cierre)
+        finalizadas = await self._aplicar_regla_vencimiento(resumen, ahora, cache_terminada)
         return ResumenVerificacion(suspendidas=suspendidas, finalizadas=finalizadas)
 
     async def _aplicar_regla_inactividad(
@@ -93,41 +95,44 @@ class VerificarVencimientosUseCase:
         self,
         resumen: list[EvaluacionActivaResumen],
         ahora: datetime,
-        cache_fecha_cierre: dict[UUID, datetime | None],
+        cache_terminada: dict[UUID, bool],
     ) -> int:
-        """Regla 2: finaliza toda `Evaluacion` `EnCurso`/`Suspendida` de una actividad vencida."""
+        """Regla 2: finaliza toda `Evaluacion` `EnCurso`/`Suspendida` de una actividad terminada.
+
+        Terminada es vencida o cerrada a mano (`US-RT-03`): recoge lo que un cierre dejó sin
+        finalizar. Un choque de concurrencia con una evaluación no corta la pasada (`ACT-DI-10`):
+        sigue con la siguiente y la reintenta en la corrida que sigue.
+        """
         contador = 0
         for item in resumen:
-            fecha_cierre = await self._fecha_cierre_de(item.actividad_id, cache_fecha_cierre)
-            if fecha_cierre is None or fecha_cierre >= ahora:
+            if not await self._esta_terminada(item.actividad_id, ahora, cache_terminada):
                 continue
-            resultado = await self._finalizar_evaluacion.execute(
-                item.evaluacion_id, actor="sistema"
-            )
+            try:
+                resultado = await self._finalizar_evaluacion.execute(
+                    item.evaluacion_id, actor="sistema"
+                )
+            except ConcurrenciaOptimistaError:
+                continue
             if resultado is not None:
                 contador += 1
         return contador
 
-    async def _fecha_cierre_de(
-        self, actividad_id: UUID, cache_fecha_cierre: dict[UUID, datetime | None]
-    ) -> datetime | None:
-        """Lee `fecha_cierre` vigente del stream de la actividad, cacheado por corrida.
+    async def _esta_terminada(
+        self, actividad_id: UUID, ahora: datetime, cache_terminada: dict[UUID, bool]
+    ) -> bool:
+        """Si la actividad terminó (vencida o cerrada a mano), cacheado por corrida.
 
         Reconstruye el stream completo (`US-3.3.1` agrega `PeriodoDisponibilidadModificado`
-        como segundo evento posible) — leer solo el primero, como hasta antes de `US-3.3.1`,
-        ignoraría una extensión/acortamiento del plazo aplicado después de crear la actividad.
-
-        `None` si la actividad fue eliminada (`US-MF-02`): una evaluación que quedó suelta no se
-        finaliza ni corta la corrida.
+        como segundo evento posible): leer solo el primero ignoraría una extensión o acortamiento
+        del plazo. Una actividad eliminada (`US-MF-02`) no se finaliza: una evaluación suelta ni
+        corta la corrida.
         """
-        if actividad_id in cache_fecha_cierre:
-            return cache_fecha_cierre[actividad_id]
+        if actividad_id in cache_terminada:
+            return cache_terminada[actividad_id]
         eventos = await self._event_store.load(AGGREGATE_TYPE_ACTIVIDAD, actividad_id)
         sucedido = historia(eventos)
-        fecha_cierre = (
-            None
-            if fue_eliminada(sucedido)
-            else ActividadEvaluativaPeriodoAbierto.reconstruir(sucedido).fecha_cierre
+        terminada = not fue_eliminada(sucedido) and esta_terminada(
+            ActividadEvaluativaPeriodoAbierto.reconstruir(sucedido), ahora
         )
-        cache_fecha_cierre[actividad_id] = fecha_cierre
-        return fecha_cierre
+        cache_terminada[actividad_id] = terminada
+        return terminada

@@ -102,6 +102,7 @@ class FakeEvaluaciones(EvaluacionDesempenoConsultaPort, ActividadesDeComisionCon
         finalizadas: list[EvaluacionDesempenoResumen],
     ) -> None:
         self.actividades = actividades
+        self.ahora_pedida: datetime | None = None
         self.finalizadas = finalizadas
         self.pedidos = 0
 
@@ -120,8 +121,9 @@ class FakeEvaluaciones(EvaluacionDesempenoConsultaPort, ActividadesDeComisionCon
         return []
 
     async def listar_actividades_de_comision(
-        self, materia_id: UUID, comision_id: UUID
+        self, materia_id: UUID, comision_id: UUID, ahora: datetime
     ) -> list[ActividadDeComision]:
+        self.ahora_pedida = ahora
         return list(self.actividades)
 
     async def obtener_titulos_actividades(self, actividad_ids: list[UUID]) -> dict[UUID, str]:

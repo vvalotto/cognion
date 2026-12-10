@@ -43,7 +43,7 @@ class RegistrarRespuestaUseCase:
         """Registra la respuesta, o levanta el error de dominio correspondiente.
 
         Levanta `EvaluacionNoExiste` si `evaluacion_id` no tiene stream o no pertenece al
-        estudiante autenticado, `FueraDePeriodo` si la actividad ya no está vigente,
+        estudiante autenticado, `FueraDePeriodo` si la actividad ya no está abierta (fuera de período o cerrada a mano, `US-RT-03`),
         `PreguntaNoAsignada`/`IntentosAgotados`/`EvaluacionSuspendida`/`EvaluacionYaFinalizada`
         según INV-AE-07/08/12 (`Evaluacion.registrar_respuesta`), y `RespuestaConFormaInvalida`
         si la forma de `contenido` no es la de la pregunta (no se registra ni consume un intento).
@@ -60,12 +60,10 @@ class RegistrarRespuestaUseCase:
             AGGREGATE_TYPE_ACTIVIDAD, evaluacion.actividad_id
         )
         actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos_actividad))
-        fecha_apertura = actividad.fecha_apertura
-        fecha_cierre = actividad.fecha_cierre
         cantidad_intentos_permitidos = actividad.cantidad_intentos_permitidos
 
         ahora = self._reloj.ahora()
-        if ahora < fecha_apertura or ahora > fecha_cierre:
+        if not actividad.esta_abierta(ahora):
             raise FueraDePeriodo(evaluacion.actividad_id, ahora)
 
         evaluacion.validar_para_registrar_respuesta(pregunta_id, cantidad_intentos_permitidos)

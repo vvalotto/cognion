@@ -232,6 +232,7 @@ describe("identidad-comisiones-api", () => {
             mensaje: "La comisión tiene trabajo en curso.",
             evaluaciones: 2,
             sesiones: 1,
+            actividades: 3,
           },
         }),
       )
@@ -241,6 +242,7 @@ describe("identidad-comisiones-api", () => {
       expect(error).toBeInstanceOf(TrabajoEnCursoError)
       expect((error as TrabajoEnCursoError).evaluaciones).toBe(2)
       expect((error as TrabajoEnCursoError).sesiones).toBe(1)
+      expect((error as TrabajoEnCursoError).actividades).toBe(3)
     })
 
     it("cerrarComision deja pasar cualquier otro error", async () => {

@@ -74,7 +74,7 @@ class Escenario:
         )
         self.lector = LectorDeDatosDeCierre(
             self.comisiones,
-            LectorDePeriodoAbierto(evaluaciones, evaluaciones),
+            LectorDePeriodoAbierto(evaluaciones, evaluaciones, RelojFijo()),
             FakeSesiones([SesionDeComision(uuid4(), AHORA, {self.ana.id: 100, self.beto.id: 200})]),
             FakeMaterias(),
         )

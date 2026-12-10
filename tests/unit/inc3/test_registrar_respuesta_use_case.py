@@ -241,3 +241,59 @@ class TestRegistrarRespuestaUseCase:
 
         with pytest.raises(FueraDePeriodo):
             await use_case.execute(evaluacion_id, estudiante_id, pregunta_id, {"opcion_indice": 0})
+
+    async def test_rechaza_una_actividad_cerrada_a_mano_aunque_este_en_periodo(self):
+        event_store = FakeEventStore()
+        pregunta_id = uuid4()
+        materia_id = uuid4()
+        actividad_id = uuid4()
+        apertura = datetime.now(UTC) - timedelta(days=1)
+        cierre = datetime.now(UTC) + timedelta(days=6)
+        await event_store.append(
+            AGGREGATE_TYPE,
+            actividad_id,
+            0,
+            [_evento_actividad_creada(actividad_id, materia_id, apertura, cierre)],
+        )
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.ids_activas[materia_id] = [pregunta_id]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_id = uuid4()
+        estudiante_consulta.estudiantes.add(estudiante_id)
+        evaluacion_id = Evaluacion.id_para(actividad_id, estudiante_id)
+        preguntas_payload = [{"pregunta_id": str(pregunta_id), "orden": 0}]
+        await event_store.append(
+            AGGREGATE_TYPE_EVALUACION,
+            evaluacion_id,
+            0,
+            [
+                EventoParaAlmacenar(
+                    event_type="EvaluacionIniciada",
+                    payload={
+                        "evaluacion_id": str(evaluacion_id),
+                        "actividad_id": str(actividad_id),
+                        "estudiante_id": str(estudiante_id),
+                        "preguntas_asignadas": preguntas_payload,
+                        "ocurrido_en": apertura.isoformat(),
+                    },
+                )
+            ],
+        )
+        await event_store.append(
+            AGGREGATE_TYPE,
+            actividad_id,
+            1,
+            [
+                EventoParaAlmacenar(
+                    event_type="ActividadEvaluativaCerrada",
+                    payload={
+                        "actividad_id": str(actividad_id),
+                        "ocurrido_en": datetime.now(UTC).isoformat(),
+                    },
+                )
+            ],
+        )
+        use_case = RegistrarRespuestaUseCase(pregunta_consulta, event_store, RelojDePrueba())
+
+        with pytest.raises(FueraDePeriodo):
+            await use_case.execute(evaluacion_id, estudiante_id, pregunta_id, {"opcion_indice": 0})

@@ -128,6 +128,30 @@ class TestReanudarEvaluacionUseCase:
         with pytest.raises(EvaluacionNoSuspendida):
             await use_case.execute(evaluacion_id, estudiante_id)
 
+    async def test_rechaza_una_actividad_cerrada_a_mano_aunque_este_en_periodo(self):
+        """`US-RT-03`: antes miraba solo las fechas y reanudaba una actividad ya cerrada."""
+        event_store = FakeEventStore()
+        actividad_id = await _actividad_vigente(event_store)
+        evaluacion_id, estudiante_id = await _evaluacion_suspendida(event_store, actividad_id)
+        await event_store.append(
+            AGGREGATE_TYPE,
+            actividad_id,
+            1,
+            [
+                EventoParaAlmacenar(
+                    event_type="ActividadEvaluativaCerrada",
+                    payload={
+                        "actividad_id": str(actividad_id),
+                        "ocurrido_en": datetime.now(UTC).isoformat(),
+                    },
+                )
+            ],
+        )
+        use_case = ReanudarEvaluacionUseCase(event_store, RelojDePrueba())
+
+        with pytest.raises(FueraDePeriodo):
+            await use_case.execute(evaluacion_id, estudiante_id)
+
     async def test_rechaza_fuera_de_periodo(self):
         event_store = FakeEventStore()
         apertura = datetime.now(UTC) - timedelta(days=10)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 
@@ -20,11 +21,11 @@ class ActividadesDeComisionConsultaPort(ABC):
 
     @abstractmethod
     async def listar_actividades_de_comision(
-        self, materia_id: UUID, comision_id: UUID
+        self, materia_id: UUID, comision_id: UUID, ahora: datetime
     ) -> list[ActividadDeComision]:
-        """Actividades de período abierto visibles a `comision_id`, en cualquier estado.
+        """Actividades de período abierto de `comision_id` que ya terminaron a `ahora` (`US-RT-03`).
 
-        No mira si están vigentes ahora: el resultado final cuenta todas las que la comisión tuvo.
-        Visible es tener a `comision_id` entre sus `comisiones_ids` (`US-RT-02`). Las eliminadas (`US-MF-02`) no
-        aparecen. Ordenadas por título.
+        Son las que entran en el resultado final: cerradas a mano o con la fecha de cierre pasada. Las
+        abiertas y las programadas no cuentan (nadie pudo rendirlas todavía). De la comisión es tenerla
+        entre sus `comisiones_ids` (`US-RT-02`). Las eliminadas (`US-MF-02`) no aparecen. Ordenadas por título.
         """
