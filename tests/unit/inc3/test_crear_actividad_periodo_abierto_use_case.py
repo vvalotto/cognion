@@ -4,9 +4,9 @@ from uuid import uuid4
 import pytest
 
 from src.actividad_evaluativa.entities.errors import (
-    ComisionesRequeridas,
     CantidadIntentosInvalida,
     ComisionCerrada,
+    ComisionesRequeridas,
     MateriaNoExiste,
     PeriodoInvalido,
     PreguntasInsuficientes,
@@ -65,7 +65,9 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         use_case = _use_case(materia_consulta, pregunta_consulta, event_store)
         apertura, cierre = _fechas()
 
-        actividad, evento = await use_case.execute(materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()}))
+        actividad, evento = await use_case.execute(
+            materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+        )
 
         assert actividad.materia_id == materia_id
         assert actividad.cerrada_manualmente is False
@@ -92,7 +94,12 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         actividad, evento = await use_case.execute(
-            materia_id, apertura, cierre, 10, 1, titulo="Parcial 1",
+            materia_id,
+            apertura,
+            cierre,
+            10,
+            1,
+            titulo="Parcial 1",
             comisiones_ids=frozenset({uuid4()}),
         )
 
@@ -159,7 +166,12 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         actividad, evento = await use_case.execute(
-            materia_id, apertura, cierre, 5, 1, tema="Cohesión",
+            materia_id,
+            apertura,
+            cierre,
+            5,
+            1,
+            tema="Cohesión",
             comisiones_ids=frozenset({uuid4()}),
         )
 
@@ -247,7 +259,15 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         with pytest.raises(PreguntasInsuficientes):
-            await use_case.execute(materia_id, apertura, cierre, 5, 1, tema="Cohesión", comisiones_ids=frozenset({uuid4()}))
+            await use_case.execute(
+                materia_id,
+                apertura,
+                cierre,
+                5,
+                1,
+                tema="Cohesión",
+                comisiones_ids=frozenset({uuid4()}),
+            )
 
     async def test_rechaza_preguntas_insuficientes(self):
         materia_id = uuid4()
@@ -260,7 +280,9 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         with pytest.raises(PreguntasInsuficientes):
-            await use_case.execute(materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()}))
+            await use_case.execute(
+                materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+            )
 
         assert await event_store.load(AGGREGATE_TYPE, materia_id) == []
 
@@ -275,7 +297,9 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         with pytest.raises(PeriodoInvalido):
-            await use_case.execute(materia_id, cierre, apertura, 10, 1, comisiones_ids=frozenset({uuid4()}))
+            await use_case.execute(
+                materia_id, cierre, apertura, 10, 1, comisiones_ids=frozenset({uuid4()})
+            )
 
     async def test_rechaza_cantidad_intentos_invalida(self):
         materia_id = uuid4()
@@ -288,7 +312,9 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         with pytest.raises(CantidadIntentosInvalida):
-            await use_case.execute(materia_id, apertura, cierre, 10, 0, comisiones_ids=frozenset({uuid4()}))
+            await use_case.execute(
+                materia_id, apertura, cierre, 10, 0, comisiones_ids=frozenset({uuid4()})
+            )
 
     async def test_dispara_notificar_apertura_con_los_datos_de_la_actividad_creada(self):
         materia_id = uuid4()
@@ -332,7 +358,9 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         with pytest.raises(MateriaNoExiste):
-            await use_case.execute(uuid4(), apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()}))
+            await use_case.execute(
+                uuid4(), apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+            )
 
 
 class TestComisionCerrada:

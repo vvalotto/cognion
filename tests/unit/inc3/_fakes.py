@@ -32,7 +32,6 @@ from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import (
 )
 from src.actividad_evaluativa.entities.puntaje_en_vivo import NivelesDePregunta, NivelPregunta
 
-
 COMISION_DE_PRUEBA = UUID("00000000-0000-4000-8000-0000000000c1")
 """Comisión a la que pertenecen, por defecto, los estudiantes precargados y las actividades armadas a
 mano en los tests (`US-RT-02`: una actividad solo la rinden los de sus comisiones)."""

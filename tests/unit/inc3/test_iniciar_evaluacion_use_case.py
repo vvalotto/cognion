@@ -416,7 +416,12 @@ class TestSoloRindenLosDeLaComision:
             estudiantes.estudiantes_sin_comision.add(estudiante_id)
         else:
             estudiantes.comisiones_por_estudiante[estudiante_id] = comision_estudiante
-        return actividad_id, estudiante_id, _use_case(estudiantes, preguntas, event_store), event_store
+        return (
+            actividad_id,
+            estudiante_id,
+            _use_case(estudiantes, preguntas, event_store),
+            event_store,
+        )
 
     async def test_el_de_la_comision_inicia(self):
         actividad_id, estudiante_id, caso, _ = await self._contexto(COMISION_DE_PRUEBA)
