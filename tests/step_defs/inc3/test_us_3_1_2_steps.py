@@ -10,7 +10,7 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import text
 
 from src.app import app
-from src.shared.frameworks.db import SessionLocal
+from src.shared.frameworks.db import SessionLocal, unidad_de_trabajo
 from tests.step_defs.inc3._auth_headers import (
     admin_headers,
     docente_asignado_a_materia,
@@ -81,6 +81,16 @@ async def _crear_materia_con_preguntas(nombre: str, cantidad: int) -> tuple[str,
         return creada.json()["id"], headers
 
 
+async def _comision_de(materia_id: str) -> str:
+    """Una comisión de la materia (la actividad exige al menos una, `US-RT-02`); al azar si no hay."""
+    async with unidad_de_trabajo() as session:
+        fila = await session.execute(
+            text("SELECT id FROM comision WHERE materia_id = :m LIMIT 1"), {"m": materia_id}
+        )
+        encontrada = fila.scalar_one_or_none()
+    return str(encontrada or uuid.uuid4())
+
+
 async def _post_crear_actividad(
     materia_id: str,
     fecha_apertura: datetime,
@@ -89,12 +99,14 @@ async def _post_crear_actividad(
     cantidad_intentos_permitidos: int,
     headers: dict[str, str] | None = None,
 ):
+    comision_id = await _comision_de(materia_id)
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         return await client.post(
             "/actividades",
             json={
                 "materia_id": materia_id,
+                "comisiones_ids": [comision_id],
                 "fecha_apertura": fecha_apertura.isoformat(),
                 "fecha_cierre": fecha_cierre.isoformat(),
                 "cantidad_preguntas": cantidad_preguntas,

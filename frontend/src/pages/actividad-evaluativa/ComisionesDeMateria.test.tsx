@@ -94,7 +94,7 @@ describe("ComisionesDeMateria", () => {
       )
       .mockResolvedValueOnce(
         jsonResponse(200, [
-          { id: "a1", materia_id: "m1", titulo: "Sin restricción", fecha_apertura: "2026-08-01T00:00:00Z", fecha_cierre: "2026-09-01T00:00:00Z", cantidad_preguntas: 10, cantidad_intentos_permitidos: 1, estado: "en_curso", cerrada_manualmente: false, cantidad_evaluaciones_activas: 0, cantidad_evaluaciones_finalizadas: 0, comisiones_ids: [] },
+          { id: "a1", materia_id: "m1", titulo: "De las dos", fecha_apertura: "2026-08-01T00:00:00Z", fecha_cierre: "2026-09-01T00:00:00Z", cantidad_preguntas: 10, cantidad_intentos_permitidos: 1, estado: "en_curso", cerrada_manualmente: false, cantidad_evaluaciones_activas: 0, cantidad_evaluaciones_finalizadas: 0, comisiones_ids: ["c1", "c2"] },
           { id: "a2", materia_id: "m1", titulo: "Solo c1", fecha_apertura: "2026-10-01T00:00:00Z", fecha_cierre: "2026-11-01T00:00:00Z", cantidad_preguntas: 10, cantidad_intentos_permitidos: 1, estado: "programada", cerrada_manualmente: false, cantidad_evaluaciones_activas: 0, cantidad_evaluaciones_finalizadas: 0, comisiones_ids: ["c1"] },
         ]),
       )
@@ -109,13 +109,13 @@ describe("ComisionesDeMateria", () => {
     const filaC1 = await screen.findByRole("row", { name: /Lunes 18-20hs/ })
     const celdasC1 = within(filaC1).getAllByRole("cell")
     await waitFor(() => expect(celdasC1[1]).toHaveTextContent("2")) // alumnos
-    expect(celdasC1[2]).toHaveTextContent("1") // en curso (sin restricción, aplica)
+    expect(celdasC1[2]).toHaveTextContent("1") // en curso (de las dos comisiones, aplica)
     expect(celdasC1[3]).toHaveTextContent("1") // planificadas (restringida a c1, aplica)
 
     const filaC2 = screen.getByRole("row", { name: /Martes 10-13hs/ })
     const celdasC2 = within(filaC2).getAllByRole("cell")
     await waitFor(() => expect(celdasC2[1]).toHaveTextContent("1")) // alumnos
-    expect(celdasC2[2]).toHaveTextContent("1") // en curso (sin restricción, aplica)
+    expect(celdasC2[2]).toHaveTextContent("1") // en curso (de las dos comisiones, aplica)
     expect(celdasC2[3]).toHaveTextContent("0") // planificadas (restringida a c1, no aplica)
   })
 })

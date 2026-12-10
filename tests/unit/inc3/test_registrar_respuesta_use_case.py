@@ -20,6 +20,7 @@ from src.actividad_evaluativa.use_cases.iniciar_evaluacion import (
 from src.actividad_evaluativa.use_cases.registrar_respuesta import RegistrarRespuestaUseCase
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    COMISION_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -36,6 +37,7 @@ def _evento_actividad_creada(actividad_id, materia_id, apertura, cierre, cantida
             "fecha_cierre": cierre.isoformat(),
             "cantidad_preguntas": 1,
             "cantidad_intentos_permitidos": cantidad_intentos,
+            "comisiones_ids": [str(COMISION_DE_PRUEBA)],
             "ocurrido_en": apertura.isoformat(),
         },
     )

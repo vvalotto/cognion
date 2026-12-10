@@ -51,6 +51,7 @@ function renderRendirEvaluacion() {
           element={<p>Suspendida</p>}
         />
         <Route path="/mis-actividades/:actividadId/fuera-de-periodo" element={<p>Fuera de período</p>} />
+        <Route path="/mis-actividades/:actividadId/no-es-tu-comision" element={<p>No es de tu comisión</p>} />
         <Route
           path="/mis-actividades/evaluaciones/:evaluacionId/revision"
           element={<p>Revisión</p>}
@@ -190,6 +191,15 @@ describe("RendirEvaluacion", () => {
     renderRendirEvaluacion()
 
     expect(await screen.findByText("Fuera de período")).toBeInTheDocument()
+  })
+
+  it("una actividad de otra comisión (403) lleva a la pantalla «no es de tu comisión» (US-RT-02)", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse(403, { detail: "Esta actividad no es de tu comisión." }),
+    )
+    renderRendirEvaluacion()
+
+    expect(await screen.findByText("No es de tu comisión")).toBeInTheDocument()
   })
 
   it("en la última pregunta el botón dice 'Confirmar respuesta' y no finaliza solo", async () => {

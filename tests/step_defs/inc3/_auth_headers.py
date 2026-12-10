@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import uuid
 
+from sqlalchemy import text
+
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.repositories.comision_repository import (
@@ -91,6 +93,23 @@ def admin_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {jwt_vo.token}"}
 
 
+async def _comision_de_la_ultima_actividad(session) -> uuid.UUID | None:
+    """Una comisión de la última actividad creada, si hay (`US-RT-02`).
+
+    Una actividad solo la rinden los estudiantes de sus comisiones: los steps viejos crean al
+    estudiante *después* de la actividad, así que se lo pone en una de las suyas.
+    """
+    fila = await session.execute(
+        text(
+            "SELECT payload -> 'comisiones_ids' ->> 0 FROM events "
+            "WHERE aggregate_type = 'ActividadEvaluativaPeriodoAbierto' "
+            "AND event_type = 'ActividadEvaluativaCreada' ORDER BY occurred_at DESC LIMIT 1"
+        )
+    )
+    valor = fila.scalar_one_or_none()
+    return uuid.UUID(valor) if valor else None
+
+
 async def crear_estudiante() -> tuple[str, dict[str, str]]:
     """Crea un `Usuario` real con rol Estudiante y devuelve su id y sus headers de JWT.
 
@@ -102,18 +121,21 @@ async def crear_estudiante() -> tuple[str, dict[str, str]]:
         usuario_repo = SQLAlchemyUsuarioRepository(session)
         comision_repo = SQLAlchemyComisionRepository(session)
 
-        admin = Usuario.crear(
-            "Admin",
-            f"admin.{uuid.uuid4()}@fiuner.edu.ar",
-            hasher.hash("x"),
-            TipoPerfil.ADMINISTRADOR,
-        )
-        await usuario_repo.guardar(admin)
-        comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
-        await comision_repo.guardar(comision)
+        comision_id = await _comision_de_la_ultima_actividad(session)
+        if comision_id is None:
+            admin = Usuario.crear(
+                "Admin",
+                f"admin.{uuid.uuid4()}@fiuner.edu.ar",
+                hasher.hash("x"),
+                TipoPerfil.ADMINISTRADOR,
+            )
+            await usuario_repo.guardar(admin)
+            comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
+            await comision_repo.guardar(comision)
+            comision_id = comision.id
 
         estudiante = Usuario.crear_estudiante(
-            "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
+            "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision_id
         )
         await usuario_repo.guardar(estudiante)
 

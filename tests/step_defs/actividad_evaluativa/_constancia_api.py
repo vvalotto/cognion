@@ -73,6 +73,7 @@ async def crear_actividad(aula: Aula, preguntas: int, titulo: str = "Parcial 1")
             "cantidad_preguntas": preguntas,
             "cantidad_intentos_permitidos": 1,
             "titulo": titulo,
+            "comisiones_ids": [aula.comision_id],
         },
     )
     assert creada.status_code == 201, creada.text

@@ -190,11 +190,23 @@ def _actividad(
 
 
 class TestActividadAbiertaYVisible:
-    def test_actividad_vigente_sin_restriccion_de_comision_es_visible(self):
+    def test_actividad_vigente_de_la_comision_es_visible(self):
         ahora = datetime(2026, 6, 15, 12, tzinfo=UTC)
-        actividad = _actividad()
+        comision = uuid4()
+        actividad = _actividad(comisiones_ids=frozenset({comision}))
 
-        assert _actividad_abierta_y_visible(actividad, uuid4(), ahora) is True
+        assert _actividad_abierta_y_visible(actividad, comision, ahora) is True
+
+    def test_actividad_sin_comisiones_no_es_de_ninguna(self):
+        ahora = datetime(2026, 6, 15, 12, tzinfo=UTC)
+
+        assert _actividad_abierta_y_visible(_actividad(), uuid4(), ahora) is False
+
+    def test_actividad_de_otra_comision_no_es_visible(self):
+        ahora = datetime(2026, 6, 15, 12, tzinfo=UTC)
+        actividad = _actividad(comisiones_ids=frozenset({uuid4()}))
+
+        assert _actividad_abierta_y_visible(actividad, uuid4(), ahora) is False
 
     def test_actividad_cerrada_manualmente_no_es_visible(self):
         ahora = datetime(2026, 6, 15, 12, tzinfo=UTC)

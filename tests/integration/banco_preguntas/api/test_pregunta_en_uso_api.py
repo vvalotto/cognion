@@ -154,6 +154,7 @@ async def test_cambiar_el_tema_de_la_ultima_pregunta_que_necesita_una_actividad_
             "cantidad_preguntas": 1,
             "cantidad_intentos_permitidos": 1,
             "titulo": "Parcial 1",
+            "comisiones_ids": [aula.comision_id],
             "unidad_tematica": "Unidad 1",
             "tema": "Tema",
         },

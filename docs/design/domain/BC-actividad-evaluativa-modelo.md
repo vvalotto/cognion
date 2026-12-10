@@ -181,7 +181,7 @@ activas de inmediato (mismo efecto que la Regla 2) y no admite reabrir con
 
 | Comando | Actor | Aggregate | Evento(s) | Excepciones |
 |---|---|---|---|---|
-| `CrearActividadPeriodoAbierto(materia_id, fecha_apertura, fecha_cierre, cantidad_preguntas, cantidad_intentos_permitidos)` | Docente | `ActividadEvaluativaPeriodoAbierto` (crea) | `ActividadEvaluativaCreada` | `MateriaNoExiste`, `PeriodoInvalido` (INV-AE-02), `CantidadIntentosInvalida` (INV-AE-03), `PreguntasInsuficientes` (INV-AE-01) |
+| `CrearActividadPeriodoAbierto(materia_id, fecha_apertura, fecha_cierre, cantidad_preguntas, cantidad_intentos_permitidos)` | Docente | `ActividadEvaluativaPeriodoAbierto` (crea) | `ActividadEvaluativaCreada` | `MateriaNoExiste`, `ComisionesRequeridas` (INV-AE-13), `PeriodoInvalido` (INV-AE-02), `CantidadIntentosInvalida` (INV-AE-03), `PreguntasInsuficientes` (INV-AE-01) |
 | `ModificarPeriodoDisponibilidad(actividad_id, nueva_fecha_cierre)` | Docente | `ActividadEvaluativaPeriodoAbierto` (modifica) | `PeriodoDisponibilidadModificado` | `ActividadNoExiste`, `PeriodoInvalido`, `NoSePuedeAcortarConEvaluacionesActivas` (INV-AE-04, RF-11b), `ActividadYaCerrada` (INV-AE-04b) |
 | `CerrarActividad(actividad_id)` — **opcional** | Docente | `ActividadEvaluativaPeriodoAbierto` (cierra, terminal) | `ActividadEvaluativaCerrada` | `ActividadNoExiste`, `ActividadYaCerrada` |
 | `IniciarEvaluacion(actividad_id, estudiante_id)` | Estudiante | `Evaluacion` (crea, o retoma si ya existe una en curso — idempotente) | `EvaluacionIniciada` | `ActividadNoExiste`, `FueraDePeriodo` (antes de `fecha_apertura`, después de `fecha_cierre` vigente, o actividad cerrada manualmente) |
@@ -215,17 +215,23 @@ activas de inmediato (mismo efecto que la Regla 2) y no admite reabrir con
 | `cantidad_intentos_permitidos` | int | por defecto 1 (RF-11) — tope de `Respuesta` por `PreguntaAsignada`, no de reintentos de la evaluación completa |
 | `cerrada_manualmente` | bool | `false` por defecto; `true` tras `ActividadEvaluativaCerrada` — terminal, ver INV-AE-04b |
 | `titulo` | string | `""` por defecto (opcional al crear); editable en cualquier estado, incluso cerrada, vía `ModificarTituloActividad` — evento `TituloActividadModificado` (`US-ADJ-10`), sin invariante de dominio propia |
-| `comisiones_ids` | `frozenset[UUID]` | restringe la visibilidad de la actividad a Comisiones puntuales de la Materia — vacío (default) significa "todas las Comisiones de la Materia" (agregado en la prueba manual E2E del portal Docente, PR #299, sin US-IEDD formal; consumido por Analytics para RF-20/RF-23, `BC-analytics-modelo.md` §8.2) |
+| `comisiones_ids` | `frozenset[UUID]` | Comisiones cuyos estudiantes pueden ver y rendir la actividad — **al menos una** (INV-AE-13, `US-RT-02`, `ADR-040`); antes, vacío significaba "todas las Comisiones de la Materia" (consumido por Analytics para RF-20/RF-23, `BC-analytics-modelo.md` §8.2) |
 | `unidad_tematica` | string \| null | restringe el set aleatorio de preguntas a una unidad temática del banco — `None` (default) = cualquier unidad, combinable (AND) con `tema` (mismo PR que `comisiones_ids`) |
 | `tema` | string \| null | restringe el set aleatorio a un tema puntual, combinado con `unidad_tematica` — `None` (default) = cualquier tema |
 
-**Quién puede rendirla (⚠ sin regla en el código):** `comisiones_ids` solo filtra el listado del
-estudiante. `IniciarEvaluacion` no comprueba que el estudiante pertenezca a esas Comisiones ni a la
-Materia (`ACT-DI-01`, revisión técnica 2026-12).
+**Quién puede rendirla (`US-RT-02`, `ADR-040`):** solo los estudiantes de una de sus Comisiones.
+`IniciarEvaluacion` —que también retoma— lo comprueba antes que cualquier otra regla (el período, la
+comisión cerrada, una evaluación previa) y rechaza con `EstudianteFueraDeLaActividad` (403); un estudiante
+sin comisión no rinde ninguna. La regla vive en la actividad (`es_de_comision`, `esta_abierta`) y la usan el
+listado del estudiante, el inicio de la evaluación y Analytics. Las actividades anteriores, creadas sin
+comisiones, recibieron `ComisionesAsignadas` por una migración de datos con todas las comisiones de su materia.
 
 **Invariantes:**
 - **INV-AE-01:** `cantidad_preguntas` ≤ cantidad de `PreguntaPlantilla` activas de la materia al
   momento de crear la actividad (consulta a BC Banco de Preguntas vía puerto).
+- **INV-AE-13:** una actividad de período abierto tiene al menos una Comisión (`ComisionesRequeridas`, 422 al crearla)
+  y solo la rinden los estudiantes de ellas (`EstudianteFueraDeLaActividad`, 403). `ComisionesAsignadas` solo
+  completa una actividad que no tenía ninguna (`ComisionesYaAsignadas`).
 - **INV-AE-02:** `fecha_apertura` < `fecha_cierre` (se revalida en cada modificación, contra la
   `nueva_fecha_cierre`).
 - **INV-AE-03:** `cantidad_intentos_permitidos` ≥ 1.

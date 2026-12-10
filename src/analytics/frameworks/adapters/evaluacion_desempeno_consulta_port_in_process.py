@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
+    es_de_comision,
 )
 from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evaluacion
 from src.actividad_evaluativa.entities.eventos_registro import historia
@@ -421,12 +422,8 @@ def _a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
 def _actividad_abierta_y_visible(
     actividad: ActividadEvaluativaPeriodoAbierto, comision_id: UUID, ahora: datetime
 ) -> bool:
-    """Filtro de `listar_actividades_abiertas`: vigente ahora, no cerrada, visible a la comisión."""
-    if actividad.cerrada_manualmente:
-        return False
-    if not actividad.fecha_apertura <= ahora <= actividad.fecha_cierre:
-        return False
-    return not actividad.comisiones_ids or comision_id in actividad.comisiones_ids
+    """Filtro de `listar_actividades_abiertas`: la regla de la actividad (`US-RT-02`)."""
+    return actividad.esta_abierta(ahora) and es_de_comision(actividad.comisiones_ids, comision_id)
 
 
 async def actividades_visibles(
@@ -444,6 +441,6 @@ async def actividades_visibles(
     visibles = [
         ActividadDeComision(id=actividad.id, titulo=actividad.titulo)
         for actividad in actividades
-        if not actividad.comisiones_ids or comision_id in actividad.comisiones_ids
+        if es_de_comision(actividad.comisiones_ids, comision_id)
     ]
     return sorted(visibles, key=lambda actividad: actividad.titulo.casefold())

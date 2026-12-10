@@ -138,6 +138,7 @@ def _actividad(numero: int, materia: UUID, abierta: bool) -> list[dict[str, Any]
         cantidad_preguntas=4,
         cantidad_intentos_permitidos=2,
         titulo=f"Actividad {numero}",
+        comisiones_ids=frozenset({COMISION, OTRA_COMISION}),
         ocurrido_en=CERRADO - timedelta(days=30),
     )
     return _filas("ActividadEvaluativaPeriodoAbierto", actividad, [creada])

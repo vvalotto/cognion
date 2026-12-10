@@ -17,6 +17,7 @@ from src.actividad_evaluativa.use_cases.registrar_respuesta import RegistrarResp
 from src.actividad_evaluativa.use_cases.suspender_evaluacion import SuspenderEvaluacionUseCase
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    COMISION_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -63,6 +64,7 @@ class TestEvaluacionesController:
                         "fecha_cierre": cierre.isoformat(),
                         "cantidad_preguntas": 2,
                         "cantidad_intentos_permitidos": 1,
+                        "comisiones_ids": [str(COMISION_DE_PRUEBA)],
                         "ocurrido_en": apertura.isoformat(),
                     },
                 )
@@ -103,6 +105,7 @@ class TestEvaluacionesControllerRegistrarRespuesta:
                         "fecha_cierre": cierre.isoformat(),
                         "cantidad_preguntas": 1,
                         "cantidad_intentos_permitidos": 1,
+                        "comisiones_ids": [str(COMISION_DE_PRUEBA)],
                         "ocurrido_en": apertura.isoformat(),
                     },
                 )
@@ -145,6 +148,7 @@ class TestEvaluacionesControllerSuspenderReanudar:
                         "fecha_cierre": cierre.isoformat(),
                         "cantidad_preguntas": 1,
                         "cantidad_intentos_permitidos": 1,
+                        "comisiones_ids": [str(COMISION_DE_PRUEBA)],
                         "ocurrido_en": apertura.isoformat(),
                     },
                 )
@@ -195,6 +199,7 @@ class TestEvaluacionesControllerFinalizar:
                         "fecha_cierre": cierre.isoformat(),
                         "cantidad_preguntas": 1,
                         "cantidad_intentos_permitidos": 1,
+                        "comisiones_ids": [str(COMISION_DE_PRUEBA)],
                         "ocurrido_en": apertura.isoformat(),
                     },
                 )

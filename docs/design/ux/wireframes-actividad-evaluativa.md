@@ -61,11 +61,11 @@ Iteración 1; a nivel UX es el mismo punto de entrada).
 ### 2.2 Nueva actividad (`#doc-nueva-actividad`)
 
 **Actor:** Docente.
-**Comando:** `CrearActividadPeriodoAbierto(materia_id, titulo, fecha_apertura, fecha_cierre, cantidad_preguntas, cantidad_intentos_permitidos, comisiones_ids?, unidad_tematica?, tema?)`.
+**Comando:** `CrearActividadPeriodoAbierto(materia_id, titulo, fecha_apertura, fecha_cierre, cantidad_preguntas, cantidad_intentos_permitidos, comisiones_ids, unidad_tematica?, tema?)`.
 
 | Elemento | Detalle |
 |---|---|
-| Campos | Título, Apertura (fecha/hora), Cierre (fecha/hora), Cantidad de preguntas, Intentos permitidos por pregunta (default 1), Comisiones (casillas, opcional: sin selección = todas las de la materia), Unidad temática y Tema (opcionales, selects dependientes con "Todas"/"Todos" = sin restricción, regla en `wireframes-banco-preguntas.md` §2.3.1) |
+| Campos | Título, Apertura (fecha/hora), Cierre (fecha/hora), Cantidad de preguntas, Intentos permitidos por pregunta (default 1), Comisiones (casillas, **obligatorio**: al menos una; *enmendado por `US-RT-02`*, §8), Unidad temática y Tema (opcionales, selects dependientes con "Todas"/"Todos" = sin restricción, regla en `wireframes-banco-preguntas.md` §2.3.1) |
 | Fechas | Se escriben en la **hora local del navegador** y se envían con su zona horaria: una actividad de 14:00 a 16:00 queda de 14:00 a 16:00 para quien la creó (hallazgo #7 de la UAT de `v0.9.0`) |
 | Validación de cliente | `fecha_apertura` < `fecha_cierre` (INV-AE-02, espejo del lado servidor); intentos ≥ 1 (INV-AE-03) |
 | Hint | Aclara que `cantidad_preguntas` no puede superar las preguntas activas del banco de la materia (INV-AE-01) — el número exacto disponible se muestra como referencia y, con Unidad temática o Tema elegidos, cuenta solo las que cumplen esa combinación; la validación dura la hace el backend |
@@ -282,3 +282,34 @@ Aprobado el 2026-12-06 con el prototipo
 | Pie | Identificador de la evaluación, fecha y hora de generación y «Página n de N» |
 | Nombre del archivo | `evaluacion-` y el título de la actividad en minúsculas y con guiones |
 | Texto | Seleccionable, no una imagen |
+
+---
+
+## 8. Ampliaciones de `US-RT-02`: la comisión es obligatoria
+
+Prototipo [`actividad-comision-obligatoria.html`](prototipos/actividad-comision-obligatoria.html), pendiente de aprobación.
+Si contradice a este texto, manda el prototipo.
+
+### 8.1 Nueva actividad (`#doc-nueva-actividad`, modificada)
+
+| Elemento | Detalle |
+|---|---|
+| Comisiones | Obligatorio (marca `*`). Se quita «sin selección = todas». Ayuda: «Solo los estudiantes de las comisiones marcadas pueden ver y rendir esta actividad» |
+| Atajo | Enlace «Marcar todas» bajo las casillas, para dar la actividad a todas las comisiones de la materia |
+| Ninguna marcada | El recuadro de casillas se marca en rojo con «Marcá al menos una comisión: solo sus estudiantes pueden rendir la actividad» y «Crear actividad» queda deshabilitado |
+| Materia sin comisiones | Aviso ámbar «Esta materia todavía no tiene comisiones», con la salida («Pedile al administrador que cree una comisión y te asigne»); el formulario queda deshabilitado |
+| Error del servidor | Un `422` por comisiones vacías no debería ocurrir (el cliente lo impide); si ocurre, se muestra su mensaje |
+
+### 8.2 Lista de actividades por comisión del docente
+
+Muestra solo las actividades de esa comisión; ya no incluye las «sin comisión» (no existen).
+
+### 8.3 No es de tu comisión (`#est-no-es-tu-comision`, nueva)
+
+**Actor:** Estudiante. **Precondición:** `IniciarEvaluacion` rechazado con `403`, o enlace directo.
+
+| Elemento | Detalle |
+|---|---|
+| Contenido | Ícono 🚫, «Esta actividad no es de tu comisión» y «Si creés que es un error, consultá a tu docente.» |
+| Acción | «Volver a mis actividades». No dice de qué comisiones es la actividad |
+| Diferencia con `#est-fuera-periodo` | Esta pantalla gana: quien no corresponde no se entera del período |

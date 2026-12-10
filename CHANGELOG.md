@@ -9,7 +9,10 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+**Al actualizar hay una migración de datos** (`US-RT-02`): correr `cognion.sh migrar`.
+
 ### Fixed
+- **Una actividad la rinden solo los estudiantes de sus comisiones** (`US-RT-02`, `ADR-040`): antes cualquier estudiante que tuviera el identificador de una actividad podía iniciarla, ver sus preguntas y la corrección, aunque fuera de otra comisión o de otra materia. Ahora iniciar o retomar una evaluación exige ser de una de sus comisiones (403 si no), y un estudiante sin comisión no rinde ninguna. **La comisión es obligatoria al crear una actividad** (el formulario exige marcar al menos una, con «Marcar todas»; una materia sin comisiones no admite actividades). **Migración de datos:** las actividades ya creadas sin comisiones reciben todas las comisiones que su materia tiene hoy —lo que ven hoy—; se puede repetir y avisa de las que no pueden asignarse (materia sin comisiones). Analytics y las listas usan la misma regla.
 - **Editar una pregunta ya usada no cambia lo que vieron los estudiantes** (`US-RT-01`, `ADR-039`): cada edición crea una versión nueva y deja la anterior inactiva; la revisión, la constancia y la corrección de una evaluación en curso siguen leyendo la pregunta tal como se sorteó. Sin migración.
 - **No se puede dar de baja, ni mover de unidad o tema, una pregunta que una actividad necesita**: si una actividad que todavía puede iniciarse quedaría con menos preguntas de las que sortea, o una sesión en vivo sin terminar la contiene (solo en la baja), se rechaza con el motivo. Antes la actividad quedaba sin poder iniciarse y el primer estudiante recibía un error 500; ahora, si pasara, recibe un 409 con un mensaje.
 

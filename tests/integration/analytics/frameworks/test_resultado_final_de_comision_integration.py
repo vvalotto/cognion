@@ -57,8 +57,8 @@ async def _historia() -> tuple[uuid.UUID, dict[str, str], list[str], uuid.UUID]:
     """
     comision_id, materia_id, docente = await comision_con_docente()
     ids = [estudiante for estudiante, _ in await crear_estudiantes(str(comision_id), 3)]
-    primera, filas = actividad_cerrada(materia_id, "Parcial 1")
-    segunda, mas = actividad_cerrada(materia_id, "Parcial 2")
+    primera, filas = actividad_cerrada(materia_id, "Parcial 1", comision_id)
+    segunda, mas = actividad_cerrada(materia_id, "Parcial 2", comision_id)
     filas += mas
     filas += evaluacion_finalizada(primera, ids[0], 4) + evaluacion_finalizada(segunda, ids[0], 2)
     filas += evaluacion_finalizada(primera, ids[1], 2)
@@ -166,7 +166,7 @@ async def test_con_10800_evaluaciones_la_foto_y_el_reporte_entran_en_el_escenari
     ajenos = [str(uuid.uuid4()) for _ in range(300)]
     filas: list[dict[str, Any]] = []
     for numero in range(30):
-        actividad_id, creada = actividad_cerrada(materia_id, f"Actividad {numero:02d}")
+        actividad_id, creada = actividad_cerrada(materia_id, f"Actividad {numero:02d}", comision_id)
         filas += creada
         for estudiante in propios + ajenos:
             filas += evaluacion_finalizada(actividad_id, estudiante, numero % 5)

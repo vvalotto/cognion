@@ -40,6 +40,7 @@ import { ImportarPreguntas } from "@/pages/banco-preguntas/ImportarPreguntas"
 import { EvaluacionSuspendida } from "@/pages/actividad-evaluativa/EvaluacionSuspendida"
 import { ExtenderPlazo } from "@/pages/actividad-evaluativa/ExtenderPlazo"
 import { FueraDePeriodo } from "@/pages/actividad-evaluativa/FueraDePeriodo"
+import { NoEsDeTuComision } from "@/pages/actividad-evaluativa/NoEsDeTuComision"
 import { Login } from "@/pages/identidad/Login"
 import { Materias } from "@/pages/banco-preguntas/Materias"
 import { MateriasActividades } from "@/pages/actividad-evaluativa/MateriasActividades"
@@ -400,6 +401,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="estudiante">
             <MisActividades />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/mis-actividades/:actividadId/no-es-tu-comision",
+        element: (
+          <RequireRole rol="estudiante">
+            <NoEsDeTuComision />
           </RequireRole>
         ),
       },

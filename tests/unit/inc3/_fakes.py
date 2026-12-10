@@ -32,6 +32,10 @@ from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import (
 )
 from src.actividad_evaluativa.entities.puntaje_en_vivo import NivelesDePregunta, NivelPregunta
 
+COMISION_DE_PRUEBA = UUID("00000000-0000-4000-8000-0000000000c1")
+"""Comisión a la que pertenecen, por defecto, los estudiantes precargados y las actividades armadas a
+mano en los tests (`US-RT-02`: una actividad solo la rinden los de sus comisiones)."""
+
 
 class FakeEstudianteConsultaPort(EstudianteConsultaPort):
     """Consulta de estudiantes en memoria — devuelve lo que se le precarga en `estudiantes`."""
@@ -42,6 +46,8 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
         self.comisiones_por_estudiante: dict[UUID, UUID] = {}
         self.nombres_por_estudiante: dict[UUID, str] = {}
         self.datos_por_estudiante: dict[UUID, DatosEstudiante] = {}
+        self.estudiantes_sin_comision: set[UUID] = set()
+        """Estudiantes que no pertenecen a ninguna comisión (`US-RT-02`)."""
         self.estudiantes_con_comision_cerrada: set[UUID] = set()
         """Estudiantes cuya comisión está cerrada (`US-MF-04a`)."""
 
@@ -51,7 +57,9 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
 
     async def obtener_comision_id(self, estudiante_id: UUID) -> UUID | None:
         """Devuelve la comisión precargada en `comisiones_por_estudiante`, si hay alguna."""
-        return self.comisiones_por_estudiante.get(estudiante_id)
+        if estudiante_id in self.estudiantes_sin_comision:
+            return None
+        return self.comisiones_por_estudiante.get(estudiante_id, COMISION_DE_PRUEBA)
 
     async def comision_esta_cerrada(self, estudiante_id: UUID) -> bool:
         """Indica si el estudiante fue precargado con la comisión cerrada (`US-MF-04a`)."""

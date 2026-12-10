@@ -125,6 +125,7 @@ async def _actividad(ctx, cantidad: int, tema: str | None, estado: str = "abiert
             "cantidad_preguntas": cantidad,
             "cantidad_intentos_permitidos": 1,
             "titulo": "Parcial RT",
+            "comisiones_ids": [aula.comision_id],
             **({"unidad_tematica": "Unidad 1", "tema": tema} if tema else {}),
         },
     )

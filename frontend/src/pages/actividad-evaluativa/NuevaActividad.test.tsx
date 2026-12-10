@@ -27,7 +27,14 @@ function mockListarMaterias(cantidadPreguntasActivas = 68) {
   )
 }
 
-function mockListarComisiones(comisiones: unknown[] = []) {
+const COMISION_POR_DEFECTO = {
+  id: "comision-1",
+  horario: "Martes 10 a 13",
+  docentes_asignados: [],
+  activa: true,
+}
+
+function mockListarComisiones(comisiones: unknown[] = [COMISION_POR_DEFECTO]) {
   vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, comisiones))
 }
 
@@ -70,8 +77,13 @@ async function completarFormulario(opciones?: {
   cierre?: string
   preguntas?: string
   intentos?: string
+  sinMarcarComision?: boolean
 }) {
   const user = userEvent.setup()
+  if (!opciones?.sinMarcarComision) {
+    const casilla = screen.queryByLabelText("Martes 10 a 13") as HTMLInputElement | null
+    if (casilla && !casilla.checked) await user.click(casilla)
+  }
   const apertura = opciones?.apertura ?? "2026-09-20T09:00"
   const cierre = opciones?.cierre ?? "2026-09-27T23:59"
 
@@ -204,36 +216,52 @@ describe("NuevaActividad", () => {
     expect(body.comisiones_ids).toEqual(["comision-1"])
   })
 
-  it("sin comisiones marcadas manda comisiones_ids vacío", async () => {
+  it("sin ninguna comisión marcada no deja crear y explica por qué (US-RT-02)", async () => {
     mockListarMaterias()
-    mockListarComisiones([
-      { id: "comision-1", horario: "Martes 10 a 13", docentes_asignados: [], activa: true },
-    ])
+    mockListarComisiones()
     mockFiltrarBanco()
-    vi.mocked(fetch).mockResolvedValueOnce(
-      jsonResponse(201, {
-        id: "act-1",
-        materia_id: MATERIA_ID,
-        fecha_apertura: "2026-09-20T09:00:00",
-        fecha_cierre: "2026-09-27T23:59:00",
-        cantidad_preguntas: 10,
-        cantidad_intentos_permitidos: 1,
-        cerrada_manualmente: false,
-        titulo: "",
-        comisiones_ids: [],
-      }),
-    )
 
     renderNuevaActividad()
-    expect(await screen.findByLabelText("Martes 10 a 13")).toBeInTheDocument()
-    await completarFormulario({ preguntas: "10", intentos: "1" })
+    const user = userEvent.setup()
+    const casilla = await screen.findByLabelText("Martes 10 a 13")
+    expect(screen.getByRole("button", { name: "Crear actividad" })).toBeDisabled()
 
-    expect(await screen.findByText("Actividades listado")).toBeInTheDocument()
-    const [, opciones] = vi.mocked(fetch).mock.calls.find(([url]) =>
-      String(url).includes("/actividades"),
-    )!
-    const body = JSON.parse(String((opciones as RequestInit).body))
-    expect(body.comisiones_ids).toEqual([])
+    await user.click(casilla)
+    expect(screen.getByRole("button", { name: "Crear actividad" })).toBeEnabled()
+    await user.click(casilla)
+
+    expect(screen.getByRole("button", { name: "Crear actividad" })).toBeDisabled()
+    expect(screen.getByText(/Marcá al menos una comisión/)).toBeInTheDocument()
+    expect(
+      vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith("/actividades")),
+    ).toBe(false)
+  })
+
+  it("«Marcar todas» marca todas las comisiones", async () => {
+    mockListarMaterias()
+    mockListarComisiones([
+      COMISION_POR_DEFECTO,
+      { id: "comision-2", horario: "Jueves 18 a 21", docentes_asignados: [], activa: true },
+    ])
+    mockFiltrarBanco()
+
+    renderNuevaActividad()
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Marcar todas" }))
+
+    expect(screen.getByLabelText("Martes 10 a 13")).toBeChecked()
+    expect(screen.getByLabelText("Jueves 18 a 21")).toBeChecked()
+  })
+
+  it("una materia sin comisiones no se puede crear y se explica", async () => {
+    mockListarMaterias()
+    mockListarComisiones([])
+    mockFiltrarBanco()
+
+    renderNuevaActividad()
+
+    expect(await screen.findByText("Esta materia todavía no tiene comisiones")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Crear actividad" })).toBeDisabled()
   })
 
   it("rechazo de cliente por período inválido no llama al backend", async () => {

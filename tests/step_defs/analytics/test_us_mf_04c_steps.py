@@ -143,7 +143,9 @@ async def _sembrar_comision(context, evaluaciones: tuple[int, ...], puntos: tupl
     ids = [e for e, _ in await crear_estudiantes(str(context["comision"]), 2)]
     context["estudiante"] = ids[0]
     for numero in range(max(1, len(evaluaciones))):
-        actividad_id, filas = actividad_cerrada(context["materia"], f"Parcial {numero + 1}")
+        actividad_id, filas = actividad_cerrada(
+            context["materia"], f"Parcial {numero + 1}", context["comision"]
+        )
         await sembrar(filas, [])
         context.setdefault("actividades", []).append(actividad_id)
         if numero < len(evaluaciones):
@@ -190,7 +192,7 @@ def no_promedia(context):
 def una_de_dos(context):
     async def preparar() -> None:
         await _sembrar_comision(context, (4,), (100, 200))
-        _, filas = actividad_cerrada(context["materia"], "Parcial 2")
+        _, filas = actividad_cerrada(context["materia"], "Parcial 2", context["comision"])
         await sembrar(filas, [])
 
     run(preparar())
