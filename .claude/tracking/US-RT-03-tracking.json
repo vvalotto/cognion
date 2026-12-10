@@ -9,8 +9,8 @@
   "timeline": {
     "started_at": "2026-12-10T20:13:28.344913+00:00",
     "completed_at": null,
-    "total_elapsed_seconds": 58,
-    "effective_seconds": 58,
+    "total_elapsed_seconds": 137,
+    "effective_seconds": 137,
     "paused_seconds": 0
   },
   "phases": [
@@ -24,13 +24,24 @@
       "tasks": [],
       "auto_approved": true,
       "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-10T20:15:35.572659+00:00",
+      "completed_at": "2026-12-10T20:15:46.048458+00:00",
+      "elapsed_seconds": 10,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
     }
   ],
   "pauses": [],
   "summary": {
     "total_tasks": 0,
     "completed_tasks": 0,
-    "total_phases": 1,
+    "total_phases": 2,
     "estimated_total_minutes": 0,
     "actual_total_minutes": 0,
     "variance_minutes": 0,
