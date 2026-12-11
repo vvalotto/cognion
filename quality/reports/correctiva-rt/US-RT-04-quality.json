@@ -1,0 +1,11 @@
+{
+ "us": "US-RT-04",
+ "mypy": "Success: no issues found in 440 source files",
+ "lint-imports": "12 kept, 0 broken",
+ "ruff": "ok (src/)",
+ "designreviewer": "0 CRITICAL; 164 advertencias, tope 164 (trinquete sin subir)",
+ "pylint": "no medido en esta US (cambios chicos; el CI no lo exige)",
+ "cobertura_total": "96.88% (unitarios + integración + BDD); correos_en_minusculas, email.py y repositorio de usuarios al 100%",
+ "pytest": "combinada 3604 pasaron, 4 saltados, 1 falla de guarda corregida y verificada aparte (unit 2109, integración y BDD de identidad 163)",
+ "frontend": "tsc -b y oxlint sin errores (calidad.sh); Vitest en verde"
+}
