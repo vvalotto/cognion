@@ -1,6 +1,6 @@
 # US-RT-04: Ingreso, correo de la cuenta y envío SMTP
 
-**Estado**: `En revisión` (pendiente de aprobación de Víctor, 2026-12-11)
+**Estado**: `Aprobada` (Víctor, 2026-12-11)
 **Iteración / Sprint**: Iteración correctiva — Revisión técnica, historia 4 de 4
 **Tipo**: `fix` (backend; sin pantallas nuevas)
 **Bounded Context**: `Identidad` (ingreso, contraseña, correo) y `shared` (envío SMTP)
