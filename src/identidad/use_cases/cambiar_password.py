@@ -58,20 +58,7 @@ class CambiarPasswordUseCase:
         await rechazar_si_bloqueada(self._usuario_repositorio, usuario, ahora)
 
         if not await self._hasher.verificar_async(password_actual, usuario.password_hash):
-            conteo = await self._usuario_repositorio.incrementar_intentos_password(usuario.id)
-            alcanzo_umbral = usuario.registrar_fallo_cambio_password(conteo)
-            exc = PasswordActualIncorrecta()
-            exc.intentos_restantes = usuario.intentos_restantes_cambio_password()
-            if alcanzo_umbral:
-                es_ultimo = await es_ultimo_administrador_operativo(
-                    self._usuario_repositorio, usuario
-                )
-                bloquear_por_intentos_fallidos(
-                    usuario, es_ultimo, ahora, self._duracion_bloqueo_temporal
-                )
-                exc.evento_cuenta_bloqueada = CuentaBloqueada(usuario_id=usuario.id)
-            await self._usuario_repositorio.actualizar(usuario)
-            raise exc
+            raise await self._registrar_fallo(usuario, ahora)
 
         Usuario.validar_password_nueva(password_nueva)
 
@@ -80,3 +67,18 @@ class CambiarPasswordUseCase:
         await self._usuario_repositorio.actualizar(usuario)
 
         return PasswordCambiada(usuario_id=usuario.id)
+
+    async def _registrar_fallo(self, usuario: Usuario, ahora: datetime) -> PasswordActualIncorrecta:
+        """Cuenta el intento fallido en la base (atómico, `IDE-DI-01`), bloquea si llegó al umbral y arma el error."""
+        conteo = await self._usuario_repositorio.incrementar_intentos_password(usuario.id)
+        alcanzo_umbral = usuario.registrar_fallo_cambio_password(conteo)
+        exc = PasswordActualIncorrecta()
+        exc.intentos_restantes = usuario.intentos_restantes_cambio_password()
+        if alcanzo_umbral:
+            es_ultimo = await es_ultimo_administrador_operativo(self._usuario_repositorio, usuario)
+            bloquear_por_intentos_fallidos(
+                usuario, es_ultimo, ahora, self._duracion_bloqueo_temporal
+            )
+            exc.evento_cuenta_bloqueada = CuentaBloqueada(usuario_id=usuario.id)
+        await self._usuario_repositorio.actualizar(usuario)
+        return exc

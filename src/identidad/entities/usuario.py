@@ -17,7 +17,6 @@ from src.shared.entities.tipo_perfil import TipoPerfil
 _LARGO_MINIMO_PASSWORD = 12
 LARGO_MAXIMO_PASSWORD_BYTES = 72  # límite de bcrypt (`US-RT-04`)
 _INTENTOS_MAXIMOS_CAMBIO_PASSWORD = 3
-_INTENTOS_MAXIMOS_LOGIN = 3
 
 
 def _ahora() -> datetime:
@@ -178,21 +177,6 @@ class Usuario:
         """
         self.password_hash = password_hash_nuevo
         self.intentos_fallidos_password = 0
-
-    def registrar_fallo_login(self, conteo: int) -> bool:
-        """Fija el total de intentos fallidos de ingreso que devolvió el almacenamiento (INV-ID-10).
-
-        El total lo cuenta la base de forma atómica (`incrementar_intentos_login`): sumar acá sobre
-        una lectura anterior perdía intentos con pedidos simultáneos (`IDE-DI-01`). Devuelve `True`
-        si se alcanzó el umbral de bloqueo (3): el llamador resuelve la política con
-        `bloquear_por_intentos_fallidos()`.
-        """
-        self.intentos_fallidos_login = conteo
-        return conteo >= _INTENTOS_MAXIMOS_LOGIN
-
-    def intentos_restantes_login(self) -> int:
-        """Cantidad de fallos de ingreso que quedan antes del bloqueo automático (INV-ID-10)."""
-        return max(0, _INTENTOS_MAXIMOS_LOGIN - self.intentos_fallidos_login)
 
     def registrar_fallo_cambio_password(self, conteo: int) -> bool:
         """Fija el total de intentos fallidos de cambio de la propia contraseña (INV-ID-10).

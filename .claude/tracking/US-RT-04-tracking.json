@@ -9,8 +9,8 @@
   "timeline": {
     "started_at": "2026-12-11T12:04:11.988863+00:00",
     "completed_at": null,
-    "total_elapsed_seconds": 1729,
-    "effective_seconds": 1729,
+    "total_elapsed_seconds": 1914,
+    "effective_seconds": 1914,
     "paused_seconds": 0
   },
   "phases": [
@@ -139,6 +139,28 @@
       "phase_number": 5,
       "phase_name": "Integracion",
       "started_at": "2026-12-11T12:33:01.238463+00:00",
+      "completed_at": "2026-12-11T12:36:05.599537+00:00",
+      "elapsed_seconds": 184,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 6,
+      "phase_name": "Validacion BDD",
+      "started_at": "2026-12-11T12:36:05.819795+00:00",
+      "completed_at": "2026-12-11T12:36:05.982430+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality gates",
+      "started_at": "2026-12-11T12:36:06.170877+00:00",
       "completed_at": null,
       "elapsed_seconds": 0,
       "status": "in_progress",
@@ -151,7 +173,7 @@
   "summary": {
     "total_tasks": 5,
     "completed_tasks": 5,
-    "total_phases": 6,
+    "total_phases": 8,
     "estimated_total_minutes": 190.0,
     "actual_total_minutes": 1.48,
     "variance_minutes": -188.52,

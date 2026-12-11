@@ -227,14 +227,19 @@ class TestUsuarioRegistrarFalloCambioPassword:
         assert usuario.registrar_fallo_cambio_password(30) is True
 
 
-class TestUsuarioRegistrarFalloLogin:
+class TestRegistrarFalloLogin:
     def test_devuelve_si_alcanzo_el_umbral(self):
+        from src.identidad.entities.bloqueo_cuenta import (
+            intentos_restantes_login,
+            registrar_fallo_login,
+        )
+
         usuario = Usuario.crear("Ana", "ana@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
 
-        assert usuario.registrar_fallo_login(2) is False
-        assert usuario.intentos_restantes_login() == 1
-        assert usuario.registrar_fallo_login(3) is True
-        assert usuario.intentos_restantes_login() == 0
+        assert registrar_fallo_login(usuario, 2) is False
+        assert intentos_restantes_login(usuario) == 1
+        assert registrar_fallo_login(usuario, 3) is True
+        assert intentos_restantes_login(usuario) == 0
         assert usuario.intentos_fallidos_login == 3
 
 

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from src.identidad.entities.bloqueo_cuenta import bloquear_por_intentos_fallidos
+from src.identidad.entities.bloqueo_cuenta import (
+    bloquear_por_intentos_fallidos,
+    intentos_restantes_login,
+    registrar_fallo_login,
+)
 from src.identidad.entities.errors import (
     CredencialesInvalidas,
     CuentaDeshabilitadaError,
@@ -68,7 +72,7 @@ class IniciarSesionUseCase:
 
         if not await self._hasher.verificar_async(password, usuario.password_hash):
             conteo = await self._usuario_repositorio.incrementar_intentos_login(usuario.id)
-            alcanzo_umbral = usuario.registrar_fallo_login(conteo)
+            alcanzo_umbral = registrar_fallo_login(usuario, conteo)
             exc = CredencialesInvalidas()
             if alcanzo_umbral:
                 es_ultimo = await es_ultimo_administrador_operativo(
@@ -78,7 +82,7 @@ class IniciarSesionUseCase:
                     usuario, es_ultimo, ahora, self._duracion_bloqueo_temporal
                 )
                 exc.evento_cuenta_bloqueada = CuentaBloqueada(usuario_id=usuario.id)
-            elif usuario.intentos_restantes_login() == 1:
+            elif intentos_restantes_login(usuario) == 1:
                 exc.intentos_restantes = 1
             await self._usuario_repositorio.actualizar(usuario)
             raise exc
