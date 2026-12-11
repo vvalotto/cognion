@@ -16,7 +16,7 @@ Cognión es una aplicación web de evaluación de conocimiento inspirada en la d
 
 ## Estado
 
-**Versión `1.2.0`** (ver [`CHANGELOG.md`](CHANGELOG.md)). La matriz de trazabilidad dice qué está validado ([`docs/traceability/matrix.md`](docs/traceability/matrix.md)). Quedan sin implementar los KPIs históricos.
+**Versión `1.2.1`** (ver [`CHANGELOG.md`](CHANGELOG.md)). La matriz de trazabilidad dice qué está validado ([`docs/traceability/matrix.md`](docs/traceability/matrix.md)). Quedan sin implementar los KPIs históricos.
 
 ## Instalación
 

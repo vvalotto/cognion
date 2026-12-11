@@ -1,17 +1,17 @@
 {
   "summary": {
-    "n": 187,
-    "mean": 83.6,
-    "median": 32.1,
-    "stdev": 307.8,
+    "n": 191,
+    "mean": 84.1,
+    "median": 33.5,
+    "stdev": 304.6,
     "min": 1.6,
     "max": 3848.1,
-    "q1": 20.0,
-    "q3": 54.8,
-    "total_h": 260.6,
+    "q1": 20.3,
+    "q3": 58.4,
+    "total_h": 267.6,
     "min_id": "US-8.1.4",
     "max_id": "US-ADJ-57",
-    "parciales": 21
+    "parciales": 22
   },
   "ajustes": [
     {
@@ -2005,6 +2005,46 @@
       "start": "2026-12-07T18:34:34.893436+00:00",
       "inc": "Mejoras",
       "iter": "Mejoras-v1.2.0",
+      "parcial": false
+    },
+    {
+      "id": "US-RT-01",
+      "title": "Una pregunta en uso no se reescribe ni se da de baja",
+      "points": 8,
+      "seconds": 4415,
+      "start": "2026-12-09T10:07:04.104407+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.1",
+      "parcial": false
+    },
+    {
+      "id": "US-RT-02",
+      "title": "Una actividad la rinden solo los estudiantes de sus comisiones",
+      "points": 13,
+      "seconds": 10358,
+      "start": "2026-12-10T11:10:35.182005+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.1",
+      "parcial": true
+    },
+    {
+      "id": "US-RT-03",
+      "title": "El cierre de una actividad no queda a medias y la nota final cuenta lo correcto",
+      "points": 11,
+      "seconds": 5326,
+      "start": "2026-12-10T20:13:28.344913+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.1",
+      "parcial": false
+    },
+    {
+      "id": "US-RT-04",
+      "title": "Ingreso, correo de la cuenta y envío SMTP",
+      "points": 5,
+      "seconds": 5127,
+      "start": "2026-12-11T12:04:11.988863+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.1",
       "parcial": false
     }
   ]

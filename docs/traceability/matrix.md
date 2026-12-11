@@ -3,8 +3,8 @@
 > Estado documental: vigente
 > Fuente de verdad para: trazabilidad RF → BC → Incremento → US-IEDD → estado, y escenarios de
 > calidad (RNF) → BC/alcance → Incremento → estado
-> Última actualización: 2026-12-07
-> Última baseline: [`BL-020`](../../.cm/baselines/BL-020-mejoras-funcionales-v1-2-0.md) (`v1.2.0`)
+> Última actualización: 2026-12-11
+> Última baseline: [`BL-021`](../../.cm/baselines/BL-021-correctiva-revision-tecnica-v1-2-1.md) (`v1.2.1`)
 > Este documento muestra solo el estado actual. La historia de los cambios de estado está en las
 > [baselines](../../.cm/baselines/).
 > Jerarquía de autoridad: `docs/plans/PLAN-CM.md` §6
@@ -42,22 +42,22 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-02 | Identidad | 1 | US-1.1.4, US-1.1.5 (backend); US-1.1.6, US-1.1.7 (frontend) | Validado |
 | RF-03 | Identidad | 2 | US-2.2.1, US-2.2.2, US-2.2.3, US-2.2.4 (backend); US-2.2.6, US-2.2.7, US-2.2.9 (frontend) | Validado |
 | RF-04 | Banco de preguntas | 2 | US-2.1.1, US-2.1.3, US-2.1.4 (backend); US-2.1.8, US-2.1.9, US-2.1.11 (frontend) | Validado |
-| RF-05 | Banco de preguntas | 2 | US-2.1.3, US-2.1.4, US-2.1.5 (backend); US-2.1.11, US-2.1.12 (frontend); US-RT-01 (`Correctiva v1.2.1`: editar crea una versión y una pregunta en uso no se da de baja, [`ADR-039`](../adr/ADR-039-versionado-de-preguntas-y-pregunta-en-uso.md); se valida al cerrar la versión) | Validado |
+| RF-05 | Banco de preguntas | 2 | US-2.1.3, US-2.1.4, US-2.1.5 (backend); US-2.1.11, US-2.1.12 (frontend); US-RT-01 (`Correctiva v1.2.1`: editar crea una versión y una pregunta en uso no se da de baja, [`ADR-039`](../adr/ADR-039-versionado-de-preguntas-y-pregunta-en-uso.md); validada en `BL-021`) | Validado |
 | RF-06 | Banco de preguntas | 2 | US-2.1.7 (backend); US-2.1.10 (frontend) | Validado |
 | RF-07 | Banco de preguntas | Mejoras v1.2.0 | US-MF-01 (backend, frontend y skill). Importa desde JSON y no desde PDF: [`ADR-036`](../adr/ADR-036-importacion-de-preguntas-desde-json.md) | Validado |
 | RF-08 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.1.1, US-6.1.2, US-6.1.3, US-6.1.4, US-6.2.8, US-6.2.9 (backend); US-6.3.2, US-6.3.4, US-6.3.5, US-6.3.8, US-6.3.10 (Iteración 3, cerradas); US-ADJ-58 (`Incremento 6-ADJ`: cancelar e iniciar solo con participantes); US-MF-02 (`Mejoras v1.2.0`: eliminar una sesión que no se inició; validada en `BL-020`) | Validado |
 | RF-09 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.2.2, US-6.2.4, US-6.2.5, US-6.2.6, US-6.2.7, US-6.2.8, US-6.2.9 (backend); US-6.3.0, US-6.3.1, US-6.3.3, US-6.3.4, US-6.3.6, US-6.3.7, US-6.3.9, US-6.3.10 (Iteración 3, cerradas); US-ADJ-58 (`Incremento 6-ADJ`: finalizar en cualquier etapa) | Validado |
 | RF-10 | Actividad Evaluativa | 6 | US-6.0.1, US-6.0.2 (modelado); US-6.2.1, US-6.2.3, US-6.2.4, US-6.2.5, US-6.2.7, US-6.2.9 (backend); US-6.3.1, US-6.3.7, US-6.3.9 (Iteración 3, cerradas) | Validado |
-| RF-11 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.1.2 (backend); US-3.4.3 (frontend); US-RT-02 (`Correctiva v1.2.1`: la comisión es obligatoria y solo rinden los de sus comisiones, [`ADR-040`](../adr/ADR-040-comision-obligatoria-en-la-actividad.md); se valida al cerrar la versión) | Validado |
+| RF-11 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.1.2 (backend); US-3.4.3 (frontend); US-RT-02 (`Correctiva v1.2.1`: la comisión es obligatoria y solo rinden los de sus comisiones, [`ADR-040`](../adr/ADR-040-comision-obligatoria-en-la-actividad.md); validada en `BL-021`) | Validado |
 | RF-11b | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.3.1, US-3.3.2 (backend); US-3.4.4 (frontend); US-MF-02 (`Mejoras v1.2.0`: eliminar una actividad sin evaluaciones; validada en `BL-020`) | Validado |
 | RF-12 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.1.3 (backend); US-3.4.5, US-3.4.6 (frontend); US-RT-02 (`Correctiva v1.2.1`, [`ADR-040`](../adr/ADR-040-comision-obligatoria-en-la-actividad.md)) | Validado |
-| RF-13 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.2.1, US-3.2.2, US-3.2.3 (backend); US-3.4.7 (frontend); US-RT-03 (`Correctiva v1.2.1`: el cierre no queda a medias y se puede repetir, [`ADR-041`](../adr/ADR-041-cierre-repetible-y-nota-con-actividades-terminadas.md); se valida al cerrar la versión); US-MF-03 (`Mejoras v1.2.0`: exportar a PDF la evaluación finalizada, [`ADR-037`](../adr/ADR-037-generacion-de-pdf-en-el-servidor.md); validada en `BL-020`) | Validado |
-| RF-14 | Notificaciones | 5 | US-5.0.1 (modelado); US-5.1.1 (infraestructura); US-5.1.2, US-5.1.3 (backend); US-RT-04 (`Correctiva v1.2.1`: tiempo límite del envío SMTP; se valida al cerrar la versión) | Validado |
+| RF-13 | Actividad Evaluativa | 3 | US-3.0.1, US-3.0.2 (modelado); US-3.2.1, US-3.2.2, US-3.2.3 (backend); US-3.4.7 (frontend); US-RT-03 (`Correctiva v1.2.1`: el cierre no queda a medias y se puede repetir, [`ADR-041`](../adr/ADR-041-cierre-repetible-y-nota-con-actividades-terminadas.md); validada en `BL-021`); US-MF-03 (`Mejoras v1.2.0`: exportar a PDF la evaluación finalizada, [`ADR-037`](../adr/ADR-037-generacion-de-pdf-en-el-servidor.md); validada en `BL-020`) | Validado |
+| RF-14 | Notificaciones | 5 | US-5.0.1 (modelado); US-5.1.1 (infraestructura); US-5.1.2, US-5.1.3 (backend); US-RT-04 (`Correctiva v1.2.1`: tiempo límite del envío SMTP; validada en `BL-021`) | Validado |
 | RF-15 | Analytics | 4 | US-4.0.1, US-4.0.2 (modelado); US-4.1.1, US-4.1.2 (backend); US-4.1.3 (frontend); US-ADJ-56 (`Incremento 6-ADJ`: sesiones en vivo, backend + frontend); US-RT-03 (`Correctiva v1.2.1`: la nota final cuenta solo actividades terminadas, [`ADR-041`](../adr/ADR-041-cierre-repetible-y-nota-con-actividades-terminadas.md)) | Validado |
 | RF-16 | Analytics | 4 | US-4.0.1, US-4.0.2 (modelado); US-4.2.1, US-4.2.2 (backend, cerradas); US-4.2.5 (frontend, cerrada); US-ADJ-56 (`Incremento 6-ADJ`: sesiones en vivo, backend + frontend) | Validado |
 | RF-17 | Analytics | 4 | US-4.0.1, US-4.0.2 (modelado); US-4.2.2, US-4.2.3, US-4.2.4 (backend, cerradas); US-4.2.6 (frontend, cerrada) | Validado |
 | RF-18 | Analytics | — | — | Planificado |
-| RF-19 | Identidad | 2 | US-2.2.1, US-2.2.5 (backend); US-2.2.8, US-2.2.9 (frontend); US-RT-04 (`Correctiva v1.2.1`: intentos fallidos atómicos, contraseña de hasta 72 bytes, correo en minúsculas; se valida al cerrar la versión) | Validado |
+| RF-19 | Identidad | 2 | US-2.2.1, US-2.2.5 (backend); US-2.2.8, US-2.2.9 (frontend); US-RT-04 (`Correctiva v1.2.1`: intentos fallidos atómicos, contraseña de hasta 72 bytes, correo en minúsculas; validada en `BL-021`) | Validado |
 | RF-20 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-44 (backend); US-ADJ-48 (frontend) | Validado |
 | RF-21 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-45 (backend); US-ADJ-49 (frontend) | Validado |
 | RF-22 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-46 (backend); US-ADJ-50 (frontend) | Validado |

@@ -9,6 +9,9 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-11
+
+Correcciones de la revisión técnica de diciembre de 2026 sobre la `1.2.0`: sin funcionalidad nueva.
 **Al actualizar hay dos migraciones de datos** (`US-RT-02` y `US-RT-04`): correr `cognion.sh migrar`. La de `US-RT-04` pasa los correos de las cuentas a minúsculas y **aborta sin cambiar nada si dos cuentas chocan** (por ejemplo `Ana@x.com` y `ana@x.com`): lista las cuentas para resolverlas a mano y volver a migrar.
 
 ### Fixed

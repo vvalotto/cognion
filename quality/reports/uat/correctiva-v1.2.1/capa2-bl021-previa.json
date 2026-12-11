@@ -1,0 +1,102 @@
+[
+ {
+  "verificacion": "H2 editar crea una versión nueva con otro id",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H2 guardar sin cambios no crea otra versión",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H2 la revisión del estudiante conserva el enunciado que vio",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H2 la baja que deja a la actividad sin preguntas se rechaza con 409",
+  "ok": true,
+  "detalle": "409 {\"detail\":{\"codigo\":\"pregunta_en_uso\",\"mensaje\":\"La pregunta está en uso: la actividad «Con preguntas 0c11da» sortea 4 preguntas y quedarían"
+ },
+ {
+  "verificacion": "H2 cambiar solo el texto con el conjunto justo crea la versión nueva",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H3 crear sin comisiones se rechaza",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H3 un estudiante de otra comisión no inicia",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H3 un estudiante de la comisión inicia",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 cerrar la actividad",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 repetir el cierre responde bien",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 no se cierra la comisión con una actividad abierta (422 que la cuenta)",
+  "ok": true,
+  "detalle": "422 {\"detail\":{\"codigo\":\"comision_con_trabajo_en_curso\",\"mensaje\":\"La comisión tiene trabajo en curso: 0 evaluaciones, 0 sesiones en vivo y 1 actividades abiertas o programadas.\",\"evaluaciones\":0,\"sesione"
+ },
+ {
+  "verificacion": "H4 se cierra la actividad pendiente",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 ahora se cierra la comisión",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 y se reabre",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 tras 30 intentos erróneos simultáneos la clave correcta se rechaza (cuenta bloqueada)",
+  "ok": true,
+  "detalle": "403; respuestas de la ráfaga: [401]"
+ },
+ {
+  "verificacion": "H5 una contraseña de más de 72 bytes da 422 con el máximo",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 ingresar con una contraseña larga da 401 y no 500",
+  "ok": true,
+  "detalle": "401"
+ },
+ {
+  "verificacion": "H5 el correo no distingue mayúsculas al ingresar",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 el mismo correo en otra escritura es 409",
+  "ok": true,
+  "detalle": "409"
+ },
+ {
+  "verificacion": "H5 un correo sin arroba da 422",
+  "ok": true,
+  "detalle": "422"
+ }
+]

@@ -144,6 +144,7 @@ nombre `.local` en el camino B) antes de generar el link.
 - **El camino A (servidor con Docker) no se ensayó en un servidor real.** El CI lo ejercita contra Docker real en `localhost` (con certificado interno):
   arranque, respaldo y ensayo de restauración contra PostgreSQL real, `desplegar` y `rollback`. Quedan por probar el certificado de Let's Encrypt con
   un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.2.x`.
+- **Actualizar desde la `1.2.0` o anteriores pasa los correos de las cuentas a minúsculas.** Si dos cuentas quedarían con el mismo correo (por ejemplo `Ana@x.com` y `ana@x.com`), la migración se detiene sin cambiar nada y lista las cuentas: cambiá o dá de baja una de cada par y volvé a migrar (`cognion.sh migrar`).
 - **Los KPIs históricos (`RF-18`)** no están implementados. Las preguntas se importan desde JSON, no desde PDF (`ADR-036`).
 - **Un link de invitación grupal emitido antes de cerrar una comisión sigue sirviendo** hasta que vence (24 horas como máximo).
 - **No hay respaldo automático a la nube** ni un runbook operativo completo. La copia externa del camino A va al destino que configures y no se probó contra una máquina remota real; los caminos B y C no tienen copia externa automática.
