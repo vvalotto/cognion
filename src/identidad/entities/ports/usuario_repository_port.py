@@ -45,6 +45,19 @@ class UsuarioRepositoryPort(ABC):
         ...
 
     @abstractmethod
+    async def incrementar_intentos_login(self, usuario_id: UUID) -> int:
+        """Suma un intento fallido de ingreso **en el almacenamiento** y devuelve el total.
+
+        La suma es atómica: pedidos simultáneos no pierden intentos (`IDE-DI-01`, INV-ID-10).
+        """
+        ...
+
+    @abstractmethod
+    async def incrementar_intentos_password(self, usuario_id: UUID) -> int:
+        """Igual que `incrementar_intentos_login`, para los intentos fallidos de cambio de contraseña."""
+        ...
+
+    @abstractmethod
     async def obtener_por_email(self, email: str) -> Usuario | None:
         """Busca un usuario por email, o `None` si no existe."""
         ...

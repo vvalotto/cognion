@@ -68,8 +68,8 @@ class ResetearPasswordRequest(BaseModel):
 class EditarCuentaRequest(BaseModel):
     """Body de la request de corrección de nombre/email de una cuenta existente."""
 
-    nombre: str = Field(..., min_length=1)
-    email: str = Field(..., min_length=1)
+    nombre: str = Field(..., min_length=1, max_length=200)
+    email: str = Field(..., min_length=1, max_length=255)
 
 
 class CambiarPasswordRequest(BaseModel):

@@ -60,7 +60,9 @@ async def test_modo_smtp_conserva_el_comportamiento_actual(
     monkeypatch.setattr(settings, "smtp_user", "")
     with patch("src.shared.frameworks.smtp.smtplib.SMTP") as smtp:
         await enviar_email(None, "alumno@fiuner.edu.ar", "A", "B")
-    smtp.assert_called_once_with("smtp.global.example", settings.smtp_port)
+    smtp.assert_called_once_with(
+        "smtp.global.example", settings.smtp_port, timeout=settings.smtp_timeout_segundos
+    )
 
 
 def test_email_modo_por_defecto_es_smtp() -> None:
