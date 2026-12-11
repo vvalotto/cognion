@@ -8,9 +8,9 @@
   },
   "timeline": {
     "started_at": "2026-12-11T12:04:11.988863+00:00",
-    "completed_at": null,
-    "total_elapsed_seconds": 4955,
-    "effective_seconds": 4955,
+    "completed_at": "2026-12-11T13:29:39.378242+00:00",
+    "total_elapsed_seconds": 5127,
+    "effective_seconds": 5127,
     "paused_seconds": 0
   },
   "phases": [
@@ -183,9 +183,9 @@
       "phase_number": 9,
       "phase_name": "Reporte final",
       "started_at": "2026-12-11T13:26:47.759054+00:00",
-      "completed_at": null,
-      "elapsed_seconds": 0,
-      "status": "in_progress",
+      "completed_at": "2026-12-11T13:29:39.150000+00:00",
+      "elapsed_seconds": 171,
+      "status": "completed",
       "tasks": [],
       "auto_approved": true,
       "user_approval_time_seconds": 0
