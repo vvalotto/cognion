@@ -341,6 +341,9 @@ def cierre_y_resultado(e: Escenario, actividad: str) -> None:
         e.c.post(f"/comisiones/{e.comision}/cerrar", headers=e.ajeno),
         403,
     )
+    # `US-RT-03`: la comisión no se cierra con actividades sin terminar; se cierran antes.
+    for pendiente in e.listar("actividades"):
+        e.c.post(f"/actividades/{pendiente['id']}/cerrar", headers=e.doc)
     codigo("H5 cerrar", e.c.post(f"/comisiones/{e.comision}/cerrar", headers=e.doc), 200)
     codigo("H5 cerrada: sin actividades nuevas", e.actividad("Tarde"), 409, 422)
     codigo("H5 cerrada: sin sesiones en vivo", e.sesion(), 409, 422)
@@ -410,7 +413,9 @@ def cierre_y_resultado(e: Escenario, actividad: str) -> None:
     )
 
     codigo("H5 reabrir", e.c.post(f"/comisiones/{e.comision}/reabrir", headers=e.doc), 200)
-    codigo("H5 reabierta: se crean actividades", e.actividad("Después"), 201)
+    nueva = e.actividad("Después")
+    codigo("H5 reabierta: se crean actividades", nueva, 201)
+    e.c.post(f"/actividades/{nueva.json()['id']}/cerrar", headers=e.doc)  # `US-RT-03`
     exigir(
         e.c.put(
             f"{base}/parametros-de-calculo",
