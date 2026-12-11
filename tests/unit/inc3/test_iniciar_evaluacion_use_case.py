@@ -5,12 +5,14 @@ import pytest
 
 from src.actividad_evaluativa.entities.errors import (
     ActividadNoExiste,
+    ActividadSinPreguntasSuficientes,
     ComisionCerrada,
     ConcurrenciaOptimistaError,
+    EstudianteFueraDeLaActividad,
     EstudianteNoExiste,
     FueraDePeriodo,
 )
-from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion
+from src.actividad_evaluativa.entities.evaluacion import EstadoEvaluacion, Evaluacion
 from src.actividad_evaluativa.entities.ports.event_store_port import (
     EventoAlmacenado,
     EventoParaAlmacenar,
@@ -22,6 +24,7 @@ from src.actividad_evaluativa.use_cases.iniciar_evaluacion import (
 )
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    COMISION_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -73,6 +76,7 @@ def _evento_actividad_creada(
             "fecha_cierre": cierre.isoformat(),
             "cantidad_preguntas": cantidad_preguntas,
             "cantidad_intentos_permitidos": 1,
+            "comisiones_ids": [str(COMISION_DE_PRUEBA)],
             "unidad_tematica": unidad,
             "tema": tema,
             "ocurrido_en": apertura.isoformat(),
@@ -110,6 +114,23 @@ class _EventStoreConCarreraSimulada(FakeEventStore):
 
 
 class TestIniciarEvaluacionUseCase:
+    async def test_rechaza_con_409_si_hay_menos_preguntas_activas_que_las_que_sortea(self):
+        """`US-RT-01`: antes fallaba con `ValueError` de `random.sample` (500)."""
+        materia_id, estudiante_id = uuid4(), uuid4()
+        event_store = FakeEventStore()
+        actividad_id = await _actividad_vigente(event_store, materia_id, cantidad_preguntas=5)
+        pregunta_consulta = FakePreguntaConsultaPort()
+        pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(4)]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_consulta.estudiantes.add(estudiante_id)
+        use_case = _use_case(estudiante_consulta, pregunta_consulta, event_store)
+
+        with pytest.raises(ActividadSinPreguntasSuficientes) as error:
+            await use_case.execute(actividad_id, estudiante_id)
+
+        assert (error.value.solicitadas, error.value.disponibles) == (5, 4)
+        assert await event_store.load(AGGREGATE_TYPE_EVALUACION, uuid4()) == []
+
     async def test_crea_evaluacion_con_set_aleatorio(self):
         materia_id, estudiante_id = uuid4(), uuid4()
         event_store = FakeEventStore()
@@ -366,3 +387,72 @@ class TestComisionCerrada:
         evaluacion, creada = await use_case.execute(actividad_id, estudiante_id)
 
         assert creada is False
+
+
+class TestSoloRindenLosDeLaComision:
+    """`US-RT-02`: una actividad la rinden solo los estudiantes de sus comisiones."""
+
+    async def _contexto(self, comision_estudiante, *, cerrar_antes: bool = False):
+        materia_id, estudiante_id = uuid4(), uuid4()
+        event_store = FakeEventStore()
+        if cerrar_antes:
+            apertura = datetime.now(UTC) - timedelta(days=9)
+            cierre = apertura + timedelta(days=1)
+        else:
+            apertura = datetime.now(UTC) - timedelta(days=1)
+            cierre = apertura + timedelta(days=7)
+        actividad_id = uuid4()
+        await event_store.append(
+            AGGREGATE_TYPE,
+            actividad_id,
+            0,
+            [_evento_actividad_creada(actividad_id, materia_id, apertura, cierre, 2)],
+        )
+        preguntas = FakePreguntaConsultaPort()
+        preguntas.ids_activas[materia_id] = [uuid4() for _ in range(3)]
+        estudiantes = FakeEstudianteConsultaPort()
+        estudiantes.estudiantes.add(estudiante_id)
+        if comision_estudiante is None:
+            estudiantes.estudiantes_sin_comision.add(estudiante_id)
+        else:
+            estudiantes.comisiones_por_estudiante[estudiante_id] = comision_estudiante
+        return (
+            actividad_id,
+            estudiante_id,
+            _use_case(estudiantes, preguntas, event_store),
+            event_store,
+        )
+
+    async def test_el_de_la_comision_inicia(self):
+        actividad_id, estudiante_id, caso, _ = await self._contexto(COMISION_DE_PRUEBA)
+
+        _, creada = await caso.execute(actividad_id, estudiante_id)
+
+        assert creada is True
+
+    @pytest.mark.parametrize("comision", [uuid4(), None])
+    async def test_otra_comision_o_ninguna_recibe_403_y_no_crea_nada(self, comision):
+        actividad_id, estudiante_id, caso, store = await self._contexto(comision)
+
+        with pytest.raises(EstudianteFueraDeLaActividad):
+            await caso.execute(actividad_id, estudiante_id)
+
+        evaluacion_id = Evaluacion.id_para(actividad_id, estudiante_id)
+        assert await store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id) == []
+
+    async def test_quien_no_corresponde_no_se_entera_del_periodo(self):
+        actividad_id, estudiante_id, caso, _ = await self._contexto(uuid4(), cerrar_antes=True)
+
+        with pytest.raises(EstudianteFueraDeLaActividad):
+            await caso.execute(actividad_id, estudiante_id)
+
+    async def test_no_retoma_una_evaluacion_de_una_actividad_ajena(self):
+        actividad_id, estudiante_id, caso, store = await self._contexto(COMISION_DE_PRUEBA)
+        await caso.execute(actividad_id, estudiante_id)
+        estudiantes = FakeEstudianteConsultaPort()
+        estudiantes.estudiantes.add(estudiante_id)
+        estudiantes.comisiones_por_estudiante[estudiante_id] = uuid4()
+        ajeno = _use_case(estudiantes, FakePreguntaConsultaPort(), store)
+
+        with pytest.raises(EstudianteFueraDeLaActividad):
+            await ajeno.execute(actividad_id, estudiante_id)

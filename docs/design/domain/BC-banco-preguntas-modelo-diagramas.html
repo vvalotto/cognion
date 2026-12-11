@@ -327,6 +327,7 @@ classDiagram
         &lt;&lt;Aggregate Root&gt;&gt;
         UUID id
         string nombre — único
+        bool activa
     }
 
     class Banco {
@@ -428,12 +429,12 @@ stateDiagram-v2
           </figcaption>
         </figure>
         <div class="callout">
-          <strong>Por qué no hay un ciclo de vida propio para Materia/Banco</strong>
-          Ninguno de los dos tiene estados — <code style="font-family: var(--font-mono);">Materia</code>
-          solo se crea (sin edición ni baja modelada) y <code style="font-family: var(--font-mono);">Banco</code>
-          es, en la práctica, poco más que el par <code style="font-family: var(--font-mono);">(id, materia_id)</code>
-          que ancla las preguntas de esa materia (§4 del modelo escrito) — su valor es dar
-          identidad estable, no acumular estado propio.
+          <strong>Ciclo de vida de Materia y Banco</strong>
+          El Administrador puede renombrar, dar de baja y reactivar una
+          <code style="font-family: var(--font-mono);">Materia</code>. La baja es lógica si tiene preguntas o
+          comisiones; si no tiene ninguna, se borran la materia y su banco.
+          <code style="font-family: var(--font-mono);">Banco</code> no tiene estados: ancla las preguntas de
+          su materia (§4 del modelo escrito).
         </div>
       </div>
     </section>
@@ -442,7 +443,7 @@ stateDiagram-v2
 
   <footer>
     <span>Cognión — BC Banco de Preguntas</span>
-    <span>Modelado en sesión con Víctor, 2026-07-31 · Diagramas agregados 2026-08-26</span>
+    <span>Modelado en sesión con Víctor, 2026-07-31 · Diagramas agregados 2026-08-26 · actualizados 2026-12-08</span>
   </footer>
 
 </div>

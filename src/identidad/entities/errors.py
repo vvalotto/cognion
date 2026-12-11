@@ -17,6 +17,14 @@ from src.shared.entities.errors import (
 )
 
 
+class EmailInvalido(ReglaViolada):
+    """El correo no tiene formato de correo electrónico (`US-RT-04`)."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje genérico, sin repetir lo que se escribió."""
+        super().__init__("El correo no tiene un formato válido (ejemplo: nombre@dominio.com).")
+
+
 class EmailYaRegistrado(Conflicto):
     """Se intentó registrar un usuario con un email ya existente."""
 
@@ -83,18 +91,21 @@ class ComisionCerrada(ReglaViolada):
 
 
 class ComisionConTrabajoEnCurso(ReglaViolada):
-    """No se puede cerrar una comisión con evaluaciones o sesiones en vivo sin terminar."""
+    """No se cierra una comisión con evaluaciones, sesiones en vivo o actividades sin terminar."""
 
     codigo = "comision_con_trabajo_en_curso"
 
-    def __init__(self, comision_id: UUID, evaluaciones: int, sesiones: int) -> None:
+    def __init__(
+        self, comision_id: UUID, evaluaciones: int, sesiones: int, actividades: int
+    ) -> None:
         """Guarda las cantidades y arma el mensaje de la excepción."""
         self.comision_id = comision_id
         self.evaluaciones = evaluaciones
         self.sesiones = sesiones
+        self.actividades = actividades
         super().__init__(
-            f"La comisión tiene trabajo en curso: {evaluaciones} evaluaciones y "
-            f"{sesiones} sesiones en vivo."
+            f"La comisión tiene trabajo en curso: {evaluaciones} evaluaciones, "
+            f"{sesiones} sesiones en vivo y {actividades} actividades abiertas o programadas."
         )
 
     def detalle(self) -> dict[str, Any]:
@@ -104,6 +115,7 @@ class ComisionConTrabajoEnCurso(ReglaViolada):
             "mensaje": str(self),
             "evaluaciones": self.evaluaciones,
             "sesiones": self.sesiones,
+            "actividades": self.actividades,
         }
 
 
@@ -281,6 +293,17 @@ class PasswordDemasiadoCorta(ReglaViolada):
     def __init__(self) -> None:
         """Arma el mensaje genérico de la excepción, sin datos de la contraseña rechazada."""
         super().__init__("La contraseña debe tener al menos 12 caracteres.")
+
+
+class PasswordDemasiadoLarga(ReglaViolada):
+    """La contraseña nueva supera los 72 bytes que admite el hash (`US-RT-04`, `IDE-DI-04`)."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje genérico, sin datos de la contraseña rechazada."""
+        super().__init__(
+            "La contraseña no puede superar los 72 bytes "
+            "(unos 72 caracteres; menos si lleva tildes o símbolos)."
+        )
 
 
 class PasswordSinComplejidadSuficiente(ReglaViolada):

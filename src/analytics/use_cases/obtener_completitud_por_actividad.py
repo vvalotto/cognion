@@ -83,19 +83,9 @@ class ObtenerCompletitudPorActividadUseCase:
 async def _roster_aplicable(
     comision_puerto: ComisionConsultaPort, actividad: ActividadResumen
 ) -> list[EstudianteResumen]:
-    """Roster de la(s) comisión(es) restringida(s), o de toda la materia si no hay restricción.
-
-    Función de módulo — mismo criterio de simplicidad de `execute()` que el resto del BC.
-    """
-    comisiones_ids: set[UUID] | frozenset[UUID]
-    if actividad.comisiones_ids:
-        comisiones_ids = actividad.comisiones_ids
-    else:
-        comisiones = await comision_puerto.listar_comisiones_por_materia(actividad.materia_id)
-        comisiones_ids = {comision.id for comision in comisiones}
-
+    """Roster de las comisiones de la actividad (`US-RT-02`: toda actividad tiene las suyas)."""
     vistos: dict[UUID, EstudianteResumen] = {}
-    for comision_id in comisiones_ids:
+    for comision_id in actividad.comisiones_ids:
         for estudiante in await comision_puerto.listar_estudiantes(comision_id):
             vistos[estudiante.id] = estudiante
     return list(vistos.values())

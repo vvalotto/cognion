@@ -15,8 +15,8 @@ Feature: Docente consulta la completitud de una actividad puntual (US-ADJ-47)
     And el detalle lista los 4 estudiantes con su estado exacto
 
   @happy-path
-  Scenario: Actividad sin restricción de comisión
-    Given una actividad sin comisiones_ids visible a toda la materia con 2 comisiones
+  Scenario: Actividad de las dos comisiones de la materia
+    Given una actividad de las dos comisiones de la materia
     When un Docente consulta su completitud
     Then el roster del detalle incluye los estudiantes de ambas comisiones
 

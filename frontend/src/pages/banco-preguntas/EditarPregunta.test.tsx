@@ -265,4 +265,39 @@ describe("EditarPregunta", () => {
     expect(await screen.findByText("Banco")).toBeInTheDocument()
     expect(fetch).toHaveBeenCalledTimes(2)
   })
+
+  it("si el cambio de tema deja a una actividad sin preguntas muestra el motivo y no navega (US-RT-01)", async () => {
+    const mensaje = "La pregunta está en uso: la actividad «Parcial 1» quedaría con 4 de 5 preguntas."
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, materiaResponse))
+      .mockResolvedValueOnce(jsonResponse(200, paginado(preguntasResponse)))
+      .mockResolvedValueOnce(jsonResponse(409, { detail: { codigo: "pregunta_en_uso", mensaje } }))
+    const user = userEvent.setup()
+
+    renderEdicion("p1")
+    const textoInput = await screen.findByDisplayValue(preguntaOpcionMultiple.texto)
+    await user.type(textoInput, " bis")
+    await user.click(screen.getByText("Guardar cambios"))
+
+    expect(await screen.findByText("No se pueden guardar los cambios")).toBeInTheDocument()
+    expect(screen.getByText(mensaje)).toBeInTheDocument()
+    expect(screen.queryByText("Banco")).not.toBeInTheDocument()
+  })
+
+  it("un 409 que no es de uso avisa que la pregunta ya fue modificada (US-RT-01)", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, materiaResponse))
+      .mockResolvedValueOnce(jsonResponse(200, paginado(preguntasResponse)))
+      .mockResolvedValueOnce(jsonResponse(409, { detail: "La pregunta está inactiva." }))
+    const user = userEvent.setup()
+
+    renderEdicion("p1")
+    const textoInput = await screen.findByDisplayValue(preguntaOpcionMultiple.texto)
+    await user.type(textoInput, " bis")
+    await user.click(screen.getByText("Guardar cambios"))
+
+    expect(await screen.findByText("Esta pregunta ya fue modificada")).toBeInTheDocument()
+    await user.click(screen.getByText("Volver al banco"))
+    expect(await screen.findByText("Banco")).toBeInTheDocument()
+  })
 })

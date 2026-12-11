@@ -184,6 +184,7 @@ def _lector_de_cierre(session: SessionDep) -> LectorDeDatosDeCierre:
         LectorDePeriodoAbierto(
             ActividadesDeComisionConsultaPortInProcess(session),
             EvaluacionDesempenoConsultaPortInProcess(session),
+            RelojDelSistema(),
         ),
         SesionEnVivoDesempenoConsultaPortInProcess(session),
         crear_adaptador_de_materias(session),

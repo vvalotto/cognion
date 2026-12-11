@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from src.identidad.entities.bloqueo_cuenta import bloquear_por_intentos_fallidos
+from src.identidad.entities.bloqueo_cuenta import (
+    bloquear_por_intentos_fallidos,
+    intentos_restantes_login,
+    registrar_fallo_login,
+)
 from src.identidad.entities.errors import (
     CredencialesInvalidas,
     CuentaDeshabilitadaError,
@@ -19,7 +23,6 @@ from src.identidad.use_cases.politica_bloqueo import (
 from src.shared.entities.jwt import JWT
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 
-_INTENTOS_MAXIMOS = 3
 _BLOQUEO_TEMPORAL_POR_DEFECTO = timedelta(minutes=15)
 
 
@@ -68,9 +71,10 @@ class IniciarSesionUseCase:
         await rechazar_si_bloqueada(self._usuario_repositorio, usuario, ahora)
 
         if not await self._hasher.verificar_async(password, usuario.password_hash):
-            usuario.intentos_fallidos_login += 1
+            conteo = await self._usuario_repositorio.incrementar_intentos_login(usuario.id)
+            alcanzo_umbral = registrar_fallo_login(usuario, conteo)
             exc = CredencialesInvalidas()
-            if usuario.intentos_fallidos_login >= _INTENTOS_MAXIMOS:
+            if alcanzo_umbral:
                 es_ultimo = await es_ultimo_administrador_operativo(
                     self._usuario_repositorio, usuario
                 )
@@ -78,7 +82,7 @@ class IniciarSesionUseCase:
                     usuario, es_ultimo, ahora, self._duracion_bloqueo_temporal
                 )
                 exc.evento_cuenta_bloqueada = CuentaBloqueada(usuario_id=usuario.id)
-            elif usuario.intentos_fallidos_login == _INTENTOS_MAXIMOS - 1:
+            elif intentos_restantes_login(usuario) == 1:
                 exc.intentos_restantes = 1
             await self._usuario_repositorio.actualizar(usuario)
             raise exc

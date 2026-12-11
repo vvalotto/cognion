@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +24,7 @@ class ActividadesDeComisionConsultaPortInProcess(ActividadesDeComisionConsultaPo
         self._session = session
 
     async def listar_actividades_de_comision(
-        self, materia_id: UUID, comision_id: UUID
+        self, materia_id: UUID, comision_id: UUID, ahora: datetime
     ) -> list[ActividadDeComision]:
         """Ver `ActividadesDeComisionConsultaPort.listar_actividades_de_comision`."""
-        return await actividades_visibles(self._session, materia_id, comision_id)
+        return await actividades_visibles(self._session, materia_id, comision_id, ahora)

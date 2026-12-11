@@ -339,6 +339,8 @@ classDiagram
         bool bloqueada
         int intentos_fallidos_login
         int intentos_fallidos_password
+        datetime bloqueada_hasta
+        bool deshabilitada
     }
 
     class Estudiante {
@@ -365,6 +367,9 @@ classDiagram
         datetime generada_en
         datetime expira_en
         datetime usada_en
+        bool grupal
+        int usos
+        datetime revocada_en
     }
 
     class Comision {
@@ -374,6 +379,12 @@ classDiagram
         string horario
         UUID administrador_id
         list~Docente~ docentes_asignados
+        bool activa
+        bool cerrada
+        UUID cerrada_por
+        datetime cerrada_en
+        UUID reabierta_por
+        datetime reabierta_en
     }
 
     class Rol {
@@ -383,7 +394,17 @@ classDiagram
 
     class JWT {
         &lt;&lt;Value Object&gt;&gt;
-        emitido por IniciarSesion, 60 min, sin blacklist
+        emitido por IniciarSesion, 480 min, sin blacklist
+    }
+
+    class TokenRecuperacionPassword {
+        &lt;&lt;Aggregate Root&gt;&gt;
+        UUID id
+        UUID usuario_id
+        string token — único
+        datetime generado_en
+        datetime expira_en
+        datetime usado_en
     }
 
     class Materia {
@@ -397,6 +418,7 @@ classDiagram
     Comision "1" o-- "N" Docente : docentes_asignados
     Invitacion ..> Comision : comision_id
     Invitacion ..> Docente : docente_id — quien la generó
+    TokenRecuperacionPassword ..> Usuario : usuario_id
     Usuario ..> Rol : derivado del perfil
     Usuario ..> JWT : IniciarSesion emite
     Comision ..> Materia : materia_id, vía MateriaPort — US-2.1.2
@@ -431,6 +453,9 @@ stateDiagram-v2
     Vigente --> Vigente : RegistrarEstudiante\n❌ InvitacionInvalida / token equivocado
     Aceptada --> Aceptada : RegistrarEstudiante\n❌ InvitacionYaUsada — INV-ID-01
     Vencida --> Vencida : RegistrarEstudiante\n❌ InvitacionVencida — sin recuperación (ADR-012)
+    Vigente --> Revocada : solo grupal — el Docente la desactiva\no genera otra (ADR-027)
+    Revocada --> Revocada : RegistrarEstudiante\n❌ InvitacionRevocada
+    Vigente --> Vigente : solo grupal — RegistrarEstudiante\nsuma un uso (vence a los 15 min, 1 h o 1 día)
 </pre>
         </div>
         <figcaption>
@@ -459,7 +484,10 @@ stateDiagram-v2
     Activa --> Activa : intento fallido (1° o 2°)\nincrementa el contador propio
     Activa --> Bloqueada : 3° fallo consecutivo\n(login o cambio de password) — INV-ID-10
     Bloqueada --> Bloqueada : IniciarSesion / CambiarPassword\n❌ rechazado, cuenta bloqueada
-    Bloqueada --> Activa : ResetearPassword (Administrador)\núnica vía de desbloqueo
+    Bloqueada --> Activa : ResetearPassword (Administrador)\no ConfirmarNuevaPassword
+    Bloqueada --> Activa : último Administrador operativo\nvence a los 15 min (INV-ID-21)
+    Activa --> Deshabilitada : EliminarCuenta con datos asociados\n(INV-ID-18)
+    Deshabilitada --> Activa : ActivarCuenta
 </pre>
           </div>
           <figcaption>

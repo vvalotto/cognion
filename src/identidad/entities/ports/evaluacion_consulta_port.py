@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 
@@ -17,11 +18,13 @@ class TrabajoEnCurso:
 
     evaluaciones: int
     sesiones: int
+    actividades: int
+    """Actividades de la comisión abiertas o programadas (`US-RT-03`)."""
 
     @property
     def hay(self) -> bool:
-        """Si queda algo sin terminar, de cualquiera de los dos tipos."""
-        return self.evaluaciones > 0 or self.sesiones > 0
+        """Si queda algo sin terminar, de cualquiera de los tres tipos."""
+        return self.evaluaciones > 0 or self.sesiones > 0 or self.actividades > 0
 
 
 class EvaluacionConsultaPort(ABC):
@@ -33,9 +36,10 @@ class EvaluacionConsultaPort(ABC):
 
     @abstractmethod
     async def trabajo_en_curso(
-        self, comision_id: UUID, estudiantes_ids: list[UUID]
+        self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCurso:
-        """Cuenta las evaluaciones en curso o suspendidas de esos estudiantes y las sesiones en vivo.
+        """Cuenta evaluaciones en curso o suspendidas de esos estudiantes, sesiones en vivo y actividades.
 
-        Las sesiones son las de la comisión, en espera o en curso (`US-MF-04a`).
+        Las sesiones son las de la comisión, en espera o en curso (`US-MF-04a`). Las actividades son
+        las de la comisión abiertas o programadas a `ahora` (`US-RT-03`).
         """

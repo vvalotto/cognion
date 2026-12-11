@@ -228,8 +228,8 @@ function ResultadoProvisorio({ vista }: { vista: VistaPrevia }) {
         className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
       >
         <strong>Vista previa, no es el resultado final.</strong> Calculada con {peso} % evaluaciones
-        y {100 - peso} % en vivo, con lo entregado hasta ahora. Las evaluaciones en curso todavía no
-        cuentan.
+        y {100 - peso} % en vivo, con lo entregado hasta ahora. Solo cuentan las actividades
+        terminadas, y las evaluaciones en curso todavía no.
       </p>
       <TablaDeResultado filas={vista.filas} />
     </>

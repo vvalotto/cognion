@@ -15,6 +15,7 @@ from src.actividad_evaluativa.entities.errors import (
 from src.actividad_evaluativa.entities.eventos import (
     ActividadEvaluativaCerrada,
     ActividadEvaluativaCreada,
+    ComisionesAsignadas,
     PeriodoDisponibilidadModificado,
     TituloActividadModificado,
 )
@@ -39,11 +40,8 @@ class ActividadEvaluativaPeriodoAbierto:
     cerrada_manualmente: bool = field(default=False)
     titulo: str = field(default="")
     comisiones_ids: frozenset[UUID] = field(default_factory=frozenset)
-    """Comisiones a las que se restringe la visibilidad de la actividad — vacío (default)
-    significa "todas las Comisiones de la Materia", mismo comportamiento que antes de que
-    existiera este campo (hallazgo de la prueba manual E2E del portal Docente: sin esto,
-    cualquier actividad era visible para cualquier Comisión de la Materia, sin forma de
-    dirigirla a una en particular)."""
+    """Comisiones cuyos estudiantes pueden ver y rendir la actividad (`US-RT-02`). Una actividad
+    creada hoy siempre tiene al menos una; sin comisiones no es de ninguna."""
     unidad_tematica: str | None = field(default=None)
     """Unidad temática del banco de preguntas de la que sale el set aleatorio — `None`
     (default) significa "cualquier unidad", combinable con `tema` (AND, mismo criterio que el
@@ -112,6 +110,10 @@ class ActividadEvaluativaPeriodoAbierto:
             _aplicar_evento(actividad, evento)
         return actividad
 
+    def esta_abierta(self, ahora: datetime) -> bool:
+        """Si `ahora` cae en la ventana vigente y la actividad no se cerró a mano."""
+        return not self.cerrada_manualmente and self.fecha_apertura <= ahora <= self.fecha_cierre
+
     def modificar_periodo(
         self, nueva_fecha_cierre: datetime, hay_evaluaciones_activas: bool, ahora: datetime
     ) -> PeriodoDisponibilidadModificado:
@@ -160,6 +162,23 @@ class ActividadEvaluativaPeriodoAbierto:
             raise ActividadYaCerrada(self.id)
 
 
+def es_de_comision(comisiones_ids: frozenset[UUID], comision_id: UUID | None) -> bool:
+    """Si `comision_id` es una de las `comisiones_ids` de una actividad; sin comisión, nunca (`US-RT-02`).
+
+    Es la única forma de preguntarlo: lo usan el listado, el inicio de la evaluación y Analytics.
+    """
+    return comision_id is not None and comision_id in comisiones_ids
+
+
+def esta_terminada(actividad: ActividadEvaluativaPeriodoAbierto, ahora: datetime) -> bool:
+    """Si la actividad ya no puede rendirse: cerrada a mano o con la fecha de cierre pasada (`US-RT-03`).
+
+    «Abierta» y «terminada» son excluyentes; una actividad que no es ninguna de las dos está
+    programada. La nota final cuenta solo las terminadas y una comisión no se cierra con las demás.
+    """
+    return actividad.cerrada_manualmente or ahora > actividad.fecha_cierre
+
+
 def _desde_creacion(evento: ActividadEvaluativaCreada) -> ActividadEvaluativaPeriodoAbierto:
     """Estado inicial que fija el primer evento del stream."""
     return ActividadEvaluativaPeriodoAbierto(
@@ -178,7 +197,9 @@ def _desde_creacion(evento: ActividadEvaluativaCreada) -> ActividadEvaluativaPer
 
 def _aplicar_evento(actividad: ActividadEvaluativaPeriodoAbierto, evento: EventoDeDominio) -> None:
     """Cambia el estado según el evento: la usan las operaciones al emitir y `reconstruir`."""
-    if isinstance(evento, PeriodoDisponibilidadModificado):
+    if isinstance(evento, ComisionesAsignadas):
+        actividad.comisiones_ids = evento.comisiones_ids
+    elif isinstance(evento, PeriodoDisponibilidadModificado):
         actividad.fecha_cierre = evento.nueva_fecha_cierre
     elif isinstance(evento, ActividadEvaluativaCerrada):
         actividad.cerrada_manualmente = True

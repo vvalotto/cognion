@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: pregunta en uso (US-RT-01)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que frontend/src/index.css y banco-preguntas-importar-json.html */
+  :root {
+    --background: #f4f7f9; --foreground: #2b2b2b; --card: #fff; --muted: #707070;
+    --border: #e2e6e9; --primary: #1d75b5; --destructive: #dc2626; --destructive-bg: #fef2f2;
+    --destructive-border: #fecaca; --warning: #8a5c10; --warning-bg: #fdf5e8; --warning-border: #f0ddb3;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, sans-serif; background: var(--background);
+         color: var(--foreground); font-size: 14px; }
+  .proto-nav { position: sticky; top: 0; z-index: 5; background: #2b2b2b; color: #fff; padding: 8px 16px;
+               display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .proto-nav button { background: #444; color: #fff; border: 0; border-radius: 6px; padding: 5px 9px;
+                      cursor: pointer; font-size: 12px; }
+  .proto-nav button.active { background: #fff; color: #2b2b2b; font-weight: 700; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+           font-weight: 700; color: var(--primary); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .screen { display: none; } .screen.active { display: block; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  .nota { background: #eef1f3; border-radius: 8px; padding: 8px 12px; margin: 0 0 16px; font-size: 12px;
+          color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .end { justify-content: flex-end; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+          margin-bottom: 14px; }
+  .card .etiqueta { color: var(--muted); font-size: 13px; margin: 0; }
+  .card .valor { margin: 4px 0 0; font-weight: 500; }
+  .btn { font: inherit; font-weight: 500; border: 1px solid var(--primary); background: var(--primary);
+         color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn.danger { background: var(--destructive); border-color: var(--destructive); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .alert { border: 1px solid; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+  .alert.error { background: var(--destructive-bg); border-color: var(--destructive-border); color: var(--destructive); }
+  .alert.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+  .alert strong { display: block; margin-bottom: 2px; }
+  .alert .ayuda { display: block; margin-top: 6px; color: var(--foreground); }
+  label { display: block; font-weight: 500; margin: 12px 0 4px; }
+  input, select, textarea { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+         border-radius: 8px; background: #fff; }
+  input.malo { border-color: var(--destructive); }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .par { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="proto-nav">
+  <span>Prototipo (no es parte del producto):</span>
+  <button data-go="baja">1. Baja: confirmación</button>
+  <button data-go="baja-actividad">2. Baja rechazada: actividad</button>
+  <button data-go="baja-sesion">3. Baja rechazada: sesión en vivo</button>
+  <button data-go="editar-tema">4. Edición rechazada: tema</button>
+  <button data-go="editar-conflicto">5. Edición: ya modificada</button>
+</nav>
+<header>Cognión</header>
+
+<main>
+  <!-- 1. Baja: confirmación (como hoy, sin cambios) -->
+  <section class="screen" id="baja">
+    <div class="breadcrumb">Banco de preguntas / Ingeniería de Software / Eliminar pregunta</div>
+    <h1>Eliminar pregunta</h1>
+    <p class="nota">Igual que hoy. Es el punto de partida de las pantallas 2 y 3.</p>
+    <div class="card">
+      <p class="etiqueta">Pregunta a eliminar:</p>
+      <p class="valor">¿Qué principio de Clean Architecture prohíbe que una capa interna importe una externa?</p>
+    </div>
+    <div class="alert warn">Esta es una baja lógica: la pregunta deja de estar disponible para el banco y nuevas
+      sesiones, pero las sesiones pasadas que ya la usaron no se ven afectadas.</div>
+    <div class="row end">
+      <button class="btn outline" data-go="baja">Cancelar</button>
+      <button class="btn danger" data-go="baja-actividad">Sí, eliminar</button>
+    </div>
+  </section>
+
+  <!-- 2. Baja rechazada por una actividad -->
+  <section class="screen" id="baja-actividad">
+    <div class="breadcrumb">Banco de preguntas / Ingeniería de Software / Eliminar pregunta</div>
+    <h1>Eliminar pregunta</h1>
+    <div class="alert error" role="alert">
+      <strong>No se puede eliminar esta pregunta</strong>
+      La necesita la actividad «Parcial 1 — Arquitectura»: sortea 5 preguntas del tema Clean Architecture y
+      quedarían 4.
+      <span class="ayuda">Agregá otra pregunta a ese tema, o cerrá la actividad, y volvé a intentarlo.</span>
+    </div>
+    <div class="card">
+      <p class="etiqueta">Pregunta a eliminar:</p>
+      <p class="valor">¿Qué principio de Clean Architecture prohíbe que una capa interna importe una externa?</p>
+    </div>
+    <div class="row end">
+      <button class="btn" data-go="baja">Volver al banco</button>
+    </div>
+    <p class="nota">El mensaje lo arma el servidor. Si varias actividades la necesitan, nombra todas. La pantalla
+      queda sin el botón «Sí, eliminar».</p>
+  </section>
+
+  <!-- 3. Baja rechazada por una sesión en vivo -->
+  <section class="screen" id="baja-sesion">
+    <div class="breadcrumb">Banco de preguntas / Ingeniería de Software / Eliminar pregunta</div>
+    <h1>Eliminar pregunta</h1>
+    <div class="alert error" role="alert">
+      <strong>No se puede eliminar esta pregunta</strong>
+      Está en la sesión en vivo «Repaso unidad 3», que todavía no terminó.
+      <span class="ayuda">Esperá a que la sesión termine, o cancelala, y volvé a intentarlo.</span>
+    </div>
+    <div class="card">
+      <p class="etiqueta">Pregunta a eliminar:</p>
+      <p class="valor">¿Qué principio de Clean Architecture prohíbe que una capa interna importe una externa?</p>
+    </div>
+    <div class="row end">
+      <button class="btn" data-go="baja">Volver al banco</button>
+    </div>
+  </section>
+
+  <!-- 4. Edición rechazada por cambio de tema -->
+  <section class="screen" id="editar-tema">
+    <div class="breadcrumb">Banco de preguntas / Ingeniería de Software / Editar pregunta</div>
+    <h1>Editar pregunta</h1>
+    <div class="alert error" role="alert">
+      <strong>No se pueden guardar los cambios</strong>
+      Al cambiar el tema, la actividad «Parcial 1 — Arquitectura» quedaría con 4 preguntas de Clean
+      Architecture y sortea 5.
+      <span class="ayuda">Dejá la unidad y el tema como estaban, o agregá otra pregunta a ese tema primero.</span>
+    </div>
+    <p class="nota">El formulario es el de hoy y conserva lo que el docente escribió. El aviso va arriba, como los
+      demás errores de la edición.</p>
+    <label for="t">Texto de la pregunta</label>
+    <textarea id="t" rows="2">¿Qué principio de Clean Architecture prohíbe que una capa interna importe una externa?</textarea>
+    <div class="par">
+      <div><label for="u">Unidad temática</label><input id="u" value="Arquitectura" /></div>
+      <div><label for="tm">Tema</label><input id="tm" class="malo" value="Principios SOLID" /></div>
+    </div>
+    <div class="row end">
+      <button class="btn outline" data-go="baja">Cancelar</button>
+      <button class="btn" data-go="editar-tema">Guardar cambios</button>
+    </div>
+  </section>
+
+  <!-- 5. Edición sobre una pregunta que ya cambió -->
+  <section class="screen" id="editar-conflicto">
+    <div class="breadcrumb">Banco de preguntas / Ingeniería de Software / Editar pregunta</div>
+    <h1>Editar pregunta</h1>
+    <div class="alert warn" role="alert">
+      <strong>Esta pregunta ya fue modificada</strong>
+      Otra edición o una baja se guardó antes que la tuya. No se guardaron tus cambios.
+      <span class="ayuda">Volvé al banco para ver la versión vigente.</span>
+    </div>
+    <div class="row end">
+      <button class="btn" data-go="baja">Volver al banco</button>
+    </div>
+    <p class="nota">Pasa solo si dos ediciones de la misma pregunta llegan a la vez, o si se editó una pregunta
+      dada de baja. El formulario se reemplaza por el aviso.</p>
+  </section>
+</main>
+
+<script>
+  function ir(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    document.querySelectorAll('.proto-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => ir(b.dataset.go)));
+  ir('baja');
+</script>
+</body>
+</html>

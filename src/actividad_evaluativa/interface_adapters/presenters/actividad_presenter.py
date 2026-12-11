@@ -91,7 +91,7 @@ def estado_de_actividad(resumen: ActividadResumen, ahora: datetime) -> str:
     `cerrada` si se cerró manualmente o si `fecha_cierre` ya pasó; `programada` si todavía no
     abrió; `en_curso` en cualquier otro caso.
     """
-    if resumen.cerrada_manualmente or resumen.fecha_cierre <= ahora:
+    if resumen.cerrada(ahora):
         return "cerrada"
     if resumen.fecha_apertura > ahora:
         return "programada"

@@ -6,10 +6,16 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from src.identidad.entities.errors import PasswordDemasiadoCorta, PasswordSinComplejidadSuficiente
+from src.identidad.entities.email import normalizar_email
+from src.identidad.entities.errors import (
+    PasswordDemasiadoCorta,
+    PasswordDemasiadoLarga,
+    PasswordSinComplejidadSuficiente,
+)
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 _LARGO_MINIMO_PASSWORD = 12
+LARGO_MAXIMO_PASSWORD_BYTES = 72  # límite de bcrypt (`US-RT-04`)
 _INTENTOS_MAXIMOS_CAMBIO_PASSWORD = 3
 
 
@@ -88,7 +94,7 @@ class Usuario:
         return Usuario(
             id=usuario_id,
             nombre=nombre,
-            email=email,
+            email=normalizar_email(email),
             password_hash=password_hash,
             perfil=perfil,
         )
@@ -98,11 +104,14 @@ class Usuario:
         """Valida INV-ID-11 (ampliada) sobre una contraseña en texto plano, antes de hashearla.
 
         Lanza `PasswordDemasiadoCorta` si no llega al mínimo de 12 caracteres.
+        Lanza `PasswordDemasiadoLarga` si supera los 72 bytes (UTF-8) que admite el hash.
         Lanza `PasswordSinComplejidadSuficiente` si, cumpliendo la longitud, no mezcla al
         menos una mayúscula, un dígito y un símbolo no alfanumérico.
         """
         if len(password_nueva) < _LARGO_MINIMO_PASSWORD:
             raise PasswordDemasiadoCorta()
+        if len(password_nueva.encode("utf-8")) > LARGO_MAXIMO_PASSWORD_BYTES:
+            raise PasswordDemasiadoLarga()
         tiene_mayuscula = any(c.isupper() for c in password_nueva)
         tiene_digito = any(c.isdigit() for c in password_nueva)
         tiene_simbolo = any(not c.isalnum() for c in password_nueva)
@@ -116,7 +125,7 @@ class Usuario:
         de uso, que sí tiene acceso al repositorio.
         """
         self.nombre = nombre
-        self.email = email
+        self.email = normalizar_email(email)
 
     def deshabilitar(self) -> None:
         """Da de baja lógica la cuenta (tiene datos asociados, no se puede borrar).
@@ -169,15 +178,14 @@ class Usuario:
         self.password_hash = password_hash_nuevo
         self.intentos_fallidos_password = 0
 
-    def registrar_fallo_cambio_password(self) -> bool:
-        """Registra un intento fallido de cambio de la propia contraseña (INV-ID-10).
+    def registrar_fallo_cambio_password(self, conteo: int) -> bool:
+        """Fija el total de intentos fallidos de cambio de la propia contraseña (INV-ID-10).
 
-        Solo incrementa `intentos_fallidos_password`. Devuelve `True` si con este fallo se
-        alcanzó el umbral de bloqueo (3 consecutivos): el llamador resuelve entonces la política
-        con `bloquear_por_intentos_fallidos()`.
+        Igual que `registrar_fallo_login`, con el total que devolvió
+        `incrementar_intentos_password`. Devuelve `True` si se alcanzó el umbral (3 consecutivos).
         """
-        self.intentos_fallidos_password += 1
-        return self.intentos_fallidos_password >= _INTENTOS_MAXIMOS_CAMBIO_PASSWORD
+        self.intentos_fallidos_password = conteo
+        return conteo >= _INTENTOS_MAXIMOS_CAMBIO_PASSWORD
 
     def intentos_restantes_cambio_password(self) -> int:
         """Cantidad de fallos que quedan antes del bloqueo automático (INV-ID-10)."""
@@ -190,7 +198,7 @@ class Usuario:
         return Usuario(
             id=usuario_id,
             nombre=nombre,
-            email=email,
+            email=normalizar_email(email),
             password_hash=password_hash,
             perfil=Estudiante(id=usuario_id, comision_id=comision_id),
         )

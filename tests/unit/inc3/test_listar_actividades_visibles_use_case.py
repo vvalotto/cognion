@@ -12,7 +12,7 @@ from src.actividad_evaluativa.entities.ports.evaluacion_estudiante_query_port im
 from src.actividad_evaluativa.use_cases.listar_actividades_visibles import (
     ListarActividadesVisiblesUseCase,
 )
-from tests.unit.inc3._fakes import FakeEstudianteConsultaPort
+from tests.unit.inc3._fakes import COMISION_DE_PRUEBA, FakeEstudianteConsultaPort
 
 
 class FakeActividadQueryPort(ActividadQueryPort):
@@ -59,7 +59,7 @@ def _resumen(
         cerrada_manualmente=cerrada_manualmente,
         cantidad_evaluaciones_activas=1,
         cantidad_evaluaciones_finalizadas=0,
-        comisiones_ids=comisiones_ids or frozenset(),
+        comisiones_ids=comisiones_ids or frozenset({COMISION_DE_PRUEBA}),
     )
 
 
@@ -257,3 +257,20 @@ class TestComisionCerrada:
         resultado = await caso.execute(materia_id, uuid4())
 
         assert resultado[0].comision_cerrada is False
+
+
+class TestSinComision:
+    """`US-RT-02`: un estudiante sin comisión no ve ninguna actividad."""
+
+    async def test_no_ve_ninguna(self):
+        materia_id, estudiante_id = uuid4(), uuid4()
+        ahora = datetime.now(UTC)
+        actividad_query = FakeActividadQueryPort()
+        actividad_query.resumenes[materia_id] = [_resumen(materia_id, ahora)]
+        estudiante_consulta = FakeEstudianteConsultaPort()
+        estudiante_consulta.estudiantes_sin_comision.add(estudiante_id)
+        caso = ListarActividadesVisiblesUseCase(
+            actividad_query, FakeEvaluacionEstudianteQueryPort(), estudiante_consulta
+        )
+
+        assert await caso.execute(materia_id, estudiante_id) == []

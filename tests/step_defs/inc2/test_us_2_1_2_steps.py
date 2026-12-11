@@ -249,9 +249,9 @@ def revisar_imports(modulos_identidad):
 @then("ningún módulo de src/identidad/ importa directamente src/banco_preguntas/")
 def valida_sin_imports_directos(imports_banco_preguntas):
     # `US-12.4.3`: el adaptador que importaba Banco pasó a `src/composicion/`; Identidad ya no importa nada de Banco.
-    assert (
-        imports_banco_preguntas == []
-    ), f"Imports directos no permitidos: {imports_banco_preguntas}"
+    assert imports_banco_preguntas == [], (
+        f"Imports directos no permitidos: {imports_banco_preguntas}"
+    )
 
 
 @then("la única comunicación es a través de src/identidad/entities/ports/materia_port.py")

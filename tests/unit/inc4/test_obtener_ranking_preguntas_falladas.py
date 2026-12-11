@@ -28,7 +28,6 @@ from src.analytics.use_cases.obtener_ranking_preguntas_falladas import (
 
 
 class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
-
     def __init__(self, respuestas: list[RespuestaVigente]) -> None:
         self._respuestas = respuestas
         self.ultimo_estudiante_ids: list | None = "no llamado"
@@ -56,7 +55,6 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
 
 
 class _ComisionConsultaPortFake(ComisionConsultaPort):
-
     async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
 
         return None

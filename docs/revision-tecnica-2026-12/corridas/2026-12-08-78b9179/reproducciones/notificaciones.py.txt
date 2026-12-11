@@ -1,0 +1,52 @@
+"""Comprueba dos hipótesis de la revisión sin tocar base ni red externa."""
+
+import asyncio
+import socket
+import threading
+import uuid
+
+from src.notificaciones.use_cases.notificar_cierre import NotificarCierreUseCase
+from src.settings import settings
+from src.shared.frameworks.smtp import enviar_email
+
+
+class ComisionesQueFallan:
+    async def listar_comisiones_por_materia(self, materia_id):
+        raise ConnectionError("falla al resolver comisiones")
+
+    async def listar_destinatarios(self, comision_ids):
+        raise ConnectionError("falla al resolver destinatarios")
+
+
+class CanalMudo:
+    async def enviar(self, *args):
+        return None
+
+
+async def principal() -> None:
+    caso = NotificarCierreUseCase(ComisionesQueFallan(), CanalMudo())
+    try:
+        await caso.execute(uuid.uuid4(), uuid.uuid4(), "Materia", "Titulo", [uuid.uuid4()])
+        print("H1: no propaga")
+    except ConnectionError as error:
+        print(f"H1: PROPAGA -> {error}")
+
+    # Servidor que acepta la conexión y nunca saluda.
+    servidor = socket.socket()
+    servidor.bind(("127.0.0.1", 0))
+    servidor.listen()
+    abiertas = []
+    threading.Thread(target=lambda: abiertas.append(servidor.accept()), daemon=True).start()
+    settings.email_modo = "smtp"
+    settings.smtp_host, settings.smtp_port = servidor.getsockname()
+    settings.smtp_user = ""
+    tarea = asyncio.ensure_future(enviar_email(None, "a@example.test", "x", "y"))
+    listas, _ = await asyncio.wait({tarea}, timeout=20)
+    print("H2: sigue colgado a los 20 s" if not listas else "H2: terminó")
+    abiertas[0][0].close()
+    await asyncio.wait({tarea}, timeout=5)
+    if tarea.done():
+        print("H2: al cortar el servidor:", type(tarea.exception()).__name__)
+
+
+asyncio.run(principal())

@@ -94,6 +94,9 @@ Orden narrativo, no técnico. 🟧 evento de dominio · 🟦 comando · 🟨 agg
   el usuario no puede volver a intentar hasta que un Administrador ejecute `ResetearPassword`
   **o el propio usuario canjee un token de recuperación por email (`ConfirmarNuevaPassword`,
   enmienda `US-ADJ-62`)** — ambos caminos desbloquean y resetean los dos contadores.
+  **`US-RT-04` (`IDE-DI-01`):** cada fallo se cuenta con un `UPDATE … RETURNING` atómico en la base
+  (`incrementar_intentos_login` / `incrementar_intentos_password`); el bloqueo lo decide el total devuelto, así
+  una ráfaga de pedidos simultáneos no pierde intentos. La regla del umbral de ingreso vive en `bloqueo_cuenta`.
   **Enmienda (`US-ADJ-60`, INV-ID-21):** si quien falla es el **último Administrador operativo**,
   el bloqueo es **temporal** (`bloqueada_hasta = ahora + 15 min`, configurable) y vence solo — el
   sistema nunca queda sin quien lo opere. La política vive en `Usuario.bloquear_por_intentos_fallidos`;
@@ -106,7 +109,8 @@ Orden narrativo, no técnico. 🟧 evento de dominio · 🟦 comando · 🟨 agg
 - **INV-ID-11:** toda contraseña nueva (`CrearUsuario`, `RegistrarEstudiante`,
   `CambiarPassword`, `ResetearPassword`) tiene un mínimo de 8 caracteres — regla transversal,
   no exclusiva de RF-19 (extiende RF-01 y la alta directa de usuario, ver revisión
-  2026-07-17 de `RF_v1.md`).
+  2026-07-17 de `RF_v1.md`). **`US-RT-04` (`IDE-DI-04`):** además, máximo de **72 bytes** (UTF-8, límite de
+  `bcrypt`): `PasswordDemasiadoLarga` (422); ingresar con una clave más larga da 401, no 500.
 - Cambiar la contraseña **no** invalida el JWT en curso — sigue vigente hasta su expiración
   natural (60 min, `ADR-013`), decisión confirmada con Víctor (sin blacklist, consistente con
   el diseño stateless de `ADR-007`).
@@ -171,7 +175,9 @@ huérfano).
 | `deshabilitada` | bool | baja lógica manual del Administrador (`EliminarCuenta` con datos asociados); distinta de `bloqueada`. La revierte solo `activar()`, no un reseteo de contraseña ni una recuperación (INV-ID-18). Agregado en la estabilización de portales (2026-09-09/10); no figuraba en este modelo hasta `US-ADJ-59` |
 
 **Invariantes:**
-- **INV-ID-04:** `email` único en todo el sistema (sin distinción de rol).
+- **INV-ID-04:** `email` único en todo el sistema (sin distinción de rol) **y sin distinguir mayúsculas**: se guarda
+  recortado y en minúsculas, con formato válido y hasta 255 caracteres (`normalizar_email`, `EmailInvalido`;
+  `US-RT-04`, `IDE-DI-07`). La base lo exige con la restricción `usuario_email_minusculas`.
 - **INV-ID-06:** `password_hash` nunca se persiste ni se expone en texto plano — solo bcrypt
   (`ADR-014`).
 - **INV-ID-18 (`US-ADJ-59`):** una cuenta con `deshabilitada = true` no puede iniciar sesión, sin importar si la contraseña es correcta. El rechazo ocurre antes de verificar la contraseña y de mirar `bloqueada`, y no consume intentos fallidos. Las sesiones (JWT) ya emitidas viven hasta expirar (`ADR-013`).

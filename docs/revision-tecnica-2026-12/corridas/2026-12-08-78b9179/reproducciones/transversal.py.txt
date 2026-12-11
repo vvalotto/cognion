@@ -1,0 +1,112 @@
+"""Reproduce hipótesis de la parte transversal contra la API en proceso y una base descartable."""
+
+import asyncio
+from datetime import UTC, datetime, timedelta
+import uuid
+
+import httpx
+from sqlalchemy import text
+
+from src.app import app
+from src.identidad.entities.usuario import Usuario
+from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
+from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
+from src.settings import settings
+from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.db import unidad_de_trabajo
+
+assert settings.database_url.endswith("_test"), "solo contra una base descartable"
+settings.email_modo = "consola"
+CLAVE = "Clave-Segura-123!"
+SUF = uuid.uuid4().hex[:6]
+
+
+def mail(nombre: str) -> str:
+    return f"{nombre}-{SUF}@example.test"
+
+
+async def crear_admin() -> uuid.UUID:
+    async with unidad_de_trabajo() as session:
+        admin = Usuario.crear("Admin", mail("admin"), BcryptPasswordHasher().hash(CLAVE),
+                              TipoPerfil.ADMINISTRADOR)
+        await SQLAlchemyUsuarioRepository(session).guardar(admin)
+    return admin.id
+
+
+async def sql(consulta: str, **p):
+    async with unidad_de_trabajo() as session:
+        return (await session.execute(text(consulta), p)).all()
+
+
+async def main() -> None:
+    admin_id = await crear_admin()
+    transporte = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transporte, base_url="http://t", timeout=120) as c:
+
+        async def entrar(email, clave=CLAVE):
+            return await c.post("/identidad/login", json={"email": email, "password": clave})
+
+        async def auth(email):
+            r = await entrar(email)
+            assert r.status_code == 200, r.text
+            return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+        def ok(r):
+            assert r.status_code < 300, (r.request.url, r.status_code, r.text)
+            return r.json()
+
+        ha = await auth(mail("admin"))
+        materia = ok(await c.post("/materias", json={"nombre": f"M {SUF}"}, headers=ha))
+        docente = ok(await c.post("/usuarios", headers=ha, json={
+            "nombre": "Doc", "email": mail("doc"), "password": CLAVE, "perfil": "docente"}))
+        hd = await auth(mail("doc"))
+
+        ahora = datetime.now(UTC)
+
+        async def materia_con_comision(nombre, n_preguntas=3):
+            m = ok(await c.post("/materias", json={"nombre": f"{nombre} {SUF}"}, headers=ha))
+            doc = ok(await c.post("/usuarios", headers=ha, json={
+                "nombre": f"Doc{nombre}", "email": mail(f"doc{nombre}"), "password": CLAVE, "perfil": "docente"}))
+            h = await auth(mail(f"doc{nombre}"))
+            com = ok(await c.post("/comisiones", headers=ha, json={
+                "materia_id": m["id"], "horario": "lunes", "administrador_id": str(admin_id)}))
+            ok(await c.post(f"/comisiones/{com['id']}/docentes", headers=ha, json={"docente_id": doc["id"]}))
+            preguntas = [ok(await c.post("/preguntas/verdadero-falso", headers=h, json={
+                "banco_id": m["banco_id"], "unidad_tematica": "U", "tema": "T", "dificultad": "bajo",
+                "importancia": "bajo", "texto": f"P{i}", "respuesta_correcta": True}))
+                for i in range(n_preguntas)]
+            return m, com["id"], doc, h, preguntas
+
+        async def alumno(com, h, doc, nombre):
+            token = ok(await c.post(f"/comisiones/{com}/invitaciones", headers=h,
+                                    json={"docente_id": doc["id"]}))["token"]
+            ok(await c.post("/identidad/registro", json={
+                "token": token, "nombre": nombre, "email": mail(nombre), "password": CLAVE}))
+            return await auth(mail(nombre))
+
+        async def actividad(h, materia, comisiones=(), n=1, abre=None, cierra=None):
+            return await c.post("/actividades", headers=h, json={
+                "materia_id": materia, "titulo": "A", "cantidad_preguntas": n,
+                "cantidad_intentos_permitidos": 3, "comisiones_ids": list(comisiones),
+                "fecha_apertura": abre or (ahora - timedelta(minutes=1)).isoformat(),
+                "fecha_cierre": cierra or (ahora + timedelta(days=1)).isoformat()})
+
+        ma, coma, doca, hda, pa = await materia_con_comision("A")
+        mb, comb, docb, hdb, pb = await materia_con_comision("B")
+        ana = await alumno(coma, hda, doca, "ana")
+        beto = await alumno(comb, hdb, docb, "beto")
+
+        async def iniciar(h, act):
+            return await c.post("/evaluaciones", headers=h, json={"actividad_id": act})
+
+        # H1 — cuenta dada de baja con la sesión abierta
+        me, come, doce, hde, pe = await materia_con_comision("T")
+        r = await c.delete(f"/usuarios/{doce['id']}", headers=ha)
+        print("H1 baja de la cuenta del docente:", r.status_code)
+        print("H1 volver a ingresar:", (await entrar(mail("docT"))).status_code)
+        r1 = await c.get(f"/actividades?materia_id={me['id']}", headers=hde)
+        r2 = await actividad(hde, me["id"], [come])
+        print("H1 con el token anterior: listar", r1.status_code, "| crear una actividad", r2.status_code)
+
+
+asyncio.run(main())

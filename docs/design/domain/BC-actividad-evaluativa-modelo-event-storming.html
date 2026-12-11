@@ -277,6 +277,8 @@ flowchart TB
         C1["CrearActividadPeriodoAbierto"] --> E1["ActividadEvaluativaCreada"]
         E1 --> C2["ModificarPeriodoDisponibilidad"] --> E2["PeriodoDisponibilidadModificado"]
         E2 --> C3["CerrarActividad (opcional)"] --> E3["ActividadEvaluativaCerrada"]
+        C9["ModificarTituloActividad"] --> E9["TituloActividadModificado"]
+        C10["EliminarActividad (sin evaluaciones)"] --> E10["ActividadEvaluativaEliminada"]
     end
 
     subgraph ESTUDIANTE["🎓 Estudiante — sobre Evaluacion"]
@@ -301,8 +303,8 @@ flowchart TB
     P3 -. emite .-> C8
     E3 -. dispara .-> P3
 
-    class C1,C2,C3,C4,C5,C6,C7,C8 cmd
-    class E1,E2,E3,E4,E5,E6,E7,E8 evt
+    class C1,C2,C3,C4,C5,C6,C7,C8,C9,C10 cmd
+    class E1,E2,E3,E4,E5,E6,E7,E8,E9,E10 evt
     class P1,P2,P3 pol
 
     classDef cmd fill:#dce7fb,stroke:#5b8def,color:#1b2a4a,stroke-width:1px
@@ -333,6 +335,42 @@ flowchart TB
       cruza por la Policy, nunca por invariante compartido entre los dos aggregates (ver
       diagrama de estructura, sección 01 del archivo de diagramas).
     </div>
+
+    <figure>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+flowchart TB
+    subgraph DOC["🧑‍🏫 Docente — sobre ActividadEvaluativaEnVivo"]
+        direction LR
+        C1["CrearSesionEnVivo"] --> E1["SesionEnVivoCreada"]
+        E1 --> C2["IniciarSesionEnVivo"] --> E2["SesionEnVivoIniciada"]
+        E2 --> C3["MostrarOpciones"] --> E3["OpcionesEnVivoMostradas"]
+        E3 --> C4["CerrarPreguntaActual"] --> E4["PreguntaEnVivoCerrada"]
+        E4 --> C5["AvanzarSiguientePregunta"] --> E5["SiguientePreguntaPresentada"]
+        E5 --> C3
+        C6["FinalizarSesionEnVivo"] --> E6["SesionEnVivoFinalizada"]
+        C7["CancelarSesionEnVivo"] --> E7["SesionEnVivoCancelada"]
+        C8["EliminarSesionEnVivo"] --> E8["SesionEnVivoEliminada"]
+    end
+
+    subgraph EST["🎓 Estudiante — sobre ParticipacionEnVivo"]
+        direction LR
+        C9["UnirseASesionEnVivo"] --> E9["EstudianteUnido"]
+        E9 --> C10["ResponderPreguntaEnVivo"] --> E10["RespuestaEnVivoRegistrada"]
+    end
+
+    E9 -. al menos uno para iniciar .-> C2
+    E3 -. abre el tiempo para responder .-> C10
+
+    class C1,C2,C3,C4,C5,C6,C7,C8,C9,C10 cmd
+    class E1,E2,E3,E4,E5,E6,E7,E8,E9,E10 evt
+
+    classDef cmd fill:#dce7fb,stroke:#5b8def,color:#1b2a4a,stroke-width:1px
+    classDef evt fill:#f6e3c4,stroke:#c98a2e,color:#5a3a10,stroke-width:1px
+</pre>
+      </div>
+      <figcaption><strong>Modo en vivo</strong> (agregado en la revisión técnica del 2026-12-08, según el código). No interviene el <code>VerificadorDeVencimientos</code>: la sesión solo avanza por acción del docente. Reglas en el modelo escrito, §§10-17.</figcaption>
+    </figure>
 
   </main>
 

@@ -36,6 +36,19 @@ class PreguntaRepositoryPort(ABC):
         """Guarda los cambios de una pregunta ya existente (actualización, no alta)."""
 
     @abstractmethod
+    async def reemplazar(
+        self,
+        anterior: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
+        nueva: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
+    ) -> None:
+        """Da de baja `anterior` y guarda `nueva`, juntas (`US-RT-01`).
+
+        La baja solo ocurre si `anterior` sigue activa: si otra edición o baja se adelantó,
+        levanta `PreguntaInactiva` y no guarda nada. Así dos ediciones simultáneas de la misma
+        pregunta nunca dejan dos versiones activas.
+        """
+
+    @abstractmethod
     async def existen_preguntas(self, banco_id: UUID) -> bool:
         """Indica si el banco tiene alguna pregunta, activa o no."""
 

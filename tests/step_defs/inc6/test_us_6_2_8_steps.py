@@ -191,13 +191,18 @@ def consulta_estado(context):
 
 @when("se consulta el estado")
 def se_consulta_estado(context):
-    context["response"] = run_async(_get(f"/sesiones-en-vivo/{context['sesion_id']}", _docente(context['sesion_id'])))
+    context["response"] = run_async(
+        _get(f"/sesiones-en-vivo/{context['sesion_id']}", _docente(context["sesion_id"]))
+    )
 
 
 @when("el Docente lista los participantes")
 def docente_lista(context):
     context["response"] = run_async(
-        _get(f"/sesiones-en-vivo/{context['sesion_id']}/participantes", _docente(context['sesion_id']))
+        _get(
+            f"/sesiones-en-vivo/{context['sesion_id']}/participantes",
+            _docente(context["sesion_id"]),
+        )
     )
 
 
@@ -214,7 +219,7 @@ def estudiante_lista(context):
 @when("el Docente consulta el ranking")
 def docente_ranking(context):
     context["response"] = run_async(
-        _get(f"/sesiones-en-vivo/{context['sesion_id']}/ranking", _docente(context['sesion_id']))
+        _get(f"/sesiones-en-vivo/{context['sesion_id']}/ranking", _docente(context["sesion_id"]))
     )
 
 

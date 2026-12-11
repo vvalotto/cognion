@@ -104,7 +104,9 @@ class TestActividadesController:
         apertura = datetime.now(UTC)
         cierre = apertura + timedelta(days=7)
 
-        actividad = await controller.crear_actividad(materia_id, apertura, cierre, 10, 1)
+        actividad = await controller.crear_actividad(
+            materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+        )
 
         assert actividad.materia_id == materia_id
         assert actividad.cantidad_preguntas == 10

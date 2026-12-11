@@ -1,6 +1,6 @@
 # 11 Componentes — Banco de Preguntas (C4 nivel 3)
 
-> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 2). Plantilla: `_plantilla-vista.md`.
+> Vista contrastada con el código de la versión `1.0.0` (Incremento 10.1, Fase 2) y actualizada el 2026-12-08 con la importación de preguntas (`US-MF-01`). Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 Mostrar cómo está armado por dentro el BC Banco de Preguntas: capas, casos de uso, puertos, adaptadores y rutas.
@@ -22,22 +22,27 @@ Estructura interna, API pública y dependencias. No repite el modelo de dominio 
 flowchart TB
     subgraph fw["frameworks"]
         r["Routers FastAPI
-        /materias · /bancos · /preguntas"]
+        /materias · /bancos · /preguntas
+        /preguntas/importacion"]
         cli["CLI cargar_datos_iniciales"]
         ad["adapters/
         comision_consulta_port_in_process"]
+        repo["repositories/
+        materia · banco · pregunta"]
         db["db/models.py
         materia · banco · pregunta_plantilla"]
     end
     subgraph ia["interface_adapters"]
         ctl["controllers/
-        Materias · Bancos · Preguntas · Edición"]
+        Materias · Bancos · Preguntas · Edición
+        Importación · Vista previa"]
         pre["presenters/"]
         imp["importadores/
         JSON · Markdown"]
     end
-    subgraph uc["use_cases (13)"]
+    subgraph uc["use_cases (15)"]
         u["materias · preguntas · filtrar_banco
+        importación y vista previa
         cargar_datos_iniciales
         verificar_autorizacion_materia"]
     end
@@ -50,8 +55,8 @@ flowchart TB
 
     r --> ctl --> u --> p
     cli --> imp --> u
-    gw -. implementa .-> p
-    gw --> db
+    repo -. implementa .-> p
+    repo --> db
     ad -. implementa .-> p
     ad --> identidad
     u --> e
@@ -67,10 +72,12 @@ flowchart TB
 | entities/ports | `MateriaRepositoryPort`, `BancoRepositoryPort`, `PreguntaRepositoryPort`, `ComisionConsultaPort` | Contratos hacia persistencia y hacia Identidad | `entities/ports/` |
 | use_cases | `crear_materia`, `editar_materia`, `eliminar_materia`, `activar_materia`, `listar_materias`, `obtener_materia` | Ciclo de vida de la materia | `use_cases/` |
 | use_cases | `cargar_pregunta_opcion_multiple`, `cargar_pregunta_verdadero_falso`, `editar_pregunta`, `eliminar_pregunta`, `filtrar_banco` | Preguntas y consulta con filtros | `use_cases/` |
+| use_cases | `previsualizar_importacion`, `importar_preguntas` | Analizar un archivo de preguntas y agregar las nuevas; con un error no agrega ninguna (`ADR-036`) | `use_cases/` |
+| entities | `importacion_preguntas` | Errores, duplicadas y temas nuevos de un archivo | `entities/importacion_preguntas.py` |
 | use_cases | `verificar_autorizacion_materia` | El docente debe estar asignado a la materia | `use_cases/` |
 | use_cases | `cargar_datos_iniciales` | Alta masiva idempotente desde JSON o Markdown | `use_cases/` |
-| interface_adapters | `MateriasController`, `BancosController`, `PreguntasController`, `PreguntasEdicionController` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`) | `controllers/` |
-| interface_adapters | `banco_presenter` | Arma las salidas de materias y preguntas | `presenters/` |
+| interface_adapters | `MateriasController`, `BancosController`, `PreguntasController`, `PreguntasEdicionController`, `ImportacionController`, `VistaPreviaImportacionController` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`) | `controllers/` |
+| interface_adapters | `banco_presenter`, `importacion_presenter` | Arman las salidas de materias, preguntas e importación | `presenters/` |
 | frameworks | `materia_repository`, `banco_repository`, `pregunta_repository` | Repositorios SQLAlchemy | `frameworks/repositories/` |
 | interface_adapters | `json_importador`, `markdown_importador` | Lectura de los archivos de carga | `importadores/` |
 | frameworks | Routers, esquemas Pydantic, `dependencies.py` (composition root) | Frontera HTTP y cableado | `frameworks/api/` |
@@ -86,6 +93,7 @@ Todas bajo `/api`.
 | `POST /materias`, `PATCH /materias/{id}`, `DELETE /materias/{id}`, `POST /materias/{id}/activar` | Administrador |
 | `GET /materias` | Docente o administrador |
 | `GET /bancos/{banco_id}/preguntas` | Docente |
+| `POST /preguntas/importacion/vista-previa`, `POST /preguntas/importacion` | Docente |
 | `POST /preguntas/opcion-multiple`, `POST /preguntas/verdadero-falso`, `PUT /preguntas/{id}`, `DELETE /preguntas/{id}` | Docente |
 
 ## Relaciones con otros BC

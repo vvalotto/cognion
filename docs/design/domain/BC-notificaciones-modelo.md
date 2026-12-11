@@ -19,13 +19,15 @@
 
 > **Nota de vigencia (Incremento 10.1, 2026-11-12, contrastada con la `1.0.0`).** Una diferencia con el código: `CanalEnvioPort.enviar` recibe hoy un cuarto parámetro, `materia_id: UUID | None = None`, con el que `SmtpCanalEnvio` elige la cuenta SMTP de la materia (o la global si no hay una configurada, `ADR-023`). El resto del modelo coincide. Identidad también reutiliza `SmtpCanalEnvio` para la recuperación de contraseña, por su propio adaptador (`CanalRecuperacionPort`, `US-ADJ-38`), sin pasar por los casos de uso de este BC. Vista de componentes: `docs/architecture/14-componentes-notificaciones.md`.
 
+> **Nota de vigencia (revisión técnica, 2026-12-08, commit `78b9179`).** Actualizados §1, §2 y §5 a la estructura actual (`publico.py`, `src/composicion/`, aviso de eliminación). El §5 pide que ningún fallo se propague: el código solo lo cumple para el envío (`NOT-DI-01`).
+
 ---
 
 ## 1. Actores
 
 | Actor | Rol en el BC |
 |---|---|
-| Sistema (BC Actividad Evaluativa) | Dispara la notificación al crear o cerrar manualmente una Actividad Evaluativa de período abierto — único disparador, sin acción humana directa sobre este BC |
+| Sistema (BC Actividad Evaluativa) | Dispara la notificación al crear, cerrar manualmente o eliminar una Actividad Evaluativa de período abierto — único disparador, sin acción humana directa sobre este BC |
 | Estudiante | Destinatario del email — no interactúa con este BC de ninguna otra forma |
 
 Sin actor Docente ni Administrador — este BC no tiene ninguna operación que un usuario invoque
@@ -51,7 +53,7 @@ puerto de disparo (`NotificacionPort`, §5) — mismo criterio que otros puertos
 existentes en el proyecto (`ComisionConsultaPort` de Banco de Preguntas hacia Identidad,
 `EvaluacionConsultaPort` de Identidad hacia Actividad Evaluativa): cada BC consumidor posee su
 propio puerto angosto, implementado por un adapter in-process en su propio `frameworks/`, que
-en este caso invoca directamente los Use Case de `src/notificaciones/`. Notificaciones, a su
+en este caso usa la interfaz pública `src/notificaciones/publico.py` (`ADR-033`). Notificaciones, a su
 vez, define su **propio** `ComisionConsultaPort` hacia Identidad para resolver el roster y el
 email de los estudiantes — no reutiliza el de ningún otro BC (mismo criterio ya aplicado entre
 Analytics/Banco de Preguntas/Identidad: cada BC consumidor arma su propia copia del contrato
@@ -107,14 +109,15 @@ su propio `MateriaConsultaPort` — quien invoca (`CrearActividadPeriodoAbiertoU
 `CerrarActividadUseCase`, ambos ya con `MateriaConsultaPort` inyectado) lo resuelve y lo pasa
 directo (`US-5.1.2`/`US-5.1.3`).
 
-Ninguno de los dos métodos devuelve nada ni puede propagar una excepción hacia quien lo llama
+Ninguno de los tres métodos devuelve nada ni puede propagar una excepción hacia quien lo llama
 (§6, decisión 4) — el manejo de fallos de envío se resuelve enteramente del lado de
 Notificaciones.
 
 ### `ComisionConsultaPort` → dueño de BC Identidad (copia propia de Notificaciones)
 
-Vive en `src/notificaciones/entities/ports/comision_consulta_port.py`, implementado por un
-adapter in-process en `src/notificaciones/frameworks/adapters/`.
+Vive en `src/notificaciones/entities/ports/comision_consulta_port.py`. Lo implementa
+`ComisionesDesdeIdentidad` (`src/composicion/adaptadores.py`), que se registra en
+`frameworks/conexiones.py` al armar la aplicación (`ADR-033`).
 
 **Diferencia con la copia ya existente en Analytics/Banco de Preguntas:** ninguna expone el
 email del estudiante (`EstudianteResumen` de Identidad y de Analytics solo traen `id`/`nombre`,

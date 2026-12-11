@@ -3725,6 +3725,56 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.analytics.entities.calculo.componentes",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.calculo.parametros",
+     "src.analytics.entities.errors",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.calculo.politica",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.calculo.politica",
+     "src.analytics.entities.errors",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.calculo.resultado",
+     "src.analytics.entities.calculo.componentes",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.calculo.resultado",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.calculo.resultado",
+     "src.analytics.entities.calculo.politica",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.calculo.resultado",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.ports.actividades_de_comision_consulta_port",
+     "src.analytics.frameworks.adapters.actividades_de_comision_consulta_port_in_process",
+     "implementa"
+    ],
+    [
+     "src.analytics.entities.ports.comision_consulta_port",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
      "src.analytics.entities.ports.comision_consulta_port",
      "src.analytics.frameworks.adapters.comision_consulta_port_in_process",
      "implementa"
@@ -3740,14 +3790,59 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.analytics.entities.ports.materia_consulta_port",
+     "src.analytics.frameworks.adapters.materia_consulta_port_in_process",
+     "implementa"
+    ],
+    [
+     "src.analytics.entities.ports.parametros_de_calculo_repository_port",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.ports.parametros_de_calculo_repository_port",
+     "src.analytics.frameworks.repositories.parametros_de_calculo_repository",
+     "implementa"
+    ],
+    [
      "src.analytics.entities.ports.pregunta_metadato_consulta_port",
      "src.analytics.frameworks.adapters.pregunta_metadato_consulta_port_in_process",
+     "implementa"
+    ],
+    [
+     "src.analytics.entities.ports.reporte_de_cierre_pdf_port",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.ports.reporte_de_cierre_pdf_port",
+     "src.analytics.frameworks.adapters.reporte_de_cierre_pdf_port_fpdf",
+     "implementa"
+    ],
+    [
+     "src.analytics.entities.ports.resultado_de_cierre_repository_port",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.entities.ports.resultado_de_cierre_repository_port",
+     "src.analytics.frameworks.repositories.resultado_de_cierre_repository",
      "implementa"
     ],
     [
      "src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port",
      "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process",
      "implementa"
+    ],
+    [
+     "src.analytics.entities.resultado_de_cierre",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.adapters.actividades_de_comision_consulta_port_in_process",
+     "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process",
+     "usa"
     ],
     [
      "src.analytics.frameworks.adapters.comision_consulta_port_in_process",
@@ -3767,6 +3862,16 @@ window.BCDATA = {
     [
      "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process",
      "externo:actividad_evaluativa:orm",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process",
+     "src.analytics.entities.ports.actividades_de_comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.adapters.materia_consulta_port_in_process",
+     "externo:banco_preguntas:codigo",
      "usa"
     ],
     [
@@ -3775,6 +3880,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.analytics.frameworks.adapters.reporte_de_cierre_pdf_port_fpdf",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
      "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process",
      "externo:actividad_evaluativa:codigo",
      "usa"
@@ -3801,7 +3911,47 @@ window.BCDATA = {
     ],
     [
      "src.analytics.frameworks.api.analytics_router",
+     "src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.api.analytics_router",
+     "src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.api.analytics_router",
+     "src.analytics.interface_adapters.controllers.parametros_entrada",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.api.analytics_router",
      "src.analytics.interface_adapters.presenters.analytics_presenter",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.repositories.parametros_de_calculo_repository",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.repositories.parametros_de_calculo_repository",
+     "tabla:parametros_de_calculo",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.repositories.resultado_de_cierre_repository",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.repositories.resultado_de_cierre_repository",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.repositories.resultado_de_cierre_repository",
+     "tabla:resultado_de_cierre",
      "usa"
     ],
     [
@@ -3865,6 +4015,66 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller",
+     "src.analytics.interface_adapters.controllers.parametros_entrada",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller",
+     "src.analytics.interface_adapters.presenters.analytics_presenter",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller",
+     "src.analytics.use_cases.consultar_parametros_de_calculo",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller",
+     "src.analytics.use_cases.guardar_parametros_de_calculo",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller",
+     "src.analytics.interface_adapters.controllers.parametros_entrada",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller",
+     "src.analytics.interface_adapters.presenters.analytics_presenter",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller",
+     "src.analytics.use_cases.generar_reporte_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller",
+     "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller",
+     "src.analytics.use_cases.prever_resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.controllers.parametros_entrada",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.presenters.analytics_presenter",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.interface_adapters.presenters.analytics_presenter",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
      "src.analytics.interface_adapters.presenters.analytics_presenter",
      "src.analytics.use_cases.obtener_completitud_por_actividad",
      "usa"
@@ -3897,6 +4107,166 @@ window.BCDATA = {
     [
      "src.analytics.interface_adapters.presenters.analytics_presenter",
      "src.analytics.use_cases.obtener_tasa_error_por_tema",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._acceso_a_comision",
+     "src.analytics.entities.errors",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._acceso_a_comision",
+     "src.analytics.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._datos_de_cierre",
+     "src.analytics.entities.calculo.resultado",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._datos_de_cierre",
+     "src.analytics.entities.errors",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._datos_de_cierre",
+     "src.analytics.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._datos_de_cierre",
+     "src.analytics.entities.ports.materia_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._datos_de_cierre",
+     "src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._datos_de_cierre",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._datos_de_cierre",
+     "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.analytics.entities.calculo.politica",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.analytics.entities.calculo.resultado",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.analytics.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.analytics.entities.ports.parametros_de_calculo_repository_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.analytics.use_cases._datos_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.analytics.use_cases.consultar_parametros_de_calculo",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._foto_de_cierre",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "src.analytics.entities.calculo.componentes",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "src.analytics.entities.ports.actividades_de_comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "src.analytics.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "src.analytics.entities.ports.evaluacion_desempeno_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.consultar_parametros_de_calculo",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.consultar_parametros_de_calculo",
+     "src.analytics.entities.ports.parametros_de_calculo_repository_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.consultar_parametros_de_calculo",
+     "src.analytics.use_cases._acceso_a_comision",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.generar_reporte_de_cierre",
+     "src.analytics.entities.ports.reporte_de_cierre_pdf_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.generar_reporte_de_cierre",
+     "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.generar_reporte_de_cierre",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.guardar_parametros_de_calculo",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.guardar_parametros_de_calculo",
+     "src.analytics.entities.ports.parametros_de_calculo_repository_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.guardar_parametros_de_calculo",
+     "src.analytics.use_cases._acceso_a_comision",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.guardar_parametros_de_calculo",
+     "src.shared.entities.ports.reloj",
      "usa"
     ],
     [
@@ -4000,6 +4370,31 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "src.analytics.entities.errors",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "src.analytics.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "src.analytics.entities.ports.resultado_de_cierre_repository_port",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "src.analytics.use_cases._foto_de_cierre",
+     "usa"
+    ],
+    [
      "src.analytics.use_cases.obtener_tasa_error_por_tema",
      "src.analytics.entities.errors",
      "usa"
@@ -4018,6 +4413,41 @@ window.BCDATA = {
      "src.analytics.use_cases.obtener_tasa_error_por_tema",
      "src.analytics.entities.ports.pregunta_metadato_consulta_port",
      "usa"
+    ],
+    [
+     "src.analytics.use_cases.prever_resultado_de_cierre",
+     "src.analytics.entities.calculo.parametros",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.prever_resultado_de_cierre",
+     "src.analytics.entities.calculo.politica",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.prever_resultado_de_cierre",
+     "src.analytics.entities.calculo.resultado",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.prever_resultado_de_cierre",
+     "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.prever_resultado_de_cierre",
+     "src.analytics.use_cases._acceso_a_comision",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases.prever_resultado_de_cierre",
+     "src.analytics.use_cases._datos_de_cierre",
+     "usa"
+    ],
+    [
+     "src.shared.entities.ports.reloj",
+     "src.shared.frameworks.reloj",
+     "implementa"
     ]
    ],
    "cadenas": [
@@ -4077,6 +4507,32 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Foto del resultado final de una comisión al cerrarse (`US-MF-04b`, `ADR-038`).",
+     "file": "src/analytics/entities/resultado_de_cierre.py",
+     "grupo": "Errores",
+     "id": "src.analytics.entities.resultado_de_cierre",
+     "items": [
+      "FilaDeResultado",
+      "ActividadConsiderada",
+      "SesionConsiderada",
+      "EncabezadoDeCierre",
+      "ResultadoDeCierre"
+     ],
+     "t": "ResultadoDeCierre"
+    },
+    {
+     "col": "dominio",
+     "d": "Calculadores de componente: evaluaciones y sesiones en vivo (`ADR-038`).",
+     "file": "src/analytics/entities/calculo/componentes.py",
+     "grupo": "Errores",
+     "id": "src.analytics.entities.calculo.componentes",
+     "items": [
+      "EvaluacionRealizada"
+     ],
+     "t": "componentes"
+    },
+    {
+     "col": "dominio",
      "d": "Errores de dominio propios del BC Analytics.",
      "file": "src/analytics/entities/errors.py",
      "grupo": "Errores",
@@ -4086,13 +4542,55 @@ window.BCDATA = {
       "ActividadNoExiste",
       "EstudianteNoExiste",
       "MateriaNoAutorizada",
-      "ComisionNoAutorizada"
+      "ComisionNoAutorizada",
+      "ComisionNoCerrada",
+      "ComisionSinEstudiantes",
+      "PoliticaDeCalculoDesconocida",
+      "ParametrosDeCalculoInvalidos",
+      "ComisionNoExiste",
+      "ComisionYaCerrada"
      ],
      "t": "errors"
     },
     {
+     "col": "dominio",
+     "d": "Parámetros del cálculo del resultado final: datos, no código (`ADR-038`).",
+     "file": "src/analytics/entities/calculo/parametros.py",
+     "grupo": "Errores",
+     "id": "src.analytics.entities.calculo.parametros",
+     "items": [
+      "DatosDeParametros",
+      "ParametrosDeCalculo"
+     ],
+     "t": "parametros"
+    },
+    {
+     "col": "dominio",
+     "d": "Política de combinación y registro de políticas versionadas (`ADR-038`).",
+     "file": "src/analytics/entities/calculo/politica.py",
+     "grupo": "Errores",
+     "id": "src.analytics.entities.calculo.politica",
+     "items": [
+      "Componentes",
+      "PoliticaDeCalculo",
+      "PoliticaPonderadaV1"
+     ],
+     "t": "politica"
+    },
+    {
+     "col": "dominio",
+     "d": "Arma las filas del resultado final a partir de lo leído (`ADR-038`). Función pura.",
+     "file": "src/analytics/entities/calculo/resultado.py",
+     "grupo": "Errores",
+     "id": "src.analytics.entities.calculo.resultado",
+     "items": [
+      "DatosDeCierre"
+     ],
+     "t": "resultado"
+    },
+    {
      "col": "entrada",
-     "d": "Router base del BC Analytics — endpoints de consulta de desempeño (`US-4.1.2`, `US-4.2.1`, `US-4.2.4`).",
+     "d": "Router base del BC Analytics: consulta de desempeño (`US-4.1.2`, `US-4.2.1`, `US-4.2.4`).",
      "file": "src/analytics/frameworks/api/analytics_router.py",
      "grupo": "Routers",
      "id": "src.analytics.frameworks.api.analytics_router",
@@ -4104,7 +4602,12 @@ window.BCDATA = {
       "GET /analytics/materias/{materia_id}/estudiantes/{estudiante_id}/evolucion-temporal",
       "GET /analytics/materias/{materia_id}/comisiones/{comision_id}/evolucion-temporal",
       "GET /analytics/materias/{materia_id}/ranking-preguntas-falladas",
-      "GET /analytics/actividades/{actividad_id}/completitud"
+      "GET /analytics/actividades/{actividad_id}/completitud",
+      "GET /analytics/comisiones/{comision_id}/resultado-final",
+      "GET /analytics/comisiones/{comision_id}/resultado-final/reporte.pdf",
+      "GET /analytics/comisiones/{comision_id}/parametros-de-calculo",
+      "PUT /analytics/comisiones/{comision_id}/parametros-de-calculo",
+      "POST /analytics/comisiones/{comision_id}/resultado-final/vista-previa"
      ],
      "t": "analytics_router"
     },
@@ -4140,6 +4643,17 @@ window.BCDATA = {
     },
     {
      "col": "externos",
+     "d": "Se accede a internos del proveedor: no publica una interfaz propia (AC-01).",
+     "grupo": "Otros BC",
+     "id": "externo:banco_preguntas:codigo",
+     "items": [
+      "MateriasDeBanco"
+     ],
+     "s": "código interno",
+     "t": "BC Banco de Preguntas"
+    },
+    {
+     "col": "externos",
      "d": "Lectura directa de modelos ORM ajenos: excepción que ADR-026 concede a Analytics.",
      "grupo": "Otros BC",
      "id": "externo:banco_preguntas:orm",
@@ -4160,6 +4674,24 @@ window.BCDATA = {
      ],
      "s": "código interno",
      "t": "BC Identidad"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/analytics/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:parametros_de_calculo",
+     "items": [],
+     "s": "ParametrosDeCalculoModel",
+     "t": "parametros_de_calculo"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/analytics/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:resultado_de_cierre",
+     "items": [],
+     "s": "ResultadoDeCierreModel",
+     "t": "resultado_de_cierre"
     },
     {
      "col": "ia",
@@ -4196,6 +4728,39 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller de la API de Analytics: parámetros del cálculo de una comisión (`US-MF-04c`).",
+     "file": "src/analytics/interface_adapters/controllers/analytics_parametros_de_calculo_controller.py",
+     "grupo": "Controllers",
+     "id": "src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller",
+     "items": [
+      "AnalyticsParametrosDeCalculoController"
+     ],
+     "t": "AnalyticsParametrosDeCalculoController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de la API de Analytics: resultado final, reporte y vista previa de una comisión.",
+     "file": "src/analytics/interface_adapters/controllers/analytics_resultado_cierre_controller.py",
+     "grupo": "Controllers",
+     "id": "src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller",
+     "items": [
+      "AnalyticsResultadoCierreController"
+     ],
+     "t": "AnalyticsResultadoCierreController"
+    },
+    {
+     "col": "ia",
+     "d": "Parámetros del cálculo tal como llegan en un request (`US-MF-04c`).",
+     "file": "src/analytics/interface_adapters/controllers/parametros_entrada.py",
+     "grupo": "Controllers",
+     "id": "src.analytics.interface_adapters.controllers.parametros_entrada",
+     "items": [
+      "ParametrosEntrada"
+     ],
+     "t": "ParametrosEntrada"
+    },
+    {
+     "col": "ia",
      "d": "Presenters de Analytics (`ADR-031`): resultado de los casos de uso -> tipos de salida de la API.",
      "file": "src/analytics/interface_adapters/presenters/analytics_presenter.py",
      "grupo": "Presenters",
@@ -4212,9 +4777,27 @@ window.BCDATA = {
       "RankingPreguntaFalladaSalida",
       "CompletitudFilaSalida",
       "CompletitudResumenSalida",
-      "CompletitudPorActividadSalida"
+      "CompletitudPorActividadSalida",
+      "FilaDeResultadoSalida",
+      "ActividadConsideradaSalida",
+      "SesionConsideradaSalida",
+      "ResultadoDeCierreSalida",
+      "ParametrosDeCalculoSalida",
+      "VistaPreviaSalida"
      ],
      "t": "analytics_presenter"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto de consulta de las actividades de período abierto que tuvo una comisión (`US-MF-04b`).",
+     "file": "src/analytics/entities/ports/actividades_de_comision_consulta_port.py",
+     "grupo": "Lectura",
+     "id": "src.analytics.entities.ports.actividades_de_comision_consulta_port",
+     "items": [
+      "ActividadDeComision",
+      "ActividadesDeComisionConsultaPort"
+     ],
+     "t": "ActividadesDeComisionConsultaPort"
     },
     {
      "col": "puertos",
@@ -4225,6 +4808,7 @@ window.BCDATA = {
      "items": [
       "ComisionResumen",
       "EstudianteResumen",
+      "CierreDeComision",
       "ComisionConsultaPort"
      ],
      "t": "ComisionConsultaPort"
@@ -4256,6 +4840,29 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto de consulta del nombre de una materia, dueña de BC Banco de Preguntas (`US-MF-04b`).",
+     "file": "src/analytics/entities/ports/materia_consulta_port.py",
+     "grupo": "Lectura",
+     "id": "src.analytics.entities.ports.materia_consulta_port",
+     "items": [
+      "MateriaConsultaPort"
+     ],
+     "t": "MateriaConsultaPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto del repositorio de parámetros de cálculo por comisión (`US-MF-04c`, `ADR-038`).",
+     "file": "src/analytics/entities/ports/parametros_de_calculo_repository_port.py",
+     "grupo": "Lectura",
+     "id": "src.analytics.entities.ports.parametros_de_calculo_repository_port",
+     "items": [
+      "ParametrosGuardados",
+      "ParametrosDeCalculoRepositoryPort"
+     ],
+     "t": "ParametrosDeCalculoRepositoryPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de consulta de metadatos de `PreguntaPlantilla`, dueña de BC Banco de Preguntas.",
      "file": "src/analytics/entities/ports/pregunta_metadato_consulta_port.py",
      "grupo": "Lectura",
@@ -4268,15 +4875,60 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto del reloj: la hora de un hecho se toma una sola vez y se pasa al dominio (`ADR-002`).",
+     "file": "src/shared/entities/ports/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.entities.ports.reloj",
+     "items": [
+      "Reloj"
+     ],
+     "t": "Reloj"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto de generación del reporte PDF de cierre de una comisión (`US-MF-04b`, `ADR-037`).",
+     "file": "src/analytics/entities/ports/reporte_de_cierre_pdf_port.py",
+     "grupo": "Lectura",
+     "id": "src.analytics.entities.ports.reporte_de_cierre_pdf_port",
+     "items": [
+      "ReporteDeCierrePdfPort"
+     ],
+     "t": "ReporteDeCierrePdfPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto del repositorio de fotos del resultado final (`US-MF-04b`, `ADR-038`).",
+     "file": "src/analytics/entities/ports/resultado_de_cierre_repository_port.py",
+     "grupo": "Lectura",
+     "id": "src.analytics.entities.ports.resultado_de_cierre_repository_port",
+     "items": [
+      "ResultadoDeCierreRepositoryPort"
+     ],
+     "t": "ResultadoDeCierreRepositoryPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de consulta (CQRS, solo lectura) de la participación del Estudiante en el modo en vivo.",
      "file": "src/analytics/entities/ports/sesion_en_vivo_desempeno_consulta_port.py",
      "grupo": "Lectura",
      "id": "src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port",
      "items": [
       "SesionEnVivoDesempenoResumen",
+      "SesionDeComision",
       "SesionEnVivoDesempenoConsultaPort"
      ],
      "t": "SesionEnVivoDesempenoConsultaPort"
+    },
+    {
+     "col": "salida",
+     "d": "Adapter de `ActividadesDeComisionConsultaPort` sobre el event store de Actividad Evaluativa.",
+     "file": "src/analytics/frameworks/adapters/actividades_de_comision_consulta_port_in_process.py",
+     "grupo": "Adaptadores a otros BC",
+     "id": "src.analytics.frameworks.adapters.actividades_de_comision_consulta_port_in_process",
+     "items": [
+      "ActividadesDeComisionConsultaPortInProcess"
+     ],
+     "t": "ActividadesDeComisionConsultaPortInProcess"
     },
     {
      "col": "salida",
@@ -4313,6 +4965,17 @@ window.BCDATA = {
     },
     {
      "col": "salida",
+     "d": "Adaptador de `MateriaConsultaPort`: llamada in-process a Banco de Preguntas (`US-MF-04b`).",
+     "file": "src/analytics/frameworks/adapters/materia_consulta_port_in_process.py",
+     "grupo": "Adaptadores a otros BC",
+     "id": "src.analytics.frameworks.adapters.materia_consulta_port_in_process",
+     "items": [
+      "MateriaConsultaPortInProcess"
+     ],
+     "t": "MateriaConsultaPortInProcess"
+    },
+    {
+     "col": "salida",
      "d": "Adaptador de `PreguntaMetadatoConsultaPort` — llamada in-process a Banco de Preguntas.",
      "file": "src/analytics/frameworks/adapters/pregunta_metadato_consulta_port_in_process.py",
      "grupo": "Adaptadores a otros BC",
@@ -4324,6 +4987,50 @@ window.BCDATA = {
     },
     {
      "col": "salida",
+     "d": "Implementación del puerto `Reloj` sobre el reloj del sistema.",
+     "file": "src/shared/frameworks/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.frameworks.reloj",
+     "items": [
+      "RelojDelSistema"
+     ],
+     "t": "RelojDelSistema"
+    },
+    {
+     "col": "salida",
+     "d": "Adaptador de `ReporteDeCierrePdfPort` con `fpdf2` (`US-MF-04b`, `ADR-037`).",
+     "file": "src/analytics/frameworks/adapters/reporte_de_cierre_pdf_port_fpdf.py",
+     "grupo": "Infraestructura",
+     "id": "src.analytics.frameworks.adapters.reporte_de_cierre_pdf_port_fpdf",
+     "items": [
+      "ReporteDeCierrePdfPortFpdf"
+     ],
+     "t": "ReporteDeCierrePdfPortFpdf"
+    },
+    {
+     "col": "salida",
+     "d": "Repositorio SQL de los parámetros de cálculo por comisión (`US-MF-04c`).",
+     "file": "src/analytics/frameworks/repositories/parametros_de_calculo_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.analytics.frameworks.repositories.parametros_de_calculo_repository",
+     "items": [
+      "SQLAlchemyParametrosDeCalculoRepository"
+     ],
+     "t": "SQLAlchemyParametrosDeCalculoRepository"
+    },
+    {
+     "col": "salida",
+     "d": "Repositorio SQL de las fotos del resultado final (`US-MF-04b`, `ADR-038`).",
+     "file": "src/analytics/frameworks/repositories/resultado_de_cierre_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.analytics.frameworks.repositories.resultado_de_cierre_repository",
+     "items": [
+      "SQLAlchemyResultadoDeCierreRepository"
+     ],
+     "t": "SQLAlchemyResultadoDeCierreRepository"
+    },
+    {
+     "col": "salida",
      "d": "Adapter que implementa `SesionEnVivoDesempenoConsultaPort` leyendo el event store ajeno.",
      "file": "src/analytics/frameworks/adapters/sesion_en_vivo_desempeno_consulta_port_in_process.py",
      "grupo": "Adaptadores a otros BC",
@@ -4332,6 +5039,86 @@ window.BCDATA = {
       "SesionEnVivoDesempenoConsultaPortInProcess"
      ],
      "t": "SesionEnVivoDesempenoConsultaPortInProcess"
+    },
+    {
+     "col": "uc",
+     "d": "Acceso de un docente a una comisión para configurar su cálculo (`US-MF-04c`).",
+     "file": "src/analytics/use_cases/_acceso_a_comision.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases._acceso_a_comision",
+     "items": [
+      "AccesoAComision"
+     ],
+     "t": "_acceso_a_comision"
+    },
+    {
+     "col": "uc",
+     "d": "Lectura de lo que el resultado final necesita de una comisión cerrada (`US-MF-04b`, `ADR-038`).",
+     "file": "src/analytics/use_cases/_datos_de_cierre.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases._datos_de_cierre",
+     "items": [
+      "LecturaDeCierre",
+      "LectorDeDatosDeCierre"
+     ],
+     "t": "_datos_de_cierre"
+    },
+    {
+     "col": "uc",
+     "d": "Toma de la foto del resultado final: lee, calcula con la política vigente y la arma.",
+     "file": "src/analytics/use_cases/_foto_de_cierre.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases._foto_de_cierre",
+     "items": [
+      "TomadorDeFoto"
+     ],
+     "t": "_foto_de_cierre"
+    },
+    {
+     "col": "uc",
+     "d": "Lectura del componente de período abierto de una comisión cerrada (`US-MF-04b`).",
+     "file": "src/analytics/use_cases/_periodo_abierto_de_cierre.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "items": [
+      "PeriodoAbiertoDeCierre",
+      "LectorDePeriodoAbierto"
+     ],
+     "t": "_periodo_abierto_de_cierre"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: parámetros de cálculo vigentes de una comisión (`US-MF-04c`).",
+     "file": "src/analytics/use_cases/consultar_parametros_de_calculo.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases.consultar_parametros_de_calculo",
+     "items": [
+      "ConsultarParametrosDeCalculoUseCase"
+     ],
+     "t": "consultar_parametros_de_calculo"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: reporte PDF del resultado final de una comisión cerrada (`US-MF-04b`, `ADR-037`).",
+     "file": "src/analytics/use_cases/generar_reporte_de_cierre.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases.generar_reporte_de_cierre",
+     "items": [
+      "ReporteDeCierre",
+      "GenerarReporteDeCierreUseCase"
+     ],
+     "t": "generar_reporte_de_cierre"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: guardar los parámetros de cálculo de una comisión abierta (`US-MF-04c`).",
+     "file": "src/analytics/use_cases/guardar_parametros_de_calculo.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases.guardar_parametros_de_calculo",
+     "items": [
+      "GuardarParametrosDeCalculoUseCase"
+     ],
+     "t": "guardar_parametros_de_calculo"
     },
     {
      "col": "uc",
@@ -4412,6 +5199,17 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Caso de uso: resultado final de una comisión cerrada (`US-MF-04b`, `ADR-038`).",
+     "file": "src/analytics/use_cases/obtener_resultado_de_cierre.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases.obtener_resultado_de_cierre",
+     "items": [
+      "ObtenerResultadoDeCierreUseCase"
+     ],
+     "t": "obtener_resultado_de_cierre"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: tasa de error por unidad/tema de una materia, o de una comisión (`US-4.2.4`).",
      "file": "src/analytics/use_cases/obtener_tasa_error_por_tema.py",
      "grupo": "Consultas",
@@ -4421,6 +5219,17 @@ window.BCDATA = {
       "ObtenerTasaErrorPorTemaUseCase"
      ],
      "t": "obtener_tasa_error_por_tema"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: vista previa del resultado final de una comisión abierta (`US-MF-04c`).",
+     "file": "src/analytics/use_cases/prever_resultado_de_cierre.py",
+     "grupo": "Consultas",
+     "id": "src.analytics.use_cases.prever_resultado_de_cierre",
+     "items": [
+      "PreverResultadoDeCierreUseCase"
+     ],
+     "t": "prever_resultado_de_cierre"
     }
    ],
    "nombre": "Analytics",
@@ -9366,47 +10175,73 @@ window.BCDATA = {
      "use_cases": 38
     },
     "persistencia": "Event Sourcing",
-    "shared": 46,
+    "shared": 49,
     "shared_usa": [
+     "ALTO_LINEA",
+     "AZUL",
      "Base",
      "Conflicto",
+     "DocumentoPdf",
+     "FAMILIA",
+     "GRIS",
      "JWTExpirado",
      "JWTInvalido",
      "JWTIssuerPort",
      "JWTPayload",
+     "LINEA",
+     "MARGEN",
      "NoAutorizado",
      "NoEncontrado",
      "PyJWTIssuer",
+     "ROJO",
      "ReglaViolada",
      "Reloj",
      "RelojDelSistema",
+     "SIN_DATO",
      "SessionDep",
      "SessionLocal",
      "TipoPerfil",
+     "VERDE",
+     "alto_de",
      "build_get_current_user",
+     "hora_argentina",
      "require_rol"
     ],
     "sigla": "ES"
    },
    "analytics": {
     "capas": {
-     "entities": 6,
-     "frameworks": 8,
-     "interface_adapters": 4,
-     "use_cases": 7
+     "entities": 16,
+     "frameworks": 14,
+     "interface_adapters": 7,
+     "use_cases": 16
     },
     "persistencia": "Solo lectura",
-    "shared": 8,
+    "shared": 16,
     "shared_usa": [
+     "ALTO_LINEA",
+     "AZUL",
+     "Base",
+     "Conflicto",
+     "DocumentoPdf",
+     "FAMILIA",
+     "GRIS",
      "JWTIssuerPort",
      "JWTPayload",
+     "LINEA",
+     "MARGEN",
      "NoAutorizado",
      "NoEncontrado",
      "PyJWTIssuer",
      "ReglaViolada",
+     "Reloj",
+     "RelojDelSistema",
+     "SIN_DATO",
      "SessionDep",
+     "TEXTO",
      "TipoPerfil",
      "build_get_current_user",
+     "hora_argentina",
      "require_rol"
     ],
     "sigla": "LECT"
@@ -9487,8 +10322,8 @@ window.BCDATA = {
    }
   },
   "shared": {
-   "entities": 5,
-   "frameworks": 9,
+   "entities": 6,
+   "frameworks": 10,
    "interface_adapters": 2,
    "use_cases": 0
   }
@@ -9643,6 +10478,7 @@ window.BCDATA = {
   },
   {
    "adaptadores": [
+    "src/analytics/frameworks/adapters/materia_consulta_port_in_process.py",
     "src/analytics/frameworks/adapters/pregunta_metadato_consulta_port_in_process.py"
    ],
    "consumidor": "analytics",
@@ -9652,9 +10488,11 @@ window.BCDATA = {
    "observado": "Conformist",
    "proveedor": "banco_preguntas",
    "puertos": [
+    "MateriaConsultaPort",
     "PreguntaMetadatoConsultaPort"
    ],
    "usa": [
+    "MateriasDeBanco (otro)",
     "PreguntaPlantillaModel (modelo ORM)"
    ]
   }

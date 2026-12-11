@@ -38,6 +38,10 @@ class ActividadResumen:
     tema: str | None = None
     """`None` = las preguntas salen de cualquier tema del banco de la Materia."""
 
+    def cerrada(self, ahora: datetime) -> bool:
+        """Cerrada a mano o con la fecha de cierre ya vencida; si no, puede iniciarse (`US-RT-01`)."""
+        return self.cerrada_manualmente or self.fecha_cierre <= ahora
+
 
 class ActividadQueryPort(ABC):
     """Consulta de solo lectura sobre las actividades de una materia."""

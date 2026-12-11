@@ -1,0 +1,12 @@
+{
+ "us": "US-RT-01",
+ "mypy": "Success: no issues found in 435 source files",
+ "lint-imports": "12 kept, 0 broken",
+ "ruff": "ok (src/)",
+ "designreviewer": "0 CRITICAL; 165 advertencias, tope 165 (trinquete sin subir)",
+ "pylint": "9.69/10 sobre los módulos tocados",
+ "radon": "sin bloques con CC > 10 ni MI < 20",
+ "cobertura_total": "97% (11775 sentencias, 296 sin cubrir); casos de uso nuevos o tocados al 98-100%",
+ "pytest": "3493 pasan, 4 saltados, tras corregir 2 tests de repositorio que usaban el .editar() anterior",
+ "frontend": "tsc -b sin errores; oxlint sin errores (solo advertencias preexistentes); Vitest completo en verde"
+}

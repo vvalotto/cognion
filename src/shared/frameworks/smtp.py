@@ -66,7 +66,8 @@ def _enviar_sync(cuenta: CuentaSmtp, destinatario: str, asunto: str, cuerpo: str
     mensaje["To"] = destinatario
     mensaje.set_content(cuerpo)
 
-    with smtplib.SMTP(cuenta.host, cuenta.port) as servidor:
+    # Con un servidor que acepta la conexión y no responde, sin `timeout` el envío espera sin fin (`NOT-DI-02`).
+    with smtplib.SMTP(cuenta.host, cuenta.port, timeout=settings.smtp_timeout_segundos) as servidor:
         if cuenta.user:
             _iniciar_tls(servidor, cuenta.host)
             servidor.login(cuenta.user, cuenta.password)

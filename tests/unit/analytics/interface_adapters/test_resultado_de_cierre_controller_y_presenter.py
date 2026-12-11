@@ -56,7 +56,7 @@ def _controller(cerrada: bool = True) -> tuple[AnalyticsResultadoCierreControlle
     )
     lector = LectorDeDatosDeCierre(
         comisiones,
-        LectorDePeriodoAbierto(evaluaciones, evaluaciones),
+        LectorDePeriodoAbierto(evaluaciones, evaluaciones, RelojFijo()),
         FakeSesiones([SesionDeComision(uuid4(), AHORA, {ana.id: 10})]),
         FakeMaterias(),
     )

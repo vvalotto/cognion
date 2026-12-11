@@ -31,6 +31,7 @@ class Aula:
     comision_id: str
     docente: dict[str, str]
     estudiantes: list[tuple[str, dict[str, str]]]
+    sesion_id: str = ""
 
     @property
     def estudiante(self) -> dict[str, str]:
@@ -45,7 +46,7 @@ class Aula:
 
 async def preparar_aula(preguntas: int = 3) -> Aula:
     """Arma el aula por la API real, con dos estudiantes."""
-    _, comision_id = await preparar_sesion(cantidad_preguntas=preguntas)
+    sesion_id, comision_id = await preparar_sesion(cantidad_preguntas=preguntas)
     async with unidad_de_trabajo() as session:
         fila = await session.execute(
             text("SELECT materia_id FROM comision WHERE id = :id"), {"id": comision_id}
@@ -56,6 +57,7 @@ async def preparar_aula(preguntas: int = 3) -> Aula:
         comision_id=comision_id,
         docente=await headers_docente_de_comision(comision_id),
         estudiantes=[await crear_estudiante(comision_id) for _ in range(2)],
+        sesion_id=sesion_id,
     )
 
 
@@ -73,6 +75,7 @@ async def crear_actividad(aula: Aula, preguntas: int, titulo: str = "Parcial 1")
             "cantidad_preguntas": preguntas,
             "cantidad_intentos_permitidos": 1,
             "titulo": titulo,
+            "comisiones_ids": [aula.comision_id],
         },
     )
     assert creada.status_code == 201, creada.text

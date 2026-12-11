@@ -805,11 +805,11 @@
       "type": "integer"
      },
      "comisiones_ids": {
-      "default": [],
       "items": {
        "format": "uuid",
        "type": "string"
       },
+      "minItems": 1,
       "title": "Comisiones Ids",
       "type": "array"
      },
@@ -861,7 +861,8 @@
      "fecha_apertura",
      "fecha_cierre",
      "cantidad_preguntas",
-     "cantidad_intentos_permitidos"
+     "cantidad_intentos_permitidos",
+     "comisiones_ids"
     ],
     "title": "CrearActividadRequest",
     "type": "object"
@@ -1313,11 +1314,13 @@
     "description": "Body de la request de corrección de nombre/email de una cuenta existente.",
     "properties": {
      "email": {
+      "maxLength": 255,
       "minLength": 1,
       "title": "Email",
       "type": "string"
      },
      "nombre": {
+      "maxLength": 200,
       "minLength": 1,
       "title": "Nombre",
       "type": "string"
@@ -3692,7 +3695,7 @@
  },
  "info": {
   "title": "Cognion",
-  "version": "1.2.0"
+  "version": "1.2.1"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -6988,7 +6991,7 @@
   },
   "/preguntas/{pregunta_id}": {
    "delete": {
-    "description": "Elimina (baja lógica) una pregunta existente.\n\nLa fila persiste con `activa = false` — no se borra físicamente (INV-BP-04).\nResponde 404 si la pregunta no existe, 409 si ya estaba eliminada, 403 si el Docente no\ntiene ninguna Comisión asignada en la materia del banco de la pregunta (`US-ADJ-57`).",
+    "description": "Elimina (baja lógica) una pregunta existente.\n\nLa fila persiste con `activa = false` — no se borra físicamente (INV-BP-04).\nResponde 404 si la pregunta no existe, 409 si ya estaba eliminada o si está en uso: una\nactividad que todavía puede iniciarse quedaría con menos preguntas de las que sortea, o una\nsesión en vivo sin terminar la tiene (`detail.codigo = \"pregunta_en_uso\"`, `US-RT-01`), 403\nsi el Docente no tiene ninguna Comisión asignada en la materia del banco de la pregunta\n(`US-ADJ-57`).",
     "operationId": "eliminar_pregunta_preguntas__pregunta_id__delete",
     "parameters": [
      {
@@ -7028,7 +7031,7 @@
     ]
    },
    "put": {
-    "description": "Edita una pregunta existente (texto, opciones/respuesta, metadatos).\n\nEl tipo de la pregunta (Opción Múltiple / Verdadero-Falso) no es editable.\nResponde 404 si la pregunta no existe, 409 si está inactiva, 422 si las opciones editadas\nson inválidas, 403 si el Docente no tiene ninguna Comisión asignada en la materia del\nbanco de la pregunta (`US-ADJ-57`).",
+    "description": "Edita una pregunta creando su versión siguiente (`US-RT-01`).\n\nLa respuesta es la pregunta nueva, con otro id; la anterior queda inactiva y conserva su\ncontenido. Si nada cambia, devuelve la misma. El tipo (Opción Múltiple / Verdadero-Falso)\nno es editable. Responde 404 si la pregunta no existe, 409 si está inactiva (también si otra\nedición se adelantó) o si cambiar la unidad temática o el tema dejaría a una actividad con\nmenos preguntas de las que sortea (`detail.codigo = \"pregunta_en_uso\"`), 422 si las\nopciones editadas son inválidas, 403 si el Docente no tiene ninguna Comisión asignada en\nla materia del banco de la pregunta (`US-ADJ-57`).",
     "operationId": "editar_pregunta_preguntas__pregunta_id__put",
     "parameters": [
      {

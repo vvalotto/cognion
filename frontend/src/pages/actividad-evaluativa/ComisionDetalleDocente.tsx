@@ -279,6 +279,14 @@ export function ComisionDetalleDocente() {
                 o en curso: finalizala o cancelala desde la sección de sesiones.
               </li>
             )}
+            {trabajoEnCurso.actividades > 0 && (
+              <li>
+                <strong>{trabajoEnCurso.actividades}</strong>{" "}
+                {trabajoEnCurso.actividades === 1 ? "actividad" : "actividades"} abiertas o
+                programadas: esperá a que terminen, cerralas o eliminalas (si nadie las inició)
+                desde la lista de actividades.
+              </li>
+            )}
           </ul>
         </div>
       )}

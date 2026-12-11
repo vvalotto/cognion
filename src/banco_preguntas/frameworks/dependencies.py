@@ -5,6 +5,7 @@ from __future__ import annotations
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
     crear_adaptador_de_comisiones,
 )
+from src.banco_preguntas.frameworks.conexiones import USO_DE_PREGUNTAS
 from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
 )
@@ -53,6 +54,7 @@ from src.banco_preguntas.use_cases.previsualizar_importacion import (
 from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
     VerificarAutorizacionMateriaService,
 )
+from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionDep
@@ -93,9 +95,12 @@ def get_preguntas_edicion_controller(session: SessionDep) -> PreguntasEdicionCon
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
     comision_consulta = crear_adaptador_de_comisiones(session)
     verificador_autorizacion = VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
+    verificador_uso = VerificarPreguntaEnUsoService(
+        USO_DE_PREGUNTAS.obtener(session), pregunta_repo, banco_repo
+    )
     return PreguntasEdicionController(
-        EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion),
-        EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta),
+        EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion, verificador_uso),
+        EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta, verificador_uso),
     )
 
 

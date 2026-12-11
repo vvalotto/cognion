@@ -5,9 +5,15 @@ Cada uno traduce la interfaz pública del contexto proveedor al puerto del consu
 
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import UUID
 
-from src.actividad_evaluativa.publico import EvaluacionesDeActividad
+from src.actividad_evaluativa.publico import EvaluacionesDeActividad, UsoDePreguntas
+from src.banco_preguntas.entities.ports.uso_de_preguntas_port import (
+    ActividadQueSortea,
+    SesionEnVivoSinTerminar,
+    UsoDePreguntasPort,
+)
 from src.banco_preguntas.publico import MateriasDeBanco
 from src.identidad.entities.ports.evaluacion_consulta_port import (
     EvaluacionConsultaPort,
@@ -50,11 +56,17 @@ class EvaluacionesDesdeActividad(EvaluacionConsultaPort):
         return await self._evaluaciones.estudiante_tiene_evaluaciones(estudiante_id)
 
     async def trabajo_en_curso(
-        self, comision_id: UUID, estudiantes_ids: list[UUID]
+        self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCurso:
-        """Evaluaciones y sesiones en vivo sin terminar de la comisión (`US-MF-04a`)."""
-        trabajo = await self._evaluaciones.trabajo_en_curso(comision_id, estudiantes_ids)
-        return TrabajoEnCurso(evaluaciones=trabajo.evaluaciones, sesiones=trabajo.sesiones)
+        """Evaluaciones, sesiones en vivo y actividades sin terminar de la comisión."""
+        trabajo = await self._evaluaciones.trabajo_en_curso(
+            comision_id, materia_id, estudiantes_ids, ahora
+        )
+        return TrabajoEnCurso(
+            evaluaciones=trabajo.evaluaciones,
+            sesiones=trabajo.sesiones,
+            actividades=trabajo.actividades,
+        )
 
 
 class ComisionesDesdeIdentidad(ComisionConsultaPort):
@@ -84,3 +96,25 @@ class ComisionesDesdeIdentidad(ComisionConsultaPort):
                     ),
                 )
         return list(destinatarios.values())
+
+
+class UsoDePreguntasDesdeActividad(UsoDePreguntasPort):
+    """`UsoDePreguntasPort` de Banco contestado por la interfaz pública de Actividad Evaluativa."""
+
+    def __init__(self, uso: UsoDePreguntas) -> None:
+        """Recibe la interfaz de uso de preguntas de Actividad Evaluativa."""
+        self._uso = uso
+
+    async def actividades_que_pueden_iniciarse(self, materia_id: UUID) -> list[ActividadQueSortea]:
+        """Actividades programadas o abiertas de la materia, con de dónde sortean."""
+        return [
+            ActividadQueSortea(a.titulo, a.cantidad_preguntas, a.unidad_tematica, a.tema)
+            for a in await self._uso.actividades_que_pueden_iniciarse(materia_id)
+        ]
+
+    async def sesiones_sin_terminar_con(self, pregunta_id: UUID) -> list[SesionEnVivoSinTerminar]:
+        """Sesiones en vivo en espera o en curso que tienen la pregunta."""
+        return [
+            SesionEnVivoSinTerminar(s.creada_en)
+            for s in await self._uso.sesiones_sin_terminar_con(pregunta_id)
+        ]

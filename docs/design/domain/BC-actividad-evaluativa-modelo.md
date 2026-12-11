@@ -31,6 +31,8 @@
 
 > **Nota de vigencia (Incremento 10.1, 2026-11-12, contrastada con la `1.0.0`).** Los eventos de dominio coinciden con el código (`eventos.py` y `eventos_en_vivo.py`) y las 22 invariantes (`INV-AE-*`, `INV-AEV-*`) están referenciadas en código o tests. Los nombres `SesionCreada`, `SesionCerrada` e `IntentoRespuestaRegistrado` que aparecen en el texto son anteriores al renombre de `ADR-015` y se conservan solo en notas históricas; en el código son `ActividadEvaluativaCreada`, `ActividadEvaluativaCerrada` y `RespuestaRegistrada`. Los eventos del modo en vivo son `SesionEnVivoCreada`, `EstudianteUnido`, `SesionEnVivoIniciada`, `OpcionesEnVivoMostradas`, `RespuestaEnVivoRegistrada`, `PreguntaEnVivoCerrada`, `SiguientePreguntaPresentada`, `SesionEnVivoFinalizada` y `SesionEnVivoCancelada`. No se listan los puertos de consulta de solo lectura (CQRS) que se fueron agregando: `ActividadQueryPort`, `EvaluacionEstudianteQueryPort`, `EstudianteEvaluacionesQueryPort`, `ProyeccionesEnVivoQueryPort`, `SesionesEnVivoQueryPort` y otros; están en `src/actividad_evaluativa/entities/ports/`. `ADR-026` permite a Analytics leer `events` y `ranking_por_sesion`. Vista de componentes: `docs/architecture/12-componentes-actividad-evaluativa.md`; flujos: `docs/architecture/30-runtime-interactions.md`.
 
+> **Revisión técnica (2026-12-08, contrastada con `78b9179`).** Además de los eventos de la nota anterior, existen `TituloActividadModificado`, `ActividadEvaluativaEliminada` y `SesionEnVivoEliminada` (20 eventos en total). Donde este documento habla de los read models `evaluaciones_activas_por_actividad`, `participantes_por_sesion` y `evaluacion_detalle`: **no son tablas**; las dos primeras son consultas sobre `events` y la tercera no existe (la revisión se arma reconstruyendo la `Evaluacion`). Las únicas proyecciones guardadas son `ranking_por_sesion` y `distribucion_por_pregunta`. Los diagramas y el event storming en HTML cubren **solo el modo período abierto**. Diferencias entre las reglas escritas y el comportamiento: `docs/revision-tecnica-2026-12/actividad-evaluativa/04-diseno.md`.
+
 ---
 
 ## 1. Actores
@@ -171,7 +173,7 @@ para el caso en que el docente quiere terminar la actividad antes de lo planeado
 respondieron todos, o se decidió invalidarla). A diferencia de llegar pasivamente a
 `fecha_cierre`, es una decisión deliberada y terminal: finaliza en cascada las `Evaluacion`
 activas de inmediato (mismo efecto que la Regla 2) y no admite reabrir con
-`ModificarPeriodoDisponibilidad` después (INV-AE-04b, §5).
+`ModificarPeriodoDisponibilidad` después (INV-AE-04b, §5). **`US-RT-03` (`ADR-041`):** repetir el cierre no falla ni agrega eventos, y termina las evaluaciones que hayan quedado; una actividad cerrada a mano no admite responder ni reanudar (`FueraDePeriodo`) y el verificador de vencimientos también finaliza sus evaluaciones.
 
 ---
 
@@ -179,9 +181,9 @@ activas de inmediato (mismo efecto que la Regla 2) y no admite reabrir con
 
 | Comando | Actor | Aggregate | Evento(s) | Excepciones |
 |---|---|---|---|---|
-| `CrearActividadPeriodoAbierto(materia_id, fecha_apertura, fecha_cierre, cantidad_preguntas, cantidad_intentos_permitidos)` | Docente | `ActividadEvaluativaPeriodoAbierto` (crea) | `ActividadEvaluativaCreada` | `MateriaNoExiste`, `PeriodoInvalido` (INV-AE-02), `CantidadIntentosInvalida` (INV-AE-03), `PreguntasInsuficientes` (INV-AE-01) |
+| `CrearActividadPeriodoAbierto(materia_id, fecha_apertura, fecha_cierre, cantidad_preguntas, cantidad_intentos_permitidos)` | Docente | `ActividadEvaluativaPeriodoAbierto` (crea) | `ActividadEvaluativaCreada` | `MateriaNoExiste`, `ComisionesRequeridas` (INV-AE-13), `PeriodoInvalido` (INV-AE-02), `CantidadIntentosInvalida` (INV-AE-03), `PreguntasInsuficientes` (INV-AE-01) |
 | `ModificarPeriodoDisponibilidad(actividad_id, nueva_fecha_cierre)` | Docente | `ActividadEvaluativaPeriodoAbierto` (modifica) | `PeriodoDisponibilidadModificado` | `ActividadNoExiste`, `PeriodoInvalido`, `NoSePuedeAcortarConEvaluacionesActivas` (INV-AE-04, RF-11b), `ActividadYaCerrada` (INV-AE-04b) |
-| `CerrarActividad(actividad_id)` — **opcional** | Docente | `ActividadEvaluativaPeriodoAbierto` (cierra, terminal) | `ActividadEvaluativaCerrada` | `ActividadNoExiste`, `ActividadYaCerrada` |
+| `CerrarActividad(actividad_id)` — **opcional** | Docente | `ActividadEvaluativaPeriodoAbierto` (cierra, terminal) | `ActividadEvaluativaCerrada` (solo la primera vez; repetible, `US-RT-03`, `ADR-041`) | `ActividadNoExiste` |
 | `IniciarEvaluacion(actividad_id, estudiante_id)` | Estudiante | `Evaluacion` (crea, o retoma si ya existe una en curso — idempotente) | `EvaluacionIniciada` | `ActividadNoExiste`, `FueraDePeriodo` (antes de `fecha_apertura`, después de `fecha_cierre` vigente, o actividad cerrada manualmente) |
 | `RegistrarRespuesta(evaluacion_id, pregunta_id, respuesta)` | Estudiante | `Evaluacion` (agrega una `Respuesta` nueva a la colección) | `RespuestaRegistrada` | `EvaluacionNoExiste`, `EvaluacionYaFinalizada`, `EvaluacionSuspendida` (INV-AE-12), `PreguntaNoAsignada` (INV-AE-07), `IntentosAgotados` (INV-AE-08), `FueraDePeriodo` |
 | `SuspenderEvaluacion(evaluacion_id)` | Estudiante, o Sistema tras un período de inactividad configurable | `Evaluacion` (suspende) | `EvaluacionSuspendida` | `EvaluacionNoExiste`, `EvaluacionYaFinalizada`, `EvaluacionYaSuspendida` |
@@ -213,13 +215,23 @@ activas de inmediato (mismo efecto que la Regla 2) y no admite reabrir con
 | `cantidad_intentos_permitidos` | int | por defecto 1 (RF-11) — tope de `Respuesta` por `PreguntaAsignada`, no de reintentos de la evaluación completa |
 | `cerrada_manualmente` | bool | `false` por defecto; `true` tras `ActividadEvaluativaCerrada` — terminal, ver INV-AE-04b |
 | `titulo` | string | `""` por defecto (opcional al crear); editable en cualquier estado, incluso cerrada, vía `ModificarTituloActividad` — evento `TituloActividadModificado` (`US-ADJ-10`), sin invariante de dominio propia |
-| `comisiones_ids` | `frozenset[UUID]` | restringe la visibilidad de la actividad a Comisiones puntuales de la Materia — vacío (default) significa "todas las Comisiones de la Materia" (agregado en la prueba manual E2E del portal Docente, PR #299, sin US-IEDD formal; consumido por Analytics para RF-20/RF-23, `BC-analytics-modelo.md` §8.2) |
+| `comisiones_ids` | `frozenset[UUID]` | Comisiones cuyos estudiantes pueden ver y rendir la actividad — **al menos una** (INV-AE-13, `US-RT-02`, `ADR-040`); antes, vacío significaba "todas las Comisiones de la Materia" (consumido por Analytics para RF-20/RF-23, `BC-analytics-modelo.md` §8.2) |
 | `unidad_tematica` | string \| null | restringe el set aleatorio de preguntas a una unidad temática del banco — `None` (default) = cualquier unidad, combinable (AND) con `tema` (mismo PR que `comisiones_ids`) |
 | `tema` | string \| null | restringe el set aleatorio a un tema puntual, combinado con `unidad_tematica` — `None` (default) = cualquier tema |
+
+**Quién puede rendirla (`US-RT-02`, `ADR-040`):** solo los estudiantes de una de sus Comisiones.
+`IniciarEvaluacion` —que también retoma— lo comprueba antes que cualquier otra regla (el período, la
+comisión cerrada, una evaluación previa) y rechaza con `EstudianteFueraDeLaActividad` (403); un estudiante
+sin comisión no rinde ninguna. La regla vive en la actividad (`es_de_comision`, `esta_abierta`) y la usan el
+listado del estudiante, el inicio de la evaluación y Analytics. Las actividades anteriores, creadas sin
+comisiones, recibieron `ComisionesAsignadas` por una migración de datos con todas las comisiones de su materia.
 
 **Invariantes:**
 - **INV-AE-01:** `cantidad_preguntas` ≤ cantidad de `PreguntaPlantilla` activas de la materia al
   momento de crear la actividad (consulta a BC Banco de Preguntas vía puerto).
+- **INV-AE-13:** una actividad de período abierto tiene al menos una Comisión (`ComisionesRequeridas`, 422 al crearla)
+  y solo la rinden los estudiantes de ellas (`EstudianteFueraDeLaActividad`, 403). `ComisionesAsignadas` solo
+  completa una actividad que no tenía ninguna (`ComisionesYaAsignadas`).
 - **INV-AE-02:** `fecha_apertura` < `fecha_cierre` (se revalida en cada modificación, contra la
   `nueva_fecha_cierre`).
 - **INV-AE-03:** `cantidad_intentos_permitidos` ≥ 1.
@@ -259,7 +271,8 @@ diferencia de INV-AE-04 no requiere ausencia de `Evaluacion` activas). La cascad
 (Regla 3, §6b) vive en `CerrarActividadUseCase`: emite el evento y, en la misma invocación,
 reutiliza `FinalizarEvaluacionUseCase` con `actor="sistema"` (mecanismo introducido en
 `US-3.2.4`) por cada `Evaluacion` activa de la actividad, sin esperar la próxima pasada del job
-periódico.
+periódico. **La cascada no es atómica:** el event store confirma cada evento por separado, de modo
+que el cierre puede quedar guardado con evaluaciones sin finalizar (`ACT-DI-02`).
 
 ### `Evaluacion` (Aggregate Root)
 
@@ -353,8 +366,8 @@ diseño concreto que pide el Issue #137:
   stream de otro aggregate para reconstruir el estado actual.
 - **Escritura:** cada Use Case ejecuta dentro de una Unit of Work (`ADR-009`) que hace `append`
   de exactamente los eventos que produce esa invocación (uno en los comandos de este modelo,
-  salvo `EvaluacionIniciada` que además persiste el read model de `PreguntaAsignada` en la misma
-  transacción) — commit atómico, rollback automático ante cualquier excepción de dominio.
+  también `EvaluacionIniciada`, que lleva dentro el set de preguntas) — el propio event store
+  confirma cada `append`; no usa la unidad de trabajo del request (`ADR-028`).
 - **Concurrencia optimista:** `sequence_number` esperado se valida al escribir (evita que un
   doble submit del estudiante — ej. reconexión con reintento de red — duplique una `Respuesta`
   con `RespuestaRegistrada`).
@@ -364,8 +377,9 @@ diseño concreto que pide el Issue #137:
     para toda `Evaluacion` que no esté `Finalizada`. Sostiene INV-AE-04 (RF-11b) y las dos
     queries del `VerificadorDeVencimientos` (§6b). `ultima_actividad_en` se actualiza con cada
     `RespuestaRegistrada` y `EvaluacionReanudada`.
-  - `evaluacion_detalle` — sostiene la query de revisión (RF-13), incluida la comparación contra
-    la respuesta correcta.
+  - `evaluacion_detalle` — **no se implementó**: la revisión (RF-13) reconstruye la `Evaluacion` y
+    pide a Banco de Preguntas el enunciado, las opciones y la respuesta correcta vigentes
+    (`BAN-DI-01`: editar una pregunta ya usada cambia lo que muestra la revisión).
 - **Frontera con Analytics:** Analytics (BC separado, RF-15 a RF-17, fuera de este incremento)
   consume este mismo event store en modo solo-lectura vía puerto — no se diseña en este
   documento, pero el event store queda preparado para eso desde el inicio (`ADR-002`).
@@ -416,8 +430,8 @@ de la ejecución, no un valor cacheado).
 **Regla 3 — cierre manual del docente (`CerrarActividad`, §3/§4/§5): cascada síncrona, no vía
 Policy.** A diferencia de las Reglas 1 y 2, esta no espera la próxima pasada del job — el
 docente quiere terminar la actividad ahora (ej. "la clase ya terminó"), no dentro de 1–5
-minutos. El propio Use Case de `CerrarActividad`, en la misma Unit of Work que emite
-`ActividadEvaluativaCerrada` (`ADR-009`), consulta `evaluaciones_activas_por_actividad` para esa
+minutos. El propio Use Case de `CerrarActividad`, después de guardar
+`ActividadEvaluativaCerrada` (en confirmaciones separadas, no en una sola unidad de trabajo), consulta `evaluaciones_activas_por_actividad` para esa
 actividad y emite `FinalizarEvaluacion(evaluacion_id)` para cada una — mismo efecto que la
 Regla 2, disparado de forma inmediata y no periódica. La Regla 2 queda igual acotada a
 `cerrada_manualmente = false` (arriba) para no pisar ni duplicar este camino.
@@ -442,7 +456,10 @@ apartan de lo escrito arriba, documentadas en `docs/specs/inc3/US-3.2.4.md`:**
 
 Las Reglas 1, 2 y 3 (`SuspenderEvaluacion`/`FinalizarEvaluacion` con `actor="sistema"`, y la
 cascada síncrona de `CerrarActividad`) están implementadas tal como se describen arriba —
-Regla 3 en `US-3.3.2` (`CerrarActividadUseCase`), sin diferencias respecto de lo modelado.
+Regla 3 en `US-3.3.2` (`CerrarActividadUseCase`). **Diferencia con lo modelado (`ACT-DI-02`):** si
+una evaluación recibe una respuesta mientras se cierra, la cascada se corta con un 409; las que
+faltaban siguen aceptando respuestas y volver a cerrar da 422. La Regla 2 no las recoge, porque
+excluye las actividades cerradas a mano.
 
 ---
 
@@ -450,13 +467,15 @@ Regla 3 en `US-3.3.2` (`CerrarActividadUseCase`), sin diferencias respecto de lo
 
 Mismo patrón que `MateriaPort` (BC Identidad → BC Banco de Preguntas, `US-2.1.2`) — cada puerto
 se define y consume dentro de `src/actividad_evaluativa/entities/ports/`, implementado por un
-adapter in-process propio en `src/actividad_evaluativa/frameworks/adapters/`:
+adapter in-process propio en `src/actividad_evaluativa/frameworks/adapters/`, contra la interfaz
+`publico.py` del proveedor (`ADR-033`):
 
 | Puerto (consumido, hacia otro BC) | Consumido por | Resuelve |
 |---|---|---|
-| `PreguntaConsultaPort` → BC Banco de Preguntas (`PreguntaRepositoryPort.filtrar`/`obtener_por_id`) | `CrearActividadPeriodoAbierto` (INV-AE-01), `IniciarEvaluacion` (arma el set aleatorio, RF-12), `RegistrarRespuesta` (INV-AE-10) | Contar preguntas activas de la materia, samplear `cantidad_preguntas` al azar, consultar la respuesta correcta vigente |
+| `PreguntaConsultaPort` → BC Banco de Preguntas (`banco_preguntas.publico`) | `CrearActividadPeriodoAbierto` (INV-AE-01), `IniciarEvaluacion` (arma el set aleatorio, RF-12), `RegistrarRespuesta` (INV-AE-10) | Contar preguntas activas de la materia, samplear `cantidad_preguntas` al azar, consultar la respuesta correcta vigente |
 | `MateriaConsultaPort` → BC Banco de Preguntas | `CrearActividadPeriodoAbierto` | Validar que `materia_id` existe |
 | `EstudianteConsultaPort` → BC Identidad | `IniciarEvaluacion` | Validar que `estudiante_id` existe y tiene rol Estudiante |
+| `ComisionConsultaPort` → BC Identidad | Sesión en vivo, creación de actividades y autorización del docente | Materia de la comisión, docentes asignados y si está cerrada |
 
 El sampleo aleatorio de RF-12 se resuelve en el propio Use Case de `IniciarEvaluacion`
 (`random.sample` sobre el resultado de `PreguntaConsultaPort`) — no requiere ensanchar el puerto
@@ -465,7 +484,8 @@ puertos existentes" ya aplicado en `US-2.1.9`.
 
 **Puerto propio, en la dirección inversa (agregado en Incremento 5, `US-5.1.1`):**
 `NotificacionPort` lo define y posee este BC — no lo consume de otro, sino que otro BC
-(Notificaciones) lo **implementa** (`NotificacionPortInProcess`), para que
+(Notificaciones) presta el servicio (`notificaciones.publico`) y el adaptador `NotificacionPortInProcess`,
+de este BC, lo conecta, para que
 `CrearActividadPeriodoAbiertoUseCase`/`CerrarActividadUseCase` disparen un email sin importar
 `src.notificaciones` directamente. Detalle completo:
 `docs/design/domain/BC-notificaciones-modelo.md` §5.
@@ -808,8 +828,9 @@ reintento de red, mismo caso que `RespuestaRegistrada` en §6) duplique una `Res
 - `ranking_por_sesion` — `(sesion_id, estudiante_id, puntaje_acumulado, ultima_actualizacion)`.
   Se incrementa con cada `RespuestaEnVivoRegistrada` (§11) — es lo que sostiene el presupuesto
   de ≤100ms al cerrar una pregunta (`RNF_v1.md`), y lo que se transmite por WebSocket.
-- `participantes_por_sesion` — `(sesion_id, estudiante_id, unido_en)`. Sostiene la sala de
-  espera del Docente antes de `IniciarSesionEnVivo` y la validación de unión tardía.
+- `participantes_por_sesion` — `(sesion_id, estudiante_id, unido_en)`. **No es una tabla:** se
+  deriva de los eventos `EstudianteUnido`. Sostiene la sala de espera del Docente antes de
+  `IniciarSesionEnVivo` y la validación de unión tardía.
 - `distribucion_por_pregunta` — `(sesion_id, pregunta_id, opcion, cantidad)`. **Agregado en la
   ronda de wireframing con Víctor, 2026-09-17** (`US-6.0.2`): cuántos estudiantes eligieron
   cada opción de la pregunta actual — sostiene el histograma de respuestas que ve la

@@ -1,0 +1,3 @@
+30 logins simultáneos OK en 1.66 s (login: mediana 934 ms, máx 1654 ms)
+/health en reposo: mediana 2 ms
+/health DURANTE la ráfaga: 44 consultas, mediana 8 ms, máx 132 ms

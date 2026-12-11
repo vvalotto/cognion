@@ -129,18 +129,20 @@ export async function obtenerComision(
 }
 
 /**
- * Lo que impidió cerrar la comisión (`US-MF-04a`): cuántas evaluaciones y sesiones en vivo siguen sin terminar.
+ * Lo que impidió cerrar la comisión (`US-MF-04a`): cuántas evaluaciones, sesiones en vivo y actividades (`US-RT-03`) siguen sin terminar.
  * Lo arma `cerrarComision` a partir del 422 con código `comision_con_trabajo_en_curso`.
  */
 export class TrabajoEnCursoError extends Error {
   evaluaciones: number
   sesiones: number
+  actividades: number
 
-  constructor(evaluaciones: number, sesiones: number) {
+  constructor(evaluaciones: number, sesiones: number, actividades: number) {
     super("La comisión tiene trabajo en curso.")
     this.name = "TrabajoEnCursoError"
     this.evaluaciones = evaluaciones
     this.sesiones = sesiones
+    this.actividades = actividades
   }
 }
 
@@ -162,8 +164,12 @@ export async function cerrarComision(
       typeof detalle === "object" &&
       (detalle as { codigo?: unknown }).codigo === "comision_con_trabajo_en_curso"
     ) {
-      const { evaluaciones, sesiones } = detalle as { evaluaciones: number; sesiones: number }
-      throw new TrabajoEnCursoError(evaluaciones, sesiones)
+      const { evaluaciones, sesiones, actividades } = detalle as {
+        evaluaciones: number
+        sesiones: number
+        actividades: number
+      }
+      throw new TrabajoEnCursoError(evaluaciones, sesiones, actividades)
     }
     throw err
   }

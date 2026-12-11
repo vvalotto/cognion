@@ -13,6 +13,7 @@ from src.banco_preguntas.entities.pregunta_plantilla import (
     PreguntaPlantillaOpcionMultiple,
     PreguntaPlantillaVerdaderoFalso,
 )
+from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 
 
 class EliminarPreguntaUseCase:
@@ -23,11 +24,13 @@ class EliminarPreguntaUseCase:
         pregunta_repositorio: PreguntaRepositoryPort,
         banco_repositorio: BancoRepositoryPort,
         comision_consulta: ComisionConsultaPort,
+        verificador_uso: VerificarPreguntaEnUsoService,
     ) -> None:
-        """Recibe el repositorio de preguntas, de bancos y el puerto de Comisión."""
+        """Recibe el repositorio de preguntas, de bancos, el puerto de Comisión y el de uso."""
         self._pregunta_repositorio = pregunta_repositorio
         self._banco_repositorio = banco_repositorio
         self._comision_consulta = comision_consulta
+        self._verificador_uso = verificador_uso
 
     async def execute(
         self, pregunta_id: UUID, docente_id: UUID | None = None
@@ -38,7 +41,9 @@ class EliminarPreguntaUseCase:
 
         Levanta `PreguntaNoExiste` si la pregunta no existe, `PreguntaYaEliminada` (propagada
         desde la entidad) si ya estaba inactiva, o `MateriaNoAutorizada` (`docente_id` sin
-        ninguna Comisión asignada en la materia del banco de la pregunta, `US-ADJ-57`).
+        ninguna Comisión asignada en la materia del banco de la pregunta, `US-ADJ-57`) o
+        `PreguntaEnUso` (una actividad que todavía puede iniciarse o una sesión en vivo sin
+        terminar la necesita, `US-RT-01`).
         """
         pregunta = await self._pregunta_repositorio.obtener_por_id(pregunta_id)
         if pregunta is None:
@@ -52,6 +57,7 @@ class EliminarPreguntaUseCase:
             ):
                 raise MateriaNoAutorizada(banco.materia_id)
 
+        await self._verificador_uso.verificar_baja(pregunta)
         pregunta.eliminar()
 
         await self._pregunta_repositorio.actualizar(pregunta)

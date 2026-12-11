@@ -22,6 +22,12 @@
 
 > **Nota de vigencia (Incremento 10.1, 2026-11-12, contrastada con la `1.0.0`).** El modelo coincide con el código en eventos e invariantes (`INV-BP-*`). Falta mencionar un puerto que se agregó después: `ComisionConsultaPort` (Banco → Identidad, `tiene_comisiones` y `esta_asignado_a_materia`), con el que se impide borrar una materia con comisiones y se verifica que el docente esté asignado. Además, `ADR-026` permite a Analytics leer `PreguntaPlantillaModel` para los metadatos de las preguntas. Vista de componentes: `docs/architecture/11-componentes-banco-preguntas.md`.
 
+> **Actualización 2026-12-08 (revisión técnica).** Las materias las crea, edita, da de baja y reactiva
+> el **Administrador**, no el Docente (rutas `/materias`). `Materia` tiene además `activa`: `EliminarMateria`
+> la deshabilita si tiene preguntas o comisiones y la borra con su banco si no tiene ninguna. Desde
+> `US-MF-01` el Docente importa preguntas de un archivo (`PrevisualizarImportacion`, `ImportarPreguntas`,
+> `ADR-036`). Estas operaciones no emiten eventos. Las tablas de las secciones 1 a 3 son anteriores.
+
 ---
 
 ## 1. Actores
@@ -184,6 +190,14 @@ textos de las opciones y la clave del histograma. Una respuesta con otra forma s
 la fila. Una pregunta inactiva no aparece en `FiltrarBanco` ni queda disponible para nuevas
 sesiones, pero se preserva para no romper el historial de sesiones pasadas que ya la usaron
 (Incremento 3, BC Sesiones).
+
+> **Enmienda `US-RT-01` (`ADR-039`).** Dos reglas más sobre la misma pregunta. (1) **Editar crea una versión nueva**:
+> `EditarPregunta` devuelve una pregunta con `id` nuevo (mismo banco y tipo, misma `fecha_creacion`) y deja la
+> anterior `activa = false` con su contenido, para que lo respondido se siga leyendo como el estudiante lo vio; sin
+> cambios no crea nada. (2) **Una pregunta en uso no sale de su conjunto**: `EliminarPregunta`, o `EditarPregunta` si
+> cambia unidad o tema, se rechaza con `PreguntaEnUso` (409) cuando una actividad que todavía puede iniciarse quedaría
+> con menos preguntas activas que las que sortea o, solo al eliminar, cuando una sesión en vivo en espera o en curso la
+> contiene.
 
 ### Value Objects
 

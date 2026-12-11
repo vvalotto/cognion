@@ -65,7 +65,7 @@ async def test_el_email_sale_con_el_remitente_y_servidor_de_la_materia() -> None
     """El envío real arma el mensaje con la cuenta resuelta, con login por tener usuario."""
     with patch("src.shared.frameworks.smtp.smtplib.SMTP") as smtp:
         await enviar_email(MATERIA_CON_CUENTA, "alumno@uner.edu.ar", "Asunto", "Cuerpo")
-    smtp.assert_called_once_with("smtp.gestion.uner.edu.ar", 587)
+    smtp.assert_called_once_with("smtp.gestion.uner.edu.ar", 587, timeout=10)
     servidor = smtp.return_value.__enter__.return_value
     servidor.login.assert_called_once_with("gestion", "clave-secreta-de-prueba")
     mensaje = servidor.send_message.call_args.args[0]
@@ -77,7 +77,7 @@ async def test_sin_materia_el_email_sale_por_la_cuenta_global() -> None:
     """Escenario 3 de punta a punta: la cuenta global, sin login si no hay usuario."""
     with patch("src.shared.frameworks.smtp.smtplib.SMTP") as smtp:
         await enviar_email(None, "alumno@uner.edu.ar", "Asunto", "Cuerpo")
-    smtp.assert_called_once_with("smtp.global.example", 25)
+    smtp.assert_called_once_with("smtp.global.example", 25, timeout=10)
     assert not smtp.return_value.__enter__.return_value.login.called
 
 

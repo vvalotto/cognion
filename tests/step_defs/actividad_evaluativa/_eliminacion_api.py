@@ -91,7 +91,12 @@ async def pedir(metodo: str, ruta: str, headers: dict[str, str], **kwargs: Any) 
         return await client.request(metodo, ruta, headers=headers, **kwargs)
 
 
-async def crear_actividad(aula: Aula, estado: str = "en curso", titulo: str = "Parcial 1") -> str:
+async def crear_actividad(
+    aula: Aula,
+    estado: str = "en curso",
+    titulo: str = "Parcial 1",
+    comisiones: list[str] | None = None,
+) -> str:
     """Crea una actividad de período abierto en el estado pedido y devuelve su id."""
     desde, hasta = _PERIODOS[estado]
     ahora = datetime.now(UTC)
@@ -106,6 +111,7 @@ async def crear_actividad(aula: Aula, estado: str = "en curso", titulo: str = "P
             "cantidad_preguntas": 1,
             "cantidad_intentos_permitidos": 1,
             "titulo": titulo,
+            "comisiones_ids": comisiones or [aula.comision_id],
         },
     )
     assert creada.status_code == 201, creada.text

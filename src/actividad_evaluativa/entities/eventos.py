@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -27,8 +28,7 @@ class ActividadEvaluativaCreada:
     cantidad_intentos_permitidos: int
     titulo: str = ""
     comisiones_ids: frozenset[UUID] = field(default_factory=frozenset)
-    """Vacío = visible para todas las Comisiones de la Materia (ver
-    `ActividadEvaluativaPeriodoAbierto.comisiones_ids`)."""
+    """Vacío solo en actividades anteriores a `US-RT-02`; `ComisionesAsignadas` las completa."""
     unidad_tematica: str | None = None
     """`None` = cualquier unidad temática del banco de la Materia, combinable con `tema` (ver
     `ActividadEvaluativaPeriodoAbierto.unidad_tematica`)."""
@@ -72,6 +72,41 @@ class ActividadEvaluativaCreada:
             comisiones_ids=frozenset(UUID(c) for c in payload.get("comisiones_ids", [])),
             unidad_tematica=payload.get("unidad_tematica") or None,
             tema=payload.get("tema") or None,
+            ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ComisionesAsignadas:
+    """Se asignaron comisiones a una actividad creada sin ellas (`US-RT-02`, `ADR-040`).
+
+    Lo agrega la migración de datos: el almacén es append-only y no se reescribe
+    `ActividadEvaluativaCreada`.
+    """
+
+    actividad_id: UUID
+    comisiones_ids: frozenset[UUID]
+    ocurrido_en: datetime
+
+    @property
+    def instante(self) -> datetime:
+        """Momento en que ocurrió el hecho."""
+        return self.ocurrido_en
+
+    def a_payload(self) -> dict[str, Any]:
+        """Forma persistida del evento (versión 1)."""
+        return {
+            "actividad_id": str(self.actividad_id),
+            "comisiones_ids": sorted(str(c) for c in self.comisiones_ids),
+            "ocurrido_en": self.ocurrido_en.isoformat(),
+        }
+
+    @classmethod
+    def desde_payload(cls, payload: Mapping[str, Any]) -> ComisionesAsignadas:
+        """Inverso de `a_payload`."""
+        return cls(
+            actividad_id=UUID(payload["actividad_id"]),
+            comisiones_ids=frozenset(UUID(c) for c in payload["comisiones_ids"]),
             ocurrido_en=datetime.fromisoformat(payload["ocurrido_en"]),
         )
 

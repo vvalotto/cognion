@@ -101,16 +101,28 @@ class PreguntaPlantillaVerdaderoFalso:
             respuesta_correcta=respuesta_correcta,
         )
 
-    def editar(self, metadatos: MetadatosPregunta, respuesta_correcta: bool) -> None:
-        """Edita la pregunta in-place — sin invariantes adicionales sobre `respuesta_correcta`.
+    def nueva_version(
+        self, metadatos: MetadatosPregunta, respuesta_correcta: bool
+    ) -> PreguntaPlantillaVerdaderoFalso:
+        """Edita la pregunta sin tocarla: devuelve su versión siguiente; no modifica la actual.
 
-        Levanta `PreguntaInactiva` si `activa = false`.
+        La nueva es del mismo banco, con otro id y la `fecha_creacion` de esta (mismo lugar en el
+        listado); la actual conserva su contenido y el caso de uso la da de baja, para que lo ya respondido se siga
+        leyendo como el estudiante lo vio (`US-RT-01`). Si nada cambia, devuelve `self` sin
+        modificarla. Levanta `PreguntaInactiva` si `activa = false`.
         """
         if not self.activa:
             raise PreguntaInactiva(self.id)
+        if metadatos == self.metadatos and respuesta_correcta == self.respuesta_correcta:
+            return self
 
-        self.metadatos = metadatos
-        self.respuesta_correcta = respuesta_correcta
+        return PreguntaPlantillaVerdaderoFalso(
+            id=uuid4(),
+            banco_id=self.banco_id,
+            metadatos=metadatos,
+            respuesta_correcta=respuesta_correcta,
+            fecha_creacion=self.fecha_creacion,
+        )
 
     def eliminar(self) -> None:
         """Da de baja lógica la pregunta (INV-BP-04) — `activa` pasa a `False`.
@@ -190,19 +202,31 @@ class PreguntaPlantillaOpcionMultiple:
             opciones=opciones,
         )
 
-    def editar(self, metadatos: MetadatosPregunta, opciones: list[Opcion]) -> None:
-        """Edita la pregunta in-place, reaplicando INV-BP-02/03.
+    def nueva_version(
+        self, metadatos: MetadatosPregunta, opciones: list[Opcion]
+    ) -> PreguntaPlantillaOpcionMultiple:
+        """Edita la pregunta sin tocarla: devuelve su versión siguiente; no modifica la actual.
 
-        Levanta `PreguntaInactiva` si `activa = false`, `OpcionesInvalidas` si las opciones
-        editadas violan INV-BP-02/03.
+        La nueva es del mismo banco, con otro id y la `fecha_creacion` de esta (mismo lugar en el
+        listado); la actual conserva su contenido y el caso de uso la da de baja, para que lo ya respondido se siga
+        leyendo como el estudiante lo vio (`US-RT-01`). Si nada cambia, devuelve `self` sin
+        modificarla. Levanta `PreguntaInactiva` si `activa = false` y `OpcionesInvalidas` si las
+        opciones violan INV-BP-02/03.
         """
         if not self.activa:
             raise PreguntaInactiva(self.id)
 
         validar_opciones(opciones)
+        if metadatos == self.metadatos and opciones == self.opciones:
+            return self
 
-        self.metadatos = metadatos
-        self.opciones = opciones
+        return PreguntaPlantillaOpcionMultiple(
+            id=uuid4(),
+            banco_id=self.banco_id,
+            metadatos=metadatos,
+            opciones=opciones,
+            fecha_creacion=self.fecha_creacion,
+        )
 
     def eliminar(self) -> None:
         """Da de baja lógica la pregunta (INV-BP-04) — `activa` pasa a `False`.

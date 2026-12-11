@@ -94,7 +94,7 @@ async def _estudiantes(context, cantidad: int) -> list[str]:
 
 
 async def _actividad(context, titulo: str = "Parcial") -> uuid.UUID:
-    actividad_id, filas = actividad_cerrada(context["materia"], titulo)
+    actividad_id, filas = actividad_cerrada(context["materia"], titulo, context["comision"])
     await sembrar(filas, [])
     return actividad_id
 

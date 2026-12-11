@@ -38,6 +38,7 @@ def _actividad(desde_dias: int = -1, hasta_dias: int = 1):
         AHORA + timedelta(days=hasta_dias),
         5,
         1,
+        comisiones_ids=frozenset({uuid4()}),
         ahora=AHORA,
     )
 

@@ -78,7 +78,6 @@ ACTIVIDADES = [_id(f"actividad-{n}") for n in range(4)]
 
 
 class _Comisiones(ComisionConsultaPort):
-
     async def obtener_cierre(self, comision_id):  # type: ignore[no-untyped-def]
 
         return None
@@ -138,6 +137,7 @@ def _actividad(numero: int, materia: UUID, abierta: bool) -> list[dict[str, Any]
         cantidad_preguntas=4,
         cantidad_intentos_permitidos=2,
         titulo=f"Actividad {numero}",
+        comisiones_ids=frozenset({COMISION, OTRA_COMISION}),
         ocurrido_en=CERRADO - timedelta(days=30),
     )
     return _filas("ActividadEvaluativaPeriodoAbierto", actividad, [creada])

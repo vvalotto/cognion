@@ -219,9 +219,7 @@ def actividad_con_evaluaciones_activas(context):
 def intenta_acortar_el_plazo(context):
     cierre_anterior = (datetime.now(UTC) + timedelta(hours=1)).isoformat()
     context["response"] = run_async(
-        _modificar_periodo(
-            context["actividad_id"], cierre_anterior, context.get("docente_headers")
-        )
+        _modificar_periodo(context["actividad_id"], cierre_anterior, context.get("docente_headers"))
     )
 
 

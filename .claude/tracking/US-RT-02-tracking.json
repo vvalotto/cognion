@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "us_id": "US-RT-02",
+    "us_title": "Una actividad la rinden solo los estudiantes de sus comisiones",
+    "us_points": 13,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-10T11:10:35.182005+00:00",
+    "completed_at": "2026-12-10T14:03:13.735063+00:00",
+    "total_elapsed_seconds": 10358,
+    "effective_seconds": 10358,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de contexto",
+      "started_at": "2026-12-10T11:10:35.505573+00:00",
+      "completed_at": "2026-12-10T11:11:36.933171+00:00",
+      "elapsed_seconds": 61,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-10T11:13:56.666792+00:00",
+      "completed_at": "2026-12-10T11:14:06.783824+00:00",
+      "elapsed_seconds": 10,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan",
+      "started_at": "2026-12-10T11:14:20.207219+00:00",
+      "completed_at": "2026-12-10T11:14:48.759896+00:00",
+      "elapsed_seconds": 28,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-10T11:15:02.895237+00:00",
+      "completed_at": "2026-12-10T11:16:20.382405+00:00",
+      "elapsed_seconds": 77,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests unitarios",
+      "started_at": "2026-12-10T11:16:20.541688+00:00",
+      "completed_at": "2026-12-10T14:01:37.425066+00:00",
+      "elapsed_seconds": 9916,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 0,
+    "completed_tasks": 0,
+    "total_phases": 5,
+    "estimated_total_minutes": 0,
+    "actual_total_minutes": 0,
+    "variance_minutes": 0,
+    "variance_percent": 0.0
+  }
+}

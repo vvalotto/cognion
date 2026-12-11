@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client"
+import { ApiError, apiFetch } from "@/lib/api-client"
 import type { Esquema } from "@/lib/api-contract"
 
 export type Dificultad = Esquema<"Dificultad">
@@ -271,29 +271,79 @@ export async function cargarPreguntaVerdaderoFalso(
   return mapearPregunta(response) as PreguntaVerdaderoFalsoResponse
 }
 
+/**
+ * La pregunta está en uso (`US-RT-01`): una actividad que todavía puede iniciarse o una sesión en vivo
+ * sin terminar la necesita. `message` es el texto que arma el servidor y se muestra tal cual.
+ */
+export class PreguntaEnUsoError extends Error {
+  constructor(mensaje: string) {
+    super(mensaje)
+    this.name = "PreguntaEnUsoError"
+  }
+}
+
+/** Otra edición o una baja se guardó antes (`409` que no es de uso): la versión vigente es otra. */
+export class PreguntaYaModificadaError extends Error {
+  constructor() {
+    super("La pregunta ya fue modificada.")
+    this.name = "PreguntaYaModificadaError"
+  }
+}
+
+/** Convierte el `409` con `detail.codigo = "pregunta_en_uso"` en `PreguntaEnUsoError`; otro error sigue igual. */
+function comoPreguntaEnUso(err: unknown): PreguntaEnUsoError | null {
+  if (!(err instanceof ApiError) || err.status !== 409) return null
+  const detalle = err.detail
+  if (
+    detalle &&
+    typeof detalle === "object" &&
+    (detalle as { codigo?: unknown }).codigo === "pregunta_en_uso"
+  ) {
+    return new PreguntaEnUsoError(String((detalle as { mensaje?: unknown }).mensaje ?? ""))
+  }
+  return null
+}
+
+/**
+ * Edita la pregunta; el servidor crea una versión nueva y devuelve ésa (con otro id). Lanza
+ * `PreguntaEnUsoError` si cambiar la unidad o el tema dejaría a una actividad sin preguntas y
+ * `PreguntaYaModificadaError` si otra edición se adelantó.
+ */
 export async function editarPregunta(
   preguntaId: string,
   body: EditarPreguntaBody,
   signal?: AbortSignal,
 ): Promise<PreguntaResponse> {
-  const response = await apiFetch<PreguntaApiResponse>(`/preguntas/${preguntaId}`, {
-    method: "PUT",
-    body: {
-      texto: body.texto,
-      unidad_tematica: body.unidadTematica,
-      tema: body.tema,
-      dificultad: body.dificultad,
-      importancia: body.importancia,
-      opciones: body.opciones?.map((o) => ({ texto: o.texto, es_correcta: o.esCorrecta })),
-      respuesta_correcta: body.respuestaCorrecta,
-    } satisfies Esquema<"EditarPreguntaRequest">,
-    signal,
-  })
-  return mapearPregunta(response)
+  try {
+    const response = await apiFetch<PreguntaApiResponse>(`/preguntas/${preguntaId}`, {
+      method: "PUT",
+      body: {
+        texto: body.texto,
+        unidad_tematica: body.unidadTematica,
+        tema: body.tema,
+        dificultad: body.dificultad,
+        importancia: body.importancia,
+        opciones: body.opciones?.map((o) => ({ texto: o.texto, es_correcta: o.esCorrecta })),
+        respuesta_correcta: body.respuestaCorrecta,
+      } satisfies Esquema<"EditarPreguntaRequest">,
+      signal,
+    })
+    return mapearPregunta(response)
+  } catch (err) {
+    const enUso = comoPreguntaEnUso(err)
+    if (enUso) throw enUso
+    if (err instanceof ApiError && err.status === 409) throw new PreguntaYaModificadaError()
+    throw err
+  }
 }
 
+/** Da de baja la pregunta; lanza `PreguntaEnUsoError` si una actividad o una sesión la necesita (`US-RT-01`). */
 export async function eliminarPregunta(preguntaId: string, signal?: AbortSignal): Promise<void> {
-  await apiFetch<void>(`/preguntas/${preguntaId}`, { method: "DELETE", signal })
+  try {
+    await apiFetch<void>(`/preguntas/${preguntaId}`, { method: "DELETE", signal })
+  } catch (err) {
+    throw comoPreguntaEnUso(err) ?? err
+  }
 }
 
 /** Valores únicos de unidad temática y tema ya usados en el banco — sugerencias de combobox (US-ADJ-02). */

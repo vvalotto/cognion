@@ -37,8 +37,8 @@ class EvaluacionDesempenoResumen:
 class ActividadResumen:
     """Metadatos mínimos de una actividad para resolver su roster aplicable (`US-ADJ-47`).
 
-    `comisiones_ids` vacío = visible a todas las comisiones de la materia, mismo significado
-    que en `ActividadEvaluativaPeriodoAbierto` (BC Actividad Evaluativa).
+    `comisiones_ids` son las comisiones de la actividad; sin comisiones no es de ninguna
+    (`US-RT-02`).
     """
 
     materia_id: UUID
@@ -107,8 +107,7 @@ class EvaluacionDesempenoConsultaPort(ABC):
         "Abierta ahora" es `fecha_apertura ≤ ahora ≤ fecha_cierre` y `cerrada_manualmente =
         False` — el estado *actual* de `ActividadEvaluativaPeriodoAbierto`, que puede haber
         cambiado por `PeriodoDisponibilidadModificado`/`ActividadEvaluativaCerrada` desde la
-        creación. "Visible" es `comisiones_ids` vacío (todas las comisiones de la materia) o
-        `comision_id ∈ comisiones_ids`. Insumo de "actividades pendientes" en
+        creación. "Visible" es `comision_id ∈ comisiones_ids` (`US-RT-02`). Insumo de "actividades pendientes" en
         `ObtenerDesempenoPorComisionUseCase` (`US-ADJ-44`).
         """
 

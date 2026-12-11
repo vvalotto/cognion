@@ -238,9 +238,9 @@ class TestGuia:
             "email",
         } <= mencionados
         for sub in mencionados:
-            assert re.search(
-                rf"^\s+{sub}\)", script, re.MULTILINE
-            ), f"cognion.sh no tiene el subcomando {sub}"
+            assert re.search(rf"^\s+{sub}\)", script, re.MULTILINE), (
+                f"cognion.sh no tiene el subcomando {sub}"
+            )
 
     def test_las_ordenes_de_scripts_que_menciona_existen(self) -> None:
         guia = GUIA.read_text(encoding="utf-8")

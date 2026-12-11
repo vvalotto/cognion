@@ -1,0 +1,204 @@
+{
+  "metadata": {
+    "us_id": "US-RT-04",
+    "us_title": "Ingreso, correo de la cuenta y envío SMTP",
+    "us_points": 5,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-11T12:04:11.988863+00:00",
+    "completed_at": "2026-12-11T13:29:39.378242+00:00",
+    "total_elapsed_seconds": 5127,
+    "effective_seconds": 5127,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validacion de contexto",
+      "started_at": "2026-12-11T12:04:12.204469+00:00",
+      "completed_at": "2026-12-11T12:24:03.571902+00:00",
+      "elapsed_seconds": 1191,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-11T12:24:03.714680+00:00",
+      "completed_at": "2026-12-11T12:24:21.225346+00:00",
+      "elapsed_seconds": 17,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan de implementacion",
+      "started_at": "2026-12-11T12:24:21.377569+00:00",
+      "completed_at": "2026-12-11T12:25:00.699378+00:00",
+      "elapsed_seconds": 39,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementacion",
+      "started_at": "2026-12-11T12:25:00.867847+00:00",
+      "completed_at": "2026-12-11T12:26:33.357211+00:00",
+      "elapsed_seconds": 92,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "t1",
+          "task_name": "Email y normalizacion",
+          "task_type": "implementation",
+          "estimated_minutes": 40.0,
+          "started_at": "2026-12-11T12:25:01.034787+00:00",
+          "completed_at": "2026-12-11T12:25:27.034666+00:00",
+          "elapsed_seconds": 25,
+          "actual_minutes": 0.42,
+          "variance_minutes": -39.58,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t2",
+          "task_name": "Password max 72 bytes",
+          "task_type": "implementation",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-12-11T12:25:27.199945+00:00",
+          "completed_at": "2026-12-11T12:25:27.349121+00:00",
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -25.0,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t3",
+          "task_name": "Contadores atomicos",
+          "task_type": "implementation",
+          "estimated_minutes": 60.0,
+          "started_at": "2026-12-11T12:25:27.501460+00:00",
+          "completed_at": "2026-12-11T12:25:57.858060+00:00",
+          "elapsed_seconds": 30,
+          "actual_minutes": 0.5,
+          "variance_minutes": -59.5,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t5",
+          "task_name": "Migracion correo minusculas",
+          "task_type": "implementation",
+          "estimated_minutes": 40.0,
+          "started_at": "2026-12-11T12:25:58.010568+00:00",
+          "completed_at": "2026-12-11T12:26:22.135868+00:00",
+          "elapsed_seconds": 24,
+          "actual_minutes": 0.4,
+          "variance_minutes": -39.6,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "t6",
+          "task_name": "SMTP timeout",
+          "task_type": "implementation",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-12-11T12:26:22.296912+00:00",
+          "completed_at": "2026-12-11T12:26:33.204470+00:00",
+          "elapsed_seconds": 10,
+          "actual_minutes": 0.17,
+          "variance_minutes": -24.83,
+          "file_created": null,
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests unitarios",
+      "started_at": "2026-12-11T12:26:33.501858+00:00",
+      "completed_at": "2026-12-11T12:33:00.979266+00:00",
+      "elapsed_seconds": 387,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Integracion",
+      "started_at": "2026-12-11T12:33:01.238463+00:00",
+      "completed_at": "2026-12-11T12:36:05.599537+00:00",
+      "elapsed_seconds": 184,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 6,
+      "phase_name": "Validacion BDD",
+      "started_at": "2026-12-11T12:36:05.819795+00:00",
+      "completed_at": "2026-12-11T12:36:05.982430+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality gates",
+      "started_at": "2026-12-11T12:36:06.170877+00:00",
+      "completed_at": "2026-12-11T13:26:04.495545+00:00",
+      "elapsed_seconds": 2998,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentacion",
+      "started_at": "2026-12-11T13:26:04.649043+00:00",
+      "completed_at": "2026-12-11T13:26:47.606941+00:00",
+      "elapsed_seconds": 42,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte final",
+      "started_at": "2026-12-11T13:26:47.759054+00:00",
+      "completed_at": "2026-12-11T13:29:39.150000+00:00",
+      "elapsed_seconds": 171,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 5,
+    "completed_tasks": 5,
+    "total_phases": 10,
+    "estimated_total_minutes": 190.0,
+    "actual_total_minutes": 1.48,
+    "variance_minutes": -188.52,
+    "variance_percent": -99.22
+  }
+}

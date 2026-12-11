@@ -4,11 +4,11 @@
 
 ## Tiempo de `implement-us`
 
-Son tiempos de reloj entre el inicio y el cierre del tracker: incluyen las esperas de tests y de aprobaciones. 4 duran más de una jornada (quedaron abiertos) e inflan la media y el total: comparar por la mediana. 21 de 187 trackers no registran todas las fases básicas; se cuentan igual.
+Son tiempos de reloj entre el inicio y el cierre del tracker: incluyen las esperas de tests y de aprobaciones. 4 duran más de una jornada (quedaron abiertos) e inflan la media y el total: comparar por la mediana. 22 de 191 trackers no registran todas las fases básicas; se cuentan igual.
 
 | Historias | Mediana (min) | Media (min) | Q1–Q3 (min) | Total (h) |
 |---|---|---|---|---|
-| 187 | 32.1 | 83.6 | 20.0–54.8 | 260.6 |
+| 191 | 33.5 | 84.1 | 20.3–58.4 | 267.6 |
 
 | Incremento | Historias medidas | Mediana (min) | Total (h) | Parciales |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ Son tiempos de reloj entre el inicio y el cierre del tracker: incluyen las esper
 | 10 | 2 | 109.2 | 3.6 | 0 |
 | 12 | 17 | 85.7 | 53.6 | 5 |
 | Mejoras | 6 | 117.5 | 12.6 | 0 |
+| Correctiva | 4 | 87.1 | 7.0 | 1 |
 
 El `.html` de esta carpeta es la foto del 2026-09-17 (102 historias); no se regenera.
 

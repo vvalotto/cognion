@@ -211,6 +211,7 @@ class TestCrearActividadAPIIntegration:
                     "fecha_cierre": cierre,
                     "cantidad_preguntas": 10,
                     "cantidad_intentos_permitidos": 1,
+                    "comisiones_ids": [str(uuid.uuid4())],
                 },
                 headers=docente_headers,
             )

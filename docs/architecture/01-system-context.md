@@ -1,6 +1,6 @@
 # 01 Contexto del sistema (C4 nivel 1)
 
-> Vista corregida contra la versión `1.0.0` (Incremento 10.1, Fase 1). Plantilla: `_plantilla-vista.md`.
+> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`). Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 
@@ -36,16 +36,16 @@ El sistema es solo online y se usa desde el navegador. La actividad en vivo exig
 
 | Actor | Qué hace | Dónde se define |
 |---|---|---|
-| **Docente** | Arma el banco de preguntas, crea y conduce actividades en ambas modalidades, consulta analytics. Un docente puede estar asignado a varias comisiones y una comisión puede tener varios docentes (tabla `comision_docentes`). | `src/identidad/frameworks/db/models.py` |
+| **Docente** | Se registra solo (`ADR-020`) o lo da de alta el administrador. Arma el banco de preguntas (a mano o importando un JSON, `ADR-036`), crea y conduce actividades en ambas modalidades, consulta analytics. Un docente puede estar asignado a varias comisiones y una comisión puede tener varios docentes (tabla `comision_docentes`). | `src/identidad/frameworks/db/models.py` |
 | **Estudiante** | Se registra por link de invitación (individual o grupal), pertenece a una comisión, participa en las actividades y consulta su propio desempeño. | `docs/adr/ADR-012`, `ADR-027` |
-| **Administrador** | Gestiona cuentas (bloqueos, recuperación, alta de docentes). El primero se crea al instalar. | `docs/adr/ADR-016` |
+| **Administrador** | Gestiona cuentas (bloqueos, recuperación, alta de docentes), materias y comisiones, y asigna docentes. El primero se crea al instalar. | `docs/adr/ADR-016` |
 | **Operador** | Instala, actualiza, respalda y restaura. Suele ser la misma persona que el docente. No usa la aplicación: usa `scripts/local/` o `deploy/servidor/`. | `docs/INSTALACION.md` |
 
 ## Sistemas externos
 
 | Sistema | Para qué | Cómo |
 |---|---|---|
-| **Servidor de correo (SMTP)** | Invitaciones, recuperación de contraseña y avisos de apertura y cierre de actividades. Con `EMAIL_MODO=consola` no se envía nada: el contenido queda en el log. | `smtplib` contra `SMTP_HOST`, con cuenta global o por materia (`ADR-023`) |
+| **Servidor de correo (SMTP)** | Invitaciones, recuperación de contraseña y avisos de apertura, cierre y eliminación de actividades. Con `EMAIL_MODO=consola` no se envía nada: el contenido queda en el log. | `smtplib` contra `SMTP_HOST`, con cuenta global o por materia (`ADR-023`) |
 | **GitHub (Releases y GHCR)** | Entrega de cada versión: imagen `ghcr.io/vvalotto/cognion:vX.Y.Z` y paquete de instalación. Solo lo usa el operador al instalar o actualizar; el sistema en marcha no lo consulta. | `.github/workflows/cd.yml` |
 
 ## Diagrama
@@ -71,7 +71,8 @@ flowchart TB
     evaluativas, analytics"| cognion
     estudiante -->|"Se registra, rinde actividades,
     ve su desempeño"| cognion
-    administrador -->|"Gestiona cuentas"| cognion
+    administrador -->|"Gestiona cuentas,
+    materias y comisiones"| cognion
     operador -->|"Instala, actualiza,
     respalda y restaura"| cognion
 
@@ -87,7 +88,7 @@ flowchart TB
 |---|---|
 | Docente → Cognión | Banco de preguntas, creación y conducción de actividades, analytics. |
 | Estudiante → Cognión | Registro por invitación, rendir actividades, consultar el propio desempeño. |
-| Administrador → Cognión | Resolver problemas de cuentas. |
+| Administrador → Cognión | Cuentas, materias y comisiones. |
 | Operador → Cognión | Instalación y operación fuera de la aplicación (scripts). |
 | Cognión → SMTP | Correo transaccional. |
 | GitHub → Operador | Descarga de la versión. No es una dependencia en tiempo de ejecución. |

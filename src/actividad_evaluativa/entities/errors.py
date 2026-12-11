@@ -66,6 +66,25 @@ class RespuestaConFormaInvalida(ReglaViolada):
     """La respuesta no tiene la forma de su pregunta; el mensaje lo da Banco (`US-12.3.3`)."""
 
 
+class ActividadSinPreguntasSuficientes(Conflicto):
+    """Al iniciar una evaluación, el conjunto activo tiene menos preguntas de las que se sortean.
+
+    Pasa si se dieron de baja preguntas después de crear la actividad (`US-RT-01`); el estudiante
+    no puede resolverlo, por eso es un conflicto (409) y no una regla violada como
+    `PreguntasInsuficientes`, que se da al crear.
+    """
+
+    def __init__(self, actividad_id: object, solicitadas: int, disponibles: int) -> None:
+        """Guarda las cantidades y arma el mensaje de la excepción."""
+        self.actividad_id = actividad_id
+        self.solicitadas = solicitadas
+        self.disponibles = disponibles
+        super().__init__(
+            f"La actividad sortea {solicitadas} preguntas pero hoy solo hay {disponibles} "
+            "activas. Avisá a tu docente."
+        )
+
+
 class PreguntasInsuficientes(ReglaViolada):
     """`cantidad_preguntas` excede las `PreguntaPlantilla` activas de la materia (INV-AE-01)."""
 
@@ -261,6 +280,25 @@ class ComisionCerrada(ReglaViolada):
         """Guarda el id de la comisión y arma el mensaje de la excepción."""
         self.comision_id = comision_id
         super().__init__("La comisión está cerrada.")
+
+
+class ComisionesRequeridas(ReglaViolada):
+    """Una actividad de período abierto necesita al menos una comisión (`US-RT-02`)."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__(
+            "La actividad necesita al menos una comisión: solo sus estudiantes pueden rendirla."
+        )
+
+
+class EstudianteFueraDeLaActividad(NoAutorizado):
+    """El estudiante no es de ninguna de las comisiones de la actividad (`US-RT-02`)."""
+
+    def __init__(self, actividad_id: object) -> None:
+        """Guarda el id de la actividad; el mensaje no revela de qué comisiones es."""
+        self.actividad_id = actividad_id
+        super().__init__("Esta actividad no es de tu comisión.")
 
 
 class TiempoLimiteInvalido(ReglaViolada):

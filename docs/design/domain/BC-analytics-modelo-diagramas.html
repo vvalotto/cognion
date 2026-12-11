@@ -440,6 +440,50 @@ classDiagram
       </figure>
     </section>
 
+    <section id="cierre">
+      <h2><span class="num">03</span> Sesiones en vivo y resultado final</h2>
+      <figure>
+        <div class="diagram-wrap">
+<pre class="mermaid">
+classDiagram
+    class SesionEnVivoDesempenoConsultaPort {
+        listar_sesiones_finalizadas(estudiante_id, materia_id?)
+        listar_puntajes_de_comision(comision_id)
+    }
+    class EstudianteConsultaPort {
+        existe(estudiante_id) bool
+    }
+    class ActividadesDeComisionConsultaPort {
+        listar_actividades_de_comision(materia_id, comision_id)
+    }
+    class MateriaConsultaPort {
+        nombre_de(materia_id)
+    }
+    class ResultadoDeCierreRepositoryPort {
+        obtener(comision_id, cerrada_en)
+        guardar(resultado)
+    }
+    class ParametrosDeCalculoRepositoryPort {
+        obtener(comision_id)
+        guardar(parametros)
+    }
+    class ReporteDeCierrePdfPort {
+        generar(resultado, emitido_en)
+    }
+    class ResultadoDeCierre {
+        foto inmutable
+        politica_id
+        parametros
+        filas
+    }
+    ResultadoDeCierreRepositoryPort ..> ResultadoDeCierre
+    ReporteDeCierrePdfPort ..> ResultadoDeCierre
+</pre>
+        </div>
+        <figcaption>Agregado en la revisión técnica del 2026-12-08, según el código. Detalle: <code>BC-analytics-modelo.md</code> §9 y §10, y <code>ADR-038</code>.</figcaption>
+      </figure>
+    </section>
+
   </main>
 
   <footer>

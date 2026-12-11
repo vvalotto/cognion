@@ -22,6 +22,7 @@ _CLASES: dict[str, Any] = {
     clase.__name__: clase
     for clase in (
         eventos.ActividadEvaluativaCreada,
+        eventos.ComisionesAsignadas,
         eventos.PeriodoDisponibilidadModificado,
         eventos.TituloActividadModificado,
         eventos.ActividadEvaluativaCerrada,

@@ -1,6 +1,6 @@
 # 02 Contenedores (C4 nivel 2)
 
-> Vista corregida contra la versión `1.0.0` (Incremento 10.1, Fase 1). Plantilla: `_plantilla-vista.md`.
+> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`). Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 
@@ -36,7 +36,7 @@ La SPA y la API comparten origen, por eso el frontend llama a `/api` sin configu
 
 La persistencia es una **única instancia de PostgreSQL** (`ADR-004`) compartida por todos los Bounded Contexts. La aplicación usa un pool de hasta 30 conexiones (`ADR-018`, enmendado en `US-12.2.5`; `NullPool` solo en los tests) y la base queda con `max_connections=100` como margen.
 
-Un proceso dentro de la API, el `VerificadorDeVencimientos`, corre en el ciclo de vida de la aplicación (`lifespan`) y cierra las actividades de período abierto vencidas. No hay cola ni worker aparte.
+Un proceso dentro de la API, el `VerificadorDeVencimientos`, corre en el ciclo de vida de la aplicación (`lifespan`): suspende las evaluaciones inactivas y finaliza las de las actividades vencidas. No hay cola ni worker aparte.
 
 ## Contenedores
 
@@ -112,7 +112,7 @@ flowchart LR
 
 ## Decisiones reflejadas
 
-`ADR-001` (monolito modular), `ADR-002` (event sourcing solo en Actividad Evaluativa), `ADR-003` (FastAPI), `ADR-004` (PostgreSQL), `ADR-005` (WebSocket), `ADR-017` y `ADR-018` (sesión y `NullPool`), `ADR-025` (GCP).
+`ADR-001` (monolito modular), `ADR-002` (event sourcing solo en Actividad Evaluativa), `ADR-003` (FastAPI), `ADR-004` (PostgreSQL), `ADR-005` (WebSocket), `ADR-017` y `ADR-018` (sesión y pool de conexiones), `ADR-025` (GCP).
 
 ## Restricciones y calidad
 

@@ -16,6 +16,8 @@ import {
   type Importancia,
   type MateriaListItemResponse,
   type Opcion,
+  PreguntaEnUsoError,
+  PreguntaYaModificadaError,
   type PreguntaResponse,
 } from "@/lib/banco-preguntas-api"
 import { sugerenciasDeTema } from "@/lib/unidad-tema"
@@ -50,6 +52,8 @@ export function EditarPregunta() {
   const [dificultad, setDificultad] = useState<Dificultad>("medio")
   const [importancia, setImportancia] = useState<Importancia>("medio")
   const [error, setError] = useState<string | null>(null)
+  const [motivoDeRechazo, setMotivoDeRechazo] = useState<string | null>(null)
+  const [yaModificada, setYaModificada] = useState(false)
   const [sugerenciasUnidad, setSugerenciasUnidad] = useState<string[]>([])
   const [preguntasBanco, setPreguntasBanco] = useState<PreguntaResponse[]>([])
 
@@ -157,6 +161,14 @@ export function EditarPregunta() {
       void navigate(`/materias/${materiaId}/banco`)
     } catch (err) {
       if (controladorSubmitRef.current?.signal.aborted) return
+      if (err instanceof PreguntaEnUsoError) {
+        setMotivoDeRechazo(err.message)
+        return
+      }
+      if (err instanceof PreguntaYaModificadaError) {
+        setYaModificada(true)
+        return
+      }
       throw err
     }
   }
@@ -171,6 +183,32 @@ export function EditarPregunta() {
 
   const esOM = esOpcionMultiple(pregunta)
 
+  if (yaModificada) {
+    return (
+      <div>
+        <Breadcrumb
+          items={[
+            { label: "Banco de preguntas" },
+            { label: materia?.nombre ?? "…", to: `/materias/${materiaId}/banco` },
+            { label: "Editar pregunta" },
+          ]}
+        />
+        <h1 className="text-lg font-semibold">Editar pregunta</h1>
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+        >
+          <p className="font-medium">Esta pregunta ya fue modificada</p>
+          <p>Otra edición o una baja se guardó antes que la tuya. No se guardaron tus cambios.</p>
+          <p className="mt-1.5 text-foreground">Volvé al banco para ver la versión vigente.</p>
+        </div>
+        <div className="mt-4 flex gap-2">
+          <Button onClick={() => navigate(`/materias/${materiaId}/banco`)}>Volver al banco</Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div>
       <Breadcrumb
@@ -183,6 +221,19 @@ export function EditarPregunta() {
       <h1 className="text-lg font-semibold">
         Editar pregunta de {esOM ? "Opción múltiple" : "Verdadero/Falso"}
       </h1>
+
+      {motivoDeRechazo && (
+        <div
+          role="alert"
+          className="mb-4 mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          <p className="font-medium">No se pueden guardar los cambios</p>
+          <p>{motivoDeRechazo}</p>
+          <p className="mt-1.5 text-foreground">
+            Dejá la unidad y el tema como estaban, o agregá otra pregunta a ese tema primero.
+          </p>
+        </div>
+      )}
 
       {error && (
         <div
@@ -303,6 +354,7 @@ export function EditarPregunta() {
             required
             list="editar-tema-sugerencias"
             value={tema}
+            aria-invalid={motivoDeRechazo !== null}
             onChange={(e) => setTema(e.target.value)}
           />
           <datalist id="editar-tema-sugerencias">

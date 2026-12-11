@@ -450,7 +450,7 @@ describe("ComisionDetalleDocente", () => {
       expect(vi.mocked(fetch)).toHaveBeenCalledTimes(5)
     })
 
-    it("informa cuántas evaluaciones y sesiones impiden el cierre", async () => {
+    it("informa cuántas evaluaciones, sesiones y actividades impiden el cierre", async () => {
       cargar(abierta)
       vi.mocked(fetch).mockResolvedValueOnce(
         jsonResponse(422, {
@@ -459,6 +459,7 @@ describe("ComisionDetalleDocente", () => {
             mensaje: "La comisión tiene trabajo en curso.",
             evaluaciones: 2,
             sesiones: 1,
+            actividades: 2,
           },
         }),
       )
@@ -473,6 +474,9 @@ describe("ComisionDetalleDocente", () => {
       const alerta = await screen.findByText(/No se puede cerrar la comisión todavía/)
       expect(alerta.closest("[role=alert]")).toHaveTextContent(/2\s+evaluaciones/)
       expect(alerta.closest("[role=alert]")).toHaveTextContent(/1\s+sesión en vivo/)
+      expect(alerta.closest("[role=alert]")).toHaveTextContent(
+        /2\s+actividades abiertas o programadas/,
+      )
       expect(screen.getByText("Abierta")).toBeInTheDocument()
     })
 

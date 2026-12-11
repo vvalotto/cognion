@@ -82,6 +82,7 @@ class _Escenario:
             5,
             1,
             "Parcial",
+            comisiones_ids=frozenset({uuid4()}),
             ahora=ahora,
         )
         await self.event_store.append(AGGREGATE_TYPE, actividad.id, 0, [para_almacenar(creada)])

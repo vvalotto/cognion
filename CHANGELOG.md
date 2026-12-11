@@ -9,6 +9,18 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-11
+
+Correcciones de la revisión técnica de diciembre de 2026 sobre la `1.2.0`: sin funcionalidad nueva.
+**Al actualizar hay dos migraciones de datos** (`US-RT-02` y `US-RT-04`): correr `cognion.sh migrar`. La de `US-RT-04` pasa los correos de las cuentas a minúsculas y **aborta sin cambiar nada si dos cuentas chocan** (por ejemplo `Ana@x.com` y `ana@x.com`): lista las cuentas para resolverlas a mano y volver a migrar.
+
+### Fixed
+- **Una actividad la rinden solo los estudiantes de sus comisiones** (`US-RT-02`, `ADR-040`): antes cualquier estudiante que tuviera el identificador de una actividad podía iniciarla, ver sus preguntas y la corrección, aunque fuera de otra comisión o de otra materia. Ahora iniciar o retomar una evaluación exige ser de una de sus comisiones (403 si no), y un estudiante sin comisión no rinde ninguna. **La comisión es obligatoria al crear una actividad** (el formulario exige marcar al menos una, con «Marcar todas»; una materia sin comisiones no admite actividades). **Migración de datos:** las actividades ya creadas sin comisiones reciben todas las comisiones que su materia tiene hoy —lo que ven hoy—; se puede repetir y avisa de las que no pueden asignarse (materia sin comisiones). Analytics y las listas usan la misma regla.
+- **El ingreso, el correo de la cuenta y el envío de correo se endurecen** (`US-RT-04`): los intentos fallidos de ingreso y de cambio de contraseña se cuentan de forma atómica, así que una ráfaga de pedidos simultáneos ya no deja probar contraseñas sin límite (antes el contador quedaba en 1 y la cuenta sin bloquear). Una contraseña de más de 72 bytes se rechaza con un mensaje claro (antes error 500) y ingresar con una así da 401. El correo se guarda en minúsculas y con formato válido: `Ana@x.com` y `ana@x.com` son la misma cuenta, y un correo sin arroba se rechaza; nombre y correo tienen largo máximo también al editar la cuenta. El envío SMTP tiene tiempo límite (`SMTP_TIMEOUT_SEGUNDOS`, 10 s por defecto), así que un servidor de correo que no responde ya no cuelga la aplicación.
+- **El cierre de una actividad no queda a medias y la nota final cuenta lo correcto** (`US-RT-03`, `ADR-041`): cerrar una actividad ya cerrada responde bien (antes daba error), termina las evaluaciones que hubieran quedado y no vuelve a avisar por correo; una actividad cerrada a mano ya no admite responder ni reanudar, y el verificador de vencimientos finaliza también sus evaluaciones. **La nota final y la vista previa cuentan solo las actividades terminadas** (cerradas o vencidas, no eliminadas): una programada o abierta ya no figura como 0. **No se puede cerrar una comisión con actividades abiertas o programadas**: el aviso dice cuántas y qué hacer (esperar, cerrarlas o eliminarlas). Sin migración.
+- **Editar una pregunta ya usada no cambia lo que vieron los estudiantes** (`US-RT-01`, `ADR-039`): cada edición crea una versión nueva y deja la anterior inactiva; la revisión, la constancia y la corrección de una evaluación en curso siguen leyendo la pregunta tal como se sorteó. Sin migración.
+- **No se puede dar de baja, ni mover de unidad o tema, una pregunta que una actividad necesita**: si una actividad que todavía puede iniciarse quedaría con menos preguntas de las que sortea, o una sesión en vivo sin terminar la contiene (solo en la baja), se rechaza con el motivo. Antes la actividad quedaba sin poder iniciarse y el primer estudiante recibía un error 500; ahora, si pasara, recibe un 409 con un mensaje.
+
 ## [1.2.0] - 2026-12-07
 
 Cuatro mejoras funcionales sobre la `1.1.0`. **Al actualizar hay tres migraciones:** correr `cognion.sh migrar`.

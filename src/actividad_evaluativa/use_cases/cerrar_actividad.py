@@ -7,7 +7,7 @@ from uuid import UUID
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
 )
-from src.actividad_evaluativa.entities.errors import ActividadNoExiste
+from src.actividad_evaluativa.entities.errors import ActividadNoExiste, ConcurrenciaOptimistaError
 from src.actividad_evaluativa.entities.eventos import ActividadEvaluativaCerrada
 from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import (
@@ -57,15 +57,16 @@ class CerrarActividadUseCase:
     ) -> ActividadEvaluativaPeriodoAbierto:
         """Cierra la actividad y finaliza de inmediato sus evaluaciones activas.
 
-        Levanta `ActividadNoExiste` si `actividad_id` no tiene stream, `MateriaNoAutorizada`
+        Levanta `ActividadNoExiste` si `actividad_id` no tiene stream y `MateriaNoAutorizada`
         (403) si `docente_id` no tiene ninguna Comisión asignada en la materia de la actividad
-        (`US-ADJ-57`; `None` = Administrador, sin chequeo), `ActividadYaCerrada` (INV-AE-04b)
-        si ya estaba cerrada manualmente. La cascada sobre cada `Evaluacion`
-        `EnCurso`/`Suspendida` reutiliza `FinalizarEvaluacionUseCase` con `actor="sistema"` —
-        mismo efecto que la Regla 2 del `VerificadorDeVencimientos`, disparado de inmediato en
-        vez de esperar la próxima pasada del job periódico. Al final, después de confirmar la
-        persistencia del evento, dispara `NotificacionPort.notificar_cierre(...)` (`US-5.1.3`,
-        RF-14) — un fallo de envío no revierte ni afecta la respuesta de esta operación.
+        (`US-ADJ-57`; `None` = Administrador, sin chequeo). Cerrar una actividad ya cerrada **no
+        falla** (`US-RT-03`, `ACT-DI-02`): no agrega eventos ni vuelve a avisar, y solo finaliza las
+        evaluaciones que hayan quedado sin terminar. La cascada reutiliza
+        `FinalizarEvaluacionUseCase` con `actor="sistema"` — mismo efecto que la Regla 2 del
+        `VerificadorDeVencimientos`, disparado de inmediato — y un choque de concurrencia con una
+        evaluación no corta el resto: la recoge el verificador. Al final del primer cierre, después de
+        confirmar el evento, dispara `NotificacionPort.notificar_cierre(...)` (`US-5.1.3`, RF-14) —
+        un fallo de envío no revierte ni afecta la respuesta.
         """
         eventos = await self._event_store.load(AGGREGATE_TYPE, actividad_id)
         if not eventos:
@@ -75,25 +76,45 @@ class CerrarActividadUseCase:
 
         await self._autorizacion.verificar_materia(docente_id, actividad.materia_id)
 
-        evento = actividad.cerrar(self._reloj.ahora())
-        await self._persistir_cierre(len(eventos), evento)
+        primer_cierre = not actividad.cerrada_manualmente
+        if primer_cierre:
+            evento = actividad.cerrar(self._reloj.ahora())
+            await self._persistir_cierre(len(eventos), evento)
 
-        resumen = await self._evaluacion_activa_query.listar_no_finalizadas()
-        for item in resumen:
-            if item.actividad_id == actividad_id:
+        await self._finalizar_las_de(actividad_id)
+
+        if primer_cierre:
+            await self._avisar_cierre(
+                actividad.id, actividad.materia_id, actividad.titulo, actividad
+            )
+        return actividad
+
+    async def _finalizar_las_de(self, actividad_id: UUID) -> None:
+        """Finaliza cada evaluación no terminada de la actividad; un choque no corta las demás."""
+        for item in await self._evaluacion_activa_query.listar_no_finalizadas():
+            if item.actividad_id != actividad_id:
+                continue
+            try:
                 await self._finalizar_evaluacion.execute(item.evaluacion_id, actor="sistema")
+            except ConcurrenciaOptimistaError:
+                continue
 
-        materia = await self._materia_consulta.obtener(actividad.materia_id)
-        materia_nombre = materia.nombre if materia else ""
+    async def _avisar_cierre(
+        self,
+        actividad_id: UUID,
+        materia_id: UUID,
+        titulo: str,
+        actividad: ActividadEvaluativaPeriodoAbierto,
+    ) -> None:
+        """Avisa por correo del cierre, con el nombre de la materia."""
+        materia = await self._materia_consulta.obtener(materia_id)
         await self._notificacion.notificar_cierre(
-            actividad.id,
-            actividad.materia_id,
-            materia_nombre,
-            actividad.titulo,
+            actividad_id,
+            materia_id,
+            materia.nombre if materia else "",
+            titulo,
             list(actividad.comisiones_ids),
         )
-
-        return actividad
 
     async def _persistir_cierre(self, version: int, evento: ActividadEvaluativaCerrada) -> None:
         """Guarda `ActividadEvaluativaCerrada`."""
