@@ -9,8 +9,8 @@
   "timeline": {
     "started_at": "2026-12-11T12:04:11.988863+00:00",
     "completed_at": null,
-    "total_elapsed_seconds": 1914,
-    "effective_seconds": 1914,
+    "total_elapsed_seconds": 4912,
+    "effective_seconds": 4912,
     "paused_seconds": 0
   },
   "phases": [
@@ -161,6 +161,17 @@
       "phase_number": 7,
       "phase_name": "Quality gates",
       "started_at": "2026-12-11T12:36:06.170877+00:00",
+      "completed_at": "2026-12-11T13:26:04.495545+00:00",
+      "elapsed_seconds": 2998,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentacion",
+      "started_at": "2026-12-11T13:26:04.649043+00:00",
       "completed_at": null,
       "elapsed_seconds": 0,
       "status": "in_progress",
@@ -173,7 +184,7 @@
   "summary": {
     "total_tasks": 5,
     "completed_tasks": 5,
-    "total_phases": 8,
+    "total_phases": 9,
     "estimated_total_minutes": 190.0,
     "actual_total_minutes": 1.48,
     "variance_minutes": -188.52,
