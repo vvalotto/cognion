@@ -46,11 +46,12 @@ def pasar_correos_a_minusculas(conexion: Connection) -> None:
     if conflictos:
         raise CorreosEnConflicto(conflictos)
     conexion.execute(text("UPDATE usuario SET email = lower(email) WHERE email <> lower(email)"))
+    quitar_restriccion(conexion)  # se puede repetir
     conexion.execute(
         text(f"ALTER TABLE usuario ADD CONSTRAINT {RESTRICCION} CHECK (email = lower(email))")
     )
 
 
 def quitar_restriccion(conexion: Connection) -> None:
-    """Quita la restricción; los correos ya pasados a minúsculas se quedan así."""
+    """Quita la restricción si existe; los correos ya pasados a minúsculas se quedan así."""
     conexion.execute(text(f"ALTER TABLE usuario DROP CONSTRAINT IF EXISTS {RESTRICCION}"))

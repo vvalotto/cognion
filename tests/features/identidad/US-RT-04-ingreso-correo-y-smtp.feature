@@ -10,7 +10,7 @@ Feature: Ingreso, correo de la cuenta y envío SMTP (US-RT-04)
   Scenario: Ráfaga de contraseñas erróneas
     Given un docente con cuenta
     When llegan 30 intentos de ingreso con contraseña errónea a la vez
-    Then el contador queda en 30 y la cuenta bloqueada
+    Then el contador cuenta todos los intentos que se procesaron (no queda en 1) y la cuenta bloqueada
 
   @backend @error-path
   Scenario: Ingreso correcto después de la ráfaga
@@ -22,7 +22,7 @@ Feature: Ingreso, correo de la cuenta y envío SMTP (US-RT-04)
   Scenario: Ráfaga de contraseñas actuales erróneas al cambiar la contraseña
     Given un docente con sesión iniciada
     When llegan 30 cambios de contraseña con la actual errónea a la vez
-    Then el contador de cambio queda en 30 y la cuenta bloqueada
+    Then el contador de cambio cuenta todos los intentos que se procesaron y la cuenta bloqueada
 
   # --- B. Contraseña de hasta 72 bytes ---
 

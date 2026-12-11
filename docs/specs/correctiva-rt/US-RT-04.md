@@ -30,7 +30,7 @@ para **que nadie pueda probar contraseñas sin límite, que nadie reciba un erro
 ### A. Los intentos fallidos se cuentan de forma atómica (`IDE-PR-01`)
 
 - Registrar un intento fallido de ingreso (y de cambio de contraseña) incrementa el contador **en la base, en una sola sentencia** (`UPDATE … SET contador = contador + 1 … RETURNING`), y quien decide el bloqueo es el valor devuelto, no una lectura anterior.
-- 30 contraseñas erróneas simultáneas dejan el contador en 30 (no en 1) y la cuenta bloqueada. Un ingreso posterior con la contraseña correcta se rechaza por cuenta bloqueada.
+- 30 contraseñas erróneas simultáneas dejan el contador en la cantidad de intentos que se procesaron (los que llegan cuando la cuenta ya está bloqueada se rechazan sin contar; antes quedaba en 1) y la cuenta bloqueada. Un ingreso posterior con la contraseña correcta se rechaza por cuenta bloqueada.
 - Si una cuenta sigue bloqueada, no se consumen más intentos (sin cambios). El resto del comportamiento de bloqueo (temporal, último administrador, avisos) no cambia.
 
 ### B. Contraseña de hasta 72 bytes (`IDE-PR-02`)
@@ -57,7 +57,7 @@ para **que nadie pueda probar contraseñas sin límite, que nadie reciba un erro
 Escenario: Ráfaga de contraseñas erróneas
   Dado un docente con cuenta
   Cuando llegan 30 intentos de ingreso con contraseña errónea a la vez
-  Entonces el contador queda en 30 y la cuenta bloqueada
+  Entonces el contador cuenta todos los intentos que se procesaron (no queda en 1) y la cuenta bloqueada
 
 Escenario: Ingreso correcto después de la ráfaga
   Dado una cuenta bloqueada por una ráfaga de intentos
@@ -67,7 +67,7 @@ Escenario: Ingreso correcto después de la ráfaga
 Escenario: Ráfaga de contraseñas actuales erróneas al cambiar la contraseña
   Dado un docente con sesión iniciada
   Cuando llegan 30 cambios de contraseña con la actual errónea a la vez
-  Entonces el contador queda en 30 y la cuenta bloqueada
+  Entonces el contador de cambio cuenta todos los intentos que se procesaron y la cuenta bloqueada
 
 Escenario: Contraseña de más de 72 bytes al registrarse
   Dado un alta con una contraseña de 84 caracteres
