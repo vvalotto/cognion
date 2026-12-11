@@ -196,32 +196,46 @@ class TestUsuarioRecuperarPassword:
 
 
 class TestUsuarioRegistrarFalloCambioPassword:
-    def test_incrementa_el_contador(self):
+    def test_fija_el_total_que_devuelve_el_almacenamiento(self):
         usuario = Usuario.crear("Ana", "ana@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
 
-        usuario.registrar_fallo_cambio_password()
+        usuario.registrar_fallo_cambio_password(1)
 
         assert usuario.intentos_fallidos_password == 1
         assert usuario.bloqueada is False
 
     def test_no_bloquea_antes_del_tercer_fallo(self):
         usuario = Usuario.crear("Ana", "ana@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
-        usuario.intentos_fallidos_password = 1
 
-        resultado = usuario.registrar_fallo_cambio_password()
+        resultado = usuario.registrar_fallo_cambio_password(2)
 
         assert resultado is False
         assert usuario.bloqueada is False
 
     def test_tercer_fallo_devuelve_true_y_deja_el_bloqueo_al_llamador(self):
         usuario = Usuario.crear("Ana", "ana@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
-        usuario.intentos_fallidos_password = 2
 
-        resultado = usuario.registrar_fallo_cambio_password()
+        resultado = usuario.registrar_fallo_cambio_password(3)
 
         assert resultado is True
         assert usuario.bloqueada is False
         assert usuario.intentos_fallidos_password == 3
+
+    def test_una_rafaga_puede_devolver_mas_del_umbral(self):
+        usuario = Usuario.crear("Ana", "ana@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
+
+        assert usuario.registrar_fallo_cambio_password(30) is True
+
+
+class TestUsuarioRegistrarFalloLogin:
+    def test_devuelve_si_alcanzo_el_umbral(self):
+        usuario = Usuario.crear("Ana", "ana@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
+
+        assert usuario.registrar_fallo_login(2) is False
+        assert usuario.intentos_restantes_login() == 1
+        assert usuario.registrar_fallo_login(3) is True
+        assert usuario.intentos_restantes_login() == 0
+        assert usuario.intentos_fallidos_login == 3
 
 
 class TestUsuarioIntentosRestantesCambioPassword:

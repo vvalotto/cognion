@@ -41,7 +41,7 @@ class FakeUsuarioRepository(UsuarioRepositoryPort):
         self.usuarios: dict[UUID, Usuario] = {}
 
     async def existe_email(self, email: str) -> bool:
-        return any(u.email == email for u in self.usuarios.values())
+        return any(u.email == email.strip().lower() for u in self.usuarios.values())
 
     async def guardar(self, usuario: Usuario) -> None:
         self.usuarios[usuario.id] = usuario
@@ -50,10 +50,20 @@ class FakeUsuarioRepository(UsuarioRepositoryPort):
         return self.usuarios.get(usuario_id)
 
     async def obtener_por_email(self, email: str) -> Usuario | None:
-        return next((u for u in self.usuarios.values() if u.email == email), None)
+        return next((u for u in self.usuarios.values() if u.email == email.strip().lower()), None)
 
     async def actualizar(self, usuario: Usuario) -> None:
         self.usuarios[usuario.id] = usuario
+
+    async def incrementar_intentos_login(self, usuario_id: UUID) -> int:
+        guardado = self.usuarios[usuario_id]
+        guardado.intentos_fallidos_login += 1
+        return guardado.intentos_fallidos_login
+
+    async def incrementar_intentos_password(self, usuario_id: UUID) -> int:
+        guardado = self.usuarios[usuario_id]
+        guardado.intentos_fallidos_password += 1
+        return guardado.intentos_fallidos_password
 
     async def eliminar(self, usuario_id: UUID) -> None:
         self.usuarios.pop(usuario_id, None)

@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = "no-responder@cognion.local"
+    smtp_timeout_segundos: int = (
+        10  # tiempo máximo de cada operación con el servidor de correo (`US-RT-04`)
+    )
     smtp_cuentas_por_materia: dict[UUID, CuentaSmtpMateria] = {}
     verificador_vencimientos_cadencia_segundos: int = 120
     verificador_vencimientos_umbral_inactividad_minutos: int = 15

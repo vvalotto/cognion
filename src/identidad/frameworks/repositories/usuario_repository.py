@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
@@ -48,7 +48,7 @@ class SQLAlchemyUsuarioRepository(UsuarioRepositoryPort):
     async def existe_email(self, email: str) -> bool:
         """Indica si ya hay un usuario registrado con ese email."""
         resultado = await self._session.execute(
-            select(UsuarioModel.id).where(UsuarioModel.email == email)
+            select(UsuarioModel.id).where(UsuarioModel.email == email.strip().lower())
         )
         return resultado.scalar_one_or_none() is not None
 
@@ -126,10 +126,30 @@ class SQLAlchemyUsuarioRepository(UsuarioRepositoryPort):
             return None
         return await self._armar_usuario(usuario_model)
 
+    async def incrementar_intentos_login(self, usuario_id: UUID) -> int:
+        """Suma un intento fallido de ingreso con un `UPDATE … RETURNING` atómico (`IDE-DI-01`)."""
+        resultado = await self._session.execute(
+            update(UsuarioModel)
+            .where(UsuarioModel.id == usuario_id)
+            .values(intentos_fallidos_login=UsuarioModel.intentos_fallidos_login + 1)
+            .returning(UsuarioModel.intentos_fallidos_login)
+        )
+        return resultado.scalar_one()
+
+    async def incrementar_intentos_password(self, usuario_id: UUID) -> int:
+        """Suma un intento fallido de cambio de contraseña con un `UPDATE … RETURNING` atómico."""
+        resultado = await self._session.execute(
+            update(UsuarioModel)
+            .where(UsuarioModel.id == usuario_id)
+            .values(intentos_fallidos_password=UsuarioModel.intentos_fallidos_password + 1)
+            .returning(UsuarioModel.intentos_fallidos_password)
+        )
+        return resultado.scalar_one()
+
     async def obtener_por_email(self, email: str) -> Usuario | None:
         """Busca un usuario por email junto con su perfil, o `None` si no existe."""
         resultado = await self._session.execute(
-            select(UsuarioModel).where(UsuarioModel.email == email)
+            select(UsuarioModel).where(UsuarioModel.email == email.strip().lower())
         )
         usuario_model = resultado.scalar_one_or_none()
         if usuario_model is None:

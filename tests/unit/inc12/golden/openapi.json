@@ -1314,11 +1314,13 @@
     "description": "Body de la request de corrección de nombre/email de una cuenta existente.",
     "properties": {
      "email": {
+      "maxLength": 255,
       "minLength": 1,
       "title": "Email",
       "type": "string"
      },
      "nombre": {
+      "maxLength": 200,
       "minLength": 1,
       "title": "Nombre",
       "type": "string"

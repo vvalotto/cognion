@@ -58,7 +58,8 @@ class CambiarPasswordUseCase:
         await rechazar_si_bloqueada(self._usuario_repositorio, usuario, ahora)
 
         if not await self._hasher.verificar_async(password_actual, usuario.password_hash):
-            alcanzo_umbral = usuario.registrar_fallo_cambio_password()
+            conteo = await self._usuario_repositorio.incrementar_intentos_password(usuario.id)
+            alcanzo_umbral = usuario.registrar_fallo_cambio_password(conteo)
             exc = PasswordActualIncorrecta()
             exc.intentos_restantes = usuario.intentos_restantes_cambio_password()
             if alcanzo_umbral:
