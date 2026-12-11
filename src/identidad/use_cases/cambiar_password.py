@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import NoReturn
 from uuid import UUID
 
 from src.identidad.entities.bloqueo_cuenta import bloquear_por_intentos_fallidos
@@ -58,7 +59,7 @@ class CambiarPasswordUseCase:
         await rechazar_si_bloqueada(self._usuario_repositorio, usuario, ahora)
 
         if not await self._hasher.verificar_async(password_actual, usuario.password_hash):
-            raise await self._registrar_fallo(usuario, ahora)
+            await self._registrar_fallo_y_rechazar(usuario, ahora)
 
         Usuario.validar_password_nueva(password_nueva)
 
@@ -68,8 +69,8 @@ class CambiarPasswordUseCase:
 
         return PasswordCambiada(usuario_id=usuario.id)
 
-    async def _registrar_fallo(self, usuario: Usuario, ahora: datetime) -> PasswordActualIncorrecta:
-        """Cuenta el intento fallido en la base (atómico, `IDE-DI-01`), bloquea si llegó al umbral y arma el error."""
+    async def _registrar_fallo_y_rechazar(self, usuario: Usuario, ahora: datetime) -> NoReturn:
+        """Cuenta el intento fallido (atómico, `IDE-DI-01`), bloquea si llegó al umbral y rechaza."""
         conteo = await self._usuario_repositorio.incrementar_intentos_password(usuario.id)
         alcanzo_umbral = usuario.registrar_fallo_cambio_password(conteo)
         exc = PasswordActualIncorrecta()
@@ -81,4 +82,4 @@ class CambiarPasswordUseCase:
             )
             exc.evento_cuenta_bloqueada = CuentaBloqueada(usuario_id=usuario.id)
         await self._usuario_repositorio.actualizar(usuario)
-        return exc
+        raise exc

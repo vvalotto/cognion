@@ -211,7 +211,7 @@ class TestGuardaDeCommits:
 # La unidad de trabajo confirma ante un error controlado, así que estos tres siguen funcionando (el intento fallido de login
 # se cuenta y el bloqueo de cuenta rige, `INV-ID-10` e `INV-ID-21`). Un caso nuevo debe ser una decisión consciente.
 ESCRIBEN_Y_LUEGO_LEVANTAN: dict[str, list[str]] = {
-    "src/identidad/use_cases/cambiar_password.py": ["execute"],
+    "src/identidad/use_cases/cambiar_password.py": ["_registrar_fallo_y_rechazar"],
     "src/identidad/use_cases/iniciar_sesion.py": ["execute"],
     "src/identidad/use_cases/politica_bloqueo.py": ["rechazar_si_bloqueada"],
 }
