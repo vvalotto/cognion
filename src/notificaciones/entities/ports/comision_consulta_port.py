@@ -22,6 +22,11 @@ class DestinatarioNotificacion:
     nombre: str
     email: str
 
+    @property
+    def descripcion(self) -> str:
+        """Cómo se nombra en un log: el identificador y el correo."""
+        return f"estudiante {self.estudiante_id} ({self.email})"
+
 
 class ComisionConsultaPort(ABC):
     """Resuelve comisiones y su roster de estudiantes con email, de BC Identidad."""
