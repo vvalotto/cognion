@@ -45,6 +45,14 @@ class OpcionesInvalidas(ReglaViolada):
     """Las opciones de una pregunta de opción múltiple violan INV-BP-02 o INV-BP-03."""
 
 
+class RespuestaCorrectaFaltante(ReglaViolada):
+    """Se editó una pregunta de verdadero/falso sin decir cuál es su respuesta correcta (`US-RT-07`)."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Una pregunta de verdadero/falso necesita su respuesta correcta.")
+
+
 class PreguntaNoExiste(NoEncontrado):
     """Se referenció un `pregunta_id` que no corresponde a ninguna `PreguntaPlantilla` existente."""
 

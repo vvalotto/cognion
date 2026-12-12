@@ -10,7 +10,11 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 ## [Unreleased]
 
 ### Fixed
+- **Editar un verdadero/falso sin mandar la respuesta correcta ya no la pasa a «Falso»** (`US-RT-07`): la API respondía 200 y dejaba la respuesta en «Falso»; ahora responde 422 «Una pregunta de verdadero/falso necesita su respuesta correcta» y no crea versión. Un «Falso» explícito sigue siendo válido. La pantalla del proyecto siempre manda la respuesta, así que no cambia para quien la usa; un cliente propio que editara sin mandarla recibe ahora el 422.
 - **Los avisos de actividad no llegan a cuentas deshabilitadas, no hacen fallar la operación y se leen bien** (`US-RT-06`): los estudiantes con la cuenta deshabilitada ya no reciben avisos; si falla la consulta de comisiones o de destinatarios, crear, cerrar o eliminar la actividad sigue andando (antes el error llegaba al docente aunque la operación ya estaba hecha); las fechas del correo salen como `dd/mm/aaaa hh:mm` en hora de Argentina y una actividad que abre más adelante se avisa como «programada», con la fecha en que abre. Los tres casos de uso de aviso se unificaron en uno.
+
+### Tests
+- **Tests de renombrar, reactivar y eliminar materias** (`US-RT-07`): cubren la API (administrador, docente, materia inexistente, nombre repetido) y el repositorio; el borrado sin datos verifica que se va también el banco y el que tiene datos, que se conservan.
 
 ## [1.2.1] - 2026-12-11
 

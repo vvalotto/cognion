@@ -84,7 +84,7 @@ Orden narrativo, no técnico. 🟧 evento de dominio · 🟦 comando · 🟨 agg
 | `CrearMateria(nombre)` — crea `Materia` **y** su `Banco` en la misma operación, no dos comandos separados (`US-2.1.1`) | Docente | `Materia` (crea) + `Banco` (crea) | `MateriaCreada`, `BancoCreado` | `MateriaYaExiste` (nombre duplicado, INV-BP-00) |
 | `CargarPreguntaOpcionMultiple(banco_id, texto, opciones, unidad, tema, dificultad, importancia)` | Docente | `PreguntaPlantillaOpcionMultiple` (crea) | `PreguntaCargada` | `BancoNoExiste`, `OpcionesInvalidas` (INV-BP-02) |
 | `CargarPreguntaVerdaderoFalso(banco_id, texto, respuesta_correcta, unidad, tema, dificultad, importancia)` | Docente | `PreguntaPlantillaVerdaderoFalso` (crea) | `PreguntaCargada` | `BancoNoExiste` |
-| `EditarPregunta(pregunta_id, ...)` | Docente | `PreguntaPlantilla` (edita, según su tipo concreto) | `PreguntaEditada` | `PreguntaNoExiste`, `PreguntaInactiva`, `OpcionesInvalidas` (si aplica al tipo) |
+| `EditarPregunta(pregunta_id, ...)` | Docente | `PreguntaPlantilla` (edita, según su tipo concreto) | `PreguntaEditada` | `PreguntaNoExiste`, `PreguntaInactiva`, `OpcionesInvalidas` (opción múltiple), `RespuestaCorrectaFaltante` (verdadero/falso sin `respuesta_correcta`, `US-RT-07`) |
 | `EliminarPregunta(pregunta_id)` | Docente | `PreguntaPlantilla` (baja lógica) | `PreguntaEliminada` | `PreguntaNoExiste`, `PreguntaYaEliminada` |
 
 **Query — sin comando ni evento de dominio:**
