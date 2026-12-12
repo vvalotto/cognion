@@ -9,8 +9,8 @@
   "timeline": {
     "started_at": "2026-12-12T13:36:53.293299+00:00",
     "completed_at": null,
-    "total_elapsed_seconds": 414,
-    "effective_seconds": 414,
+    "total_elapsed_seconds": 745,
+    "effective_seconds": 745,
     "paused_seconds": 0
   },
   "phases": [
@@ -40,6 +40,64 @@
       "phase_number": 2,
       "phase_name": "Plan de implementación",
       "started_at": "2026-12-12T13:43:48.093066+00:00",
+      "completed_at": "2026-12-12T13:47:20.423176+00:00",
+      "elapsed_seconds": 212,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-12T13:47:20.671914+00:00",
+      "completed_at": "2026-12-12T13:47:29.978452+00:00",
+      "elapsed_seconds": 9,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "t1",
+          "task_name": "Error de dominio, regla en entidad y caso de uso",
+          "task_type": "backend",
+          "estimated_minutes": 20.0,
+          "started_at": "2026-12-12T13:47:21.053459+00:00",
+          "completed_at": "2026-12-12T13:47:29.749812+00:00",
+          "elapsed_seconds": 8,
+          "actual_minutes": 0.13,
+          "variance_minutes": -19.87,
+          "file_created": null,
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests unitarios",
+      "started_at": "2026-12-12T13:47:30.228840+00:00",
+      "completed_at": "2026-12-12T13:48:08.109999+00:00",
+      "elapsed_seconds": 37,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Integración",
+      "started_at": "2026-12-12T13:48:08.270502+00:00",
+      "completed_at": "2026-12-12T13:49:18.452084+00:00",
+      "elapsed_seconds": 70,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 6,
+      "phase_name": "Validación BDD",
+      "started_at": "2026-12-12T13:49:18.600709+00:00",
       "completed_at": null,
       "elapsed_seconds": 0,
       "status": "in_progress",
@@ -50,12 +108,12 @@
   ],
   "pauses": [],
   "summary": {
-    "total_tasks": 0,
-    "completed_tasks": 0,
-    "total_phases": 3,
-    "estimated_total_minutes": 0,
-    "actual_total_minutes": 0,
-    "variance_minutes": 0,
-    "variance_percent": 0.0
+    "total_tasks": 1,
+    "completed_tasks": 1,
+    "total_phases": 7,
+    "estimated_total_minutes": 20.0,
+    "actual_total_minutes": 0.13,
+    "variance_minutes": -19.87,
+    "variance_percent": -99.33
   }
 }
