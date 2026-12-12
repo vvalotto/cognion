@@ -1,6 +1,6 @@
 # US-RT-06: Avisos de actividad — destinatarios, fallas y redacción
 
-**Estado**: `Pendiente de aprobación`
+**Estado**: `Aprobada` (Víctor, 2026-12-12)
 **Iteración / Sprint**: Iteración correctiva 2 — Revisión técnica, historia 2 de 3
 **Tipo**: `fix` (backend; sin pantallas nuevas)
 **Bounded Context**: `Notificaciones` y, para la consulta de destinatarios, `Identidad`
