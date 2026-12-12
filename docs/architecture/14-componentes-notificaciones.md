@@ -84,7 +84,7 @@ flowchart TB
         dep2["dependencies (sin uso)"]
     end
     subgraph uc["use_cases"]
-        u["NotificarApertura / Cierre / Eliminacion"]
+        u["AvisarActividad"]
     end
     subgraph en["entities/ports"]
         c["CanalEnvioPort"]
@@ -106,7 +106,8 @@ Sin capa `interface_adapters` (no hay HTTP) y sin entidades de dominio: `entitie
 
 | Capa | Elemento | Responsabilidad | Archivo |
 |---|---|---|---|
-| use_cases | `NotificarAperturaUseCase`, `NotificarCierreUseCase`, `NotificarEliminacionUseCase` (`US-MF-02`) | Armar y enviar el aviso a los destinatarios de las comisiones de la materia | `use_cases/` |
+| use_cases | `AvisarActividadUseCase` (`US-RT-06`; reemplaza a los tres de apertura, cierre y eliminación) | Resolver los destinatarios una sola vez, redactar y enviar el aviso; todo protegido, nunca lanza | `use_cases/avisar_actividad.py` |
+| entities | `AvisoDeActividad`, `redactar` (`US-RT-06`) | El aviso (tipo, actividad, materia, comisiones, fechas) y su texto, con fechas en hora de Argentina y la variante «programada» | `entities/aviso_de_actividad.py`, `entities/mensaje_de_aviso.py` |
 | entities/ports | `CanalEnvioPort` | Enviar un mensaje por un canal | `entities/ports/canal_envio_port.py` |
 | entities/ports | `ComisionConsultaPort` (+ `DestinatarioNotificacion`) | Listar comisiones y destinatarios de una materia | `entities/ports/comision_consulta_port.py` |
 | frameworks | `SmtpCanalEnvio` | Implementa el canal con `smtplib` (cuenta global o por materia, `ADR-023`) | `frameworks/adapters/smtp_canal_envio.py` |

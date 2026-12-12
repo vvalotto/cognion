@@ -8,9 +8,9 @@
   },
   "timeline": {
     "started_at": "2026-12-12T14:00:30.543947+00:00",
-    "completed_at": null,
-    "total_elapsed_seconds": 700,
-    "effective_seconds": 700,
+    "completed_at": "2026-12-12T14:15:11.559407+00:00",
+    "total_elapsed_seconds": 881,
+    "effective_seconds": 881,
     "paused_seconds": 0
   },
   "phases": [
@@ -133,9 +133,20 @@
       "phase_number": 8,
       "phase_name": "Documentación",
       "started_at": "2026-12-12T14:12:11.049109+00:00",
-      "completed_at": null,
+      "completed_at": "2026-12-12T14:15:11.125500+00:00",
+      "elapsed_seconds": 180,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte final",
+      "started_at": "2026-12-12T14:15:11.268854+00:00",
+      "completed_at": "2026-12-12T14:15:11.418217+00:00",
       "elapsed_seconds": 0,
-      "status": "in_progress",
+      "status": "completed",
       "tasks": [],
       "auto_approved": true,
       "user_approval_time_seconds": 0
@@ -145,7 +156,7 @@
   "summary": {
     "total_tasks": 2,
     "completed_tasks": 2,
-    "total_phases": 9,
+    "total_phases": 10,
     "estimated_total_minutes": 25.0,
     "actual_total_minutes": 0.12,
     "variance_minutes": -24.88,

@@ -9,6 +9,9 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Fixed
+- **Los avisos de actividad no llegan a cuentas deshabilitadas, no hacen fallar la operación y se leen bien** (`US-RT-06`): los estudiantes con la cuenta deshabilitada ya no reciben avisos; si falla la consulta de comisiones o de destinatarios, crear, cerrar o eliminar la actividad sigue andando (antes el error llegaba al docente aunque la operación ya estaba hecha); las fechas del correo salen como `dd/mm/aaaa hh:mm` en hora de Argentina y una actividad que abre más adelante se avisa como «programada», con la fecha en que abre. Los tres casos de uso de aviso se unificaron en uno.
+
 ## [1.2.1] - 2026-12-11
 
 Correcciones de la revisión técnica de diciembre de 2026 sobre la `1.2.0`: sin funcionalidad nueva.
