@@ -1,0 +1,11 @@
+{
+ "us": "US-RT-05",
+ "mypy": "Success: no issues found in 440 source files",
+ "lint-imports": "12 kept, 0 broken",
+ "ruff": "ok (src/)",
+ "designreviewer": "0 CRITICAL; 161 advertencias, sin subir el tope (FeatureEnvy 17, LCOM 13, LongMethod 9)",
+ "pylint": "9.58/10 sobre los tres casos de uso tocados; avisos de estilo ya existentes (pocos métodos públicos)",
+ "pytest": "unitarios 2144 pasaron, 3 saltados; integración completa 857 pasaron, 1 saltado; BDD completo 711 pasaron",
+ "reproduccion": "8 de los 10 tests nuevos de integración fallaban contra v1.2.1 (registro en comisión cerrada o de baja, autoregistro en comisión de baja, 8 registros simultáneos creaban 8 cuentas, baja de comisión con invitación daba 500 y con actividad o sesión se borraba); los otros 2 cubren comportamiento que no cambia",
+ "frontend": "no tocado"
+}

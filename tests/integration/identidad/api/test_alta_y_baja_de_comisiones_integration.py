@@ -12,8 +12,8 @@ import pytest
 
 from tests.integration.identidad.api._apoyo_de_alta_y_baja import (
     CLAVE,
-    contar,
     admin_suelto,
+    contar,
     crear_aula,
     dar_de_baja,
     invitar,
