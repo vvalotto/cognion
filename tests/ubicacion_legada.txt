@@ -158,8 +158,6 @@ tests/unit/inc5/test_canal_envio_port.py
 tests/unit/inc5/test_comision_consulta_port.py
 tests/unit/inc5/test_notificacion_port.py
 tests/unit/inc5/test_notificacion_port_in_process.py
-tests/unit/inc5/test_notificar_apertura_use_case.py
-tests/unit/inc5/test_notificar_cierre_use_case.py
 tests/unit/inc5/test_smtp_canal_envio.py
 tests/unit/inc6/_fakes.py
 tests/unit/inc6/test_actividad_evaluativa_en_vivo.py

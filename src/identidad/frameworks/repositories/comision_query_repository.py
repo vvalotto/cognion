@@ -82,12 +82,13 @@ class SQLAlchemyComisionQueryRepository(ComisionQueryPort):
 
         Mismo query que `listar_estudiantes`, agregando `email` al DTO — no reemplaza ese
         método, ambos coexisten para no romper a sus consumidores actuales (Analytics, Banco
-        de Preguntas).
+        de Preguntas). Excluye las cuentas deshabilitadas: no reciben avisos (`US-RT-06`).
         """
         query = (
             select(UsuarioModel)
             .join(EstudianteModel, EstudianteModel.id == UsuarioModel.id)
             .where(EstudianteModel.comision_id == comision_id)
+            .where(UsuarioModel.deshabilitada.is_(False))
         )
         resultado = await self._session.execute(query)
         return [
