@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "us_id": "US-RT-07",
+    "us_title": "Edición de verdadero/falso y tests de materias",
+    "us_points": 3,
+    "producto": "correctiva",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-12T13:36:53.293299+00:00",
+    "completed_at": null,
+    "total_elapsed_seconds": 48,
+    "effective_seconds": 48,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-12-12T13:36:53.438115+00:00",
+      "completed_at": "2026-12-12T13:37:41.030264+00:00",
+      "elapsed_seconds": 47,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-12T13:37:41.311203+00:00",
+      "completed_at": null,
+      "elapsed_seconds": 0,
+      "status": "in_progress",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 0,
+    "completed_tasks": 0,
+    "total_phases": 2,
+    "estimated_total_minutes": 0,
+    "actual_total_minutes": 0,
+    "variance_minutes": 0,
+    "variance_percent": 0.0
+  }
+}
