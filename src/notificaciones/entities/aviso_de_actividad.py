@@ -31,3 +31,8 @@ class AvisoDeActividad:
     comisiones_ids: list[UUID] = field(default_factory=list)
     fecha_apertura: datetime | None = None
     fecha_cierre: datetime | None = None
+
+    @property
+    def descripcion(self) -> str:
+        """Cómo se nombra en un log: el tipo y la actividad."""
+        return f"{self.tipo} de la actividad {self.actividad_id}"

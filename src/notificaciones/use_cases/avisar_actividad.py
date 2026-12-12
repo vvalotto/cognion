@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -16,6 +17,29 @@ from src.notificaciones.entities.ports.comision_consulta_port import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class _Envio:
+    """Lo que hay que mandar: a quiénes, con qué texto y de qué aviso viene."""
+
+    materia_id: UUID
+    origen: str
+    destinatarios: list[DestinatarioNotificacion]
+    asunto: str
+    cuerpo: str
+
+    async def enviar_a(self, canal: CanalEnvioPort, destinatario: DestinatarioNotificacion) -> None:
+        """Envía a un destinatario; si falla lo registra y sigue con los demás."""
+        try:
+            await canal.enviar(destinatario.email, self.asunto, self.cuerpo, self.materia_id)
+        except Exception:  # pylint: disable=broad-except
+            logger.warning(
+                "Fallo al enviar el aviso de %s a %s",
+                self.origen,
+                destinatario.descripcion,
+                exc_info=True,
+            )
 
 
 def _ahora() -> datetime:
@@ -43,18 +67,22 @@ class AvisarActividadUseCase:
     async def execute(self, aviso: AvisoDeActividad) -> None:
         """Envía el aviso a cada destinatario; los fallos se registran y no cortan a los demás."""
         try:
-            destinatarios = await self._destinatarios(aviso)
-            asunto, cuerpo = redactar(aviso, self._reloj())
+            envio = await self._preparar(aviso)
         except Exception:  # pylint: disable=broad-except
             logger.warning(
-                "Fallo al resolver los destinatarios del aviso de %s de la actividad %s",
-                aviso.tipo,
-                aviso.actividad_id,
+                "Fallo al resolver los destinatarios del aviso de %s",
+                aviso.descripcion,
                 exc_info=True,
             )
             return
-        for destinatario in destinatarios:
-            await self._enviar(aviso, destinatario, asunto, cuerpo)
+        for destinatario in envio.destinatarios:
+            await envio.enviar_a(self._canal_envio, destinatario)
+
+    async def _preparar(self, aviso: AvisoDeActividad) -> _Envio:
+        """Resuelve los destinatarios y redacta el correo."""
+        destinatarios = await self._destinatarios(aviso)
+        asunto, cuerpo = redactar(aviso, self._reloj())
+        return _Envio(aviso.materia_id, aviso.descripcion, destinatarios, asunto, cuerpo)
 
     async def _destinatarios(self, aviso: AvisoDeActividad) -> list[DestinatarioNotificacion]:
         """Las comisiones indicadas o, si no hay, las activas de la materia."""
@@ -64,22 +92,3 @@ class AvisarActividadUseCase:
         if not comisiones:
             return []
         return await self._comision_consulta.listar_destinatarios(comisiones)
-
-    async def _enviar(
-        self,
-        aviso: AvisoDeActividad,
-        destinatario: DestinatarioNotificacion,
-        asunto: str,
-        cuerpo: str,
-    ) -> None:
-        try:
-            await self._canal_envio.enviar(destinatario.email, asunto, cuerpo, aviso.materia_id)
-        except Exception:  # pylint: disable=broad-except
-            logger.warning(
-                "Fallo al enviar el aviso de %s de la actividad %s a estudiante %s (%s)",
-                aviso.tipo,
-                aviso.actividad_id,
-                destinatario.estudiante_id,
-                destinatario.email,
-                exc_info=True,
-            )
