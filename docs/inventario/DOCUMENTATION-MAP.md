@@ -61,6 +61,7 @@ Código y tests › baselines (`.cm/baselines/`) › ADRs (`docs/adr/`) › matr
 | Plan de mejoras funcionales sobre `v1.1.0` | `docs/plans/mejoras-v1.2.0/` | Alcance, revisión de impacto, orden y criterio de cierre de las mejoras que salieron en `v1.2.0`. Cerrado en `BL-020`. |
 | Revisión técnica por contexto | `docs/revision-tecnica-2026-12/` | Plan maestro y hallazgos de la revisión de diciembre de 2026 sobre `1.2.0`, por Bounded Context. Sus correcciones salieron en `v1.2.1`. |
 | Iteración correctiva de la revisión técnica | `docs/plans/correctiva-rt/`, `docs/specs/correctiva-rt/`, `docs/reports/correctiva-rt/` | Plan, especificación y reporte de `US-RT-01` a `US-RT-04`. Cerrada en `BL-021`. |
+| Plan de la iteración correctiva 2 | `docs/plans/correctiva-rt-2/` | Alcance, orden y criterio de cierre de `US-RT-05` a `US-RT-07`, que salen en `v1.2.2`. |
 | Plan vigente | `docs/rf/PLAN_v2.md` | Versiones `1.x` y lo que sigue. |
 | Plan original | `docs/rf/PLAN_v1.md` | Los 7 incrementos y su orden por riesgo (histórico). |
 | Material didáctico | `docs/didactica/` | Material de clase armado a partir del proyecto. |
