@@ -1,6 +1,6 @@
 # US-RT-07: Edición de verdadero/falso y tests de materias
 
-**Estado**: `Pendiente de aprobación`
+**Estado**: `Aprobada` (Víctor, 2026-12-12)
 **Iteración / Sprint**: Iteración correctiva 2 — Revisión técnica, historia 1 de 3
 **Tipo**: `fix` (backend; sin pantallas nuevas) y `test`
 **Bounded Context**: `Banco de Preguntas`
