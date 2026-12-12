@@ -9,6 +9,12 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Fixed
+- **Editar un verdadero/falso sin mandar la respuesta correcta ya no la pasa a «Falso»** (`US-RT-07`): la API respondía 200 y dejaba la respuesta en «Falso»; ahora responde 422 «Una pregunta de verdadero/falso necesita su respuesta correcta» y no crea versión. Un «Falso» explícito sigue siendo válido. La pantalla del proyecto siempre manda la respuesta, así que no cambia para quien la usa; un cliente propio que editara sin mandarla recibe ahora el 422.
+
+### Tests
+- **Tests de renombrar, reactivar y eliminar materias** (`US-RT-07`): cubren la API (administrador, docente, materia inexistente, nombre repetido) y el repositorio; el borrado sin datos verifica que se va también el banco y el que tiene datos, que se conservan.
+
 ## [1.2.1] - 2026-12-11
 
 Correcciones de la revisión técnica de diciembre de 2026 sobre la `1.2.0`: sin funcionalidad nueva.

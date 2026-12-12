@@ -81,4 +81,4 @@ def _version_siguiente(
     """La versión siguiente según el tipo de la pregunta (la misma si nada cambia)."""
     if isinstance(pregunta, PreguntaPlantillaOpcionMultiple):
         return pregunta.nueva_version(metadatos=metadatos, opciones=opciones or [])
-    return pregunta.nueva_version(metadatos=metadatos, respuesta_correcta=bool(respuesta))
+    return pregunta.nueva_version(metadatos=metadatos, respuesta_correcta=respuesta)
