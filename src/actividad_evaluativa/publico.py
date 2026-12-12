@@ -50,6 +50,21 @@ class EvaluacionesDeActividad:
         """Si el estudiante inició alguna vez una evaluación, en cualquier estado."""
         return await self._consultas.tiene_evaluaciones_iniciadas(estudiante_id)
 
+    async def estudiante_participo_en_vivo(self, estudiante_id: UUID) -> bool:
+        """Si el estudiante figura en el ranking de alguna sesión en vivo (`US-RT-05`)."""
+        return await self._consultas.tiene_participaciones_en_vivo(estudiante_id)
+
+    async def comision_tiene_actividad(self, comision_id: UUID, materia_id: UUID) -> bool:
+        """Si la comisión tiene alguna actividad o sesión en vivo, en cualquier estado (`US-RT-05`).
+
+        Las eliminadas no cuentan. Sirve para no borrar una comisión que algo todavía referencia.
+        """
+        sesiones = await self._sesiones.listar(comision_id, list(EstadoSesionEnVivo))
+        if sesiones:
+            return True
+        actividades = await self._actividades.listar_por_materia(materia_id)
+        return any(comision_id in a.comisiones_ids for a in actividades)
+
     async def trabajo_en_curso(
         self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCursoPublicado:

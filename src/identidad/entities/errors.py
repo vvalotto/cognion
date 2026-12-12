@@ -71,12 +71,14 @@ class ComisionNoCerrada(Conflicto):
 
 
 class ComisionDeshabilitada(ReglaViolada):
-    """Se intentó cerrar o reabrir una comisión dada de baja; hay que activarla primero."""
+    """La comisión está dada de baja: no se cierra, no se reabre ni admite estudiantes (`US-RT-05`)."""
+
+    codigo = "comision_deshabilitada"
 
     def __init__(self, comision_id: UUID) -> None:
         """Guarda el id de la comisión y arma el mensaje de la excepción."""
         self.comision_id = comision_id
-        super().__init__(f"La comisión '{comision_id}' está deshabilitada: activala primero.")
+        super().__init__("La comisión está deshabilitada.")
 
 
 class ComisionCerrada(ReglaViolada):

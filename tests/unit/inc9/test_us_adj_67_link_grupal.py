@@ -316,7 +316,11 @@ class TestRegistroConLinkGrupal:
         invitacion, _ = await GenerarInvitacionGrupalUseCase(comisiones, invitaciones).execute(
             comision.id, docente_id
         )
-        return RegistrarEstudianteUseCase(invitaciones, usuarios, hasher), invitacion, usuarios
+        return (
+            RegistrarEstudianteUseCase(invitaciones, usuarios, hasher, comisiones),
+            invitacion,
+            usuarios,
+        )
 
     async def test_varios_estudiantes_se_registran_con_el_mismo_link(self):
         registrar, invitacion, _usuarios = await self._registrador()
@@ -367,7 +371,7 @@ class TestRegistroConLinkGrupal:
         individual = Invitacion.crear(comision.id, docente_id)
         await invitaciones.guardar(individual)
         registrar = RegistrarEstudianteUseCase(
-            invitaciones, FakeUsuarioRepository(), FakePasswordHasher()
+            invitaciones, FakeUsuarioRepository(), FakePasswordHasher(), comisiones
         )
 
         await registrar.execute(individual.token, "Ana", "ana@fiuner.edu.ar", PASSWORD)

@@ -93,3 +93,13 @@ class Comision:
         """Levanta `ComisionCerrada` si la comisión está cerrada (`US-MF-04a`)."""
         if self.cerrada:
             raise ComisionCerrada(self.id)
+
+    def exigir_admite_estudiantes(self) -> None:
+        """Una sola regla de alta: la comisión debe estar activa y abierta (`US-RT-05`).
+
+        Levanta `ComisionDeshabilitada` si está dada de baja y `ComisionCerrada` si está cerrada.
+        La usan el autoregistro, el registro por invitación y la generación de invitaciones.
+        """
+        if not self.activa:
+            raise ComisionDeshabilitada(self.id)
+        self.exigir_abierta()

@@ -18,8 +18,8 @@ from src.identidad.entities.usuario import Administrador, Docente, Estudiante, U
 class EliminarCuentaUseCase:
     """Da de baja una cuenta: física si no tiene datos asociados, lógica si tiene.
 
-    Docente con Comisiones asignadas o Estudiante con evaluaciones rendidas → deshabilita
-    (`deshabilitada=True`, distinto de `bloqueada`). Un Administrador nunca se borra
+    Docente con Comisiones asignadas, o Estudiante con evaluaciones o participaciones en vivo →
+    deshabilita (`deshabilitada=True`, distinto de `bloqueada`). Un Administrador nunca se borra
     físicamente (INV-ID-19) y no se puede deshabilitar al último operativo (INV-ID-20).
     """
 
@@ -56,7 +56,7 @@ class EliminarCuentaUseCase:
                 usuario_id
             )
         elif isinstance(usuario.perfil, Estudiante):
-            tiene_datos_asociados = await self._evaluacion_consulta.tiene_evaluaciones(usuario_id)
+            tiene_datos_asociados = await self._estudiante_tiene_datos(usuario_id)
 
         if tiene_datos_asociados:
             usuario.deshabilitar()
@@ -66,6 +66,12 @@ class EliminarCuentaUseCase:
         await self._token_recuperacion_repositorio.eliminar_de(usuario_id)
         await self._usuario_repositorio.eliminar(usuario_id)
         return None
+
+    async def _estudiante_tiene_datos(self, usuario_id: UUID) -> bool:
+        """Evaluaciones iniciadas o participación en una sesión en vivo (`US-RT-05`)."""
+        return await self._evaluacion_consulta.tiene_evaluaciones(
+            usuario_id
+        ) or await self._evaluacion_consulta.tiene_participaciones_en_vivo(usuario_id)
 
     async def _deshabilitar_administrador(self, usuario: Usuario) -> Usuario:
         """Baja lógica de un Administrador, salvo que sea el único operativo (INV-ID-19/20)."""

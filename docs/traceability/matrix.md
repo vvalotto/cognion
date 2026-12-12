@@ -38,9 +38,9 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 
 | RF | BC | Incremento | US-IEDD | Estado |
 |---|---|---|---|---|
-| RF-01 | Identidad | 1 | US-1.1.1, US-1.1.2, US-1.1.3 (backend); US-1.1.6, US-1.1.8 (frontend) | Validado |
+| RF-01 | Identidad | 1 | US-1.1.1, US-1.1.2, US-1.1.3 (backend); US-1.1.6, US-1.1.8 (frontend); US-RT-05 (`Correctiva v1.2.2`: la invitación individual sirve una sola vez y no sirve si la comisión está cerrada o de baja; pendiente de `BL-022`) | Validado |
 | RF-02 | Identidad | 1 | US-1.1.4, US-1.1.5 (backend); US-1.1.6, US-1.1.7 (frontend) | Validado |
-| RF-03 | Identidad | 2 | US-2.2.1, US-2.2.2, US-2.2.3, US-2.2.4 (backend); US-2.2.6, US-2.2.7, US-2.2.9 (frontend) | Validado |
+| RF-03 | Identidad | 2 | US-2.2.1, US-2.2.2, US-2.2.3, US-2.2.4 (backend); US-2.2.6, US-2.2.7, US-2.2.9 (frontend); US-RT-05 (`Correctiva v1.2.2`: tests de editar, activar y eliminar cuentas y comisiones; la baja de comisión y de estudiante mira lo que las usa; pendiente de `BL-022`) | Validado |
 | RF-04 | Banco de preguntas | 2 | US-2.1.1, US-2.1.3, US-2.1.4 (backend); US-2.1.8, US-2.1.9, US-2.1.11 (frontend) | Validado |
 | RF-05 | Banco de preguntas | 2 | US-2.1.3, US-2.1.4, US-2.1.5 (backend); US-2.1.11, US-2.1.12 (frontend); US-RT-01 (`Correctiva v1.2.1`: editar crea una versión y una pregunta en uso no se da de baja, [`ADR-039`](../adr/ADR-039-versionado-de-preguntas-y-pregunta-en-uso.md); validada en `BL-021`); US-RT-07 (`Correctiva v1.2.2`: editar un verdadero/falso exige su respuesta correcta; tests de materias; pendiente de `BL-022`) | Validado |
 | RF-06 | Banco de preguntas | 2 | US-2.1.7 (backend); US-2.1.10 (frontend) | Validado |

@@ -33,7 +33,7 @@ class AutoregistrarEstudianteUseCase:
 
         Lanza `EmailYaRegistrado` si el email ya está en uso, `ComisionNoExiste` si
         `comision_id` no corresponde a una comisión existente (INV-ID-14), `ComisionCerrada`
-        (`US-MF-04a`) si la comisión está cerrada, o
+        (`US-MF-04a`) o `ComisionDeshabilitada` (`US-RT-05`) si no admite estudiantes, o
         `PasswordDemasiadoCorta`/`PasswordSinComplejidadSuficiente` si `password` no cumple
         INV-ID-11 (ampliada).
         """
@@ -43,7 +43,7 @@ class AutoregistrarEstudianteUseCase:
         comision = await self._comision_repo.obtener_por_id(comision_id)
         if comision is None:
             raise ComisionNoExiste(comision_id)
-        comision.exigir_abierta()
+        comision.exigir_admite_estudiantes()
 
         Usuario.validar_password_nueva(password)
         password_hash = await self._hasher.hash_async(password)

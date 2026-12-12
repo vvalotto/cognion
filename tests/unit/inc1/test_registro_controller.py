@@ -34,7 +34,7 @@ class TestRegistroController:
 
         controller = RegistroController(
             RegistrarEstudianteConMateriaUseCase(
-                RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher),
+                RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher, comision_repo),
                 comision_repo,
                 materia_port,
             )

@@ -117,7 +117,7 @@ Bajo `/api`. "Autenticado" = cualquier usuario con token válido.
 | Hacia | Qué | Mecanismo |
 |---|---|---|
 | Banco de Preguntas | Validar que una materia exista y su nombre | `MateriaPort`, que Banco contesta por `banco_preguntas.publico` conectado desde `src/composicion/` (`US-12.4.3`) |
-| Actividad Evaluativa | Saber si un estudiante tiene evaluaciones (baja de cuenta) y el trabajo en curso (cierre de comisión) | `EvaluacionConsultaPort`, que contesta `actividad_evaluativa.publico` conectado desde `src/composicion/` (`US-12.4.3`) |
+| Actividad Evaluativa | Saber si un estudiante tiene evaluaciones o participó en una sesión en vivo (baja de cuenta), si una comisión tiene actividades o sesiones (baja de comisión) y el trabajo en curso (cierre de comisión) | `EvaluacionConsultaPort`, que contesta `actividad_evaluativa.publico` conectado desde `src/composicion/` (`US-12.4.3`) |
 | Notificaciones | Enviar el correo de recuperación | `CanalRecuperacionPort` → interfaz pública `notificaciones.publico` (`US-12.4.3`) |
 | **Lo consumen** Actividad Evaluativa, Analytics y Banco | Comisiones, asignación de docentes, estudiantes y nombres | **Interfaz pública** `identidad.publico`: `ComisionesDeIdentidad` y `CuentasDeIdentidad`, con tipos propios (`ADR-033`, `ADR-034`, `US-12.4.2`) |
 | **Lo consume** Notificaciones | Estudiantes de una comisión con su email | Su puerto `ComisionConsultaPort`, que `src/composicion/` conecta con `identidad.publico` (`destinatarios_de`, `US-12.4.3`) |

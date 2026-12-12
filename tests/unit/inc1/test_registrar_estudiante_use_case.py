@@ -18,6 +18,7 @@ from tests.unit.inc1._fakes import (
     FakeInvitacionRepository,
     FakePasswordHasher,
     FakeUsuarioRepository,
+    comision_repo_para,
 )
 
 
@@ -30,7 +31,9 @@ class TestRegistrarEstudianteUseCase:
         invitacion = Invitacion.crear(comision_id, uuid.uuid4())
         await invitacion_repo.guardar(invitacion)
 
-        use_case = RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher)
+        use_case = RegistrarEstudianteUseCase(
+            invitacion_repo, usuario_repo, hasher, comision_repo_para(comision_id)
+        )
         usuario, evento_invitacion, evento_usuario = await use_case.execute(
             invitacion.token, "Nico", "nico@fiuner.edu.ar", "Password#123x"
         )
@@ -55,7 +58,9 @@ class TestRegistrarEstudianteUseCase:
         invitacion = Invitacion.crear(comision_id, uuid.uuid4())
         await invitacion_repo.guardar(invitacion)
 
-        use_case = RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher)
+        use_case = RegistrarEstudianteUseCase(
+            invitacion_repo, usuario_repo, hasher, comision_repo_para(comision_id)
+        )
         await use_case.execute(invitacion.token, "Nico", "nico@fiuner.edu.ar", "Password#123x")
 
         assert invitacion_repo.invitaciones[invitacion.id].usada_en is not None
@@ -69,7 +74,9 @@ class TestRegistrarEstudianteUseCase:
         await invitacion_repo.guardar(invitacion)
         usuario_repo.usuarios[uuid.uuid4()] = _usuario_con_email("nico@fiuner.edu.ar")
 
-        use_case = RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher)
+        use_case = RegistrarEstudianteUseCase(
+            invitacion_repo, usuario_repo, hasher, comision_repo_para(comision_id)
+        )
 
         with pytest.raises(EmailYaRegistrado):
             await use_case.execute(invitacion.token, "Nico", "nico@fiuner.edu.ar", "Password#123x")
@@ -80,7 +87,9 @@ class TestRegistrarEstudianteUseCase:
         invitacion_repo = FakeInvitacionRepository()
         usuario_repo = FakeUsuarioRepository()
         hasher = FakePasswordHasher()
-        use_case = RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher)
+        use_case = RegistrarEstudianteUseCase(
+            invitacion_repo, usuario_repo, hasher, comision_repo_para()
+        )
 
         with pytest.raises(InvitacionInvalida):
             await use_case.execute(
@@ -98,7 +107,9 @@ class TestRegistrarEstudianteUseCase:
         invitacion.expira_en = datetime.now(UTC) - timedelta(days=1)
         await invitacion_repo.guardar(invitacion)
 
-        use_case = RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher)
+        use_case = RegistrarEstudianteUseCase(
+            invitacion_repo, usuario_repo, hasher, comision_repo_para(comision_id)
+        )
 
         with pytest.raises(InvitacionVencida):
             await use_case.execute(invitacion.token, "Nico", "nico@fiuner.edu.ar", "Password#123x")
@@ -114,7 +125,9 @@ class TestRegistrarEstudianteUseCase:
         invitacion.aceptar(datetime.now(UTC))
         await invitacion_repo.guardar(invitacion)
 
-        use_case = RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher)
+        use_case = RegistrarEstudianteUseCase(
+            invitacion_repo, usuario_repo, hasher, comision_repo_para(comision_id)
+        )
 
         with pytest.raises(InvitacionYaUsada):
             await use_case.execute(invitacion.token, "Nico", "nico@fiuner.edu.ar", "Password#123x")
@@ -130,7 +143,9 @@ class TestRegistrarEstudianteUseCase:
         invitacion = Invitacion.crear(comision_id, uuid.uuid4())
         await invitacion_repo.guardar(invitacion)
 
-        use_case = RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher)
+        use_case = RegistrarEstudianteUseCase(
+            invitacion_repo, usuario_repo, hasher, comision_repo_para(comision_id)
+        )
 
         with pytest.raises(PasswordDemasiadoCorta):
             await use_case.execute(invitacion.token, "Nico", "nico@fiuner.edu.ar", "abc123")

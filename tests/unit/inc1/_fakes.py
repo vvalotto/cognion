@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from src.identidad.entities.bloqueo_cuenta import es_administrador_operativo
 from src.identidad.entities.comision import Comision
@@ -129,6 +129,16 @@ class FakeComisionRepository(ComisionRepositoryPort):
         self.comisiones.pop(comision_id, None)
 
 
+def comision_repo_para(*comision_ids: UUID) -> FakeComisionRepository:
+    """Un repositorio con una comisión activa y abierta por cada id (`US-RT-05`)."""
+    repo = FakeComisionRepository()
+    for comision_id in comision_ids:
+        comision = Comision.crear(uuid4(), "Lu 10-12", uuid4())
+        comision.id = comision_id
+        repo.comisiones[comision_id] = comision
+    return repo
+
+
 class FakeComisionQueryRepository(ComisionQueryPort):
     def __init__(self) -> None:
         self.comisiones_por_materia: dict[UUID, list[Comision]] = {}
@@ -176,11 +186,19 @@ class FakeComisionQueryRepository(ComisionQueryPort):
 class FakeEvaluacionConsultaPort(EvaluacionConsultaPort):
     def __init__(self) -> None:
         self.estudiantes_con_evaluaciones: set[UUID] = set()
+        self.estudiantes_en_vivo: set[UUID] = set()
+        self.comisiones_con_actividad: set[UUID] = set()
         self.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0, actividades=0)
         self.consultas_de_trabajo: list[tuple[UUID, UUID, list[UUID], datetime]] = []
 
     async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         return estudiante_id in self.estudiantes_con_evaluaciones
+
+    async def tiene_participaciones_en_vivo(self, estudiante_id: UUID) -> bool:
+        return estudiante_id in self.estudiantes_en_vivo
+
+    async def comision_tiene_actividad(self, comision_id: UUID, materia_id: UUID) -> bool:
+        return comision_id in self.comisiones_con_actividad
 
     async def trabajo_en_curso(
         self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
@@ -268,6 +286,12 @@ class FakeInvitacionRepository(InvitacionRepositoryPort):
 
     async def incrementar_usos(self, invitacion_id: UUID) -> None:
         self.invitaciones[invitacion_id].usos += 1
+
+    async def obtener_individual_bloqueada(self, invitacion_id: UUID) -> Invitacion | None:
+        return self.invitaciones.get(invitacion_id)
+
+    async def existe_de_comision(self, comision_id: UUID) -> bool:
+        return any(i.comision_id == comision_id for i in self.invitaciones.values())
 
 
 class FakeNotificador(NotificadorPort):
