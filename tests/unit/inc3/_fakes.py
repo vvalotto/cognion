@@ -214,7 +214,7 @@ class FakeNotificacionPort(NotificacionPort):
 
     Nunca lanza (mismo contrato que `NotificacionPortInProcess` real, `US-5.1.2`) — los tests
     de `CrearActividadPeriodoAbiertoUseCase` no necesitan simular un fallo de envío acá, ese
-    comportamiento se prueba en `tests/unit/inc5/test_notificar_apertura_use_case.py`.
+    comportamiento se prueba en `tests/unit/notificaciones/use_cases/test_avisar_actividad.py`.
     """
 
     def __init__(self) -> None:
