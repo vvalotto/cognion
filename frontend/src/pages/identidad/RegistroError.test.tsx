@@ -35,6 +35,8 @@ describe("RegistroError", () => {
     ["vencida", "Este link venció", "Invitación vencida"],
     ["revocada", "Este link fue desactivado", "Invitación desactivada"],
     ["usada", "Este link ya fue utilizado", "Invitación ya utilizada"],
+    ["comision_cerrada", "La comisión está cerrada", "Comisión cerrada"],
+    ["comision_deshabilitada", "La comisión no está disponible", "Comisión deshabilitada"],
     ["invalida", "Este link no es correcto", "Invitación no válida"],
   ])("el motivo %s muestra su propio título y alerta (US-ADJ-67)", (motivo, titulo, alerta) => {
     renderError(`/registro/error?motivo=${motivo}`)
