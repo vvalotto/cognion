@@ -6,7 +6,7 @@ import asyncio
 import uuid
 
 import pytest
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, scenarios, then, when
 
 from src.shared.entities.tipo_perfil import TipoPerfil
 from tests.integration.banco_preguntas.api.test_administrar_materias_integration import (
