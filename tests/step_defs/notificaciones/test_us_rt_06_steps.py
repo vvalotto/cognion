@@ -14,6 +14,7 @@ from src.notificaciones import publico
 from src.notificaciones.entities.aviso_de_actividad import AvisoDeActividad, TipoDeAviso
 from src.notificaciones.use_cases.avisar_actividad import AvisarActividadUseCase
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests.integration.conftest import _limpiar_tablas_identidad
 from tests.integration.notificaciones.frameworks.test_avisos_con_cuentas_deshabilitadas_integration import (
     _Canal,
     _comision_con_dos_estudiantes,
@@ -39,6 +40,14 @@ TIPOS = {
 def run(coro):
     """pytest-bdd no soporta step functions `async def` (`ADR-018`)."""
     return asyncio.run(coro)
+
+
+@pytest.fixture(autouse=True)
+def base_limpia():
+    """El escenario de la cuenta deshabilitada deja comisión y estudiantes: no se heredan."""
+    run(_limpiar_tablas_identidad())
+    yield
+    run(_limpiar_tablas_identidad())
 
 
 @pytest.fixture
