@@ -1,4 +1,4 @@
-"""`US-RT-07` contra la API y la base: editar un verdadero/falso exige su respuesta (`BAN-DI-02`)."""
+"""`US-RT-07` contra la API y la base: editar un verdadero/falso exige su respuesta."""
 
 from __future__ import annotations
 
