@@ -11,6 +11,7 @@ from src.banco_preguntas.entities.errors import (
     OpcionesInvalidas,
     PreguntaInactiva,
     PreguntaYaEliminada,
+    RespuestaCorrectaFaltante,
 )
 from src.banco_preguntas.entities.importancia import Importancia
 from src.banco_preguntas.entities.metadatos_pregunta import MetadatosPregunta
@@ -102,17 +103,20 @@ class PreguntaPlantillaVerdaderoFalso:
         )
 
     def nueva_version(
-        self, metadatos: MetadatosPregunta, respuesta_correcta: bool
+        self, metadatos: MetadatosPregunta, respuesta_correcta: bool | None
     ) -> PreguntaPlantillaVerdaderoFalso:
         """Edita la pregunta sin tocarla: devuelve su versión siguiente; no modifica la actual.
 
         La nueva es del mismo banco, con otro id y la `fecha_creacion` de esta (mismo lugar en el
         listado); la actual conserva su contenido y el caso de uso la da de baja, para que lo ya respondido se siga
         leyendo como el estudiante lo vio (`US-RT-01`). Si nada cambia, devuelve `self` sin
-        modificarla. Levanta `PreguntaInactiva` si `activa = false`.
+        modificarla. Levanta `PreguntaInactiva` si `activa = false` y `RespuestaCorrectaFaltante` si
+        no se dice cuál es la respuesta: `False` es una respuesta, `None` no (`US-RT-07`).
         """
         if not self.activa:
             raise PreguntaInactiva(self.id)
+        if respuesta_correcta is None:
+            raise RespuestaCorrectaFaltante()
         if metadatos == self.metadatos and respuesta_correcta == self.respuesta_correcta:
             return self
 
