@@ -19,3 +19,8 @@ class EstudianteEvaluacionesQueryPort(ABC):
     async def tiene_evaluaciones_iniciadas(self, estudiante_id: UUID) -> bool:
         """Indica si el estudiante inició alguna vez una evaluación (cualquier estado)."""
         ...
+
+    @abstractmethod
+    async def tiene_participaciones_en_vivo(self, estudiante_id: UUID) -> bool:
+        """Indica si el estudiante figura en el ranking de alguna sesión en vivo (`US-RT-05`)."""
+        ...

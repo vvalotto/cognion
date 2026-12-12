@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from src.identidad.entities.errors import EmailYaRegistrado, InvitacionInvalida
+from src.identidad.entities.errors import (
+    ComisionNoExiste,
+    EmailYaRegistrado,
+    InvitacionInvalida,
+)
 from src.identidad.entities.eventos import InvitacionAceptada, UsuarioRegistrado
 from src.identidad.entities.invitacion import Invitacion
+from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
 from src.identidad.entities.ports.invitacion_repository_port import InvitacionRepositoryPort
 from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
@@ -21,25 +26,26 @@ class RegistrarEstudianteUseCase:
         invitacion_repositorio: InvitacionRepositoryPort,
         usuario_repositorio: UsuarioRepositoryPort,
         hasher: PasswordHasherPort,
+        comision_repositorio: ComisionRepositoryPort,
     ) -> None:
         """Recibe los repositorios y el hasher a usar."""
         self._invitacion_repositorio = invitacion_repositorio
         self._usuario_repositorio = usuario_repositorio
         self._hasher = hasher
+        self._comision_repositorio = comision_repositorio
 
     async def execute(
         self, token: str, nombre: str, email: str, password: str
     ) -> tuple[Usuario, InvitacionAceptada, UsuarioRegistrado]:
         """Crea el Usuario con perfil Estudiante y consume la invitación en la misma operación.
 
-        Lanza `InvitacionInvalida` si el token no corresponde a ninguna invitación,
-        `InvitacionVencida`, `InvitacionRevocada` o `InvitacionYaUsada` si ya no está vigente
-        (INV-ID-01, INV-ID-03; el link grupal admite varios usos, `US-ADJ-67`),
-        `EmailYaRegistrado` si el email ya está en uso (INV-ID-04), o `PasswordDemasiadoCorta`/
-        `PasswordSinComplejidadSuficiente` si `password` no cumple INV-ID-11 (`US-ADJ-36`).
-        Ninguna invitación se marca como usada si el registro se rechaza.
+        Lanza `InvitacionInvalida`, `InvitacionVencida`, `InvitacionRevocada` o `InvitacionYaUsada`
+        si la invitación no sirve (INV-ID-01, INV-ID-03; la grupal admite varios usos, `US-ADJ-67`),
+        `ComisionCerrada`/`ComisionDeshabilitada` si su comisión ya no admite estudiantes
+        (`US-RT-05`), `EmailYaRegistrado` (INV-ID-04) o `PasswordDemasiadoCorta`/
+        `PasswordSinComplejidadSuficiente` (INV-ID-11). Un registro rechazado no gasta la invitación.
         """
-        invitacion = await self._buscar_invitacion_vigente(token)
+        invitacion = await self._buscar_invitacion_que_admite(token)
 
         if await self._usuario_repositorio.existe_email(email):
             raise EmailYaRegistrado(email)
@@ -64,14 +70,28 @@ class RegistrarEstudianteUseCase:
         )
         return usuario, evento_invitacion, evento_usuario
 
-    async def _buscar_invitacion_vigente(self, token: str) -> Invitacion:
-        """Busca la invitación por token y valida su vigencia sin consumirla.
+    async def _buscar_invitacion_que_admite(self, token: str) -> Invitacion:
+        """Busca la invitación por token y valida que siga vigente y que su comisión admita.
 
-        Lanza `InvitacionInvalida` si el token no corresponde a ninguna invitación existente;
-        delega en `Invitacion.verificar_vigente` la distinción entre vencida y ya usada.
+        Lanza `InvitacionInvalida` si el token no corresponde a ninguna invitación; delega en
+        `Invitacion.verificar_vigente` la distinción entre vencida, revocada y ya usada, y en
+        `Comision.exigir_admite_estudiantes` el rechazo por comisión cerrada o dada de baja
+        (`US-RT-05`). No consume la invitación.
         """
         invitacion = await self._invitacion_repositorio.obtener_por_token(token)
         if invitacion is None:
             raise InvitacionInvalida(token)
+        if not invitacion.grupal:
+            # La individual se bloquea hasta terminar: con registros simultáneos, el segundo espera
+            # y la relee ya usada (`IDE-DI-02`). La grupal no: admite varios a la vez.
+            invitacion = await self._invitacion_repositorio.obtener_individual_bloqueada(
+                invitacion.id
+            )
+            if invitacion is None:
+                raise InvitacionInvalida(token)
         invitacion.verificar_vigente(datetime.now(UTC))
+        comision = await self._comision_repositorio.obtener_por_id(invitacion.comision_id)
+        if comision is None:
+            raise ComisionNoExiste(invitacion.comision_id)
+        comision.exigir_admite_estudiantes()
         return invitacion

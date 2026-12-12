@@ -54,7 +54,7 @@ class GenerarInvitacionUseCase:
 
         if solicitante_id not in comision.docentes_asignados:
             raise ComisionNoAutorizada(comision_id)
-        comision.exigir_abierta()
+        comision.exigir_admite_estudiantes()
         self._validar_docente_asignado(comision, docente_id)
 
         invitacion = Invitacion.crear(comision_id, docente_id)

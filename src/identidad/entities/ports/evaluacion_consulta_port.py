@@ -35,6 +35,17 @@ class EvaluacionConsultaPort(ABC):
         """Indica si el estudiante inició alguna vez una evaluación (cualquier estado)."""
 
     @abstractmethod
+    async def tiene_participaciones_en_vivo(self, estudiante_id: UUID) -> bool:
+        """Indica si el estudiante figura en el ranking de alguna sesión en vivo (`US-RT-05`)."""
+
+    @abstractmethod
+    async def comision_tiene_actividad(self, comision_id: UUID, materia_id: UUID) -> bool:
+        """Indica si la comisión tiene alguna actividad o sesión en vivo, en cualquier estado.
+
+        Las eliminadas no cuentan (`US-RT-05`).
+        """
+
+    @abstractmethod
     async def trabajo_en_curso(
         self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCurso:

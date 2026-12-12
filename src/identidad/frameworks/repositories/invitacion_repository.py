@@ -97,6 +97,24 @@ class SQLAlchemyInvitacionRepository(InvitacionRepositoryPort):
         )
         await self._session.flush()
 
+    async def obtener_individual_bloqueada(self, invitacion_id: UUID) -> Invitacion | None:
+        """Relee la individual con `SELECT ... FOR UPDATE`: el segundo registro espera al primero."""
+        resultado = await self._session.execute(
+            select(InvitacionModel)
+            .where(InvitacionModel.id == invitacion_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        modelo = resultado.scalar_one_or_none()
+        return None if modelo is None else self._a_entidad(modelo)
+
+    async def existe_de_comision(self, comision_id: UUID) -> bool:
+        """Indica si la comisión tiene alguna invitación, de cualquier clase y estado."""
+        resultado = await self._session.execute(
+            select(InvitacionModel.id).where(InvitacionModel.comision_id == comision_id).limit(1)
+        )
+        return resultado.first() is not None
+
     @staticmethod
     def _a_model(invitacion: Invitacion) -> InvitacionModel:
         """Construye el modelo ORM correspondiente a una `Invitacion`."""

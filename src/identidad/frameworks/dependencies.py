@@ -132,7 +132,12 @@ def get_comisiones_controller(session: SessionDep) -> ComisionesController:
         CrearComisionUseCase(comision_repo, materia_port),
         AsignarDocenteAComisionUseCase(comision_repo, usuario_repo),
         EditarComisionUseCase(comision_repo),
-        EliminarComisionUseCase(comision_repo, comision_query),
+        EliminarComisionUseCase(
+            comision_repo,
+            comision_query,
+            SQLAlchemyInvitacionRepository(session),
+            EVALUACIONES.obtener(session),
+        ),
         ActivarComisionUseCase(comision_repo),
     )
 
@@ -202,7 +207,7 @@ def get_registro_controller(session: SessionDep) -> RegistroController:
     materia_port = MATERIAS.obtener(session)
     return RegistroController(
         RegistrarEstudianteConMateriaUseCase(
-            RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher),
+            RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher, comision_repo),
             comision_repo,
             materia_port,
         )
