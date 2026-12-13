@@ -11,6 +11,9 @@ from src.actividad_evaluativa.interface_adapters.presenters.evaluacion_presenter
     RevisionEvaluacionSalida,
     presentar_revision,
 )
+from src.actividad_evaluativa.use_cases.obtener_revision_como_docente import (
+    ObtenerRevisionComoDocenteUseCase,
+)
 from src.actividad_evaluativa.use_cases.obtener_revision_evaluacion import (
     ObtenerRevisionEvaluacionUseCase,
 )
@@ -24,20 +27,27 @@ class RevisionController:
     no repetir el CRITICAL de CBO que salió tres veces al mezclar ambos en un solo controller.
     """
 
-    def __init__(self, obtener_revision_evaluacion: ObtenerRevisionEvaluacionUseCase) -> None:
-        """Recibe el caso de uso de la query de revisión."""
+    def __init__(
+        self,
+        obtener_revision_evaluacion: ObtenerRevisionEvaluacionUseCase,
+        obtener_revision_como_docente: ObtenerRevisionComoDocenteUseCase,
+    ) -> None:
+        """Recibe la query de revisión propia y la que pide un Docente."""
         self._obtener_revision_evaluacion = obtener_revision_evaluacion
+        self._obtener_revision_como_docente = obtener_revision_como_docente
 
     async def obtener_revision(
-        self, evaluacion_id: UUID, usuario_id: UUID, verificar_propietario: bool = True
+        self, evaluacion_id: UUID, estudiante_id: UUID
     ) -> RevisionEvaluacionSalida:
-        """Delega la composición de la revisión en el caso de uso correspondiente.
-
-        `verificar_propietario=False` habilita el drill-down del Docente (`US-ADJ-44`) sobre la
-        evaluación de un Estudiante que no es quien hace la request.
-        """
+        """Devuelve la revisión de la propia evaluación del Estudiante."""
         return presentar_revision(
-            await self._obtener_revision_evaluacion.execute(
-                evaluacion_id, usuario_id, verificar_propietario
-            )
+            await self._obtener_revision_evaluacion.execute(evaluacion_id, estudiante_id)
+        )
+
+    async def obtener_revision_como_docente(
+        self, evaluacion_id: UUID, docente_id: UUID
+    ) -> RevisionEvaluacionSalida:
+        """Devuelve la revisión si el estudiante es de una comisión del Docente (`US-ADJ-44`)."""
+        return presentar_revision(
+            await self._obtener_revision_como_docente.execute(evaluacion_id, docente_id)
         )

@@ -48,12 +48,13 @@ class ActividadesController:
         comisiones_ids: frozenset[UUID] | None = None,
         unidad_tematica: str | None = None,
         tema: str | None = None,
-        docente_id: UUID | None = None,
+        *,
+        docente_id: UUID,
     ) -> ActividadSalida:
         """Delega la creación de la actividad en el caso de uso correspondiente.
 
         El evento que devuelve el caso de uso se descarta acá. `docente_id` acota la creación a la
-        propia materia/Comisiones del Docente (`US-ADJ-57`; `None` = Administrador).
+        propia materia/Comisiones del Docente (`US-ADJ-57`); es obligatorio (`US-RT-08`).
         """
         actividad, _evento = await self._crear_actividad.execute(
             materia_id,
@@ -65,26 +66,24 @@ class ActividadesController:
             comisiones_ids,
             unidad_tematica,
             tema,
-            docente_id,
+            docente_id=docente_id,
         )
         return presentar_actividad(actividad)
 
     async def modificar_periodo_disponibilidad(
-        self, actividad_id: UUID, nueva_fecha_cierre: datetime, docente_id: UUID | None = None
+        self, actividad_id: UUID, nueva_fecha_cierre: datetime, docente_id: UUID
     ) -> ActividadSalida:
         """Delega la modificación del período en el caso de uso correspondiente (RF-11b)."""
         return presentar_actividad(
             await self._modificar_periodo.execute(actividad_id, nueva_fecha_cierre, docente_id)
         )
 
-    async def cerrar_actividad(
-        self, actividad_id: UUID, docente_id: UUID | None = None
-    ) -> ActividadSalida:
+    async def cerrar_actividad(self, actividad_id: UUID, docente_id: UUID) -> ActividadSalida:
         """Delega el cierre manual de la actividad en el caso de uso correspondiente (RF-11b)."""
         return presentar_actividad(await self._cerrar_actividad.execute(actividad_id, docente_id))
 
     async def modificar_titulo(
-        self, actividad_id: UUID, nuevo_titulo: str, docente_id: UUID | None = None
+        self, actividad_id: UUID, nuevo_titulo: str, docente_id: UUID
     ) -> ActividadSalida:
         """Delega la edición del título en el caso de uso correspondiente (`US-ADJ-10`)."""
         return presentar_actividad(

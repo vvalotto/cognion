@@ -94,7 +94,7 @@ async def crear_sesion_en_vivo(
         body.tiempo_limite_por_pregunta_segundos,
         body.unidad_tematica,
         body.tema,
-        usuario.usuario_id,
+        docente_id=usuario.usuario_id,
     )
 
 

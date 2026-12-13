@@ -38,28 +38,22 @@ class ConduccionEnVivoController:
         self._avanzar_siguiente_pregunta = avanzar_siguiente_pregunta
         self._finalizar_sesion = finalizar_sesion
 
-    async def mostrar_opciones(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> SesionEnVivoSalida:
+    async def mostrar_opciones(self, sesion_id: UUID, docente_id: UUID) -> SesionEnVivoSalida:
         """Delega la revelación de opciones en el caso de uso correspondiente."""
         return presentar_sesion(await self._mostrar_opciones.execute(sesion_id, docente_id))
 
-    async def cerrar_pregunta(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> SesionEnVivoSalida:
+    async def cerrar_pregunta(self, sesion_id: UUID, docente_id: UUID) -> SesionEnVivoSalida:
         """Delega el cierre de la pregunta actual en el caso de uso correspondiente."""
         return presentar_sesion(await self._cerrar_pregunta.execute(sesion_id, docente_id))
 
     async def avanzar_siguiente_pregunta(
-        self, sesion_id: UUID, docente_id: UUID | None = None
+        self, sesion_id: UUID, docente_id: UUID
     ) -> SesionEnVivoSalida:
         """Avanza a la siguiente pregunta de la sesión."""
         return presentar_sesion(
             await self._avanzar_siguiente_pregunta.execute(sesion_id, docente_id)
         )
 
-    async def finalizar_sesion(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> SesionEnVivoSalida:
+    async def finalizar_sesion(self, sesion_id: UUID, docente_id: UUID) -> SesionEnVivoSalida:
         """Finaliza la sesión y transmite el ranking final."""
         return presentar_sesion(await self._finalizar_sesion.execute(sesion_id, docente_id))

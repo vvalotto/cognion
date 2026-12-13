@@ -41,6 +41,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -90,7 +91,7 @@ async def _escenario(opciones: list[str] | None = None, con_participante: bool =
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, 3, 30)
+    ).execute(comision_id, 3, 30, docente_id=DOCENTE_DE_PRUEBA)
     if con_participante:
         await _unir(event_store, sesion.id)
     canal = FakeCanalTiempoReal()
@@ -109,7 +110,7 @@ class TestIniciar:
     async def test_transiciona_persiste_el_segundo_evento_y_publica(self):
         use_case, event_store, canal, sesion, pregunta_consulta = await _escenario()
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.estado == EstadoSesionEnVivo.EN_CURSO
         assert resultado.pregunta_actual_indice == 0
@@ -129,7 +130,7 @@ class TestIniciar:
             opciones=["a", "b", "c", "d"]
         )
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(canal.publicados) == 1
         canal_sesion_id, mensaje = canal.publicados[0]
@@ -144,14 +145,14 @@ class TestIniciar:
     async def test_deriva_verdadero_falso_cuando_no_hay_opciones(self):
         use_case, _, canal, sesion, _ = await _escenario(opciones=None)
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados[0][1]["pregunta"]["tipo"] == "verdadero_falso"
 
     async def test_con_un_participante_se_inicia(self):
         use_case, _, _, sesion, _ = await _escenario()
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.estado == EstadoSesionEnVivo.EN_CURSO
 
@@ -161,7 +162,7 @@ class TestRechazos:
         use_case, event_store, canal, sesion, _ = await _escenario(con_participante=False)
 
         with pytest.raises(SinParticipantes):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 1
         assert canal.publicados == []
@@ -176,7 +177,7 @@ class TestRechazos:
         )
 
         with pytest.raises(SesionYaIniciada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     async def test_sesion_cancelada_se_rechaza(self):
         use_case, event_store, canal, sesion, _ = await _escenario()
@@ -188,7 +189,7 @@ class TestRechazos:
         )
 
         with pytest.raises(SesionYaCancelada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -196,16 +197,16 @@ class TestRechazos:
         use_case, _, canal, _, _ = await _escenario()
 
         with pytest.raises(SesionNoExiste):
-            await use_case.execute(uuid4())
+            await use_case.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
     async def test_segundo_inicio_se_rechaza_sin_persistir_ni_publicar(self):
         use_case, event_store, canal, sesion, _ = await _escenario()
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         with pytest.raises(SesionYaIniciada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 2
         assert len(canal.publicados) == 1
@@ -225,7 +226,7 @@ class TestRechazos:
             )
 
         with pytest.raises(SesionYaIniciada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -241,7 +242,7 @@ class TestRechazos:
         event_store.append = append_con_carrera  # type: ignore[method-assign]
 
         with pytest.raises(SesionYaIniciada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -271,7 +272,7 @@ class TestSesionesEnVivoControllerIniciar:
         )
         controller = SesionesEnVivoController(crear, unirse, use_case, cancelar)
 
-        resultado = await controller.iniciar(sesion.id)
+        resultado = await controller.iniciar(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.id == sesion.id
         assert resultado.estado == EstadoSesionEnVivo.EN_CURSO

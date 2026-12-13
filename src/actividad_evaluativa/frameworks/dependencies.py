@@ -157,6 +157,9 @@ from src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia import 
 )
 from src.actividad_evaluativa.use_cases.obtener_estado_sesion import ObtenerEstadoSesionUseCase
 from src.actividad_evaluativa.use_cases.obtener_ranking import ObtenerRankingUseCase
+from src.actividad_evaluativa.use_cases.obtener_revision_como_docente import (
+    ObtenerRevisionComoDocenteUseCase,
+)
 from src.actividad_evaluativa.use_cases.obtener_revision_evaluacion import (
     ObtenerRevisionEvaluacionUseCase,
 )
@@ -180,6 +183,7 @@ from src.settings import settings
 from src.shared.entities.jwt import JWTPayload
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.cuenta_activa import CUENTA_ACTIVA, get_cuenta_activa_port
 from src.shared.frameworks.db import SessionDep, SessionLocal
 from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
@@ -268,7 +272,7 @@ def get_jwt_issuer() -> JWTIssuerPort:
     return PyJWTIssuer()
 
 
-get_current_user = build_get_current_user(get_jwt_issuer())
+get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_port)
 """Dependency FastAPI que resuelve el usuario autenticado a partir del JWT recibido."""
 
 require_docente = require_rol([TipoPerfil.DOCENTE], get_current_user)
@@ -316,7 +320,14 @@ def get_revision_controller(session: SessionDep) -> RevisionController:
     """Arma el `RevisionController` con sus dependencias concretas."""
     pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
-    return RevisionController(ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store))
+    revision = ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store)
+    como_docente = ObtenerRevisionComoDocenteUseCase(
+        revision,
+        event_store,
+        crear_adaptador_de_estudiantes(session),
+        crear_adaptador_de_comisiones(session),
+    )
+    return RevisionController(revision, como_docente)
 
 
 def get_constancia_controller(session: SessionDep) -> ConstanciaController:
@@ -397,10 +408,14 @@ def armar_canal_en_vivo_controller(session: AsyncSession) -> CanalEnVivoControll
 async def puede_conectar_al_canal(sesion_id: UUID, usuario_id: UUID, rol: TipoPerfil) -> bool:
     """Decide si el usuario puede abrir el canal, con una sesión de base que dura solo la consulta.
 
+    Una cuenta dada de baja no entra aunque su token siga vigente (`US-RT-08`).
+
     No es una dependencia de FastAPI a propósito: una dependencia con `yield` viviría tanto como
     la conexión WebSocket y cada alumno conectado retendría una conexión de base toda la clase.
     """
     async with SessionLocal() as session:
+        if not await CUENTA_ACTIVA.obtener(session).esta_activa(usuario_id):
+            return False
         controller = armar_canal_en_vivo_controller(session)
         return await controller.puede_conectar(sesion_id, usuario_id, rol)
 
@@ -535,6 +550,7 @@ def get_sesiones_en_vivo_listado_controller(
             crear_adaptador_de_estudiantes(session),
             SQLAlchemySesionesEnVivoQueryRepository(session),
             crear_adaptador_de_materias(session),
+            crear_adaptador_de_comisiones(session),
         )
     )
 

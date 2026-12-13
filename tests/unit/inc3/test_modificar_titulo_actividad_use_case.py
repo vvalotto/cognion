@@ -10,7 +10,7 @@ from src.actividad_evaluativa.use_cases.modificar_titulo_actividad import (
     ModificarTituloActividadUseCase,
 )
 from tests._reloj import RelojDePrueba
-from tests.unit.inc3._fakes import FakeComisionConsultaPort, FakeEventStore
+from tests.unit.inc3._fakes import DOCENTE_DE_PRUEBA, FakeComisionConsultaPort, FakeEventStore
 from tests.unit.inc3.test_modificar_periodo_disponibilidad_use_case import _crear_actividad, _fechas
 
 
@@ -23,7 +23,9 @@ class TestModificarTituloActividadUseCase:
             event_store, FakeComisionConsultaPort(), RelojDePrueba()
         )
 
-        actividad = await use_case.execute(actividad_id, "Parcial 1 (final)")
+        actividad = await use_case.execute(
+            actividad_id, "Parcial 1 (final)", docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert actividad.titulo == "Parcial 1 (final)"
         stream = await event_store.load(AGGREGATE_TYPE, actividad_id)
@@ -48,7 +50,9 @@ class TestModificarTituloActividadUseCase:
             event_store, FakeComisionConsultaPort(), RelojDePrueba()
         )
 
-        actividad = await use_case.execute(actividad_id, "Título corregido")
+        actividad = await use_case.execute(
+            actividad_id, "Título corregido", docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert actividad.titulo == "Título corregido"
         assert actividad.cerrada_manualmente is True
@@ -60,7 +64,7 @@ class TestModificarTituloActividadUseCase:
         )
 
         with pytest.raises(ActividadNoExiste):
-            await use_case.execute(uuid4(), "Título")
+            await use_case.execute(uuid4(), "Título", docente_id=DOCENTE_DE_PRUEBA)
 
     async def test_titulo_vacio_es_valido(self):
         event_store = FakeEventStore()
@@ -70,6 +74,6 @@ class TestModificarTituloActividadUseCase:
             event_store, FakeComisionConsultaPort(), RelojDePrueba()
         )
 
-        actividad = await use_case.execute(actividad_id, "")
+        actividad = await use_case.execute(actividad_id, "", docente_id=DOCENTE_DE_PRUEBA)
 
         assert actividad.titulo == ""

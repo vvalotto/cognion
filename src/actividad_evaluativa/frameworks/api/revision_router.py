@@ -42,12 +42,11 @@ async def obtener_revision(
 ) -> RevisionEvaluacionSalida:
     """Devuelve la revisión completa de una evaluación (RF-13).
 
-    El propio Estudiante dueño siempre puede pedir la suya. Un Docente puede pedir la de
-    cualquier Estudiante — drill-down de "Desempeño por comisión" (`US-ADJ-44`, RF-20), sin
-    verificación de pertenencia Docente↔Materia (RBAC por rol, mismo precedente que `US-4.2.1`).
-    Responde 404/422 ante los rechazos de dominio — 422 si todavía no fue finalizada.
+    El propio Estudiante dueño siempre puede pedir la suya. Un Docente puede pedir la de los
+    Estudiantes de sus comisiones — drill-down de "Desempeño por comisión" (`US-ADJ-44`, RF-20);
+    de otra comisión, 403 (`US-RT-08`). Responde 404/422 ante los rechazos de dominio — 422 si
+    todavía no fue finalizada.
     """
-    verificar_propietario = usuario.rol is TipoPerfil.ESTUDIANTE
-    return await controller.obtener_revision(
-        evaluacion_id, usuario.usuario_id, verificar_propietario
-    )
+    if usuario.rol is TipoPerfil.ESTUDIANTE:
+        return await controller.obtener_revision(evaluacion_id, usuario.usuario_id)
+    return await controller.obtener_revision_como_docente(evaluacion_id, usuario.usuario_id)

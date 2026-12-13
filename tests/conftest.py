@@ -40,6 +40,14 @@ def contextos_conectados() -> None:
 
 
 @pytest.fixture(autouse=True)
+def cuentas_activas_por_defecto() -> None:
+    """Todo token vale salvo en los tests que piden `cuentas_reales()` (`US-RT-08`)."""
+    from tests._cuentas_de_prueba import todas_activas
+
+    todas_activas()
+
+
+@pytest.fixture(autouse=True)
 def actividades_con_comision(
     monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
 ) -> None:

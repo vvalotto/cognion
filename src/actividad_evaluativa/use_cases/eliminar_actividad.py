@@ -45,9 +45,7 @@ class EliminarActividadUseCase:
         self._autorizacion = autorizacion
         self._reloj = reloj
 
-    async def execute(
-        self, actividad_id: UUID, avisar_estudiantes: bool, docente_id: UUID | None = None
-    ) -> None:
+    async def execute(self, actividad_id: UUID, avisar_estudiantes: bool, docente_id: UUID) -> None:
         """Agrega el evento de eliminación y avisa si se pidió y todavía tiene sentido.
 
         Levanta `ActividadNoExiste`, `MateriaNoAutorizada` (como el cierre; `None` =

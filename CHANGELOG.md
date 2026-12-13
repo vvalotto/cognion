@@ -9,7 +9,12 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Fixed
+- **Dar de baja una cuenta le corta la sesión en el siguiente pedido** (`US-RT-08`): antes el docente deshabilitado seguía operando con su token hasta 8 horas. Ahora cada pedido y el canal en vivo comprueban que la cuenta existe y no está deshabilitada (`401`, o cierre `1008` en el canal). El bloqueo temporal por intentos fallidos no corta la sesión abierta. Enmienda `ADR-013`.
+- **Un docente solo ve lo de sus comisiones** (`US-RT-08`): la revisión de la evaluación de un estudiante y el listado de sesiones en vivo daban datos de cualquier comisión a un docente sin asignación; ahora responden `403`.
+
 ### Changed
+- **Una sola regla de acceso del docente** (`US-RT-08`): los diez casos de uso de Actividad Evaluativa que repetían la comprobación usan un único helper, y el `docente_id` es obligatorio: ya no existe un modo «sin filtro» que se active por omisión. Sin migraciones.
 - **Limpieza de los hallazgos menores de CodeGuard** (`US-RT-11`): ninguna línea de `src/` pasa de 100 caracteres (`ruff` vigila `E501` en `src/`; los tests y los scripts quedan exceptuados), `_validar_entorno_estricto` y el listado de cuentas bajan a complejidad 10 o menos, y `a_evento_almacenado` está en un solo lugar de Analytics. Sin cambios de comportamiento: la descripción de la API es idéntica y no hay migraciones.
 
 ### Removed

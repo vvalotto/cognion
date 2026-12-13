@@ -6,11 +6,13 @@ from uuid import UUID
 
 from src.actividad_evaluativa.entities.eliminacion import eliminar_sesion
 from src.actividad_evaluativa.entities.errors import (
-    ComisionNoAutorizada,
     ConcurrenciaOptimistaError,
 )
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
+from src.actividad_evaluativa.use_cases._autorizacion_docente import (
+    exigir_docente_de_comision,
+)
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.ports.reloj import Reloj
 
@@ -31,11 +33,11 @@ class EliminarSesionEnVivoUseCase:
         self._comision_consulta = comision_consulta
         self._reloj = reloj
 
-    async def execute(self, sesion_id: UUID, docente_id: UUID | None = None) -> None:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> None:
         """Elimina la sesión y avisa a los conectados como en una cancelación.
 
         Levanta `SesionNoExiste` (también si ya estaba eliminada), `ComisionNoAutorizada` (misma
-        regla que cancelar; `None` = Administrador) o `SesionYaIniciada`. Si otro comando ganó la
+        regla que cancelar; siempre se comprueba) o `SesionYaIniciada`. Si otro comando ganó la
         carrera de escribir en el stream, reintenta una vez sobre el stream recargado. Publica
         recién después de persistir.
         """
@@ -46,13 +48,10 @@ class EliminarSesionEnVivoUseCase:
 
         await self._canal.publicar(sesion_id, {"tipo": "sesion_cancelada"})
 
-    async def _eliminar(self, sesion_id: UUID, docente_id: UUID | None) -> None:
+    async def _eliminar(self, sesion_id: UUID, docente_id: UUID) -> None:
         """Carga el stream, valida y agrega `SesionEnVivoEliminada`."""
         sesion, version = await self._sesiones.cargar(sesion_id)
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_comision(
-            docente_id, sesion.comision_id
-        ):
-            raise ComisionNoAutorizada(sesion.comision_id)
+        await exigir_docente_de_comision(self._comision_consulta, docente_id, sesion.comision_id)
 
         await self._sesiones.guardar(
             sesion_id, version, eliminar_sesion(sesion, self._reloj.ahora())

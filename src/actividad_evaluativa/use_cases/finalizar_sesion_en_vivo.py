@@ -68,14 +68,12 @@ class FinalizarSesionEnVivoUseCase:
         self._autorizacion = autorizacion
         self._reloj = reloj
 
-    async def execute(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> ActividadEvaluativaEnVivo:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> ActividadEvaluativaEnVivo:
         """Finaliza la sesión y transmite el ranking final a todos los conectados.
 
         Levanta `SesionNoExiste`, `ComisionNoAutorizada` (403) si `docente_id` no está
-        asignado a la Comisión de la sesión (`US-ADJ-57`; `None` = Administrador, sin
-        chequeo), `SesionYaFinalizada` (incluida la carrera de dos finalizaciones simultáneas,
+        asignado a la Comisión de la sesión (`US-ADJ-57`; siempre se comprueba),
+        `SesionYaFinalizada` (incluida la carrera de dos finalizaciones simultáneas,
         que el chequeo optimista resuelve dejando ganar a una), `SesionNoEnCurso` o
         `PreguntaActualNoCerrada`. Publica recién después de persistir.
         """

@@ -61,14 +61,15 @@ class CrearActividadPeriodoAbiertoUseCase:
         comisiones_ids: frozenset[UUID] | None = None,
         unidad_tematica: str | None = None,
         tema: str | None = None,
-        docente_id: UUID | None = None,
+        *,
+        docente_id: UUID,
     ) -> tuple[ActividadEvaluativaPeriodoAbierto, ActividadEvaluativaCreada]:
         """Crea la actividad validando INV-AE-01/02/03 y la persiste como primer evento del stream.
 
         Levanta `MateriaNoExiste` si `materia_id` no corresponde a ninguna `Materia`,
         `MateriaNoAutorizada` (403) si `docente_id` no tiene ninguna Comisión asignada en esa
         materia, `ComisionNoAutorizada` (403) si alguna de `comisiones_ids` no es una Comisión
-        del propio Docente (`US-ADJ-57`; `None` = Administrador, sin chequeo), y
+        del propio Docente (`US-ADJ-57`; es obligatorio, `US-RT-08`), y
         `ComisionCerrada` (422) si alguna de `comisiones_ids` está cerrada (`US-MF-04a`) y
         `PreguntasInsuficientes` si `cantidad_preguntas` excede las preguntas activas del banco
         de esa materia (filtradas por `unidad_tematica`/`tema` si se eligieron, combinados con

@@ -23,11 +23,11 @@ class EliminacionController:
         self._eliminar_sesion = eliminar_sesion
 
     async def eliminar_actividad(
-        self, actividad_id: UUID, avisar_estudiantes: bool, docente_id: UUID | None = None
+        self, actividad_id: UUID, avisar_estudiantes: bool, docente_id: UUID
     ) -> None:
         """Delega la eliminación de una actividad de período abierto."""
         await self._eliminar_actividad.execute(actividad_id, avisar_estudiantes, docente_id)
 
-    async def eliminar_sesion(self, sesion_id: UUID, docente_id: UUID | None = None) -> None:
+    async def eliminar_sesion(self, sesion_id: UUID, docente_id: UUID) -> None:
         """Delega la eliminación de una sesión en vivo."""
         await self._eliminar_sesion.execute(sesion_id, docente_id)

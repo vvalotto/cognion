@@ -14,7 +14,12 @@ from src.actividad_evaluativa.entities.ports.sesiones_en_vivo_query_port import 
 )
 from src.actividad_evaluativa.use_cases.listar_sesiones_en_vivo import ListarSesionesEnVivoUseCase
 from src.shared.entities.tipo_perfil import TipoPerfil
-from tests.unit.inc3._fakes import FakeEstudianteConsultaPort, FakeMateriaConsultaPort
+from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
+    FakeComisionConsultaPort,
+    FakeEstudianteConsultaPort,
+    FakeMateriaConsultaPort,
+)
 
 DEFAULT_ESTADOS = [EstadoSesionEnVivo.EN_ESPERA, EstadoSesionEnVivo.EN_CURSO]
 
@@ -56,7 +61,9 @@ def _armar():
     estudiantes = FakeEstudianteConsultaPort()
     sesiones_query = _FakeSesionesEnVivoQueryPort()
     materias = FakeMateriaConsultaPort()
-    use_case = ListarSesionesEnVivoUseCase(estudiantes, sesiones_query, materias)
+    use_case = ListarSesionesEnVivoUseCase(
+        estudiantes, sesiones_query, materias, FakeComisionConsultaPort()
+    )
     return use_case, estudiantes, sesiones_query, materias
 
 
@@ -122,7 +129,7 @@ class TestDocente:
         use_case, _, _, _ = _armar()
 
         with pytest.raises(ComisionRequerida):
-            await use_case.execute(uuid4(), TipoPerfil.DOCENTE, None, DEFAULT_ESTADOS)
+            await use_case.execute(DOCENTE_DE_PRUEBA, TipoPerfil.DOCENTE, None, DEFAULT_ESTADOS)
 
     async def test_recupera_la_sesion_activa_de_la_comision(self):
         use_case, _, sesiones_query, materias = _armar()
@@ -133,7 +140,7 @@ class TestDocente:
         )
 
         resultado = await use_case.execute(
-            uuid4(), TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
+            DOCENTE_DE_PRUEBA, TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
         )
 
         assert len(resultado) == 1
@@ -147,10 +154,10 @@ class TestDocente:
         )
 
         sin_finalizadas = await use_case.execute(
-            uuid4(), TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
+            DOCENTE_DE_PRUEBA, TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
         )
         con_finalizadas = await use_case.execute(
-            uuid4(), TipoPerfil.DOCENTE, comision_id, [EstadoSesionEnVivo.FINALIZADA]
+            DOCENTE_DE_PRUEBA, TipoPerfil.DOCENTE, comision_id, [EstadoSesionEnVivo.FINALIZADA]
         )
 
         assert sin_finalizadas == []
@@ -161,7 +168,9 @@ class TestGenerales:
     async def test_sin_sesiones_devuelve_lista_vacia(self):
         use_case, _, _, _ = _armar()
 
-        resultado = await use_case.execute(uuid4(), TipoPerfil.DOCENTE, uuid4(), DEFAULT_ESTADOS)
+        resultado = await use_case.execute(
+            DOCENTE_DE_PRUEBA, TipoPerfil.DOCENTE, uuid4(), DEFAULT_ESTADOS
+        )
 
         assert resultado == []
 
@@ -173,7 +182,7 @@ class TestGenerales:
         sesiones_query.sesiones.extend([vieja, nueva])
 
         resultado = await use_case.execute(
-            uuid4(), TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
+            DOCENTE_DE_PRUEBA, TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
         )
 
         assert [s.id for s in resultado] == [nueva.id, vieja.id]
@@ -184,7 +193,17 @@ class TestGenerales:
         sesiones_query.sesiones.append(_sesion(comision_id, materia_id))
 
         resultado = await use_case.execute(
-            uuid4(), TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
+            DOCENTE_DE_PRUEBA, TipoPerfil.DOCENTE, comision_id, DEFAULT_ESTADOS
         )
 
         assert resultado[0].materia_nombre == ""
+
+
+class TestAlcanceDelDocente:
+    """Un docente solo lista las sesiones de las comisiones a las que está asignado (`US-RT-08`)."""
+
+    async def test_un_docente_ajeno_a_la_comision_no_la_lista(self):
+        use_case, *_ = _armar()
+
+        with pytest.raises(ComisionNoAutorizada):
+            await use_case.execute(uuid4(), TipoPerfil.DOCENTE, uuid4(), DEFAULT_ESTADOS)

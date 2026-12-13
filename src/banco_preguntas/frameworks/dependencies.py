@@ -57,6 +57,7 @@ from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
 from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.cuenta_activa import get_cuenta_activa_port
 from src.shared.frameworks.db import SessionDep
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
@@ -142,7 +143,7 @@ def get_jwt_issuer() -> JWTIssuerPort:
     return PyJWTIssuer()
 
 
-get_current_user = build_get_current_user(get_jwt_issuer())
+get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_port)
 """Dependency FastAPI que resuelve el usuario autenticado a partir del JWT recibido."""
 
 require_docente = require_rol([TipoPerfil.DOCENTE], get_current_user)
