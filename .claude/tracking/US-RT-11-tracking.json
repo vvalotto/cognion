@@ -8,9 +8,9 @@
   },
   "timeline": {
     "started_at": "2026-12-13T18:11:12.182841+00:00",
-    "completed_at": null,
-    "total_elapsed_seconds": 727,
-    "effective_seconds": 727,
+    "completed_at": "2026-12-13T19:14:35.361653+00:00",
+    "total_elapsed_seconds": 3803,
+    "effective_seconds": 3803,
     "paused_seconds": 0
   },
   "phases": [
@@ -51,9 +51,9 @@
       "phase_number": 3,
       "phase_name": "Implementación",
       "started_at": "2026-12-13T18:18:05.684885+00:00",
-      "completed_at": null,
-      "elapsed_seconds": 0,
-      "status": "in_progress",
+      "completed_at": "2026-12-13T19:14:19.144438+00:00",
+      "elapsed_seconds": 3373,
+      "status": "completed",
       "tasks": [
         {
           "task_id": "T1",
