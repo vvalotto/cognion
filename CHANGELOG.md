@@ -9,6 +9,12 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Changed
+- **Limpieza de los hallazgos menores de CodeGuard** (`US-RT-11`): ninguna línea de `src/` pasa de 100 caracteres (`ruff` vigila `E501` en `src/`; los tests y los scripts quedan exceptuados), `_validar_entorno_estricto` y el listado de cuentas bajan a complejidad 10 o menos, y `a_evento_almacenado` está en un solo lugar de Analytics. Sin cambios de comportamiento: la descripción de la API es idéntica y no hay migraciones.
+
+### Removed
+- **Código sin uso** (`US-RT-11`): el módulo de dependencias de Notificaciones, el caso de uso `ObtenerMateriaUseCase` y siete fábricas de dependencias que nadie llamaba.
+
 ## [1.2.2] - 2026-12-12
 
 Segunda tanda de la revisión técnica de diciembre de 2026 sobre la `1.2.1`: sin funcionalidad nueva y **sin migraciones**.
