@@ -7,6 +7,7 @@ from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import EstadoSesionEnVivo
 from src.actividad_evaluativa.entities.errors import ComisionNoAutorizada, ComisionRequerida
+from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     EstudianteConsultaPort,
 )
@@ -15,6 +16,7 @@ from src.actividad_evaluativa.entities.ports.sesiones_en_vivo_query_port import 
     SesionEnVivoResumen,
     SesionesEnVivoQueryPort,
 )
+from src.actividad_evaluativa.use_cases._autorizacion_docente import exigir_docente_de_comision
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 
@@ -26,11 +28,13 @@ class ListarSesionesEnVivoUseCase:
         estudiante_consulta: EstudianteConsultaPort,
         sesiones_query: SesionesEnVivoQueryPort,
         materia_consulta: MateriaConsultaPort,
+        comision_consulta: ComisionConsultaPort,
     ) -> None:
         """Recibe las consultas de Identidad, de sesiones y de Banco de Preguntas."""
         self._estudiante_consulta = estudiante_consulta
         self._sesiones_query = sesiones_query
         self._materia_consulta = materia_consulta
+        self._comision_consulta = comision_consulta
 
     async def execute(
         self,
@@ -42,7 +46,8 @@ class ListarSesionesEnVivoUseCase:
         """Devuelve las sesiones visibles para `usuario_id` según su rol.
 
         Levanta `ComisionRequerida` (Docente sin `comision_id`) o `ComisionNoAutorizada`
-        (Estudiante pidiendo una Comisión que no es la propia).
+        (Estudiante pidiendo una Comisión que no es la propia, o Docente no asignado a la que
+        pide, `US-RT-08`).
         """
         comision_efectiva = await self._comision_efectiva(usuario_id, rol, comision_id)
         if comision_efectiva is None:
@@ -62,6 +67,7 @@ class ListarSesionesEnVivoUseCase:
             return propia
         if comision_id is None:
             raise ComisionRequerida()
+        await exigir_docente_de_comision(self._comision_consulta, usuario_id, comision_id)
         return comision_id
 
     async def _con_nombre_de_materia(

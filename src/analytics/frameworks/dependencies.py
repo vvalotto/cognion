@@ -95,6 +95,7 @@ from src.analytics.use_cases.obtener_tasa_error_por_tema import (
 from src.analytics.use_cases.prever_resultado_de_cierre import PreverResultadoDeCierreUseCase
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.cuenta_activa import get_cuenta_activa_port
 from src.shared.frameworks.db import SessionDep
 from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
@@ -210,7 +211,7 @@ def get_jwt_issuer() -> JWTIssuerPort:
     return PyJWTIssuer()
 
 
-get_current_user = build_get_current_user(get_jwt_issuer())
+get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_port)
 """Dependency FastAPI que resuelve el usuario autenticado a partir del JWT recibido."""
 
 require_estudiante = require_rol([TipoPerfil.ESTUDIANTE], get_current_user)

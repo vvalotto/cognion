@@ -103,6 +103,7 @@ from src.identidad.use_cases.solicitar_recuperacion_password import (
 from src.settings import settings
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.cuenta_activa import get_cuenta_activa_port
 from src.shared.frameworks.db import SessionDep
 from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
@@ -303,7 +304,7 @@ def get_recuperacion_password_controller(session: SessionDep) -> RecuperacionPas
     )
 
 
-get_current_user = build_get_current_user(get_jwt_issuer())
+get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_port)
 """Dependency FastAPI que resuelve el `Usuario` autenticado a partir del JWT recibido."""
 
 require_administrador = require_rol([TipoPerfil.ADMINISTRADOR], get_current_user)

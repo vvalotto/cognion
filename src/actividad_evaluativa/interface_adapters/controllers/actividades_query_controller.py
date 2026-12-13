@@ -33,14 +33,14 @@ class ActividadesQueryController:
         self._obtener_actividad = obtener_actividad
 
     async def listar_actividades(
-        self, materia_id: UUID, docente_id: UUID | None = None
+        self, materia_id: UUID, docente_id: UUID
     ) -> list[ActividadResumenSalida]:
         """Delega el listado de actividades de una materia en el Use Case correspondiente."""
         resumenes = await self._listar_actividades.execute(materia_id, docente_id)
         return presentar_actividades_resumen(resumenes, datetime.now(UTC))
 
     async def obtener_actividad(
-        self, actividad_id: UUID, docente_id: UUID | None = None
+        self, actividad_id: UUID, docente_id: UUID
     ) -> ActividadResumenSalida:
         """Delega el detalle de una actividad puntual en el Use Case correspondiente."""
         resumen = await self._obtener_actividad.execute(actividad_id, docente_id)

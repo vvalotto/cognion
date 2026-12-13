@@ -476,6 +476,15 @@ class ComisionNoAutorizada(NoAutorizado):
         super().__init__(f"No podés ver las sesiones en vivo de la comisión '{comision_id}'.")
 
 
+class EvaluacionNoAutorizada(NoAutorizado):
+    """El Docente pidió la revisión de un estudiante que no es de ninguna de sus comisiones."""
+
+    def __init__(self, evaluacion_id: object) -> None:
+        """Guarda el id pedido y arma el mensaje de la excepción."""
+        self.evaluacion_id = evaluacion_id
+        super().__init__(f"No podés ver la revisión de la evaluación '{evaluacion_id}'.")
+
+
 class SesionYaCancelada(ReglaViolada):
     """La sesión en vivo ya está `Cancelada` — estado terminal (`US-ADJ-58`, INV-AEV-10)."""
 

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.actividad_evaluativa.entities.errors import MateriaNoAutorizada
 from src.actividad_evaluativa.entities.ports.actividad_query_port import (
     ActividadQueryPort,
     ActividadResumen,
 )
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
+from src.actividad_evaluativa.use_cases._autorizacion_docente import (
+    exigir_docente_de_materia,
+)
 
 
 class ListarActividadesUseCase:
@@ -22,16 +24,11 @@ class ListarActividadesUseCase:
         self._actividad_query = actividad_query
         self._comision_consulta = comision_consulta
 
-    async def execute(
-        self, materia_id: UUID, docente_id: UUID | None = None
-    ) -> list[ActividadResumen]:
+    async def execute(self, materia_id: UUID, docente_id: UUID) -> list[ActividadResumen]:
         """Devuelve el resumen de cada actividad de `materia_id`.
 
         Levanta `MateriaNoAutorizada` (403) si `docente_id` no tiene ninguna Comisión asignada
-        en esa materia (`US-ADJ-57`); `None` (Administrador) no filtra.
+        en esa materia (`US-ADJ-57`); `None` siempre se comprueba (`US-RT-08`).
         """
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_materia(
-            docente_id, materia_id
-        ):
-            raise MateriaNoAutorizada(materia_id)
+        await exigir_docente_de_materia(self._comision_consulta, docente_id, materia_id)
         return await self._actividad_query.listar_por_materia(materia_id)

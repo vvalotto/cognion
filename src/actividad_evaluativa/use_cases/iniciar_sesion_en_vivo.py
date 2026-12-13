@@ -52,15 +52,13 @@ class IniciarSesionEnVivoUseCase:
         self._autorizacion = autorizacion
         self._reloj = reloj
 
-    async def execute(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> ActividadEvaluativaEnVivo:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> ActividadEvaluativaEnVivo:
         """Inicia la sesión y publica el enunciado de la primera pregunta a todos los conectados.
 
         Levanta `SesionNoExiste` si `sesion_id` no tiene stream, `ComisionCerrada` (422) si su
         comisión está cerrada (`US-MF-04a`), `ComisionNoAutorizada` (403)
         si `docente_id` no está asignado a la Comisión de la sesión (`US-ADJ-57`; `None` =
-        Administrador, sin chequeo), y `SesionYaIniciada` si ya no está `EnEspera` — incluida
+        siempre se comprueba), y `SesionYaIniciada` si ya no está `EnEspera` — incluida
         la carrera de dos inicios simultáneos, que el chequeo optimista del event store
         resuelve dejando ganar a uno solo. Levanta además `SesionYaCancelada` si fue cancelada
         y `SinParticipantes` si no hay ningún Estudiante unido (INV-AEV-11, `US-ADJ-58`). El

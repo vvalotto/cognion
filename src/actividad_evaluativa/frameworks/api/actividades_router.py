@@ -121,7 +121,7 @@ async def crear_actividad(
         frozenset(body.comisiones_ids),
         body.unidad_tematica,
         body.tema,
-        usuario.usuario_id,
+        docente_id=usuario.usuario_id,
     )
 
 

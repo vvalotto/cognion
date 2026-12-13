@@ -53,13 +53,13 @@ class CerrarActividadUseCase:
         self._reloj = reloj
 
     async def execute(
-        self, actividad_id: UUID, docente_id: UUID | None = None
+        self, actividad_id: UUID, docente_id: UUID
     ) -> ActividadEvaluativaPeriodoAbierto:
         """Cierra la actividad y finaliza de inmediato sus evaluaciones activas.
 
         Levanta `ActividadNoExiste` si `actividad_id` no tiene stream y `MateriaNoAutorizada` (403)
         si `docente_id` no tiene ninguna Comisión asignada en la materia de la actividad
-        (`US-ADJ-57`; `None` = Administrador, sin chequeo). Cerrar una actividad ya cerrada **no
+        (`US-ADJ-57`; es obligatorio, `US-RT-08`). Cerrar una actividad ya cerrada **no
         falla** (`US-RT-03`, `ACT-DI-02`): no agrega eventos ni vuelve a avisar, y solo finaliza las
         evaluaciones que hayan quedado sin terminar. La cascada reutiliza
         `FinalizarEvaluacionUseCase` con `actor="sistema"` — mismo efecto que la Regla 2 del

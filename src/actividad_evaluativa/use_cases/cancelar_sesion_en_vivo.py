@@ -8,11 +8,13 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
 from src.actividad_evaluativa.entities.errors import (
-    ComisionNoAutorizada,
     ConcurrenciaOptimistaError,
 )
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
+from src.actividad_evaluativa.use_cases._autorizacion_docente import (
+    exigir_docente_de_comision,
+)
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.ports.reloj import Reloj
 
@@ -33,14 +35,12 @@ class CancelarSesionEnVivoUseCase:
         self._comision_consulta = comision_consulta
         self._reloj = reloj
 
-    async def execute(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> ActividadEvaluativaEnVivo:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> ActividadEvaluativaEnVivo:
         """Cancela la sesión y avisa a los conectados (Estudiantes en la sala de espera).
 
         Levanta `SesionNoExiste`, `ComisionNoAutorizada` (403) si `docente_id` no está
-        asignado a la Comisión de la sesión (`US-ADJ-57`; `None` = Administrador, sin
-        chequeo), `SesionYaCancelada` o `SesionYaIniciada`. Si otro comando ganó la carrera de
+        asignado a la Comisión de la sesión (`US-ADJ-57`; siempre se comprueba), `SesionYaCancelada`
+        o `SesionYaIniciada`. Si otro comando ganó la carrera de
         escribir en el stream (un inicio o una cancelación simultánea), reintenta una vez sobre
         el stream recargado: la validación devuelve el error del estado real. Publica recién
         después de persistir.
@@ -53,15 +53,10 @@ class CancelarSesionEnVivoUseCase:
         await self._canal.publicar(sesion_id, {"tipo": "sesion_cancelada"})
         return sesion
 
-    async def _cancelar(
-        self, sesion_id: UUID, docente_id: UUID | None
-    ) -> ActividadEvaluativaEnVivo:
+    async def _cancelar(self, sesion_id: UUID, docente_id: UUID) -> ActividadEvaluativaEnVivo:
         """Carga el stream, valida y agrega `SesionEnVivoCancelada`."""
         sesion, version = await self._sesiones.cargar(sesion_id)
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_comision(
-            docente_id, sesion.comision_id
-        ):
-            raise ComisionNoAutorizada(sesion.comision_id)
+        await exigir_docente_de_comision(self._comision_consulta, docente_id, sesion.comision_id)
 
         evento = sesion.cancelar(self._reloj.ahora())
         await self._sesiones.guardar(sesion_id, version, evento)

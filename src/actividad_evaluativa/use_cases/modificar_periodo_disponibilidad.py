@@ -8,13 +8,16 @@ from uuid import UUID
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
 )
-from src.actividad_evaluativa.entities.errors import ActividadNoExiste, MateriaNoAutorizada
+from src.actividad_evaluativa.entities.errors import ActividadNoExiste
 from src.actividad_evaluativa.entities.eventos_registro import historia, para_almacenar
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.evaluacion_activa_query_port import (
     EvaluacionActivaQueryPort,
 )
 from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
+from src.actividad_evaluativa.use_cases._autorizacion_docente import (
+    exigir_docente_de_materia,
+)
 from src.shared.entities.ports.reloj import Reloj
 
 AGGREGATE_TYPE = "ActividadEvaluativaPeriodoAbierto"
@@ -40,13 +43,13 @@ class ModificarPeriodoDisponibilidadUseCase:
         self,
         actividad_id: UUID,
         nueva_fecha_cierre: datetime,
-        docente_id: UUID | None = None,
+        docente_id: UUID,
     ) -> ActividadEvaluativaPeriodoAbierto:
         """Modifica `fecha_cierre`, o levanta el error de dominio correspondiente.
 
         Levanta `ActividadNoExiste` si `actividad_id` no tiene stream, `MateriaNoAutorizada`
         (403) si `docente_id` no tiene ninguna Comisión asignada en la materia de la actividad
-        (`US-ADJ-57`; `None` = Administrador, sin chequeo). Delega en
+        (`US-ADJ-57`; es obligatorio, `US-RT-08`). Delega en
         `ActividadEvaluativaPeriodoAbierto.modificar_periodo` la validación de
         `PeriodoInvalido` (INV-AE-02), `NoSePuedeAcortarConEvaluacionesActivas` (INV-AE-04) y
         `ActividadYaCerrada` (INV-AE-04b).
@@ -57,10 +60,7 @@ class ModificarPeriodoDisponibilidadUseCase:
 
         actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
 
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_materia(
-            docente_id, actividad.materia_id
-        ):
-            raise MateriaNoAutorizada(actividad.materia_id)
+        await exigir_docente_de_materia(self._comision_consulta, docente_id, actividad.materia_id)
 
         resumen = await self._evaluacion_activa_query.listar_no_finalizadas()
         hay_evaluaciones_activas = any(item.actividad_id == actividad_id for item in resumen)

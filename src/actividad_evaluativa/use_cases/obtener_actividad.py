@@ -4,12 +4,15 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.actividad_evaluativa.entities.errors import ActividadNoExiste, MateriaNoAutorizada
+from src.actividad_evaluativa.entities.errors import ActividadNoExiste
 from src.actividad_evaluativa.entities.ports.actividad_query_port import (
     ActividadQueryPort,
     ActividadResumen,
 )
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
+from src.actividad_evaluativa.use_cases._autorizacion_docente import (
+    exigir_docente_de_materia,
+)
 
 
 class ObtenerActividadUseCase:
@@ -22,18 +25,15 @@ class ObtenerActividadUseCase:
         self._actividad_query = actividad_query
         self._comision_consulta = comision_consulta
 
-    async def execute(self, actividad_id: UUID, docente_id: UUID | None = None) -> ActividadResumen:
+    async def execute(self, actividad_id: UUID, docente_id: UUID) -> ActividadResumen:
         """Devuelve el resumen de `actividad_id`.
 
         Levanta `ActividadNoExiste` si no está, `MateriaNoAutorizada` (403) si `docente_id` no
         tiene ninguna Comisión asignada en la materia de la actividad (`US-ADJ-57`); `None`
-        (Administrador) no filtra.
+        siempre se comprueba (`US-RT-08`).
         """
         actividad = await self._actividad_query.obtener(actividad_id)
         if actividad is None:
             raise ActividadNoExiste(actividad_id)
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_materia(
-            docente_id, actividad.materia_id
-        ):
-            raise MateriaNoAutorizada(actividad.materia_id)
+        await exigir_docente_de_materia(self._comision_consulta, docente_id, actividad.materia_id)
         return actividad

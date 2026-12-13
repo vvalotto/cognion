@@ -9,13 +9,15 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
 )
 from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import (
-    ComisionNoAutorizada,
     ConcurrenciaOptimistaError,
     PreguntaActualNoCerrada,
 )
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
+from src.actividad_evaluativa.use_cases._autorizacion_docente import (
+    exigir_docente_de_comision,
+)
 from src.actividad_evaluativa.use_cases.pregunta_presentada import (
     mensaje_pregunta_presentada,
 )
@@ -41,23 +43,18 @@ class AvanzarSiguientePreguntaUseCase:
         self._comision_consulta = comision_consulta
         self._reloj = reloj
 
-    async def execute(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> ActividadEvaluativaEnVivo:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> ActividadEvaluativaEnVivo:
         """Avanza a la siguiente pregunta y publica su enunciado a todos los conectados.
 
         Levanta `SesionNoExiste`, `ComisionNoAutorizada` (403) si `docente_id` no está
-        asignado a la Comisión de la sesión (`US-ADJ-57`; `None` = Administrador, sin
-        chequeo), `SesionNoEnCurso`, `PreguntaActualNoCerrada` o `NoQuedanPreguntas`. Dos
+        asignado a la Comisión de la sesión (`US-ADJ-57`; siempre se comprueba), `SesionNoEnCurso`,
+        `PreguntaActualNoCerrada` o `NoQuedanPreguntas`. Dos
         avances concurrentes: el segundo choca con el chequeo optimista y se traduce a
         `PreguntaActualNoCerrada` (el primero ya dejó la pregunta nueva sin cerrar). Publica
         recién después de persistir; el canal es best-effort.
         """
         sesion, version = await self._sesiones.cargar(sesion_id)
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_comision(
-            docente_id, sesion.comision_id
-        ):
-            raise ComisionNoAutorizada(sesion.comision_id)
+        await exigir_docente_de_comision(self._comision_consulta, docente_id, sesion.comision_id)
 
         conduccion = ConduccionDePregunta(sesion)
         conduccion.validar_para_avanzar()
