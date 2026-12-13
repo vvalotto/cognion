@@ -59,3 +59,11 @@ Capa 1 (CI), Capa 2 (HTTP) y navegador real en `quality/reports/uat/correctiva-v
 ## No verificado
 
 Celular real; uso en una clase real; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
+
+---
+
+## Publicación (2026-12-12)
+
+PR [#790](https://github.com/vvalotto/cognion/pull/790) a `main` (`c379223`), mergeado sin esperar su CI porque `main` tiene el mismo commit que `develop` y su suite ya había pasado ahí (CI de `develop` en `d2ea461`; el arreglo de frontend pasó en el PR [#789](https://github.com/vvalotto/cognion/pull/789)). Tag `v1.2.2`. CD del tag en verde:
+imagen `ghcr.io/vvalotto/cognion:v1.2.2` y [release](https://github.com/vvalotto/cognion/releases/tag/v1.2.2) con
+`cognion-1.2.2-instalacion.tar.gz`. La imagen publicada no se instaló en ningún servidor.
