@@ -1,4 +1,4 @@
-"""Servicio: una pregunta que una actividad o una sesión necesita no sale de su conjunto (`US-RT-01`).
+"""Servicio: una pregunta que una actividad o sesión necesita no sale de su conjunto (`US-RT-01`).
 
 Una sola regla para la baja y para el cambio de unidad o tema. Una actividad que todavía puede
 iniciarse sortea de un conjunto (materia, y unidad y tema si los fija): si la pregunta sale de él y
@@ -72,7 +72,7 @@ class VerificarPreguntaEnUsoService:
         self._banco_repositorio = banco_repositorio
 
     async def verificar_baja(self, pregunta: Pregunta) -> None:
-        """La pregunta sale de todos los conjuntos que la contienen y de las sesiones sin terminar."""
+        """La pregunta sale de los conjuntos que la contienen y de las sesiones sin terminar."""
         motivos = await self._motivos_en_actividades(pregunta, _la_contiene(pregunta))
         for sesion in await self._uso.sesiones_sin_terminar_con(pregunta.id):
             motivos.append(

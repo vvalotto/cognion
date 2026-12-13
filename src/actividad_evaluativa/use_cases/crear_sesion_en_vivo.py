@@ -49,8 +49,9 @@ class CrearSesionEnVivoUseCase:
         """Crea la sesión validando INV-AEV-01/02 y la persiste como primer evento del stream.
 
         Levanta `ComisionNoExiste` si `comision_id` no corresponde a ninguna Comisión,
-        `ComisionNoAutorizada` (403) si `docente_id` no está asignado a esa Comisión, `ComisionCerrada` (422) si está cerrada (`US-MF-04a`)
-        (`US-ADJ-57`; `None` = Administrador, sin chequeo), `PreguntasInsuficientes` si
+        `ComisionNoAutorizada` (403) si `docente_id` no está asignado a esa Comisión,
+        `ComisionCerrada` (422) si está cerrada (`US-MF-04a`) (`US-ADJ-57`; `None` = Administrador,
+        sin chequeo), `PreguntasInsuficientes` si
         `cantidad_preguntas` excede las preguntas activas del banco de la materia de esa
         Comisión (filtradas por `unidad_tematica`/`tema` si se eligieron, combinados con AND).
         `TiempoLimiteInvalido` se valida en el aggregate (INV-AEV-02).

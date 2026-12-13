@@ -63,7 +63,7 @@ logger = logging.getLogger(__name__)
 
 
 CLAVE_BLOQUEO_VERIFICADOR = 0x434F474E5645
-"""Clave del bloqueo consultivo de PostgreSQL del verificador (`US-12.2.5`, `IM-05`): "COGNVE" en ASCII."""
+"""Clave del bloqueo consultivo de PostgreSQL del verificador (`IM-05`): "COGNVE" en ASCII."""
 
 
 async def ejecutar_corrida_del_verificador() -> bool:
@@ -71,10 +71,10 @@ async def ejecutar_corrida_del_verificador() -> bool:
 
     Toma un bloqueo consultivo de PostgreSQL en una sesión aparte (`pg_try_advisory_xact_lock`) y lo
     sostiene durante toda la corrida: con más de un proceso, el segundo salta la corrida en vez de
-    duplicarla (`IM-05`). El bloqueo es de transacción y está en una sesión propia, no en la del caso
-    de uso, por dos razones: el event store confirma por su cuenta y soltaría un bloqueo atado a esa
-    transacción a mitad de la corrida, y un bloqueo de sesión podría quedar retenido por una conexión
-    devuelta al pool. Devuelve `True` si corrió y `False` si la saltó.
+    duplicarla (`IM-05`). El bloqueo es de transacción y está en una sesión propia, no en la del
+    caso de uso, por dos razones: el event store confirma por su cuenta y soltaría un bloqueo atado
+    a esa transacción a mitad de la corrida, y un bloqueo de sesión podría quedar retenido por una
+    conexión devuelta al pool. Devuelve `True` si corrió y `False` si la saltó.
     """
     async with SessionLocal() as sesion_del_bloqueo:
         resultado = await sesion_del_bloqueo.execute(

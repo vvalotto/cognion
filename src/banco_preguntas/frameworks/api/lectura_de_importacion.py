@@ -1,7 +1,8 @@
 """Lectura del archivo de importación: formato, campo por campo (`US-MF-01`, `ADR-036`).
 
 Junta los errores de todas las preguntas y los dice en español. Las reglas de negocio (opciones,
-duplicadas) son del dominio; acá solo se valida la forma, con los mismos límites que la carga manual.
+duplicadas) son del dominio; acá solo se valida la forma, con los mismos límites que la carga
+manual.
 """
 
 from __future__ import annotations

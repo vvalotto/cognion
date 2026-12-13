@@ -77,7 +77,8 @@ class CrearActividadPeriodoAbiertoUseCase:
         `NotificacionPort.notificar_apertura(...)` (`US-5.1.2`, RF-14) — un fallo de envío no
         revierte ni afecta la respuesta de esta operación.
 
-        Devuelve la actividad y el evento `ActividadEvaluativaCreada`; el controller descarta el evento.
+        Devuelve la actividad y el evento `ActividadEvaluativaCreada`; el controller descarta el
+        evento.
         """
         materia = await self._materia_consulta.obtener(materia_id)
         if materia is None:

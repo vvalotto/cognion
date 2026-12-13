@@ -71,7 +71,7 @@ class ComisionNoCerrada(Conflicto):
 
 
 class ComisionDeshabilitada(ReglaViolada):
-    """La comisión está dada de baja: no se cierra, no se reabre ni admite estudiantes (`US-RT-05`)."""
+    """La comisión está dada de baja: no se cierra, reabre ni admite estudiantes (`US-RT-05`)."""
 
     codigo = "comision_deshabilitada"
 

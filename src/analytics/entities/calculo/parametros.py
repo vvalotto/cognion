@@ -18,7 +18,7 @@ class DatosDeParametros(TypedDict):
 
 @dataclass(frozen=True)
 class ParametrosDeCalculo:
-    """Lo que el docente puede ajustar del cálculo; los valores por defecto son los de `ponderada-v1`.
+    """Lo que el docente puede ajustar del cálculo; por defecto, los de `ponderada-v1`.
 
     `peso_evaluaciones` es `p` en `p × evaluaciones + (1 − p) × en vivo`, entre 0 y 1.
     `no_realizada_cuenta_cero` dice si una actividad no realizada pesa 0 en el promedio de

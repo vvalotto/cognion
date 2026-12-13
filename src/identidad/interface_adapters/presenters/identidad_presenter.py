@@ -249,7 +249,7 @@ def presentar_comision(comision: Comision) -> ComisionSalida:
 
 
 def presentar_comision_con_nombres(detalle: ComisionConNombres) -> ComisionSalida:
-    """Arma la salida de una comisión con los nombres de quien la cerró y la reabrió (`US-MF-04a`)."""
+    """Arma la salida de una comisión con los nombres de quien la cerró y reabrió (`US-MF-04a`)."""
     comision = detalle.comision
     return ComisionSalida(
         id=comision.id,

@@ -38,7 +38,7 @@ from src.analytics.interface_adapters.controllers.analytics_controller import (
 from src.analytics.interface_adapters.controllers.analytics_informes_controller import (
     AnalyticsInformesController,
 )
-from src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller import (
+from src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller import (  # noqa: E501
     AnalyticsParametrosDeCalculoController,
 )
 from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (

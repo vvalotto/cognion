@@ -52,8 +52,8 @@ class ActividadesController:
     ) -> ActividadSalida:
         """Delega la creación de la actividad en el caso de uso correspondiente.
 
-        El evento que devuelve el caso de uso se descarta acá. `docente_id` acota la creación a la propia materia/Comisiones del Docente
-        (`US-ADJ-57`; `None` = Administrador).
+        El evento que devuelve el caso de uso se descarta acá. `docente_id` acota la creación a la
+        propia materia/Comisiones del Docente (`US-ADJ-57`; `None` = Administrador).
         """
         actividad, _evento = await self._crear_actividad.execute(
             materia_id,

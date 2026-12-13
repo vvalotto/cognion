@@ -1,4 +1,4 @@
-"""Caso de uso: el docente cierra una comisión cuyos estudiantes terminaron de cursar (`US-MF-04a`)."""
+"""Caso de uso: el docente cierra una comisión cuyos estudiantes terminaron (`US-MF-04a`)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class CerrarComisionUseCase:
         nombre_query: NombreUsuarioQueryPort,
         reloj: Reloj,
     ) -> None:
-        """Recibe el repositorio, la consulta de estudiantes, el puerto de trabajo, los nombres y el reloj."""
+        """Recibe el repositorio, la consulta de estudiantes, el trabajo, los nombres y el reloj."""
         self._comision_repositorio = comision_repositorio
         self._comision_query = comision_query
         self._evaluacion_consulta = evaluacion_consulta
@@ -38,8 +38,8 @@ class CerrarComisionUseCase:
 
         Lanza `ComisionNoExiste` (404), `ComisionNoAutorizada` (403) si el docente no está
         asignado, `ComisionDeshabilitada` (422), `ComisionYaCerrada` (409) o
-        `ComisionConTrabajoEnCurso` (422, con las cantidades) si queda algo sin terminar: evaluaciones,
-        sesiones en vivo o actividades abiertas o programadas (`US-RT-03`).
+        `ComisionConTrabajoEnCurso` (422, con las cantidades) si queda algo sin terminar:
+        evaluaciones, sesiones en vivo o actividades abiertas o programadas (`US-RT-03`).
         """
         comision = await exigir_docente_asignado(
             self._comision_repositorio, comision_id, docente_id

@@ -39,7 +39,7 @@ class EvaluacionesController:
         self._pregunta_consulta = pregunta_consulta
 
     async def iniciar_evaluacion(self, actividad_id: UUID, estudiante_id: UUID) -> EvaluacionSalida:
-        """Inicia (o retoma, idempotente) la evaluación y la presenta con el contenido de sus preguntas."""
+        """Inicia (o retoma, idempotente) la evaluación y la presenta con sus preguntas."""
         evaluacion, _creada = await self._iniciar_evaluacion.execute(actividad_id, estudiante_id)
         contenidos = await contenidos_de(evaluacion, self._pregunta_consulta)
         return presentar_evaluacion(evaluacion, contenidos)

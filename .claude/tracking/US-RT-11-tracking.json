@@ -1,0 +1,99 @@
+{
+  "metadata": {
+    "us_id": "US-RT-11",
+    "us_title": "Limpieza de hallazgos menores de CodeGuard",
+    "us_points": 3,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-13T18:11:12.182841+00:00",
+    "completed_at": "2026-12-13T19:14:35.361653+00:00",
+    "total_elapsed_seconds": 3803,
+    "effective_seconds": 3803,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-12-13T18:11:13.419925+00:00",
+      "completed_at": "2026-12-13T18:12:16.259164+00:00",
+      "elapsed_seconds": 62,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-13T18:12:16.531937+00:00",
+      "completed_at": "2026-12-13T18:12:48.852298+00:00",
+      "elapsed_seconds": 32,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan de Implementación",
+      "started_at": "2026-12-13T18:12:49.234887+00:00",
+      "completed_at": "2026-12-13T18:18:05.440521+00:00",
+      "elapsed_seconds": 316,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-13T18:18:05.684885+00:00",
+      "completed_at": "2026-12-13T19:14:19.144438+00:00",
+      "elapsed_seconds": 3373,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "T1",
+          "task_name": "Guarda de limpieza",
+          "task_type": "test",
+          "estimated_minutes": 10.0,
+          "started_at": "2026-12-13T18:18:25.564929+00:00",
+          "completed_at": "2026-12-13T18:18:25.737184+00:00",
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -10.0,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T2",
+          "task_name": "Borrar codigo sin uso",
+          "task_type": "implementation",
+          "estimated_minutes": 20.0,
+          "started_at": "2026-12-13T18:18:25.908804+00:00",
+          "completed_at": "2026-12-13T18:23:20.039361+00:00",
+          "elapsed_seconds": 294,
+          "actual_minutes": 4.9,
+          "variance_minutes": -15.1,
+          "file_created": null,
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 2,
+    "completed_tasks": 2,
+    "total_phases": 4,
+    "estimated_total_minutes": 30.0,
+    "actual_total_minutes": 4.9,
+    "variance_minutes": -25.1,
+    "variance_percent": -83.67
+  }
+}

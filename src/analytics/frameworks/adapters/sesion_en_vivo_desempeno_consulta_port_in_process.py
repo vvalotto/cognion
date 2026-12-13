@@ -24,12 +24,14 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
 )
 from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.participacion_en_vivo import ParticipacionEnVivo
-from src.actividad_evaluativa.entities.ports.event_store_port import EventoAlmacenado
 from src.actividad_evaluativa.frameworks.db.models import EventoModel, RankingPorSesionModel
 from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import (
     SesionDeComision,
     SesionEnVivoDesempenoConsultaPort,
     SesionEnVivoDesempenoResumen,
+)
+from src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process import (
+    a_evento_almacenado,
 )
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
@@ -155,7 +157,7 @@ async def _sesiones_finalizadas(
         if any(modelo.event_type == EVENT_TYPE_SESION_ELIMINADA for modelo in modelos_stream):
             continue  # `US-MF-02`: una sesión eliminada no se puede reconstruir
         sesion = ActividadEvaluativaEnVivo.reconstruir(
-            historia([_a_evento_almacenado(modelo) for modelo in modelos_stream])
+            historia([a_evento_almacenado(modelo) for modelo in modelos_stream])
         )
         if sesion.estado != EstadoSesionEnVivo.FINALIZADA:
             continue
@@ -230,7 +232,7 @@ def _resumen_de_participacion(
     `UnirseASesionEnVivoUseCase` la inicializa al unirse, `US-6.2.3`).
     """
     participacion = ParticipacionEnVivo.reconstruir(
-        historia([_a_evento_almacenado(modelo) for modelo in eventos])
+        historia([a_evento_almacenado(modelo) for modelo in eventos])
     )
     posicion = next(
         (
@@ -258,15 +260,4 @@ def _resumen_de_participacion(
         puntaje_final=participacion.puntaje_acumulado,
         posicion=posicion,
         total_participantes=len(ranking),
-    )
-
-
-def _a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
-    """Adapta una fila `EventoModel` (ORM) al DTO puro que espera `.reconstruir()`."""
-    return EventoAlmacenado(
-        sequence_number=evento.sequence_number,
-        event_type=evento.event_type,
-        payload=evento.payload,
-        occurred_at=evento.occurred_at,
-        schema_version=evento.schema_version,
     )

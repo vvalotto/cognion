@@ -25,7 +25,7 @@ from src.actividad_evaluativa.frameworks.dependencies import (
 from src.actividad_evaluativa.interface_adapters.controllers.actividades_controller import (
     ActividadesController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.actividades_estudiante_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.actividades_estudiante_controller import (  # noqa: E501
     ActividadesEstudianteController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.actividades_query_controller import (

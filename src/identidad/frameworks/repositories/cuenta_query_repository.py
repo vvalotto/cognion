@@ -26,6 +26,30 @@ _MODEL_POR_ROL: dict[TipoPerfil, type[AdministradorModel | DocenteModel | Estudi
 }
 
 
+def _filtros_de_estado(estado: str | None, incluir_inactivas: bool) -> list[ColumnElement[bool]]:
+    """Condiciones por estado; sin `incluir_inactivas` se excluyen las deshabilitadas."""
+    filtros: list[ColumnElement[bool]] = []
+    if not incluir_inactivas:
+        filtros.append(UsuarioModel.deshabilitada.is_(False))
+    if estado == "activa":
+        filtros.append(UsuarioModel.bloqueada.is_(False))
+        filtros.append(UsuarioModel.deshabilitada.is_(False))
+    elif estado == "bloqueada":
+        filtros.append(UsuarioModel.bloqueada.is_(True))
+        filtros.append(UsuarioModel.deshabilitada.is_(False))
+    elif estado == "inactiva":
+        filtros.append(UsuarioModel.deshabilitada.is_(True))
+    return filtros
+
+
+def _filtro_de_busqueda(busqueda: str | None) -> list[ColumnElement[bool]]:
+    """Condición por nombre o email (sin distinguir mayúsculas); vacía si no hay búsqueda."""
+    if not busqueda:
+        return []
+    patron = f"%{busqueda}%"
+    return [or_(UsuarioModel.nombre.ilike(patron), UsuarioModel.email.ilike(patron))]
+
+
 class SQLAlchemyCuentaQueryRepository(CuentaQueryPort):
     """Consulta cuentas de usuario filtradas por rol/estado/búsqueda.
 
@@ -47,31 +71,17 @@ class SQLAlchemyCuentaQueryRepository(CuentaQueryPort):
         tamanio_pagina: int = 20,
         incluir_inactivas: bool = False,
     ) -> ResultadoPaginadoCuentas:
-        """Lista usuarios filtrados (AND) por rol, estado (`activa`/`bloqueada`/`inactiva`) y búsqueda.
+        """Lista usuarios filtrados (AND) por rol, estado y búsqueda.
 
         Devuelve la página pedida, ordenada por `creado_en` (desempate por `id`), junto con
         el `total` de cuentas que matchean los filtros, sin paginar. Sin
         `incluir_inactivas=True`, las cuentas deshabilitadas quedan afuera sin importar
         `estado` (`estado="inactiva"` solo tiene efecto combinado con `incluir_inactivas`).
         """
-        filtros: list[ColumnElement[bool]] = []
-        if not incluir_inactivas:
-            filtros.append(UsuarioModel.deshabilitada.is_(False))
+        filtros = _filtros_de_estado(estado, incluir_inactivas) + _filtro_de_busqueda(busqueda)
         joins: list[type[AdministradorModel | DocenteModel | EstudianteModel]] = []
         if rol is not None:
-            model_cls = _MODEL_POR_ROL[rol]
-            joins.append(model_cls)
-        if estado == "activa":
-            filtros.append(UsuarioModel.bloqueada.is_(False))
-            filtros.append(UsuarioModel.deshabilitada.is_(False))
-        elif estado == "bloqueada":
-            filtros.append(UsuarioModel.bloqueada.is_(True))
-            filtros.append(UsuarioModel.deshabilitada.is_(False))
-        elif estado == "inactiva":
-            filtros.append(UsuarioModel.deshabilitada.is_(True))
-        if busqueda:
-            patron = f"%{busqueda}%"
-            filtros.append(or_(UsuarioModel.nombre.ilike(patron), UsuarioModel.email.ilike(patron)))
+            joins.append(_MODEL_POR_ROL[rol])
 
         total_query = select(func.count()).select_from(UsuarioModel)
         for model_cls in joins:

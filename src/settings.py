@@ -39,8 +39,8 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_format: Literal["texto", "json"] = "texto"
     database_url: str
-    # `ADR-018` (enmendado, `US-12.2.5`): pool de conexiones en ejecución; `nula` solo para los tests, que corren
-    # cada paso en su propio event loop (`tests/conftest.py` fija `DB_POOL=nula`).
+    # `ADR-018` (enmendado, `US-12.2.5`): pool de conexiones en ejecución; `nula` solo para los
+    # tests, que corren cada paso en su propio event loop (`tests/conftest.py` fija `DB_POOL=nula`).
     db_pool: Literal["cola", "nula"] = "cola"
     db_pool_size: int = 10
     db_max_overflow: int = 20
@@ -84,34 +84,13 @@ class Settings(BaseSettings):
         """
         if self.entorno not in _ENTORNOS_ESTRICTOS | {"local"}:
             return self
-        errores: list[str] = []
-        if (
-            len(self.secret_key) < _SECRET_KEY_LARGO_MINIMO
-            or self.secret_key == _SECRET_KEY_EJEMPLO
-        ):
-            errores.append(
-                f"SECRET_KEY debe tener al menos {_SECRET_KEY_LARGO_MINIMO} caracteres "
-                "y no ser el valor de ejemplo"
-            )
+        errores = _errores_secreto(self)
         if self.entorno == "local":
             return self._o_fallar(errores)
         errores.extend(self._errores_email_modo())
-        if _es_local(self.database_url):
-            errores.append("DATABASE_URL no puede apuntar a localhost")
-        if _es_local(self.smtp_host):
-            errores.append("SMTP_HOST no puede ser localhost")
-        if self.smtp_from.endswith("@cognion.local"):
-            errores.append("SMTP_FROM no puede usar el dominio de ejemplo @cognion.local")
-        for materia_id, cuenta in self.smtp_cuentas_por_materia.items():
-            if _es_local(cuenta.host) or cuenta.remitente.endswith("@cognion.local"):
-                errores.append(
-                    f"SMTP_CUENTAS_POR_MATERIA[{materia_id}] no puede usar host local "
-                    "ni el dominio de ejemplo @cognion.local"
-                )
-        if _es_local(self.frontend_url):
-            errores.append("FRONTEND_URL no puede apuntar a localhost")
-        if any(_es_local(origen) for origen in self.cors_origins_list):
-            errores.append("CORS_ALLOWED_ORIGINS no puede incluir orígenes localhost")
+        errores.extend(_errores_destinos_locales(self))
+        errores.extend(_errores_smtp_por_materia(self))
+        errores.extend(_errores_urls_locales(self))
         return self._o_fallar(errores)
 
     def _errores_email_modo(self) -> list[str]:
@@ -135,6 +114,51 @@ class Settings(BaseSettings):
     def cors_origins_list(self) -> list[str]:
         """Orígenes CORS permitidos, separados por coma, sin espacios ni vacíos."""
         return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
+
+
+def _errores_secreto(ajustes: "Settings") -> list[str]:
+    """El secreto debe ser largo y distinto del valor de ejemplo (aplica también en `local`)."""
+    if (
+        len(ajustes.secret_key) < _SECRET_KEY_LARGO_MINIMO
+        or ajustes.secret_key == _SECRET_KEY_EJEMPLO
+    ):
+        return [
+            f"SECRET_KEY debe tener al menos {_SECRET_KEY_LARGO_MINIMO} caracteres "
+            "y no ser el valor de ejemplo"
+        ]
+    return []
+
+
+def _errores_destinos_locales(ajustes: "Settings") -> list[str]:
+    """Lista los errores si la base o el SMTP apuntan a localhost o al dominio de ejemplo."""
+    errores: list[str] = []
+    if _es_local(ajustes.database_url):
+        errores.append("DATABASE_URL no puede apuntar a localhost")
+    if _es_local(ajustes.smtp_host):
+        errores.append("SMTP_HOST no puede ser localhost")
+    if ajustes.smtp_from.endswith("@cognion.local"):
+        errores.append("SMTP_FROM no puede usar el dominio de ejemplo @cognion.local")
+    return errores
+
+
+def _errores_smtp_por_materia(ajustes: "Settings") -> list[str]:
+    """Cada cuenta SMTP por materia debe usar un host real y un remitente real."""
+    return [
+        f"SMTP_CUENTAS_POR_MATERIA[{materia_id}] no puede usar host local "
+        "ni el dominio de ejemplo @cognion.local"
+        for materia_id, cuenta in ajustes.smtp_cuentas_por_materia.items()
+        if _es_local(cuenta.host) or cuenta.remitente.endswith("@cognion.local")
+    ]
+
+
+def _errores_urls_locales(ajustes: "Settings") -> list[str]:
+    """La URL del frontend y los orígenes CORS no pueden apuntar a localhost."""
+    errores: list[str] = []
+    if _es_local(ajustes.frontend_url):
+        errores.append("FRONTEND_URL no puede apuntar a localhost")
+    if any(_es_local(origen) for origen in ajustes.cors_origins_list):
+        errores.append("CORS_ALLOWED_ORIGINS no puede incluir orígenes localhost")
+    return errores
 
 
 settings = Settings()

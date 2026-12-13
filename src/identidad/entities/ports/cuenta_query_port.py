@@ -28,7 +28,7 @@ class CuentaQueryPort(ABC):
         tamanio_pagina: int = 20,
         incluir_inactivas: bool = False,
     ) -> ResultadoPaginadoCuentas:
-        """Lista usuarios filtrados (AND) por rol, estado (`activa`/`bloqueada`/`inactiva`) y búsqueda.
+        """Lista usuarios filtrados (AND) por rol, estado y búsqueda.
 
         Devuelve la página pedida (orden estable por `creado_en`) y el `total` de cuentas
         que matchean los filtros, sin paginar (`US-ADJ-05`). Las cuentas deshabilitadas

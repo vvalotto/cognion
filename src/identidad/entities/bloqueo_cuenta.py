@@ -16,9 +16,10 @@ INTENTOS_MAXIMOS_LOGIN = 3
 def registrar_fallo_login(usuario: Usuario, conteo: int) -> bool:
     """Fija el total de intentos fallidos de ingreso que devolvió el almacenamiento (INV-ID-10).
 
-    El total lo cuenta la base de forma atómica (`incrementar_intentos_login`): sumar sobre una lectura
-    anterior perdía intentos con pedidos simultáneos (`IDE-DI-01`). Devuelve `True` si se alcanzó el
-    umbral de bloqueo; el llamador resuelve entonces la política con `bloquear_por_intentos_fallidos`.
+    El total lo cuenta la base de forma atómica (`incrementar_intentos_login`): sumar sobre una
+    lectura anterior perdía intentos con pedidos simultáneos (`IDE-DI-01`). Devuelve `True` si se
+    alcanzó el umbral de bloqueo; el llamador resuelve entonces la política con
+    `bloquear_por_intentos_fallidos`.
     """
     usuario.intentos_fallidos_login = conteo
     return conteo >= INTENTOS_MAXIMOS_LOGIN
