@@ -272,7 +272,7 @@ class ComisionNoExiste(NoEncontrado):
 
 
 class ComisionCerrada(ReglaViolada):
-    """La comisión está cerrada: no admite crear ni iniciar actividades ni sesiones (`US-MF-04a`)."""
+    """La comisión está cerrada: no admite crear ni iniciar actividades o sesiones (`US-MF-04a`)."""
 
     codigo = "comision_cerrada"
 
@@ -361,7 +361,7 @@ class OpcionesYaMostradas(ReglaViolada):
 
 
 class ParticipacionNoExiste(NoEncontrado):
-    """El Estudiante no se unió a la sesión en vivo — no tiene `ParticipacionEnVivo` (`US-6.2.4`)."""
+    """El Estudiante no se unió a la sesión en vivo: no tiene `ParticipacionEnVivo` (`US-6.2.4`)."""
 
     def __init__(self, sesion_id: object, estudiante_id: object) -> None:
         """Guarda los ids y arma el mensaje de la excepción."""

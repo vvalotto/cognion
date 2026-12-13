@@ -57,16 +57,16 @@ class CerrarActividadUseCase:
     ) -> ActividadEvaluativaPeriodoAbierto:
         """Cierra la actividad y finaliza de inmediato sus evaluaciones activas.
 
-        Levanta `ActividadNoExiste` si `actividad_id` no tiene stream y `MateriaNoAutorizada`
-        (403) si `docente_id` no tiene ninguna Comisión asignada en la materia de la actividad
+        Levanta `ActividadNoExiste` si `actividad_id` no tiene stream y `MateriaNoAutorizada` (403)
+        si `docente_id` no tiene ninguna Comisión asignada en la materia de la actividad
         (`US-ADJ-57`; `None` = Administrador, sin chequeo). Cerrar una actividad ya cerrada **no
         falla** (`US-RT-03`, `ACT-DI-02`): no agrega eventos ni vuelve a avisar, y solo finaliza las
         evaluaciones que hayan quedado sin terminar. La cascada reutiliza
         `FinalizarEvaluacionUseCase` con `actor="sistema"` — mismo efecto que la Regla 2 del
         `VerificadorDeVencimientos`, disparado de inmediato — y un choque de concurrencia con una
-        evaluación no corta el resto: la recoge el verificador. Al final del primer cierre, después de
-        confirmar el evento, dispara `NotificacionPort.notificar_cierre(...)` (`US-5.1.3`, RF-14) —
-        un fallo de envío no revierte ni afecta la respuesta.
+        evaluación no corta el resto: la recoge el verificador. Al final del primer cierre, después
+        de confirmar el evento, dispara `NotificacionPort.notificar_cierre(...)` (`US-5.1.3`, RF-14)
+        — un fallo de envío no revierte ni afecta la respuesta.
         """
         eventos = await self._event_store.load(AGGREGATE_TYPE, actividad_id)
         if not eventos:

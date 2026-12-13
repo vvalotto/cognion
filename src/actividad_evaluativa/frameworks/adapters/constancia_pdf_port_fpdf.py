@@ -1,8 +1,10 @@
 """Adaptador de `ConstanciaPdfPort` con `fpdf2` (`US-MF-03`, `ADR-037`).
 
 Recibe la constancia ya armada y la dibuja en A4; no decide contenido ni toca la base. El armado
-corre en un hilo aparte (`asyncio.to_thread`) para no frenar el loop de eventos, que comparte con las
-sesiones en vivo (`IM-05`). La fuente y el pie de página comunes viven en `shared/frameworks/pdf/` (`US-MF-04b`).
+corre en un hilo aparte (`asyncio.to_thread`) para no frenar el loop de eventos, que comparte con
+las sesiones en vivo (`IM-05`). La fuente y el pie de página comunes viven en
+`shared/frameworks/pdf/`
+(`US-MF-04b`).
 """
 
 from __future__ import annotations

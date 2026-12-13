@@ -1,7 +1,8 @@
 """Puerto de consulta de nombres de usuario por lote (`US-9.4.2`, `ADR-026`).
 
-Separado de `CuentaQueryPort` (administración de cuentas) por responsabilidad: es una consulta mínima
-que consumen otros BC. Actividad Evaluativa lo usa, vía su `EstudianteConsultaPort`, para mostrar
+Separado de `CuentaQueryPort` (administración de cuentas) por responsabilidad: es una consulta
+mínima que consumen otros BC. Actividad Evaluativa lo usa, vía su `EstudianteConsultaPort`, para
+mostrar
 nombres en el canal en vivo sin leer la tabla `usuario` de este BC.
 """
 

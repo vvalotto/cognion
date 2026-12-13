@@ -1,4 +1,4 @@
-"""Lo que Banco de Preguntas necesita de otros contextos, conectado al armar la aplicación (`US-RT-01`)."""
+"""Lo que Banco de Preguntas necesita de otros contextos, conectado al armar la app (`US-RT-01`)."""
 
 from __future__ import annotations
 

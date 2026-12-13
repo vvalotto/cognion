@@ -98,7 +98,7 @@ class SQLAlchemyInvitacionRepository(InvitacionRepositoryPort):
         await self._session.flush()
 
     async def obtener_individual_bloqueada(self, invitacion_id: UUID) -> Invitacion | None:
-        """Relee la individual con `SELECT ... FOR UPDATE`: el segundo registro espera al primero."""
+        """Relee la individual con `SELECT ... FOR UPDATE`: el segundo espera al primero."""
         resultado = await self._session.execute(
             select(InvitacionModel)
             .where(InvitacionModel.id == invitacion_id)

@@ -1,4 +1,4 @@
-"""Controller de la API para la carga de preguntas (la edición y la baja están en `PreguntasEdicionController`)."""
+"""Controller de la API para cargar preguntas (editar y dar de baja: otro controller)."""
 
 from __future__ import annotations
 

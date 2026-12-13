@@ -1,4 +1,4 @@
-"""Traducción de la violación de la restricción única del email a `EmailYaRegistrado` (`US-ADJ-67`)."""
+"""Traduce la violación de la restricción única del email a `EmailYaRegistrado` (`US-ADJ-67`)."""
 
 from __future__ import annotations
 

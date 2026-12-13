@@ -43,7 +43,8 @@ class RegistrarRespuestaUseCase:
         """Registra la respuesta, o levanta el error de dominio correspondiente.
 
         Levanta `EvaluacionNoExiste` si `evaluacion_id` no tiene stream o no pertenece al
-        estudiante autenticado, `FueraDePeriodo` si la actividad ya no está abierta (fuera de período o cerrada a mano, `US-RT-03`),
+        estudiante autenticado, `FueraDePeriodo` si la actividad ya no está abierta (fuera de
+        período o cerrada a mano, `US-RT-03`),
         `PreguntaNoAsignada`/`IntentosAgotados`/`EvaluacionSuspendida`/`EvaluacionYaFinalizada`
         según INV-AE-07/08/12 (`Evaluacion.registrar_respuesta`), y `RespuestaConFormaInvalida`
         si la forma de `contenido` no es la de la pregunta (no se registra ni consume un intento).

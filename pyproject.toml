@@ -67,10 +67,11 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "D"]
-# E501: line-length ya cubierto por black/max-line-length.
+# E501 vigila los 100 caracteres en `src/` (`US-RT-11`); un import cuya ruta no se puede partir lleva
+# `# noqa: E501`. Los tests y los scripts quedan exceptuados.
 # N818: excepciones de dominio nombradas en lenguaje de negocio (EmailYaRegistrado,
 # UsuarioNoEsDocente) tal como las especifica docs/specs/ — no se les agrega sufijo "Error".
-ignore = ["E501", "N818"]
+ignore = ["N818"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"
@@ -78,6 +79,8 @@ convention = "pep257"
 [tool.ruff.lint.per-file-ignores]
 # __init__.py vacíos de los BC aún no implementados: no se agregan docstrings artificiales.
 "**/__init__.py" = ["D104", "D100"]
+"tests/**" = ["E501"]
+"scripts/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -271,7 +274,6 @@ ignore_imports = [
     "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
     "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.eventos_registro",
     "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.participacion_en_vivo",
-    "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.ports.event_store_port",
     "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.frameworks.db.models",
     # ADR-033: interfaces publicadas.
     "src.*.frameworks.adapters.** -> src.banco_preguntas.publico",

@@ -1,9 +1,10 @@
 """Migración de datos de `US-RT-04`: los correos de las cuentas pasan a minúsculas (`IDE-DI-07`).
 
 Antes de cambiar nada busca cuentas cuyo correo choque al pasarlo a minúsculas (`Ana@x.com` y
-`ana@x.com`): si las hay, aborta sin tocar la base y las lista para resolverlas a mano. Si no, pasa todo
-a minúsculas y agrega la restricción `usuario_email_minusculas`, para que no vuelva a pasar. Lo usa la
-revisión de migración y se prueba sin ella.
+`ana@x.com`): si las hay, aborta sin tocar la base y las lista para resolverlas a mano. Si no, pasa
+todo a minúsculas y agrega la restricción `usuario_email_minusculas`, para que no vuelva a pasar.
+Lo usa
+la revisión de migración y se prueba sin ella.
 """
 
 from __future__ import annotations
@@ -35,13 +36,13 @@ class CorreosEnConflicto(RuntimeError):
 
 
 def buscar_colisiones(conexion: Connection) -> dict[str, list[str]]:
-    """Correos que dos o más cuentas comparten al pasarlos a minúsculas, con los ids de esas cuentas."""
+    """Correos que dos o más cuentas comparten al pasar a minúsculas, con los ids de las cuentas."""
     filas = conexion.execute(text(_COLISIONES)).all()
     return {fila.correo: list(fila.cuentas) for fila in filas}
 
 
 def pasar_correos_a_minusculas(conexion: Connection) -> None:
-    """Pasa los correos a minúsculas y agrega la restricción; lanza `CorreosEnConflicto` si hay choques."""
+    """Pasa los correos a minúsculas y agrega la restricción; `CorreosEnConflicto` si chocan."""
     conflictos = buscar_colisiones(conexion)
     if conflictos:
         raise CorreosEnConflicto(conflictos)

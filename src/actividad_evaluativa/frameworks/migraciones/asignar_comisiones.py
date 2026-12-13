@@ -30,7 +30,8 @@ _ACTIVIDADES_SIN_COMISIONES = """
 _INSERTAR = """
     INSERT INTO events (id, aggregate_type, aggregate_id, sequence_number, event_type,
                         payload, occurred_at, schema_version)
-    SELECT gen_random_uuid(), 'ActividadEvaluativaPeriodoAbierto', CAST(:actividad_id AS uuid), :secuencia,
+    SELECT gen_random_uuid(), 'ActividadEvaluativaPeriodoAbierto',
+           CAST(:actividad_id AS uuid), :secuencia,
            'ComisionesAsignadas',
            jsonb_build_object('actividad_id', CAST(CAST(:actividad_id AS uuid) AS text),
                               'comisiones_ids', to_jsonb(CAST(:comisiones AS text[])),

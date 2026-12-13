@@ -15,8 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.errors import ComisionNoAutorizada, SesionNoExiste
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
-from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
     crear_adaptador_de_comisiones,
 )
@@ -44,7 +42,7 @@ from src.actividad_evaluativa.frameworks.repositories.actividad_query_repository
 from src.actividad_evaluativa.frameworks.repositories.evaluacion_activa_query_repository import (
     SQLAlchemyEvaluacionActivaQueryRepository,
 )
-from src.actividad_evaluativa.frameworks.repositories.evaluacion_estudiante_query_repository import (
+from src.actividad_evaluativa.frameworks.repositories.evaluacion_estudiante_query_repository import (  # noqa: E501
     SQLAlchemyEvaluacionEstudianteQueryRepository,
 )
 from src.actividad_evaluativa.frameworks.repositories.participantes_sesion_query_repository import (
@@ -64,7 +62,7 @@ from src.actividad_evaluativa.frameworks.websockets.websocket_canal_tiempo_real 
 from src.actividad_evaluativa.interface_adapters.controllers.actividades_controller import (
     ActividadesController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.actividades_estudiante_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.actividades_estudiante_controller import (  # noqa: E501
     ActividadesEstudianteController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.actividades_query_controller import (
@@ -88,7 +86,7 @@ from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_contro
 from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_estado_controller import (
     EvaluacionesEstadoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (  # noqa: E501
     ParticipacionesEnVivoController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.revision_controller import (
@@ -97,10 +95,10 @@ from src.actividad_evaluativa.interface_adapters.controllers.revision_controller
 from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_controller import (
     SesionesEnVivoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_listado_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_listado_controller import (  # noqa: E501
     SesionesEnVivoListadoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (  # noqa: E501
     SesionesEnVivoQueryController,
 )
 from src.actividad_evaluativa.use_cases.autorizar_acceso_sesion_en_vivo import (
@@ -187,11 +185,6 @@ from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
-
-
-def get_event_store(session: SessionDep) -> EventStorePort:
-    """Provee la implementación concreta del event store del BC."""
-    return SQLAlchemyEventStore(session)
 
 
 def get_actividades_controller(session: SessionDep) -> ActividadesController:
@@ -308,7 +301,7 @@ def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
 
 
 def get_evaluaciones_estado_controller(session: SessionDep) -> EvaluacionesEstadoController:
-    """Arma el `EvaluacionesEstadoController` (suspender, reanudar, finalizar) con sus dependencias."""
+    """Arma el `EvaluacionesEstadoController` (suspender, reanudar, finalizar)."""
     pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesEstadoController(
@@ -383,11 +376,6 @@ def get_connection_manager() -> ConnectionManager:
 def get_canal_tiempo_real() -> CanalTiempoRealPort:
     """Provee la implementación de `CanalTiempoRealPort` sobre el `ConnectionManager` singleton."""
     return WebSocketCanalTiempoReal(_connection_manager)
-
-
-def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
-    """Provee `ComisionConsultaPort` (Actividad Evaluativa → Identidad, `US-6.1.1`)."""
-    return crear_adaptador_de_comisiones(session)
 
 
 def armar_autorizar_acceso_sesion(session: AsyncSession) -> AutorizarAccesoSesionEnVivoUseCase:

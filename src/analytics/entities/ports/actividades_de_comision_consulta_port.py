@@ -25,7 +25,8 @@ class ActividadesDeComisionConsultaPort(ABC):
     ) -> list[ActividadDeComision]:
         """Actividades de período abierto de `comision_id` que ya terminaron a `ahora` (`US-RT-03`).
 
-        Son las que entran en el resultado final: cerradas a mano o con la fecha de cierre pasada. Las
-        abiertas y las programadas no cuentan (nadie pudo rendirlas todavía). De la comisión es tenerla
-        entre sus `comisiones_ids` (`US-RT-02`). Las eliminadas (`US-MF-02`) no aparecen. Ordenadas por título.
+        Son las que entran en el resultado final: cerradas a mano o con la fecha de cierre pasada.
+        Las abiertas y las programadas no cuentan (nadie pudo rendirlas todavía). De la comisión es
+        tenerla entre sus `comisiones_ids` (`US-RT-02`). Las eliminadas (`US-MF-02`) no aparecen.
+        Ordenadas por título.
         """

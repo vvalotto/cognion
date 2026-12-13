@@ -1,7 +1,8 @@
 """Versión de Cognión, leída del archivo `VERSION` de la raíz del proyecto (`US-10.2.1`).
 
-Es la única fuente de la versión: `pyproject.toml`, `frontend/package.json` y la versión de FastAPI deben
-coincidir con ella (lo comprueba un test) y el CD exige que el tag `vX.Y.Z` sea igual a este número.
+Es la única fuente de la versión: `pyproject.toml`, `frontend/package.json` y la versión de FastAPI
+deben coincidir con ella (lo comprueba un test) y el CD exige que el tag `vX.Y.Z` sea igual a este
+número.
 En la imagen Docker el archivo queda en `/app/VERSION`, que es la misma ubicación relativa a `src/`.
 """
 

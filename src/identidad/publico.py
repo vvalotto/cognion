@@ -42,7 +42,7 @@ class ComisionPublicada:
 
 @dataclass(frozen=True)
 class CierrePublicado:
-    """Estado de cierre de una comisión (`US-MF-04b`); `cerrada_en` y quién la cerró, `None` si está abierta."""
+    """Estado de cierre de una comisión (`US-MF-04b`): cuándo y quién la cerró, o `None`."""
 
     comision_id: UUID
     materia_id: UUID
@@ -172,7 +172,7 @@ class CuentasDeIdentidad:
         return comision is not None and comision.cerrada
 
     async def datos_de(self, usuario_id: UUID) -> CuentaPublicada | None:
-        """Nombre, email y comisión de la cuenta, o `None` si no existe (la comisión, si no es estudiante)."""
+        """Nombre, email y comisión de la cuenta, o `None` si no existe (comisión: solo alumnos)."""
         usuario = await self._usuarios.obtener_por_id(usuario_id)
         if usuario is None:
             return None

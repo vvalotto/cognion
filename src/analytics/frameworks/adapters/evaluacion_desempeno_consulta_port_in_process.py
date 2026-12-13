@@ -214,7 +214,7 @@ def _estados_por_estudiante(
         if eventos[0].payload["estudiante_id"] not in estudiante_ids_str:
             continue
         evaluacion = Evaluacion.reconstruir(
-            historia([_a_evento_almacenado(evento) for evento in eventos])
+            historia([a_evento_almacenado(evento) for evento in eventos])
         )
         resultado[evaluacion.estudiante_id] = _ESTADO_A_TEXTO[evaluacion.estado]
     return resultado
@@ -403,13 +403,13 @@ def _streams_vigentes(modelos: list[EventoModel]) -> list[list[EventoAlmacenado]
     """Agrupa por actividad y omite las eliminadas (`US-MF-02`), antes de reconstruirlas."""
     streams = [list(grupo) for _, grupo in groupby(modelos, key=lambda modelo: modelo.aggregate_id)]
     return [
-        [_a_evento_almacenado(evento) for evento in stream]
+        [a_evento_almacenado(evento) for evento in stream]
         for stream in streams
         if all(evento.event_type != EVENT_TYPE_ACTIVIDAD_ELIMINADA for evento in stream)
     ]
 
 
-def _a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
+def a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
     """Adapta una fila `EventoModel` (ORM) al DTO puro que espera `.reconstruir()`."""
     return EventoAlmacenado(
         sequence_number=evento.sequence_number,

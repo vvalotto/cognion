@@ -107,8 +107,8 @@ class EvaluacionDesempenoConsultaPort(ABC):
         "Abierta ahora" es `fecha_apertura ≤ ahora ≤ fecha_cierre` y `cerrada_manualmente =
         False` — el estado *actual* de `ActividadEvaluativaPeriodoAbierto`, que puede haber
         cambiado por `PeriodoDisponibilidadModificado`/`ActividadEvaluativaCerrada` desde la
-        creación. "Visible" es `comision_id ∈ comisiones_ids` (`US-RT-02`). Insumo de "actividades pendientes" en
-        `ObtenerDesempenoPorComisionUseCase` (`US-ADJ-44`).
+        creación. "Visible" es `comision_id ∈ comisiones_ids` (`US-RT-02`). Insumo de "actividades
+        pendientes" en `ObtenerDesempenoPorComisionUseCase` (`US-ADJ-44`).
         """
 
     @abstractmethod

@@ -15,7 +15,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import Estad
 from src.actividad_evaluativa.frameworks.repositories.actividad_query_repository import (
     SQLAlchemyActividadQueryRepository,
 )
-from src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository import (
+from src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository import (  # noqa: E501
     SQLAlchemyEstudianteEvaluacionesQueryRepository,
 )
 from src.actividad_evaluativa.frameworks.repositories.evaluacion_activa_query_repository import (

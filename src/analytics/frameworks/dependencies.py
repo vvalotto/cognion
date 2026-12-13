@@ -11,13 +11,8 @@ componiendo los 3 puertos de consulta ya provistos.
 
 from __future__ import annotations
 
-from src.analytics.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.analytics.entities.ports.estudiante_consulta_port import EstudianteConsultaPort
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     EvaluacionDesempenoConsultaPort,
-)
-from src.analytics.entities.ports.pregunta_metadato_consulta_port import (
-    PreguntaMetadatoConsultaPort,
 )
 from src.analytics.frameworks.adapters.actividades_de_comision_consulta_port_in_process import (
     ActividadesDeComisionConsultaPortInProcess,
@@ -58,7 +53,7 @@ from src.analytics.interface_adapters.controllers.analytics_controller import (
 from src.analytics.interface_adapters.controllers.analytics_informes_controller import (
     AnalyticsInformesController,
 )
-from src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller import (
+from src.analytics.interface_adapters.controllers.analytics_parametros_de_calculo_controller import (  # noqa: E501
     AnalyticsParametrosDeCalculoController,
 )
 from src.analytics.interface_adapters.controllers.analytics_resultado_cierre_controller import (
@@ -112,21 +107,6 @@ def get_evaluacion_desempeno_consulta_port(
 ) -> EvaluacionDesempenoConsultaPort:
     """Provee el puerto de consulta de desempeño, cableado contra la sesión async compartida."""
     return EvaluacionDesempenoConsultaPortInProcess(session)
-
-
-def get_estudiante_consulta_port(session: SessionDep) -> EstudianteConsultaPort:
-    """Provee el puerto de consulta de `Usuario`/Estudiante, cableado contra Identidad."""
-    return crear_adaptador_de_estudiantes(session)
-
-
-def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
-    """Provee el puerto de consulta de `Comision`, cableado contra Identidad."""
-    return crear_adaptador_de_comisiones(session)
-
-
-def get_pregunta_metadato_consulta_port(session: SessionDep) -> PreguntaMetadatoConsultaPort:
-    """Provee el puerto de consulta de metadatos de pregunta, cableado contra Banco de Preguntas."""
-    return PreguntaMetadatoConsultaPortInProcess(session)
 
 
 def get_analytics_controller(session: SessionDep) -> AnalyticsController:

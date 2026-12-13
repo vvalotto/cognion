@@ -54,7 +54,7 @@ class UsuarioRepositoryPort(ABC):
 
     @abstractmethod
     async def incrementar_intentos_password(self, usuario_id: UUID) -> int:
-        """Igual que `incrementar_intentos_login`, para los intentos fallidos de cambio de contraseña."""
+        """Igual que `incrementar_intentos_login`, para los fallos de cambio de contraseña."""
         ...
 
     @abstractmethod

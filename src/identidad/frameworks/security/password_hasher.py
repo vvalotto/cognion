@@ -38,7 +38,8 @@ class BcryptPasswordHasher(PasswordHasherPort):
     def verificar(self, password: str, password_hash: str) -> bool:
         """Indica si una contraseña en texto plano corresponde a un hash bcrypt dado.
 
-        Una clave de más de 72 bytes no puede corresponder a ningún hash (`bcrypt` la rechaza): `False`.
+        Una clave de más de 72 bytes no puede corresponder a ningún hash (`bcrypt` la rechaza):
+        `False`.
         """
         if len(password.encode("utf-8")) > 72:
             return False

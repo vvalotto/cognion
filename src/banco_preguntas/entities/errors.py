@@ -46,7 +46,7 @@ class OpcionesInvalidas(ReglaViolada):
 
 
 class RespuestaCorrectaFaltante(ReglaViolada):
-    """Se editó una pregunta de verdadero/falso sin decir cuál es su respuesta correcta (`US-RT-07`)."""
+    """Se editó un verdadero/falso sin decir cuál es su respuesta correcta (`US-RT-07`)."""
 
     def __init__(self) -> None:
         """Arma el mensaje de la excepción."""

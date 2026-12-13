@@ -43,7 +43,8 @@ class RegistrarEstudianteUseCase:
         si la invitación no sirve (INV-ID-01, INV-ID-03; la grupal admite varios usos, `US-ADJ-67`),
         `ComisionCerrada`/`ComisionDeshabilitada` si su comisión ya no admite estudiantes
         (`US-RT-05`), `EmailYaRegistrado` (INV-ID-04) o `PasswordDemasiadoCorta`/
-        `PasswordSinComplejidadSuficiente` (INV-ID-11). Un registro rechazado no gasta la invitación.
+        `PasswordSinComplejidadSuficiente` (INV-ID-11). Un registro rechazado no gasta la
+        invitación.
         """
         invitacion = await self._buscar_invitacion_que_admite(token)
 

@@ -1,4 +1,4 @@
-"""Correo de una cuenta: se guarda recortado y en minúsculas, con formato válido (`US-RT-04`, INV-ID-04)."""
+"""Correo de una cuenta: recortado, en minúsculas y con formato válido (`US-RT-04`, INV-ID-04)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ _FORMATO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s.]+$")
 
 
 def normalizar_email(email: str) -> str:
-    """Devuelve `email` recortado y en minúsculas; lanza `EmailInvalido` si no tiene formato de correo.
+    """Devuelve `email` recortado y en minúsculas; `EmailInvalido` si no tiene formato de correo.
 
     Dos escrituras que solo difieren en mayúsculas son el mismo correo (`IDE-DI-07`).
     """
