@@ -1,6 +1,6 @@
 # Plan de la iteración correctiva 3 — Revisión técnica
 
-> Estado documental: **propuesto**, a la espera de la aprobación de Víctor
+> Estado documental: **aprobado** por Víctor el 2026-12-13
 > Fuente de verdad para: alcance, orden y criterio de cierre de esta iteración
 > Línea base de partida: [`BL-022`](../../../.cm/baselines/BL-022-correctiva-2-revision-tecnica-v1-2-2.md) (`v1.2.2`, publicada)
 > Línea base de salida: `BL-023` (versión propuesta `v1.2.3`)
@@ -28,13 +28,13 @@ reproducción del defecto como test, UAT al final y cierre con baseline.
 La limpieza va primero porque es mecánica, deja el código sin ruido y no depende de ninguna decisión. `US-RT-08` sigue por
 tocar seguridad. `US-RT-10` va última: es la más grande y la única con dos decisiones por tomar.
 
-## 3. Decisiones (a resolver antes de la historia que las necesita)
+## 3. Decisiones (aprobadas por Víctor el 2026-12-13)
 
 | Decisión | Propuesta | Bloquea | Estado |
 |---|---|---|---|
-| ¿La baja de una cuenta corta la sesión al instante? | Sí: el token deja de valer en el siguiente pedido (enmienda de `ADR-013`) | `US-RT-08` (`TRA-PR-01`) | Pendiente |
-| ¿Qué admite una materia dada de baja? | Consultar sí; crear preguntas, comisiones o actividades no | `US-RT-10` (`BAN-PR-03`) | Pendiente |
-| ¿Los informes cuentan lo no respondido como incorrecto? | Sí, igual que la nota final | `US-RT-10` (`ANA-PR-02`) | Pendiente |
+| ¿La baja de una cuenta corta la sesión al instante? | Sí: el token deja de valer en el siguiente pedido (enmienda de `ADR-013`) | `US-RT-08` (`TRA-PR-01`) | Resuelta: propuesta aprobada por Víctor, 2026-12-13 |
+| ¿Qué admite una materia dada de baja? | Consultar sí; crear preguntas, comisiones o actividades no | `US-RT-10` (`BAN-PR-03`) | Resuelta: propuesta aprobada por Víctor, 2026-12-13 |
+| ¿Los informes cuentan lo no respondido como incorrecto? | Sí, igual que la nota final | `US-RT-10` (`ANA-PR-02`) | Resuelta: propuesta aprobada por Víctor, 2026-12-13 |
 
 ## 4. Fuera de la iteración
 
