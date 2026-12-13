@@ -36,6 +36,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 )
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -66,7 +67,7 @@ class TestCrearSesionEnVivoUseCase:
     async def test_crea_sesion_y_persiste_primer_evento(self):
         use_case, event_store, pregunta_consulta, comision_id, materia_id = _escenario()
 
-        sesion = await use_case.execute(comision_id, 10, 30)
+        sesion = await use_case.execute(comision_id, 10, 30, docente_id=DOCENTE_DE_PRUEBA)
 
         assert sesion.comision_id == comision_id
         assert sesion.materia_id == materia_id
@@ -89,7 +90,7 @@ class TestCrearSesionEnVivoUseCase:
     async def test_el_set_fijado_coincide_con_el_persistido(self):
         use_case, event_store, _, comision_id, _ = _escenario()
 
-        sesion = await use_case.execute(comision_id, 5, 30)
+        sesion = await use_case.execute(comision_id, 5, 30, docente_id=DOCENTE_DE_PRUEBA)
 
         stream = await event_store.load(AGGREGATE_TYPE, sesion.id)
         persistidas = [(p["pregunta_id"], p["orden"]) for p in stream[0].payload["preguntas"]]
@@ -100,7 +101,9 @@ class TestCrearSesionEnVivoUseCase:
         ids = [uuid4() for _ in range(6)]
         pregunta_consulta.ids_activas_por_unidad_tema[(materia_id, "U1", "T1")] = ids
 
-        sesion = await use_case.execute(comision_id, 4, 30, "U1", "T1")
+        sesion = await use_case.execute(
+            comision_id, 4, 30, "U1", "T1", docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert {p.pregunta_id for p in sesion.preguntas} <= set(ids)
         assert sesion.unidad_tematica == "U1"
@@ -111,7 +114,7 @@ class TestCrearSesionEnVivoUseCase:
         inexistente = uuid4()
 
         with pytest.raises(ComisionNoExiste):
-            await use_case.execute(inexistente, 10, 30)
+            await use_case.execute(inexistente, 10, 30, docente_id=DOCENTE_DE_PRUEBA)
 
         assert await event_store.load(AGGREGATE_TYPE, inexistente) == []
 
@@ -119,7 +122,7 @@ class TestCrearSesionEnVivoUseCase:
         use_case, event_store, _, comision_id, _ = _escenario(cantidad_ids=5)
 
         with pytest.raises(PreguntasInsuficientes) as info:
-            await use_case.execute(comision_id, 10, 30)
+            await use_case.execute(comision_id, 10, 30, docente_id=DOCENTE_DE_PRUEBA)
 
         assert info.value.cantidad_solicitada == 10
         assert info.value.cantidad_disponible == 5
@@ -128,7 +131,7 @@ class TestCrearSesionEnVivoUseCase:
     async def test_admite_exactamente_las_preguntas_disponibles(self):
         use_case, _, _, comision_id, _ = _escenario(cantidad_ids=5)
 
-        sesion = await use_case.execute(comision_id, 5, 30)
+        sesion = await use_case.execute(comision_id, 5, 30, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(sesion.preguntas) == 5
 
@@ -137,7 +140,7 @@ class TestCrearSesionEnVivoUseCase:
         use_case, event_store, _, comision_id, _ = _escenario()
 
         with pytest.raises(TiempoLimiteInvalido):
-            await use_case.execute(comision_id, 10, tiempo)
+            await use_case.execute(comision_id, 10, tiempo, docente_id=DOCENTE_DE_PRUEBA)
 
         assert event_store._streams == {}
 
@@ -169,7 +172,7 @@ class TestSesionesEnVivoController:
         )
         controller = SesionesEnVivoController(use_case, unirse, iniciar, cancelar)
 
-        sesion = await controller.crear(comision_id, 10, 30)
+        sesion = await controller.crear(comision_id, 10, 30, docente_id=DOCENTE_DE_PRUEBA)
 
         assert sesion.comision_id == comision_id
         assert sesion.materia_id == materia_id

@@ -35,6 +35,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEventStore,
     FakePreguntaConsultaPort,
 )
@@ -64,7 +65,7 @@ async def _escenario(opciones: list[str] | None = None, iniciada: bool = True):
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, 3, 45)
+    ).execute(comision_id, 3, 45, docente_id=DOCENTE_DE_PRUEBA)
     canal = FakeCanalTiempoReal()
     if iniciada:
         await IniciarSesionEnVivoUseCase(
@@ -74,7 +75,7 @@ async def _escenario(opciones: list[str] | None = None, iniciada: bool = True):
             FakeParticipantesAlMenosUno(),
             VerificarAutorizacionComisionService(comision_consulta),
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
         canal.publicados.clear()
     use_case = MostrarOpcionesEnVivoUseCase(
         SesionesEnVivo(event_store), pregunta_consulta, canal, comision_consulta, RelojDePrueba()
@@ -86,7 +87,7 @@ class TestMostrarOpciones:
     async def test_persiste_el_evento_y_marca_las_opciones(self):
         use_case, event_store, _, sesion, _ = await _escenario(OPCIONES)
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.id == sesion.id
         assert resultado.opciones_mostradas_en is not None
@@ -98,7 +99,7 @@ class TestMostrarOpciones:
     async def test_publica_las_opciones_sin_la_correcta(self):
         use_case, _, canal, sesion, _ = await _escenario(OPCIONES)
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == [
             (
@@ -116,7 +117,7 @@ class TestMostrarOpciones:
     async def test_verdadero_falso_publica_opciones_nulas(self):
         use_case, _, canal, sesion, _ = await _escenario(None)
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados[0][1]["opciones"] is None
 
@@ -126,7 +127,7 @@ class TestRechazos:
         use_case, _, canal, _, _ = await _escenario()
 
         with pytest.raises(SesionNoExiste):
-            await use_case.execute(uuid4())
+            await use_case.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -134,7 +135,7 @@ class TestRechazos:
         use_case, event_store, canal, sesion, _ = await _escenario(OPCIONES, iniciada=False)
 
         with pytest.raises(SesionNoEnCurso):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 1
         assert canal.publicados == []
@@ -154,16 +155,16 @@ class TestRechazos:
         )
 
         with pytest.raises(SesionNoEnCurso):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
     async def test_segunda_vez_se_rechaza_sin_persistir_ni_publicar(self):
         use_case, event_store, canal, sesion, _ = await _escenario(OPCIONES)
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         with pytest.raises(OpcionesYaMostradas):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 3
         assert len(canal.publicados) == 1
@@ -179,7 +180,7 @@ class TestRechazos:
         event_store.append = append_con_carrera  # type: ignore[method-assign]
 
         with pytest.raises(OpcionesYaMostradas):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -189,6 +190,6 @@ class TestSesionesEnVivoControllerMostrarOpciones:
         use_case, event_store, _, sesion, pregunta_consulta = await _escenario(OPCIONES)
         controller = ConduccionEnVivoController(use_case, AsyncMock(), AsyncMock(), AsyncMock())
 
-        resultado = await controller.mostrar_opciones(sesion.id)
+        resultado = await controller.mostrar_opciones(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.id == sesion.id

@@ -28,6 +28,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 )
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeComisionConsultaPort,
     FakeEventStore,
     FakeMateriaConsultaPort,
@@ -96,7 +97,9 @@ async def test_agrega_el_evento_sin_avisar():
     escenario = _Escenario()
     actividad = await escenario.actividad()
 
-    await escenario.use_case.execute(actividad.id, avisar_estudiantes=False)
+    await escenario.use_case.execute(
+        actividad.id, avisar_estudiantes=False, docente_id=DOCENTE_DE_PRUEBA
+    )
 
     assert (await escenario.tipos(actividad.id))[-1] == "ActividadEvaluativaEliminada"
     assert escenario.notificacion.eliminaciones == []
@@ -106,7 +109,9 @@ async def test_avisa_si_se_pide():
     escenario = _Escenario()
     actividad = await escenario.actividad()
 
-    await escenario.use_case.execute(actividad.id, avisar_estudiantes=True)
+    await escenario.use_case.execute(
+        actividad.id, avisar_estudiantes=True, docente_id=DOCENTE_DE_PRUEBA
+    )
 
     [aviso] = escenario.notificacion.eliminaciones
     assert (aviso["materia_nombre"], aviso["titulo"]) == ("Ingeniería", "Parcial")
@@ -116,7 +121,9 @@ async def test_una_vencida_no_avisa_aunque_se_pida():
     escenario = _Escenario()
     actividad = await escenario.actividad(vence_en_dias=-1)
 
-    await escenario.use_case.execute(actividad.id, avisar_estudiantes=True)
+    await escenario.use_case.execute(
+        actividad.id, avisar_estudiantes=True, docente_id=DOCENTE_DE_PRUEBA
+    )
 
     assert escenario.notificacion.eliminaciones == []
 
@@ -128,7 +135,9 @@ async def test_con_evaluaciones_no_guarda_nada(activas, finalizadas):
     actividad = await escenario.actividad()
 
     with pytest.raises(ActividadConEvaluaciones):
-        await escenario.use_case.execute(actividad.id, avisar_estudiantes=True)
+        await escenario.use_case.execute(
+            actividad.id, avisar_estudiantes=True, docente_id=DOCENTE_DE_PRUEBA
+        )
 
     assert len(await escenario.tipos(actividad.id)) == 1
     assert escenario.notificacion.eliminaciones == []
@@ -137,11 +146,15 @@ async def test_con_evaluaciones_no_guarda_nada(activas, finalizadas):
 async def test_inexistente_y_ya_eliminada():
     escenario = _Escenario()
     actividad = await escenario.actividad()
-    await escenario.use_case.execute(actividad.id, avisar_estudiantes=False)
+    await escenario.use_case.execute(
+        actividad.id, avisar_estudiantes=False, docente_id=DOCENTE_DE_PRUEBA
+    )
 
     for actividad_id in (uuid4(), actividad.id):
         with pytest.raises(ActividadNoExiste):
-            await escenario.use_case.execute(actividad_id, avisar_estudiantes=False)
+            await escenario.use_case.execute(
+                actividad_id, avisar_estudiantes=False, docente_id=DOCENTE_DE_PRUEBA
+            )
 
 
 async def test_un_docente_sin_la_materia_no_elimina():

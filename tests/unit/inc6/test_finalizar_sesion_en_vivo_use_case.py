@@ -46,6 +46,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 )
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -70,7 +71,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, preguntas, 45)
+    ).execute(comision_id, preguntas, 45, docente_id=DOCENTE_DE_PRUEBA)
     for i, asignada in enumerate(sesion.preguntas):
         pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
             texto=f"Enunciado {i}", opciones=OPCIONES, tipo="opcion_multiple"
@@ -89,14 +90,14 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             FakeParticipantesAlMenosUno(),
             autorizacion,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
         await MostrarOpcionesEnVivoUseCase(
             SesionesEnVivo(event_store),
             pregunta_consulta,
             canal,
             comision_consulta,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
     estudiante_consulta = FakeEstudianteConsultaPort()
     if iniciada and cerrada:
         await CerrarPreguntaActualUseCase(
@@ -107,7 +108,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             estudiante_consulta,
             autorizacion,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
     canal.publicados.clear()
     use_case = FinalizarSesionEnVivoUseCase(
         SesionesEnVivo(event_store),
@@ -127,7 +128,7 @@ class TestFinalizar:
         ana = uuid4()
         await proyecciones.registrar_respuesta(sesion.id, ana, uuid4(), "A", 700)
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.estado == EstadoSesionEnVivo.FINALIZADA
         tipos = [e.event_type for e in await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)]
@@ -139,7 +140,7 @@ class TestFinalizar:
     async def test_persiste_el_evento_y_pasa_a_finalizada(self):
         use_case, event_store, _, sesion, _, _ = await _escenario()
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.estado == EstadoSesionEnVivo.FINALIZADA
         eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)
@@ -150,7 +151,7 @@ class TestFinalizar:
     async def test_finalizacion_anticipada_con_preguntas_sin_presentar(self):
         use_case, _, _, sesion, _, _ = await _escenario(preguntas=5)
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.pregunta_actual_indice == 0
         assert resultado.estado == EstadoSesionEnVivo.FINALIZADA
@@ -161,7 +162,7 @@ class TestFinalizar:
         await proyecciones.registrar_respuesta(sesion.id, ana, uuid4(), "A", 300)
         await proyecciones.registrar_respuesta(sesion.id, beto, uuid4(), "A", 900)
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == [
             (
@@ -192,14 +193,14 @@ class TestFinalizar:
         await proyecciones.registrar_respuesta(sesion.id, ana, uuid4(), "A", 300)
         estudiante_consulta.nombres_por_estudiante[ana] = "Ana Torres"
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         mensaje = canal.publicados[0][1]
         assert mensaje["ranking"][0]["nombre"] == "Ana Torres"
 
     async def test_la_sesion_se_reconstruye_finalizada(self):
         use_case, event_store, _, sesion, _, _ = await _escenario()
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)
 
@@ -213,7 +214,7 @@ class TestRechazos:
         use_case, _, canal, _, _, _ = await _escenario()
 
         with pytest.raises(SesionNoExiste):
-            await use_case.execute(uuid4())
+            await use_case.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -221,19 +222,19 @@ class TestRechazos:
         use_case, event_store, canal, sesion, _, _ = await _escenario(iniciada=False)
 
         with pytest.raises(SesionNoEnCurso):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 1
         assert canal.publicados == []
 
     async def test_ya_finalizada_no_emite_otro_evento(self):
         use_case, event_store, canal, sesion, _, _ = await _escenario()
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
         cantidad = len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id))
         canal.publicados.clear()
 
         with pytest.raises(SesionYaFinalizada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == cantidad
         assert canal.publicados == []
@@ -249,7 +250,7 @@ class TestRechazos:
         event_store.append = append_con_carrera  # type: ignore[method-assign]
 
         with pytest.raises(SesionYaFinalizada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -264,6 +265,6 @@ class TestConduccionEnVivoControllerFinalizar:
             finalizar_sesion=use_case,
         )
 
-        resultado = await controller.finalizar_sesion(sesion.id)
+        resultado = await controller.finalizar_sesion(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.estado == EstadoSesionEnVivo.FINALIZADA

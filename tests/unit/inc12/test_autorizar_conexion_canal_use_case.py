@@ -17,6 +17,7 @@ from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.tipo_perfil import TipoPerfil
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeComisionConsultaPort,
     FakeEstudianteConsultaPort,
     FakeEventStore,
@@ -34,7 +35,7 @@ async def _escenario():
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(c1, 5, 30)
+    ).execute(c1, 5, 30, docente_id=DOCENTE_DE_PRUEBA)
 
     docente_c1, docente_c2 = uuid4(), uuid4()
     comision_consulta.asignaciones.update({(docente_c1, c1), (docente_c2, c2)})

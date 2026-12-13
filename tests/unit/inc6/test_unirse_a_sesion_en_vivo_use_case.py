@@ -37,6 +37,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -60,7 +61,7 @@ async def _escenario():
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, 5, 30)
+    ).execute(comision_id, 5, 30, docente_id=DOCENTE_DE_PRUEBA)
 
     estudiantes = FakeEstudianteConsultaPort()
     canal = FakeCanalTiempoReal()

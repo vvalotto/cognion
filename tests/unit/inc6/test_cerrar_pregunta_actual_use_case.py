@@ -41,6 +41,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -75,7 +76,7 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, 3, 45)
+    ).execute(comision_id, 3, 45, docente_id=DOCENTE_DE_PRUEBA)
     canal = FakeCanalTiempoReal()
     autorizacion = VerificarAutorizacionComisionService(comision_consulta)
     if iniciada:
@@ -86,7 +87,7 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
             FakeParticipantesAlMenosUno(),
             autorizacion,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
     if iniciada and opciones_mostradas:
         await MostrarOpcionesEnVivoUseCase(
             SesionesEnVivo(event_store),
@@ -94,7 +95,7 @@ async def _escenario(iniciada: bool = True, opciones_mostradas: bool = True):
             canal,
             comision_consulta,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
     canal.publicados.clear()
     proyecciones = FakeProyeccionesEnVivo()
     estudiante_consulta = FakeEstudianteConsultaPort()
@@ -114,7 +115,7 @@ class TestCerrarPregunta:
     async def test_persiste_el_evento_y_marca_la_pregunta_cerrada(self):
         use_case, event_store, _, sesion, _, _ = await _escenario()
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.id == sesion.id
         eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)
@@ -134,7 +135,7 @@ class TestCerrarPregunta:
         await proyecciones.registrar_respuesta(sesion.id, b, pregunta_id, "0", 0)
         await proyecciones.registrar_respuesta(sesion.id, c, pregunta_id, "2", 1500)
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(canal.publicados) == 1
         destino, mensaje = canal.publicados[0]
@@ -180,7 +181,7 @@ class TestCerrarPregunta:
         estudiante_consulta.nombres_por_estudiante[a] = "Lucía Ramos"
         # `b` queda sin nombre precargado — simula una cuenta que ya no existe (US-6.3.1).
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         mensaje = canal.publicados[0][1]
         nombres = {r["estudiante_id"]: r["nombre"] for r in mensaje["ranking"]}
@@ -192,7 +193,7 @@ class TestCerrarPregunta:
         participante = uuid4()
         await proyecciones.inicializar_participante(sesion.id, participante)
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         mensaje = canal.publicados[0][1]
         assert mensaje["distribucion"] == []
@@ -211,7 +212,7 @@ class TestRechazos:
         use_case, _, canal, _, _, _ = await _escenario()
 
         with pytest.raises(SesionNoExiste):
-            await use_case.execute(uuid4())
+            await use_case.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -219,7 +220,7 @@ class TestRechazos:
         use_case, event_store, canal, sesion, _, _ = await _escenario(iniciada=False)
 
         with pytest.raises(SesionNoEnCurso):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 1
         assert canal.publicados == []
@@ -228,17 +229,17 @@ class TestRechazos:
         use_case, event_store, canal, sesion, _, _ = await _escenario(opciones_mostradas=False)
 
         with pytest.raises(OpcionesNoMostradasTodavia):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 2
         assert canal.publicados == []
 
     async def test_segunda_vez_se_rechaza_sin_persistir_ni_publicar(self):
         use_case, event_store, canal, sesion, _, _ = await _escenario()
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         with pytest.raises(PreguntaYaCerrada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 4
         assert len(canal.publicados) == 1
@@ -254,7 +255,7 @@ class TestRechazos:
         event_store.append = append_con_carrera  # type: ignore[method-assign]
 
         with pytest.raises(PreguntaYaCerrada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -273,7 +274,7 @@ class TestRechazos:
         )
 
         with pytest.raises(SesionNoEnCurso):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -288,6 +289,6 @@ class TestConduccionEnVivoControllerCerrar:
             finalizar_sesion=None,  # type: ignore[arg-type]
         )
 
-        resultado = await controller.cerrar_pregunta(sesion.id)
+        resultado = await controller.cerrar_pregunta(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.id == sesion.id

@@ -48,6 +48,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
@@ -73,7 +74,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, preguntas, 45)
+    ).execute(comision_id, preguntas, 45, docente_id=DOCENTE_DE_PRUEBA)
     # `crear` baraja las preguntas: el contenido se asigna según el orden real de la sesión.
     for i, asignada in enumerate(sesion.preguntas):
         # La segunda es Verdadero/Falso: cubre la derivación del tipo.
@@ -96,14 +97,14 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             FakeParticipantesAlMenosUno(),
             autorizacion,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
         await MostrarOpcionesEnVivoUseCase(
             SesionesEnVivo(event_store),
             pregunta_consulta,
             canal,
             comision_consulta,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
     if iniciada and cerrada:
         await CerrarPreguntaActualUseCase(
             SesionesEnVivo(event_store),
@@ -113,7 +114,7 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
             FakeEstudianteConsultaPort(),
             autorizacion,
             RelojDePrueba(),
-        ).execute(sesion.id)
+        ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
     canal.publicados.clear()
     use_case = AvanzarSiguientePreguntaUseCase(
         SesionesEnVivo(event_store), pregunta_consulta, canal, comision_consulta, RelojDePrueba()
@@ -125,7 +126,7 @@ class TestAvanzar:
     async def test_persiste_el_evento_y_deja_el_estado_inicial_de_la_pregunta(self):
         use_case, event_store, _, sesion = await _escenario()
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.pregunta_actual_indice == 1
         assert resultado.opciones_mostradas is False
@@ -142,7 +143,7 @@ class TestAvanzar:
     async def test_publica_el_mismo_mensaje_que_el_inicio_sin_opciones(self):
         use_case, _, canal, sesion = await _escenario()
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == [
             (
@@ -161,7 +162,7 @@ class TestAvanzar:
 
     async def test_la_sesion_se_reconstruye_en_la_nueva_pregunta(self):
         use_case, event_store, _, sesion = await _escenario()
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)
         reconstruida = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
@@ -176,7 +177,7 @@ class TestRechazos:
         use_case, _, canal, _ = await _escenario()
 
         with pytest.raises(SesionNoExiste):
-            await use_case.execute(uuid4())
+            await use_case.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -184,7 +185,7 @@ class TestRechazos:
         use_case, event_store, canal, sesion = await _escenario(iniciada=False)
 
         with pytest.raises(SesionNoEnCurso):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 1
         assert canal.publicados == []
@@ -193,21 +194,21 @@ class TestRechazos:
         use_case, event_store, canal, sesion = await _escenario(cerrada=False)
 
         with pytest.raises(PreguntaActualNoCerrada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 3
         assert canal.publicados == []
 
     async def test_ultima_pregunta(self):
         use_case, event_store, canal, sesion = await _escenario(preguntas=3)
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
         # Llevar la sesión a la última pregunta (índice 2 de 3), cerrada.
         await _cerrar_y_avanzar(use_case, event_store, canal, sesion.id)
         await _mostrar_y_cerrar(event_store, canal, sesion.id)
         cantidad = len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id))
 
         with pytest.raises(NoQuedanPreguntas):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == cantidad
 
@@ -226,7 +227,7 @@ class TestRechazos:
         )
 
         with pytest.raises(SesionNoEnCurso):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -241,7 +242,7 @@ class TestRechazos:
         event_store.append = append_con_carrera  # type: ignore[method-assign]
 
         with pytest.raises(PreguntaActualNoCerrada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -260,7 +261,7 @@ async def _mostrar_y_cerrar(event_store, canal, sesion_id):
     comision_consulta = FakeComisionConsultaPort()
     await MostrarOpcionesEnVivoUseCase(
         SesionesEnVivo(event_store), pregunta_consulta, canal, comision_consulta, RelojDePrueba()
-    ).execute(sesion_id)
+    ).execute(sesion_id, docente_id=DOCENTE_DE_PRUEBA)
     await CerrarPreguntaActualUseCase(
         SesionesEnVivo(event_store),
         FakeProyeccionesEnVivo(),
@@ -269,13 +270,13 @@ async def _mostrar_y_cerrar(event_store, canal, sesion_id):
         FakeEstudianteConsultaPort(),
         VerificarAutorizacionComisionService(comision_consulta),
         RelojDePrueba(),
-    ).execute(sesion_id)
+    ).execute(sesion_id, docente_id=DOCENTE_DE_PRUEBA)
 
 
 async def _cerrar_y_avanzar(use_case, event_store, canal, sesion_id):
     """Cierra la pregunta actual (tras mostrar opciones) y avanza."""
     await _mostrar_y_cerrar(event_store, canal, sesion_id)
-    await use_case.execute(sesion_id)
+    await use_case.execute(sesion_id, docente_id=DOCENTE_DE_PRUEBA)
 
 
 class TestConduccionEnVivoControllerAvanzar:
@@ -288,6 +289,8 @@ class TestConduccionEnVivoControllerAvanzar:
             finalizar_sesion=None,  # type: ignore[arg-type]
         )
 
-        resultado = await controller.avanzar_siguiente_pregunta(sesion.id)
+        resultado = await controller.avanzar_siguiente_pregunta(
+            sesion.id, docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert resultado.pregunta_actual_indice == 1

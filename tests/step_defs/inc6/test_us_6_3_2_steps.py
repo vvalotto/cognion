@@ -70,6 +70,11 @@ def _cliente() -> AsyncClient:
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
 
+def _docente_de(comision_id: str) -> dict[str, str]:
+    """Headers del docente asignado a la comisión (`US-RT-08`: el listado ya no es de cualquiera)."""
+    return run_async(headers_docente_de_comision(comision_id))
+
+
 def _docente() -> dict[str, str]:
     return headers_de(uuid.uuid4(), TipoPerfil.DOCENTE)
 
@@ -114,6 +119,11 @@ async def _crear_comision_sin_sesion() -> str:
         await SQLAlchemyUsuarioRepository(session).guardar(admin_usuario)
         comision = Comision.crear(uuid.UUID(materia_id), "lu 10-12", admin_usuario.id)
         await SQLAlchemyComisionRepository(session).guardar(comision)
+    from tests.integration.conftest import asignar_docente_a_comision_existente
+
+    await asignar_docente_a_comision_existente(
+        str(comision.id), headers_de(uuid.uuid4(), TipoPerfil.DOCENTE)
+    )
     return str(comision.id)
 
 
@@ -204,13 +214,18 @@ def estudiante_lista_sesiones(context):
 
 @when("el Docente lista las sesiones pasando la Comisión")
 def docente_lista_pasando_comision(context):
-    context["response"] = run_async(_get({"comision_id": context["comision_id"]}, _docente()))
+    context["response"] = run_async(
+        _get({"comision_id": context["comision_id"]}, _docente_de(context["comision_id"]))
+    )
 
 
 @when("el Docente lista con estado Finalizada")
 def docente_lista_con_estado_finalizada(context):
     context["response"] = run_async(
-        _get({"comision_id": context["comision_id"], "estado": "Finalizada"}, _docente())
+        _get(
+            {"comision_id": context["comision_id"], "estado": "Finalizada"},
+            _docente_de(context["comision_id"]),
+        )
     )
 
 
@@ -228,7 +243,9 @@ def lista_pasando_comision_de_otro(context):
 
 @when("se listan")
 def se_listan(context):
-    context["response"] = run_async(_get({"comision_id": context["comision_id"]}, _docente()))
+    context["response"] = run_async(
+        _get({"comision_id": context["comision_id"]}, _docente_de(context["comision_id"]))
+    )
 
 
 @then("recibe las dos, con el nombre de la Materia y el estado")

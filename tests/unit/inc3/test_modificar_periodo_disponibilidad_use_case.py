@@ -19,7 +19,7 @@ from src.actividad_evaluativa.use_cases.modificar_periodo_disponibilidad import 
     ModificarPeriodoDisponibilidadUseCase,
 )
 from tests._reloj import RelojDePrueba
-from tests.unit.inc3._fakes import FakeComisionConsultaPort, FakeEventStore
+from tests.unit.inc3._fakes import DOCENTE_DE_PRUEBA, FakeComisionConsultaPort, FakeEventStore
 
 
 class FakeEvaluacionActivaQueryPort(EvaluacionActivaQueryPort):
@@ -85,7 +85,9 @@ class TestModificarPeriodoDisponibilidadUseCase:
         )
         nueva_fecha_cierre = cierre + timedelta(days=3)
 
-        actividad = await use_case.execute(actividad_id, nueva_fecha_cierre)
+        actividad = await use_case.execute(
+            actividad_id, nueva_fecha_cierre, docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert actividad.fecha_cierre == nueva_fecha_cierre
         stream = await event_store.load(AGGREGATE_TYPE, actividad_id)
@@ -102,7 +104,9 @@ class TestModificarPeriodoDisponibilidadUseCase:
         )
         nueva_fecha_cierre = cierre - timedelta(hours=1)
 
-        actividad = await use_case.execute(actividad_id, nueva_fecha_cierre)
+        actividad = await use_case.execute(
+            actividad_id, nueva_fecha_cierre, docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert actividad.fecha_cierre == nueva_fecha_cierre
 
@@ -116,7 +120,9 @@ class TestModificarPeriodoDisponibilidadUseCase:
         )
 
         with pytest.raises(NoSePuedeAcortarConEvaluacionesActivas):
-            await use_case.execute(actividad_id, cierre - timedelta(hours=1))
+            await use_case.execute(
+                actividad_id, cierre - timedelta(hours=1), docente_id=DOCENTE_DE_PRUEBA
+            )
 
         stream = await event_store.load(AGGREGATE_TYPE, actividad_id)
         assert len(stream) == 1
@@ -133,7 +139,9 @@ class TestModificarPeriodoDisponibilidadUseCase:
             event_store, evaluacion_activa_query, FakeComisionConsultaPort(), RelojDePrueba()
         )
 
-        actividad = await use_case.execute(actividad_id, cierre - timedelta(hours=1))
+        actividad = await use_case.execute(
+            actividad_id, cierre - timedelta(hours=1), docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert actividad.fecha_cierre == cierre - timedelta(hours=1)
 
@@ -149,7 +157,9 @@ class TestModificarPeriodoDisponibilidadUseCase:
         )
 
         with pytest.raises(PeriodoInvalido):
-            await use_case.execute(actividad_id, apertura - timedelta(hours=1))
+            await use_case.execute(
+                actividad_id, apertura - timedelta(hours=1), docente_id=DOCENTE_DE_PRUEBA
+            )
 
     async def test_rechaza_actividad_inexistente(self):
         event_store = FakeEventStore()
@@ -161,7 +171,11 @@ class TestModificarPeriodoDisponibilidadUseCase:
         )
 
         with pytest.raises(ActividadNoExiste):
-            await use_case.execute(uuid4(), datetime.now(UTC))
+            await use_case.execute(
+                uuid4(),
+                datetime.now(UTC),
+                docente_id=DOCENTE_DE_PRUEBA,
+            )
 
     async def test_dos_modificaciones_sucesivas_persisten_ambos_eventos(self):
         event_store = FakeEventStore()
@@ -176,8 +190,10 @@ class TestModificarPeriodoDisponibilidadUseCase:
         primera_extension = cierre + timedelta(days=1)
         segunda_extension = cierre + timedelta(days=2)
 
-        await use_case.execute(actividad_id, primera_extension)
-        actividad = await use_case.execute(actividad_id, segunda_extension)
+        await use_case.execute(actividad_id, primera_extension, docente_id=DOCENTE_DE_PRUEBA)
+        actividad = await use_case.execute(
+            actividad_id, segunda_extension, docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert actividad.fecha_cierre == segunda_extension
         stream = await event_store.load(AGGREGATE_TYPE, actividad_id)
