@@ -47,7 +47,9 @@ def test_un_bloqueo_temporal_no_corta_la_sesion_abierta():
     async def bloquear() -> None:
         async with unidad_de_trabajo() as session:
             await session.execute(
-                text("UPDATE usuario SET bloqueada = TRUE, bloqueada_hasta = :hasta WHERE id = :id"),
+                text(
+                    "UPDATE usuario SET bloqueada = TRUE, bloqueada_hasta = :hasta WHERE id = :id"
+                ),
                 {"id": aula.docente_id, "hasta": datetime.now(UTC) + timedelta(minutes=15)},
             )
 

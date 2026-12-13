@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "us_id": "US-RT-08",
+    "us_title": "Sesión de cuentas dadas de baja y alcance de cada docente",
+    "us_points": 8,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-13T20:16:16.263609+00:00",
+    "completed_at": null,
+    "total_elapsed_seconds": 7363,
+    "effective_seconds": 7363,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de contexto",
+      "started_at": "2026-12-13T20:16:16.484264+00:00",
+      "completed_at": "2026-12-13T20:16:16.629922+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-13T20:16:16.771967+00:00",
+      "completed_at": "2026-12-13T20:17:02.995211+00:00",
+      "elapsed_seconds": 46,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan de implementación",
+      "started_at": "2026-12-13T20:17:03.198020+00:00",
+      "completed_at": "2026-12-13T20:17:28.579920+00:00",
+      "elapsed_seconds": 25,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-13T20:17:28.745081+00:00",
+      "completed_at": "2026-12-13T22:18:58.752019+00:00",
+      "elapsed_seconds": 7290,
+      "status": "completed",
+      "tasks": [
+        {
+          "task_id": "T1",
+          "task_name": "Tests rojos de reproducción",
+          "task_type": "test",
+          "estimated_minutes": 20.0,
+          "started_at": "2026-12-13T20:17:28.914868+00:00",
+          "completed_at": "2026-12-13T21:09:11.050470+00:00",
+          "elapsed_seconds": 3102,
+          "actual_minutes": 51.7,
+          "variance_minutes": 31.7,
+          "file_created": null,
+          "status": "completed"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentación",
+      "started_at": "2026-12-13T22:18:59.558412+00:00",
+      "completed_at": null,
+      "elapsed_seconds": 0,
+      "status": "in_progress",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 1,
+    "completed_tasks": 1,
+    "total_phases": 5,
+    "estimated_total_minutes": 20.0,
+    "actual_total_minutes": 51.7,
+    "variance_minutes": 31.7,
+    "variance_percent": 158.5
+  }
+}
