@@ -43,3 +43,15 @@ class InvitacionRepositoryPort(ABC):
     @abstractmethod
     async def incrementar_usos(self, invitacion_id: UUID) -> None:
         """Suma un uso a la invitación con una sola sentencia atómica (sin leer y reescribir)."""
+
+    @abstractmethod
+    async def obtener_individual_bloqueada(self, invitacion_id: UUID) -> Invitacion | None:
+        """Relee la invitación individual y bloquea su fila hasta que termine la operación.
+
+        Con registros simultáneos con el mismo link, el segundo espera al primero y la relee ya
+        usada (`US-RT-05`). Devuelve `None` si ya no existe.
+        """
+
+    @abstractmethod
+    async def existe_de_comision(self, comision_id: UUID) -> bool:
+        """Indica si la comisión tiene alguna invitación, de cualquier clase y estado."""

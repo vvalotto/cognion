@@ -31,6 +31,18 @@ const TEXTOS: Record<MotivoInvitacion, TextosMotivo> = {
     alertaTitulo: "Invitación ya utilizada",
     alertaTexto: "Si ya te registraste, iniciá sesión. Si no, pedile un link nuevo a tu docente.",
   },
+  comision_cerrada: {
+    titulo: "La comisión está cerrada",
+    subtitulo: "Ya no recibe estudiantes nuevos, aunque el link sea correcto.",
+    alertaTitulo: "Comisión cerrada",
+    alertaTexto: "Consultale a tu docente si te puede sumar a la comisión.",
+  },
+  comision_deshabilitada: {
+    titulo: "La comisión no está disponible",
+    subtitulo: "Fue dada de baja, aunque el link sea correcto.",
+    alertaTitulo: "Comisión deshabilitada",
+    alertaTexto: "Consultale a tu docente a qué comisión tenés que inscribirte.",
+  },
   invalida: {
     titulo: "Este link no es correcto",
     subtitulo: "No encontramos una invitación con este link.",
@@ -46,7 +58,7 @@ function motivoDeLaUrl(valor: string | null): MotivoInvitacion {
 /**
  * Pantalla de link de invitación que no sirve (§2.4 `wireframes-identidad.md`).
  *
- * Desde `US-ADJ-67` distingue el motivo (`?motivo=vencida|revocada|usada|invalida`), porque con el link
+ * Desde `US-ADJ-67` distingue el motivo (`?motivo=vencida|revocada|usada|comision_cerrada|comision_deshabilitada|invalida`), porque con el link
  * grupal cambia lo que el estudiante debe hacer; sin motivo reconocible muestra "no es correcto".
  */
 export function RegistroError() {

@@ -12,11 +12,10 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.notificaciones.entities.aviso_de_actividad import AvisoDeActividad, TipoDeAviso
 from src.notificaciones.frameworks.adapters.smtp_canal_envio import SmtpCanalEnvio
 from src.notificaciones.frameworks.conexiones import COMISIONES
-from src.notificaciones.use_cases.notificar_apertura import NotificarAperturaUseCase
-from src.notificaciones.use_cases.notificar_cierre import NotificarCierreUseCase
-from src.notificaciones.use_cases.notificar_eliminacion import NotificarEliminacionUseCase
+from src.notificaciones.use_cases.avisar_actividad import AvisarActividadUseCase
 
 
 class AvisosDeNotificaciones:
@@ -24,10 +23,7 @@ class AvisosDeNotificaciones:
 
     def __init__(self, session: AsyncSession) -> None:
         """Usa la sesión del consumidor para resolver los destinatarios."""
-        canal = SmtpCanalEnvio()
-        self._apertura = NotificarAperturaUseCase(COMISIONES.obtener(session), canal)
-        self._cierre = NotificarCierreUseCase(COMISIONES.obtener(session), canal)
-        self._eliminacion = NotificarEliminacionUseCase(COMISIONES.obtener(session), canal)
+        self._avisar = AvisarActividadUseCase(COMISIONES.obtener(session), SmtpCanalEnvio())
 
     async def avisar_apertura(
         self,
@@ -40,14 +36,17 @@ class AvisosDeNotificaciones:
         comisiones_ids: list[UUID],
     ) -> None:
         """Avisa por email a los estudiantes que la actividad abrió; nunca lanza."""
-        await self._apertura.execute(
-            actividad_id,
-            materia_id,
-            materia_nombre,
-            titulo,
-            fecha_apertura,
-            fecha_cierre,
-            comisiones_ids,
+        await self._avisar.execute(
+            AvisoDeActividad(
+                TipoDeAviso.APERTURA,
+                actividad_id,
+                materia_id,
+                materia_nombre,
+                titulo,
+                comisiones_ids,
+                fecha_apertura,
+                fecha_cierre,
+            )
         )
 
     async def avisar_cierre(
@@ -59,7 +58,11 @@ class AvisosDeNotificaciones:
         comisiones_ids: list[UUID],
     ) -> None:
         """Avisa por email a los estudiantes que la actividad cerró; nunca lanza."""
-        await self._cierre.execute(actividad_id, materia_id, materia_nombre, titulo, comisiones_ids)
+        await self._avisar.execute(
+            AvisoDeActividad(
+                TipoDeAviso.CIERRE, actividad_id, materia_id, materia_nombre, titulo, comisiones_ids
+            )
+        )
 
     async def avisar_eliminacion(
         self,
@@ -70,8 +73,15 @@ class AvisosDeNotificaciones:
         comisiones_ids: list[UUID],
     ) -> None:
         """Avisa por email a los estudiantes que la actividad se eliminó; nunca lanza."""
-        await self._eliminacion.execute(
-            actividad_id, materia_id, materia_nombre, titulo, comisiones_ids
+        await self._avisar.execute(
+            AvisoDeActividad(
+                TipoDeAviso.ELIMINACION,
+                actividad_id,
+                materia_id,
+                materia_nombre,
+                titulo,
+                comisiones_ids,
+            )
         )
 
 

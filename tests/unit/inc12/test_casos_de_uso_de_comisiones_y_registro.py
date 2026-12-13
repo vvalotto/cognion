@@ -257,7 +257,7 @@ class TestRegistrarEstudianteConMateria:
         invitacion = Invitacion.crear(comision.id, uuid4())
         await invitacion_repo.guardar(invitacion)
         registrar = RegistrarEstudianteUseCase(
-            invitacion_repo, FakeUsuarioRepository(), FakePasswordHasher()
+            invitacion_repo, FakeUsuarioRepository(), FakePasswordHasher(), comision_repo
         )
         caso = RegistrarEstudianteConMateriaUseCase(registrar, comision_repo, materia_port)
         return caso, invitacion, comision

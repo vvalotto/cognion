@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.actividad_evaluativa.entities.ports.estudiante_evaluaciones_query_port import (
     EstudianteEvaluacionesQueryPort,
 )
-from src.actividad_evaluativa.frameworks.db.models import EventoModel
+from src.actividad_evaluativa.frameworks.db.models import EventoModel, RankingPorSesionModel
 
 AGGREGATE_TYPE_EVALUACION = "Evaluacion"
 EVENT_TYPE_INICIADA = "EvaluacionIniciada"
@@ -36,3 +36,12 @@ class SQLAlchemyEstudianteEvaluacionesQueryRepository(EstudianteEvaluacionesQuer
         resultado = await self._session.execute(query)
         estudiante_id_str = str(estudiante_id)
         return any(payload["estudiante_id"] == estudiante_id_str for payload in resultado.scalars())
+
+    async def tiene_participaciones_en_vivo(self, estudiante_id: UUID) -> bool:
+        """Indica si el estudiante figura en el ranking de alguna sesión en vivo."""
+        resultado = await self._session.execute(
+            select(RankingPorSesionModel.sesion_id)
+            .where(RankingPorSesionModel.estudiante_id == estudiante_id)
+            .limit(1)
+        )
+        return resultado.first() is not None

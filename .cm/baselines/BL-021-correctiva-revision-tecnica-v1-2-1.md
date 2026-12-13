@@ -7,7 +7,7 @@
 | Fecha cierre | 2026-12-11 |
 | Git tag inicial | `v1.2.0` (`BL-020`) |
 | Git tag cierre | `v1.2.1` |
-| Milestone | [Iteración correctiva — Revisión técnica](https://github.com/vvalotto/cognion/milestone/22) (4 Issues cerrados, 0 abiertos; se cierra al publicar la versión) |
+| Milestone | [Iteración correctiva — Revisión técnica](https://github.com/vvalotto/cognion/milestone/22) (4 Issues cerrados, 0 abiertos; cerrado al publicar la versión) |
 | Estado | ✅ Completado, con los límites de *No verificado* |
 | DoD | [Plan maestro](../../docs/revision-tecnica-2026-12/plan-maestro.md): las cuatro historias mergeadas; suite, contratos y guardas en verde; UAT sin hallazgos 🔴; documentación viva al día |
 
@@ -62,3 +62,11 @@ Capa 1 (CI), Capa 2 (HTTP) y navegador real en `quality/reports/uat/correctiva-v
 ## No verificado
 
 Celular real; uso en una clase real; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; la migración de correos sobre los datos reales de un servidor.
+
+---
+
+## Publicación (2026-12-11)
+
+PR [#782](https://github.com/vvalotto/cognion/pull/782) a `main` (`046bb0b`) con el CI en verde y tag `v1.2.1`. CD del tag en verde:
+imagen `ghcr.io/vvalotto/cognion:v1.2.1` y [release](https://github.com/vvalotto/cognion/releases/tag/v1.2.1) con
+`cognion-1.2.1-instalacion.tar.gz`. La imagen publicada no se instaló en ningún servidor.

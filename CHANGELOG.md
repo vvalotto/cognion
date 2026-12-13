@@ -9,6 +9,22 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-12
+
+Segunda tanda de la revisión técnica de diciembre de 2026 sobre la `1.2.1`: sin funcionalidad nueva y **sin migraciones**.
+
+### Fixed
+- **Editar un verdadero/falso sin mandar la respuesta correcta ya no la pasa a «Falso»** (`US-RT-07`): la API respondía 200 y dejaba la respuesta en «Falso»; ahora responde 422 «Una pregunta de verdadero/falso necesita su respuesta correcta» y no crea versión. Un «Falso» explícito sigue siendo válido. La pantalla del proyecto siempre manda la respuesta, así que no cambia para quien la usa; un cliente propio que editara sin mandarla recibe ahora el 422.
+- **Los avisos de actividad no llegan a cuentas deshabilitadas, no hacen fallar la operación y se leen bien** (`US-RT-06`): los estudiantes con la cuenta deshabilitada ya no reciben avisos; si falla la consulta de comisiones o de destinatarios, crear, cerrar o eliminar la actividad sigue andando (antes el error llegaba al docente aunque la operación ya estaba hecha); las fechas del correo salen como `dd/mm/aaaa hh:mm` en hora de Argentina y una actividad que abre más adelante se avisa como «programada», con la fecha en que abre. Los tres casos de uso de aviso se unificaron en uno.
+
+- **Nadie se suma a una comisión cerrada o de baja, un link individual sirve una sola vez y las bajas miran lo que usa la comisión** (`US-RT-05`): una invitación emitida antes de que la comisión se cerrara o se diera de baja ya no permite registrarse (antes sí), ni se consume; el autoregistro y la generación de invitaciones rechazan también una comisión de baja. Un link individual usado a la vez por varias personas crea una sola cuenta (antes, una por persona). **Eliminar una comisión** que tiene estudiantes, invitaciones, actividades o sesiones en vivo la da de baja (queda deshabilitada y las invitaciones se conservan) en lugar de dar error 500 con una invitación pendiente o de dejar actividades y sesiones colgadas; **eliminar un estudiante** que participó en una sesión en vivo lo deshabilita en lugar de borrarlo (el ranking mostraba «Estudiante sin nombre»). El rechazo por comisión de baja ahora lleva el código `comision_deshabilitada` (antes era solo texto). Sin migración.
+
+- **El registro con una comisión cerrada o de baja lo dice con claridad** (hallazgo del UAT de `BL-022`): al rechazar el servidor un link por la regla de alta de `US-RT-05`, la pantalla decía «No encontramos una invitación con este link»; ahora dice «La comisión está cerrada» o «La comisión no está disponible» y que consulte a su docente.
+
+### Tests
+- **Tests de editar, activar y eliminar cuentas y comisiones** (`US-RT-05`): ningún test ejecutaba esos casos de uso; ahora hay de integración contra la API y la base (caso feliz, inexistente, correo repetido, baja física y lógica, reactivación).
+- **Tests de renombrar, reactivar y eliminar materias** (`US-RT-07`): cubren la API (administrador, docente, materia inexistente, nombre repetido) y el repositorio; el borrado sin datos verifica que se va también el banco y el que tiene datos, que se conservan.
+
 ## [1.2.1] - 2026-12-11
 
 Correcciones de la revisión técnica de diciembre de 2026 sobre la `1.2.0`: sin funcionalidad nueva.

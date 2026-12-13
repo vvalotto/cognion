@@ -1,0 +1,11 @@
+{
+ "us": "US-RT-06",
+ "mypy": "Success: no issues found in 440 source files",
+ "lint-imports": "12 kept, 0 broken",
+ "ruff": "ok (src/)",
+ "designreviewer": "0 CRITICAL; 161 advertencias, tope bajado de 164 a 161 (se quitaron tres casos de uso casi iguales)",
+ "pylint": "src/notificaciones sin errores nuevos de tipo; avisos de estilo ya existentes (pocos métodos públicos, argumentos de publico.py)",
+ "pytest": "unitarios 2113 pasaron, 3 saltados; integración de inc4, inc5, identidad y notificaciones más BDD de inc5 y notificaciones 184 pasaron",
+ "reproduccion": "NOT-DI-10: contra el código anterior el estudiante deshabilitado recibía el aviso (2 de 3 tests de integración fallan sin el filtro); NOT-DI-01: la consulta de destinatarios que falla se propagaba en los tres casos de uso anteriores",
+ "frontend": "no tocado"
+}

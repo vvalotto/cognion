@@ -1,0 +1,12 @@
+{
+ "us": "US-RT-07",
+ "mypy": "Success: no issues found in 440 source files",
+ "lint-imports": "12 kept, 0 broken",
+ "ruff": "ok (src/)",
+ "designreviewer": "0 CRITICAL; 164 advertencias, tope 164 (trinquete sin subir)",
+ "pylint": "9.76/10 sobre los tres archivos tocados",
+ "cobertura": "editar_pregunta.py 100%; errors.py y pregunta_plantilla.py sin líneas nuevas sin cubrir (las faltantes son anteriores)",
+ "pytest": "unitarios 2117 pasaron, 3 saltados; integración inc2 + banco_preguntas y BDD de banco_preguntas 137 pasaron; BDD de inc2 42 pasaron; los 3 archivos de US-RT-07: 21 de integración y 9 de BDD",
+ "reproduccion": "contra el código de v1.2.1 el test de integración falla con 200 en lugar de 422 (2 de 4 casos); con el cambio pasa",
+ "frontend": "no tocado"
+}

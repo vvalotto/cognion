@@ -75,7 +75,7 @@ Orden narrativo, no técnico. 🟧 evento de dominio · 🟦 comando · 🟨 agg
 | `GenerarInvitacion(comision_id, docente_id)` | Docente | `Invitación` (crea) — valida contra `Comisión.docentes_asignados` | `InvitacionGenerada` | `DocenteNoAsignadoAComision` (INV-ID-08) |
 | `GenerarInvitacionGrupal(comision_id, duracion)` | Docente | `Invitación` (crea; revoca la grupal vigente) | `InvitacionGrupalGenerada` | `ComisionNoAutorizada`, `DuracionInvitacionInvalida` (INV-ID-22) |
 | `RevocarInvitacionGrupal(comision_id, invitacion_id)` | Docente | `Invitación` (revoca; idempotente) | `InvitacionGrupalRevocada` | `ComisionNoAutorizada`, `InvitacionInvalida` |
-| `RegistrarEstudiante(token, nombre, email, password)` | Estudiante | `Invitación` (consulta) → `Usuario` + `Estudiante` (crea ambos, misma transacción) | `InvitacionAceptada`, `UsuarioRegistrado` | `InvitacionVencida`, `InvitacionRevocada`, `InvitacionInvalida`, `InvitacionYaUsada`, `EmailYaRegistrado` |
+| `RegistrarEstudiante(token, nombre, email, password)` | Estudiante | `Invitación` (consulta) → `Usuario` + `Estudiante` (crea ambos, misma transacción) | `InvitacionAceptada`, `UsuarioRegistrado` | `InvitacionVencida`, `InvitacionRevocada`, `InvitacionInvalida`, `InvitacionYaUsada`, `ComisionCerrada`, `ComisionDeshabilitada` (`US-RT-05`), `EmailYaRegistrado` |
 | `IniciarSesion(email, password)` | Docente, Administrador, Estudiante | `Usuario` (consulta, incluye `perfil`) | `SesionIniciada` (JWT con claim `rol` derivado del tipo de `perfil`) | `CredencialesInvalidas`, `CuentaDeshabilitadaError` (cuenta dada de baja, INV-ID-18 — `US-ADJ-59`; se chequea antes que el bloqueo y que la contraseña), `CuentaBloqueadaError` (cuenta ya bloqueada, INV-ID-10 — `US-2.2.1`), `CuentaBloqueadaTemporalmenteError` (último Administrador operativo bloqueado, INV-ID-21 — `US-ADJ-60`; se levanta solo al vencer) |
 
 **Diferidos — modelados, sin US en el Incremento 1** (RF-19 elicitado 2026-07-17, ver
@@ -235,6 +235,9 @@ de un estudiante solo toca el aggregate `Usuario`.
 - **INV-ID-08:** un docente debe estar en `docentes_asignados` de una `Comisión` para poder
   ejecutar `GenerarInvitacion` sobre ella — resuelve el hot spot 4 original.
 - **INV-ID-24 (`US-MF-04a`):** una comisión cerrada no admite invitación individual ni grupal ni autoregistro (`ComisionCerrada`, 422); solo se cierra una comisión activa, abierta y sin trabajo en curso, y solo se reabre una cerrada y activa. Cierre y reapertura registran quién y cuándo; solo los docentes asignados las ejecutan.
+- **INV-ID-25 (`US-RT-05`, completa INV-ID-24):** una sola regla de alta, `Comision.exigir_admite_estudiantes()`: la comisión debe estar **activa y abierta** (`ComisionDeshabilitada` o `ComisionCerrada`, 422). La usan el autoregistro, el registro por invitación (individual o grupal), la invitación individual y el link grupal. Una invitación emitida antes del cierre o de la baja deja de servir —sin crear la cuenta ni consumirse— y vuelve a servir si la comisión se reabre o reactiva y no venció.
+- **INV-ID-26 (`US-RT-05`):** la invitación individual se relee bloqueando su fila antes de decidir (`SELECT ... FOR UPDATE`); con registros simultáneos con el mismo link solo uno crea la cuenta y los demás reciben `InvitacionYaUsada`. Un registro rechazado por correo o contraseña no gasta la invitación.
+- **INV-ID-27 (`US-RT-05`):** una comisión se borra físicamente solo si no tiene estudiantes, invitaciones (de cualquier estado), actividades ni sesiones en vivo (no eliminadas, de cualquier estado); si tiene alguno, la baja es lógica y las invitaciones se conservan. Un estudiante que figura en el ranking de una sesión en vivo, igual que quien tiene evaluaciones, pasa a baja lógica.
 
 **Comandos → Eventos (nuevos):**
 
@@ -244,6 +247,7 @@ de un estudiante solo toca el aggregate `Usuario`.
 | `AsignarDocenteAComision(comision_id, docente_id)` | Administrador | `DocenteAsignado` | `UsuarioNoEsDocente` |
 | `CerrarComision(comision_id, docente_id)` | Docente asignado | — (estado de la comisión, sin evento) | `ComisionNoAutorizada`, `ComisionDeshabilitada`, `ComisionYaCerrada` (409), `ComisionConTrabajoEnCurso` (422, con cantidades) |
 | `ReabrirComision(comision_id, docente_id)` | Docente asignado | — (estado de la comisión, sin evento) | `ComisionNoAutorizada`, `ComisionDeshabilitada`, `ComisionNoCerrada` (409) |
+| `EliminarComision(comision_id)` | Administrador | — (borra, o `activa = false`) | `ComisionNoExiste`. Baja física solo si nada la usa; baja lógica (200) si tiene estudiantes, invitaciones, actividades o sesiones en vivo (`US-RT-05`) |
 
 **Nota de alcance — BC:** `Comisión` se modela dentro de BC Identidad porque es este BC el
 que necesita hacer cumplir INV-ID-08 y RF-01 (asignación automática de estudiante a

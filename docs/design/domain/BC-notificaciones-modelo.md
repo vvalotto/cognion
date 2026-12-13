@@ -110,8 +110,11 @@ su propio `MateriaConsultaPort` — quien invoca (`CrearActividadPeriodoAbiertoU
 directo (`US-5.1.2`/`US-5.1.3`).
 
 Ninguno de los tres métodos devuelve nada ni puede propagar una excepción hacia quien lo llama
-(§6, decisión 4) — el manejo de fallos de envío se resuelve enteramente del lado de
-Notificaciones.
+(§6, decisión 4) — el manejo de fallos se resuelve enteramente del lado de Notificaciones. Desde
+`US-RT-06` esa protección cubre **también** la consulta de comisiones y destinatarios (antes
+solo el envío): un solo `AvisarActividadUseCase` atiende los tres avisos. Los destinatarios
+excluyen las cuentas `deshabilitadas`. Las fechas del correo van en hora de Argentina
+(`dd/mm/aaaa hh:mm`) y una apertura con fecha futura se avisa como «programada».
 
 ### `ComisionConsultaPort` → dueño de BC Identidad (copia propia de Notificaciones)
 
