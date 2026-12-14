@@ -28,10 +28,11 @@ from src.shared.entities.errors import ReglaViolada
 
 @dataclass(frozen=True)
 class MateriaPublicada:
-    """Una materia: identificador y nombre."""
+    """Una materia: identificador, nombre y si sigue activa (una dada de baja no admite crear)."""
 
     id: UUID
     nombre: str
+    activa: bool = True
 
 
 @dataclass(frozen=True)
@@ -90,11 +91,15 @@ class MateriasDeBanco:
     async def obtener(self, materia_id: UUID) -> MateriaPublicada | None:
         """La materia, o `None` si no existe."""
         materia = await self._materias.obtener_por_id(materia_id)
-        return None if materia is None else MateriaPublicada(materia.id, materia.nombre)
+        return (
+            None
+            if materia is None
+            else MateriaPublicada(materia.id, materia.nombre, materia.activa)
+        )
 
     async def listar(self) -> list[MateriaPublicada]:
         """Todas las materias."""
-        return [MateriaPublicada(m.id, m.nombre) for m in await self._materias.listar()]
+        return [MateriaPublicada(m.id, m.nombre, m.activa) for m in await self._materias.listar()]
 
 
 class PreguntasDeBanco:

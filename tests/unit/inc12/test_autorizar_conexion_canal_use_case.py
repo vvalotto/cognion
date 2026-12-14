@@ -22,6 +22,7 @@ from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 
 
@@ -34,7 +35,11 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(10)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
+        comision_consulta,
+        pregunta_consulta,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(event_store),
+        RelojDePrueba(),
     ).execute(c1, 5, 30, docente_id=DOCENTE_DE_PRUEBA)
 
     docente_c1, docente_c2 = uuid4(), uuid4()

@@ -24,8 +24,10 @@ from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
 )
 from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from tests.unit.inc2._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeBancoRepository,
     FakeComisionConsultaPort,
+    FakeMateriaRepository,
     FakePreguntaRepository,
     FakeUsoDePreguntasPort,
 )
@@ -36,7 +38,7 @@ def _caso(pregunta_repo, banco_repo=None, comision_consulta=None):
     return EditarPreguntaUseCase(
         pregunta_repo,
         VerificarAutorizacionMateriaService(
-            banco_repo, comision_consulta or FakeComisionConsultaPort()
+            banco_repo, comision_consulta or FakeComisionConsultaPort(), FakeMateriaRepository()
         ),
         VerificarPreguntaEnUsoService(FakeUsoDePreguntasPort(), pregunta_repo, banco_repo),
     )
@@ -103,6 +105,7 @@ class TestEditarPreguntaUseCase:
                 importancia=Importancia.MEDIO,
             ),
             opciones=nuevas_opciones,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert editada.texto == "¿Cuál es la capital de la provincia de Entre Ríos?"
@@ -134,6 +137,7 @@ class TestEditarPreguntaUseCase:
                 importancia=Importancia.MEDIO,
             ),
             respuesta_correcta=False,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert editada.texto == "La luna es una estrella."
@@ -155,13 +159,16 @@ class TestEditarPreguntaUseCase:
                     importancia=Importancia.ALTO,
                 ),
                 respuesta_correcta=True,
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_rechaza_edicion_sin_opcion_correcta(self):
         pregunta_repo = FakePreguntaRepository()
+        banco_repo = FakeBancoRepository()
         pregunta = _pregunta_om()
+        await _con_banco(pregunta, banco_repo)
         await pregunta_repo.guardar(pregunta)
-        use_case = _caso(pregunta_repo)
+        use_case = _caso(pregunta_repo, banco_repo)
 
         with pytest.raises(OpcionesInvalidas):
             await use_case.execute(
@@ -177,14 +184,17 @@ class TestEditarPreguntaUseCase:
                     Opcion(texto="Paraná", es_correcta=False),
                     Opcion(texto="Concordia", es_correcta=False),
                 ],
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_rechaza_edicion_de_pregunta_inactiva(self):
         pregunta_repo = FakePreguntaRepository()
+        banco_repo = FakeBancoRepository()
         pregunta = _pregunta_vf()
         pregunta.activa = False
+        await _con_banco(pregunta, banco_repo)
         await pregunta_repo.guardar(pregunta)
-        use_case = _caso(pregunta_repo)
+        use_case = _caso(pregunta_repo, banco_repo)
 
         with pytest.raises(PreguntaInactiva):
             await use_case.execute(
@@ -197,6 +207,7 @@ class TestEditarPreguntaUseCase:
                     importancia=pregunta.importancia,
                 ),
                 respuesta_correcta=pregunta.respuesta_correcta,
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_rechaza_docente_sin_comision_en_la_materia(self):

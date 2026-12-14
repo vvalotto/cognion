@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { CriterioSinResponder } from "@/components/CriterioSinResponder"
 import { listarActividades } from "@/lib/actividad-evaluativa-api"
 import { obtenerDesempenoDeEstudiante, type DesempenoEstudianteResponse } from "@/lib/analytics-api"
 import { listarMaterias, type MateriaListItemResponse } from "@/lib/banco-preguntas-api"
@@ -110,6 +111,7 @@ export function DesempenoPorAlumno() {
       <p className="mt-1 text-sm text-muted-foreground">
         Elegí una materia, una comisión y un estudiante para ver su desempeño.
       </p>
+      <CriterioSinResponder />
 
       <div className="mt-4 grid grid-cols-3 gap-3">
         <div>

@@ -43,7 +43,7 @@ class PreguntasController:
         dificultad: Dificultad,
         importancia: Importancia,
         opciones: list[tuple[str, bool]],
-        docente_id: UUID | None = None,
+        docente_id: UUID,
     ) -> PreguntaOpcionMultipleSalida:
         """Carga la pregunta de opción múltiple y la presenta; el evento se descarta acá.
 
@@ -67,7 +67,7 @@ class PreguntasController:
         dificultad: Dificultad,
         importancia: Importancia,
         respuesta_correcta: bool,
-        docente_id: UUID | None = None,
+        docente_id: UUID,
     ) -> PreguntaVerdaderoFalsoSalida:
         """Carga la pregunta Verdadero/Falso y la presenta; el evento se descarta acá."""
         pregunta, _evento = await self._cargar_pregunta_verdadero_falso.execute(

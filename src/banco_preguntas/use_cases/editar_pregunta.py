@@ -39,7 +39,8 @@ class EditarPreguntaUseCase:
         metadatos: MetadatosPregunta,
         opciones: list[Opcion] | None = None,
         respuesta_correcta: bool | None = None,
-        docente_id: UUID | None = None,
+        *,
+        docente_id: UUID,
     ) -> tuple[PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso, PreguntaEditada]:
         """Crea la versión siguiente de la pregunta y deja la anterior inactiva.
 

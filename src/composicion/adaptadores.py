@@ -38,11 +38,18 @@ class MateriasDesdeBanco(MateriaPort):
     async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
         """Busca la materia por id, o `None` si no existe."""
         materia = await self._materias.obtener(materia_id)
-        return None if materia is None else MateriaDTO(id=materia.id, nombre=materia.nombre)
+        return (
+            None
+            if materia is None
+            else MateriaDTO(id=materia.id, nombre=materia.nombre, activa=materia.activa)
+        )
 
     async def listar(self) -> list[MateriaDTO]:
         """Lista las materias."""
-        return [MateriaDTO(id=m.id, nombre=m.nombre) for m in await self._materias.listar()]
+        return [
+            MateriaDTO(id=m.id, nombre=m.nombre, activa=m.activa)
+            for m in await self._materias.listar()
+        ]
 
 
 class EvaluacionesDesdeActividad(EvaluacionConsultaPort):

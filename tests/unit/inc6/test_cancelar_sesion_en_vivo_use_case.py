@@ -27,7 +27,12 @@ from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
 )
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
-from tests.unit.inc3._fakes import DOCENTE_DE_PRUEBA, FakeEventStore, FakePreguntaConsultaPort
+from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
+    FakeEventStore,
+    FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
+)
 from tests.unit.inc6._fakes import FakeCanalTiempoReal, FakeComisionConsultaPort
 
 
@@ -40,7 +45,11 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(3)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
+        comision_consulta,
+        pregunta_consulta,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(event_store),
+        RelojDePrueba(),
     ).execute(comision_id, 3, 30, docente_id=DOCENTE_DE_PRUEBA)
     canal = FakeCanalTiempoReal()
     return (

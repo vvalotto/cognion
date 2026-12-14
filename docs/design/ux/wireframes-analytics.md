@@ -216,3 +216,20 @@ pregunta por pregunta de una sesión en vivo. Pantallas 1 y 2 del prototipo, blo
 | Acción | Ninguna. Solo lectura, sin navegación a un detalle de la sesión |
 
 **Aprobación:** aprobado por Víctor 2026-09-27 (gate UX de `US-ADJ-56`).
+
+---
+
+## 7. Rótulo del criterio de lo no respondido (`US-RT-10`, `ANA-PR-02`)
+
+Los informes cuentan una pregunta asignada y sin responder como **incorrecta**, igual que la nota final. Para que el docente y el estudiante lean el porcentaje con ese criterio, cada informe lo dice.
+
+| Elemento | Detalle |
+|---|---|
+| Texto | «Las preguntas sin responder cuentan como incorrectas.» |
+| Ubicación | Una línea debajo del título de la pantalla (`<h1>`), en texto secundario (`text-sm text-muted-foreground`) |
+| Pantallas | Mi desempeño (§2.0), Desempeño por alumno (§3.0), Desempeño por tema (§3.1), Desempeño por comisión (§3.2), Evolución temporal (§3.3), Preguntas más falladas (§3.4) y Detalle del estudiante de una comisión |
+| No lleva | Completitud por actividad (§3.5): cuenta evaluaciones finalizadas, no aciertos |
+| Implementación | Un componente compartido, el mismo texto en todas |
+| Sesiones en vivo | Sin cambios: su puntaje ya cuenta lo no respondido |
+
+**Aprobación:** aprobado por Víctor 2026-12-14 (gate UX de `US-RT-10`).

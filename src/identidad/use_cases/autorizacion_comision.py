@@ -23,3 +23,19 @@ async def exigir_docente_asignado(
     if solicitante_id not in comision.docentes_asignados:
         raise ComisionNoAutorizada(comision_id)
     return comision
+
+
+async def obtener_comision_accesible(
+    comision_repositorio: ComisionRepositoryPort, comision_id: UUID, docente_id: UUID | None
+) -> Comision:
+    """Devuelve la comisión para quien la consulta (`US-RT-10`, `IDE-PR-07`).
+
+    `docente_id` es el Docente que llama y debe estar asignado; `None` es el administrador, que
+    no se filtra por su rol. Lanza `ComisionNoExiste` y `ComisionNoAutorizada`.
+    """
+    if docente_id is not None:
+        return await exigir_docente_asignado(comision_repositorio, comision_id, docente_id)
+    comision = await comision_repositorio.obtener_por_id(comision_id)
+    if comision is None:
+        raise ComisionNoExiste(comision_id)
+    return comision

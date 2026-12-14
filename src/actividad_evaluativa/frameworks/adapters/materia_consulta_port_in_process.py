@@ -28,7 +28,7 @@ class MateriaConsultaPortInProcess(MateriaConsultaPort):
         materia = await self._materias.obtener(materia_id)
         if materia is None:
             return None
-        return MateriaDTO(id=materia.id, nombre=materia.nombre)
+        return MateriaDTO(id=materia.id, nombre=materia.nombre, activa=materia.activa)
 
 
 def crear_adaptador_de_materias(session: AsyncSession) -> MateriaConsultaPortInProcess:

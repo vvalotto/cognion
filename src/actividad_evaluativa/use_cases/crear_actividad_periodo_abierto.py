@@ -10,7 +10,6 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto impo
 )
 from src.actividad_evaluativa.entities.errors import (
     ComisionesRequeridas,
-    MateriaNoExiste,
     PreguntasInsuficientes,
 )
 from src.actividad_evaluativa.entities.eventos import ActividadEvaluativaCreada
@@ -19,6 +18,7 @@ from src.actividad_evaluativa.entities.ports.event_store_port import EventStoreP
 from src.actividad_evaluativa.entities.ports.materia_consulta_port import MateriaConsultaPort
 from src.actividad_evaluativa.entities.ports.notificacion_port import NotificacionPort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
+from src.actividad_evaluativa.use_cases._materia_activa import exigir_materia_activa
 from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
     VerificarAutorizacionComisionService,
 )
@@ -67,6 +67,7 @@ class CrearActividadPeriodoAbiertoUseCase:
         """Crea la actividad validando INV-AE-01/02/03 y la persiste como primer evento del stream.
 
         Levanta `MateriaNoExiste` si `materia_id` no corresponde a ninguna `Materia`,
+        `MateriaDeshabilitada` si está dada de baja (`US-RT-10`),
         `MateriaNoAutorizada` (403) si `docente_id` no tiene ninguna Comisión asignada en esa
         materia, `ComisionNoAutorizada` (403) si alguna de `comisiones_ids` no es una Comisión
         del propio Docente (`US-ADJ-57`; es obligatorio, `US-RT-08`), y
@@ -81,9 +82,7 @@ class CrearActividadPeriodoAbiertoUseCase:
         Devuelve la actividad y el evento `ActividadEvaluativaCreada`; el controller descarta el
         evento.
         """
-        materia = await self._materia_consulta.obtener(materia_id)
-        if materia is None:
-            raise MateriaNoExiste(materia_id)
+        materia = await exigir_materia_activa(self._materia_consulta, materia_id)
 
         await self._autorizacion.verificar_materia(docente_id, materia_id)
         if not comisiones_ids:
