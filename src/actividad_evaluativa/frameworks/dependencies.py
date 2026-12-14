@@ -448,6 +448,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
         CrearSesionEnVivoUseCase(
             comision_consulta,
             crear_adaptador_de_preguntas(session),
+            crear_adaptador_de_materias(session),
             SesionesEnVivo(event_store),
             RelojDelSistema(),
         ),

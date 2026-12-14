@@ -40,7 +40,8 @@ class PreguntasEdicionController:
         importancia: Importancia,
         opciones: list[tuple[str, bool]] | None = None,
         respuesta_correcta: bool | None = None,
-        docente_id: UUID | None = None,
+        *,
+        docente_id: UUID,
     ) -> PreguntaSalida:
         """Edita la pregunta y la presenta según su tipo; el evento se descarta acá."""
         pregunta, _evento = await self._editar_pregunta.execute(
@@ -56,6 +57,6 @@ class PreguntasEdicionController:
         )
         return presentar_pregunta(pregunta)
 
-    async def eliminar_pregunta(self, pregunta_id: UUID, docente_id: UUID | None = None) -> None:
+    async def eliminar_pregunta(self, pregunta_id: UUID, docente_id: UUID) -> None:
         """Da de baja lógica la pregunta (INV-BP-04); el resultado no se presenta."""
         await self._eliminar_pregunta.execute(pregunta_id, docente_id=docente_id)

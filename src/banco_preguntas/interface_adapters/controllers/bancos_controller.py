@@ -27,11 +27,12 @@ class BancosController:
         importancia: str | None = None,
         pagina: int | None = None,
         tamanio_pagina: int | None = None,
-        docente_id: UUID | None = None,
+        *,
+        docente_id: UUID,
     ) -> PreguntasPaginadasSalida:
         """Delega el filtrado del banco en el caso de uso correspondiente.
 
-        `docente_id` acota la consulta a materias del Docente que llama (`US-ADJ-57`).
+        `docente_id` es el Docente que llama: solo ve bancos de sus materias (`US-ADJ-57`).
         """
         resultado = await self._filtrar_banco.execute(
             banco_id=banco_id,

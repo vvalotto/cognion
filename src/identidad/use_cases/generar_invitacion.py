@@ -5,16 +5,13 @@ from __future__ import annotations
 from uuid import UUID
 
 from src.identidad.entities.comision import Comision
-from src.identidad.entities.errors import (
-    ComisionNoAutorizada,
-    ComisionNoExiste,
-    DocenteNoAsignadoAComision,
-)
+from src.identidad.entities.errors import DocenteNoAsignadoAComision
 from src.identidad.entities.eventos import InvitacionGenerada
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
 from src.identidad.entities.ports.invitacion_repository_port import InvitacionRepositoryPort
 from src.identidad.entities.ports.notificador_port import NotificadorPort
+from src.identidad.use_cases.autorizacion_comision import exigir_docente_asignado
 
 
 class GenerarInvitacionUseCase:
@@ -48,12 +45,9 @@ class GenerarInvitacionUseCase:
         pedido. Si `email_destinatario` es `None` (`US-ADJ-26`, Docente generando un link para
         copiar manualmente), omite el envío de email — la invitación se genera igual.
         """
-        comision = await self._comision_repositorio.obtener_por_id(comision_id)
-        if comision is None:
-            raise ComisionNoExiste(comision_id)
-
-        if solicitante_id not in comision.docentes_asignados:
-            raise ComisionNoAutorizada(comision_id)
+        comision = await exigir_docente_asignado(
+            self._comision_repositorio, comision_id, solicitante_id
+        )
         comision.exigir_admite_estudiantes()
         self._validar_docente_asignado(comision, docente_id)
 

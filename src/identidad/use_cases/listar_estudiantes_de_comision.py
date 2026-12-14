@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.identidad.entities.errors import ComisionNoAutorizada, ComisionNoExiste
 from src.identidad.entities.ports.comision_query_port import ComisionQueryPort, EstudianteResumen
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
+from src.identidad.use_cases.autorizacion_comision import obtener_comision_accesible
 
 
 class ListarEstudiantesDeComisionUseCase:
@@ -27,9 +27,5 @@ class ListarEstudiantesDeComisionUseCase:
         `ComisionNoAutorizada` (`US-ADJ-57`) si `docente_id` no es `None` y no está asignado a
         esta comisión puntual.
         """
-        comision = await self._comision_repository.obtener_por_id(comision_id)
-        if comision is None:
-            raise ComisionNoExiste(comision_id)
-        if docente_id is not None and docente_id not in comision.docentes_asignados:
-            raise ComisionNoAutorizada(comision_id)
+        await obtener_comision_accesible(self._comision_repository, comision_id, docente_id)
         return await self._comision_query.listar_estudiantes(comision_id)

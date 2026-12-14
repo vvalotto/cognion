@@ -14,11 +14,13 @@ from src.actividad_evaluativa.entities.errors import (
 )
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
+from src.actividad_evaluativa.entities.ports.materia_consulta_port import MateriaConsultaPort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
 from src.actividad_evaluativa.use_cases._autorizacion_docente import (
     exigir_docente_de_comision,
 )
 from src.actividad_evaluativa.use_cases._comision_abierta import exigir_comision_abierta
+from src.actividad_evaluativa.use_cases._materia_activa import exigir_materia_activa
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.ports.reloj import Reloj
 
@@ -30,11 +32,13 @@ class CrearSesionEnVivoUseCase:
         self,
         comision_consulta: ComisionConsultaPort,
         pregunta_consulta: PreguntaConsultaPort,
+        materia_consulta: MateriaConsultaPort,
         sesiones: SesionesEnVivo,
         reloj: Reloj,
     ) -> None:
         """Recibe las consultas a Identidad y a Banco de Preguntas y el acceso a las sesiones."""
         self._comision_consulta = comision_consulta
+        self._materia_consulta = materia_consulta
         self._pregunta_consulta = pregunta_consulta
         self._sesiones = sesiones
         self._reloj = reloj
@@ -66,6 +70,7 @@ class CrearSesionEnVivoUseCase:
             raise ComisionNoExiste(comision_id)
         await exigir_docente_de_comision(self._comision_consulta, docente_id, comision_id)
         await exigir_comision_abierta(self._comision_consulta, comision_id)
+        await exigir_materia_activa(self._materia_consulta, materia_id)
 
         ids_disponibles = await self._pregunta_consulta.listar_ids_activas_por_materia(
             materia_id, unidad_tematica, tema

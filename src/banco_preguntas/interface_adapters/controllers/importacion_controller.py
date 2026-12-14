@@ -23,10 +23,10 @@ class ImportacionController:
         self._importar = importar
 
     async def importar(
-        self, banco_id: UUID, archivo: ArchivoLeido, docente_id: UUID | None = None
+        self, banco_id: UUID, archivo: ArchivoLeido, docente_id: UUID
     ) -> ImportacionSalida:
         """Importa las preguntas nuevas del archivo y presenta el resultado."""
         resultado = await self._importar.execute(
-            banco_id, lecturas_de(archivo), archivo.mensaje, docente_id
+            banco_id, lecturas_de(archivo), archivo.mensaje, docente_id=docente_id
         )
         return presentar_importacion(resultado)

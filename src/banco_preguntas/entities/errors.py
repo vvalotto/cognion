@@ -102,3 +102,12 @@ class FormaDeRespuestaInvalida(ReglaViolada):
 
 class ImportacionInvalida(ReglaViolada):
     """Se intentó importar un archivo rechazado o con preguntas inválidas (`US-MF-01`)."""
+
+
+class MateriaDeshabilitada(ReglaViolada):
+    """La materia está dada de baja: se consulta, pero no admite contenido nuevo (`US-RT-10`)."""
+
+    def __init__(self, materia_id: object) -> None:
+        """Guarda el id de la materia y arma el mensaje de la excepción."""
+        self.materia_id = materia_id
+        super().__init__("La materia está dada de baja: se puede consultar, pero no admite crear.")
