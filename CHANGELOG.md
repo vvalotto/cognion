@@ -9,7 +9,12 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-14
+
+Tercera tanda de la revisión técnica de diciembre de 2026 sobre la `1.2.2`: sin funcionalidad nueva y **sin migraciones**.
+
 ### Fixed
+- **El banco de una materia dada de baja se abre** (hallazgo del UAT de `BL-023`): desde el listado de materias, el ícono de una materia «Inactiva» llevaba a una pantalla que quedaba en «Cargando…» para siempre; ahora muestra el banco para consultarlo.
 - **Una materia dada de baja se consulta pero ya no admite contenido nuevo** (`US-RT-10`): cargar o importar preguntas, crear una comisión, una actividad o una sesión en vivo en una materia dada de baja responde `422` («La materia está dada de baja: se puede consultar, pero no admite crear.»); su banco y sus comisiones se siguen leyendo.
 - **Los informes cuentan lo no respondido como incorrecto, igual que la nota final** (`US-RT-10`): un estudiante que respondió bien 1 de 3 preguntas figuraba con 100 % en Mi desempeño, Desempeño por alumno, por tema, por comisión, Evolución temporal y Preguntas más falladas, y con 3,3 en la nota. Ahora los seis informes parten de las preguntas asignadas, así que **los porcentajes de las evaluaciones con preguntas en blanco bajan** (el 1 de 3 pasa a 33,33 %). Las siete pantallas lo aclaran con «Las preguntas sin responder cuentan como incorrectas.».
 - **Dar de baja una cuenta le corta la sesión en el siguiente pedido** (`US-RT-08`): antes el docente deshabilitado seguía operando con su token hasta 8 horas. Ahora cada pedido y el canal en vivo comprueban que la cuenta existe y no está deshabilitada (`401`, o cierre `1008` en el canal). El bloqueo temporal por intentos fallidos no corta la sesión abierta. Enmienda `ADR-013`.
