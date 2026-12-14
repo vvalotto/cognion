@@ -1,0 +1,12 @@
+{
+  "us": "US-RT-08",
+  "fecha": "2026-12-13",
+  "ruff_src": "ok",
+  "mypy": "no issues found in 443 source files",
+  "import_linter": "12 contratos cumplidos, 0 rotos",
+  "radon": {"bloques_C_o_peor": 0},
+  "designreviewer": {"advertencias": 161, "tope": 161, "bloqueantes": 0},
+  "tests": {"pasaron": 3740, "saltados": 4, "fallaron": 0, "cobertura_pct": 98.13},
+  "openapi": "instantanea regenerada: solo cambia la descripcion de GET /evaluaciones/{id}/revision",
+  "frontend_tipos": "npm run tipos: solo cambia el comentario de esa descripcion"
+}

@@ -40,7 +40,7 @@ class SesionesEnVivoQueryController:
         return presentar_estado_sesion(await self._obtener_estado.execute(sesion_id, estudiante_id))
 
     async def listar_participantes(
-        self, sesion_id: UUID, docente_id: UUID | None = None
+        self, sesion_id: UUID, docente_id: UUID
     ) -> list[ParticipanteSalida]:
         """Devuelve los participantes de la sala de espera."""
         return presentar_participantes(

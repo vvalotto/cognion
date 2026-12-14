@@ -15,8 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.errors import ComisionNoAutorizada, SesionNoExiste
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
-from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
-from src.actividad_evaluativa.entities.ports.event_store_port import EventStorePort
 from src.actividad_evaluativa.frameworks.adapters.comision_consulta_port_in_process import (
     crear_adaptador_de_comisiones,
 )
@@ -44,7 +42,7 @@ from src.actividad_evaluativa.frameworks.repositories.actividad_query_repository
 from src.actividad_evaluativa.frameworks.repositories.evaluacion_activa_query_repository import (
     SQLAlchemyEvaluacionActivaQueryRepository,
 )
-from src.actividad_evaluativa.frameworks.repositories.evaluacion_estudiante_query_repository import (
+from src.actividad_evaluativa.frameworks.repositories.evaluacion_estudiante_query_repository import (  # noqa: E501
     SQLAlchemyEvaluacionEstudianteQueryRepository,
 )
 from src.actividad_evaluativa.frameworks.repositories.participantes_sesion_query_repository import (
@@ -64,7 +62,7 @@ from src.actividad_evaluativa.frameworks.websockets.websocket_canal_tiempo_real 
 from src.actividad_evaluativa.interface_adapters.controllers.actividades_controller import (
     ActividadesController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.actividades_estudiante_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.actividades_estudiante_controller import (  # noqa: E501
     ActividadesEstudianteController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.actividades_query_controller import (
@@ -88,7 +86,7 @@ from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_contro
 from src.actividad_evaluativa.interface_adapters.controllers.evaluaciones_estado_controller import (
     EvaluacionesEstadoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (  # noqa: E501
     ParticipacionesEnVivoController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.revision_controller import (
@@ -97,10 +95,10 @@ from src.actividad_evaluativa.interface_adapters.controllers.revision_controller
 from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_controller import (
     SesionesEnVivoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_listado_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_listado_controller import (  # noqa: E501
     SesionesEnVivoListadoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (  # noqa: E501
     SesionesEnVivoQueryController,
 )
 from src.actividad_evaluativa.use_cases.autorizar_acceso_sesion_en_vivo import (
@@ -159,6 +157,9 @@ from src.actividad_evaluativa.use_cases.obtener_encabezado_de_constancia import 
 )
 from src.actividad_evaluativa.use_cases.obtener_estado_sesion import ObtenerEstadoSesionUseCase
 from src.actividad_evaluativa.use_cases.obtener_ranking import ObtenerRankingUseCase
+from src.actividad_evaluativa.use_cases.obtener_revision_como_docente import (
+    ObtenerRevisionComoDocenteUseCase,
+)
 from src.actividad_evaluativa.use_cases.obtener_revision_evaluacion import (
     ObtenerRevisionEvaluacionUseCase,
 )
@@ -182,16 +183,12 @@ from src.settings import settings
 from src.shared.entities.jwt import JWTPayload
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.cuenta_activa import CUENTA_ACTIVA, get_cuenta_activa_port
 from src.shared.frameworks.db import SessionDep, SessionLocal
 from src.shared.frameworks.reloj import RelojDelSistema
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
-
-
-def get_event_store(session: SessionDep) -> EventStorePort:
-    """Provee la implementación concreta del event store del BC."""
-    return SQLAlchemyEventStore(session)
 
 
 def get_actividades_controller(session: SessionDep) -> ActividadesController:
@@ -275,7 +272,7 @@ def get_jwt_issuer() -> JWTIssuerPort:
     return PyJWTIssuer()
 
 
-get_current_user = build_get_current_user(get_jwt_issuer())
+get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_port)
 """Dependency FastAPI que resuelve el usuario autenticado a partir del JWT recibido."""
 
 require_docente = require_rol([TipoPerfil.DOCENTE], get_current_user)
@@ -308,7 +305,7 @@ def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
 
 
 def get_evaluaciones_estado_controller(session: SessionDep) -> EvaluacionesEstadoController:
-    """Arma el `EvaluacionesEstadoController` (suspender, reanudar, finalizar) con sus dependencias."""
+    """Arma el `EvaluacionesEstadoController` (suspender, reanudar, finalizar)."""
     pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
     return EvaluacionesEstadoController(
@@ -323,7 +320,14 @@ def get_revision_controller(session: SessionDep) -> RevisionController:
     """Arma el `RevisionController` con sus dependencias concretas."""
     pregunta_consulta = crear_adaptador_de_preguntas(session)
     event_store = SQLAlchemyEventStore(session)
-    return RevisionController(ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store))
+    revision = ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store)
+    como_docente = ObtenerRevisionComoDocenteUseCase(
+        revision,
+        event_store,
+        crear_adaptador_de_estudiantes(session),
+        crear_adaptador_de_comisiones(session),
+    )
+    return RevisionController(revision, como_docente)
 
 
 def get_constancia_controller(session: SessionDep) -> ConstanciaController:
@@ -385,11 +389,6 @@ def get_canal_tiempo_real() -> CanalTiempoRealPort:
     return WebSocketCanalTiempoReal(_connection_manager)
 
 
-def get_comision_consulta_port(session: SessionDep) -> ComisionConsultaPort:
-    """Provee `ComisionConsultaPort` (Actividad Evaluativa → Identidad, `US-6.1.1`)."""
-    return crear_adaptador_de_comisiones(session)
-
-
 def armar_autorizar_acceso_sesion(session: AsyncSession) -> AutorizarAccesoSesionEnVivoUseCase:
     """Arma el caso de uso con la regla de pertenencia a la comisión de la sesión (`US-12.1.2`)."""
     return AutorizarAccesoSesionEnVivoUseCase(
@@ -409,10 +408,14 @@ def armar_canal_en_vivo_controller(session: AsyncSession) -> CanalEnVivoControll
 async def puede_conectar_al_canal(sesion_id: UUID, usuario_id: UUID, rol: TipoPerfil) -> bool:
     """Decide si el usuario puede abrir el canal, con una sesión de base que dura solo la consulta.
 
+    Una cuenta dada de baja no entra aunque su token siga vigente (`US-RT-08`).
+
     No es una dependencia de FastAPI a propósito: una dependencia con `yield` viviría tanto como
     la conexión WebSocket y cada alumno conectado retendría una conexión de base toda la clase.
     """
     async with SessionLocal() as session:
+        if not await CUENTA_ACTIVA.obtener(session).esta_activa(usuario_id):
+            return False
         controller = armar_canal_en_vivo_controller(session)
         return await controller.puede_conectar(sesion_id, usuario_id, rol)
 
@@ -445,6 +448,7 @@ def get_sesiones_en_vivo_controller(session: SessionDep) -> SesionesEnVivoContro
         CrearSesionEnVivoUseCase(
             comision_consulta,
             crear_adaptador_de_preguntas(session),
+            crear_adaptador_de_materias(session),
             SesionesEnVivo(event_store),
             RelojDelSistema(),
         ),
@@ -547,6 +551,7 @@ def get_sesiones_en_vivo_listado_controller(
             crear_adaptador_de_estudiantes(session),
             SQLAlchemySesionesEnVivoQueryRepository(session),
             crear_adaptador_de_materias(session),
+            crear_adaptador_de_comisiones(session),
         )
     )
 

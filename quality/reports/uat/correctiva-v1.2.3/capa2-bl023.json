@@ -1,0 +1,127 @@
+[
+ {
+  "verificacion": "H3 la comisión muestra un 25 % como máximo para quien dejó 3 de 4 en blanco",
+  "ok": true,
+  "detalle": "[25.0, None, None]"
+ },
+ {
+  "verificacion": "H3 «Mi desempeño» cuenta 4 respuestas y al menos 3 incorrectas",
+  "ok": true,
+  "detalle": "{'total_correctas': 1, 'total_incorrectas': 3, 'porcentaje_acierto': 25, 'cantidad_evaluaciones': 1}"
+ },
+ {
+  "verificacion": "H3 la tasa de error por tema suma 4 respuestas",
+  "ok": true,
+  "detalle": "[{'unidad_tematica': 'U1', 'tema': 'T1', 'cantidad_respuestas': 4, 'cantidad_incorrectas': 3, 'tasa_error': 0.75}]"
+ },
+ {
+  "verificacion": "H3 el ranking cuenta al menos 3 fallos",
+  "ok": true,
+  "detalle": "[{'pregunta_id': '1fab75d8-4990-4f57-bcae-ff6485913bb7', 'enunciado': '¿Capital 2 e6d23a?', 'unidad_tematica': 'U1', 'tema': 'T1', 'cantidad_presentaciones': 1, 'cantidad_fallos': 1, 'tasa_error': 1.0"
+ },
+ {
+  "verificacion": "H4 un docente ajeno no ve la comisión",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H4 un docente ajeno no lista sus estudiantes",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H4 el administrador ve la comisión",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 el administrador lista sus estudiantes",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 el docente asignado ve su comisión",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 un docente ajeno no consulta el banco",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "H2 antes de la baja el token sirve",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H2 dar de baja la cuenta responde",
+  "ok": true,
+  "detalle": "204"
+ },
+ {
+  "verificacion": "H2 con el mismo token, el siguiente pedido responde 401",
+  "ok": true,
+  "detalle": "401"
+ },
+ {
+  "verificacion": "H5 la materia con datos se da de baja (200)",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 no se carga un V/F",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 no se carga una opción múltiple",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 no se importan preguntas",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 no se crea una comisión",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 no se crea una actividad",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 no se crea una sesión en vivo",
+  "ok": true,
+  "detalle": "422"
+ },
+ {
+  "verificacion": "H5 el banco se sigue consultando",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 la comisión se sigue consultando",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 reactivar la materia responde 200",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H5 reactivada, se vuelve a cargar",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "verificacion": "H5 reactivada, se vuelve a crear una actividad",
+  "ok": true,
+  "detalle": "201"
+ }
+]

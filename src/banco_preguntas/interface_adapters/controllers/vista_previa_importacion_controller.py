@@ -26,7 +26,7 @@ class VistaPreviaImportacionController:
         self._previsualizar = previsualizar
 
     async def vista_previa(
-        self, banco_id: UUID, archivo: ArchivoLeido, docente_id: UUID | None = None
+        self, banco_id: UUID, archivo: ArchivoLeido, docente_id: UUID
     ) -> VistaPreviaSalida:
         """Analiza el archivo y lo presenta."""
         analisis = await self._previsualizar.execute(banco_id, lecturas_de(archivo), docente_id)

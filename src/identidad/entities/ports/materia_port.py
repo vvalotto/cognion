@@ -17,6 +17,7 @@ class MateriaDTO:
 
     id: UUID
     nombre: str
+    activa: bool = True
 
 
 class MateriaPort(ABC):

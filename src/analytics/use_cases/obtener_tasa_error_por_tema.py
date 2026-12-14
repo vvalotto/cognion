@@ -53,7 +53,7 @@ class ObtenerTasaErrorPorTemaUseCase:
     async def execute(
         self, materia_id: UUID, comision_id: UUID | None, docente_id: UUID
     ) -> list[TasaErrorTema]:
-        """Devuelve la tasa de error por tema, ordenada descendente (temas más problemáticos primero).
+        """Devuelve la tasa de error por tema, de mayor a menor (los más problemáticos primero).
 
         `comision_id` que no pertenece a `materia_id` → `raise ComisionNoPerteneceAMateria`
         (el router lo mapea a 422). Sin `comision_id`, agrega toda la materia. `docente_id` sin

@@ -41,6 +41,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 from src.app import app
 from src.shared.frameworks.db import SessionLocal
 from tests._reloj import RelojDePrueba
+from tests.integration.conftest import _id_desde_headers
 from tests.integration.inc6._helpers import (
     cerrar_pregunta_actual,
     crear_estudiante,
@@ -318,7 +319,8 @@ def se_mide_el_cierre(context, veces):
                 RelojDePrueba(),
             )
             inicio = time.perf_counter()
-            await use_case.execute(uuid.UUID(context["sesion_id"]))
+            docente = _id_desde_headers(await headers_docente_de_sesion(context["sesion_id"]))
+            await use_case.execute(uuid.UUID(context["sesion_id"]), docente)
             return (time.perf_counter() - inicio) * 1000
 
     context["ms"] = run_async(_medir())

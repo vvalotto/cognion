@@ -15,7 +15,11 @@ from src.identidad.frameworks.repositories.comision_repository import (
 )
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
-from tests.integration.conftest import _id_desde_headers, asignar_docente_a_materia
+from tests.integration.conftest import (
+    _id_desde_headers,
+    asegurar_administrador,
+    asignar_docente_a_materia,
+)
 from tests.integration.inc8._servidor_real import ServidorReal
 
 
@@ -27,6 +31,7 @@ async def materia_y_comision(
     estudiantes: int = 0,
 ) -> tuple[str, str, list[str]]:
     """Crea una materia (por la API real), una comisión del Docente y sus estudiantes."""
+    await asegurar_administrador(admin_headers)
     async with httpx.AsyncClient(base_url=servidor.url) as client:
         creada = await client.post(
             "/materias", json={"nombre": f"Materia {uuid.uuid4()}"}, headers=admin_headers

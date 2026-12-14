@@ -49,10 +49,12 @@ from src.shared.entities.tipo_perfil import TipoPerfil
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakeMateriaConsultaPort,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 from tests.unit.inc6._fakes import (
     FakeCanalTiempoReal,
@@ -80,9 +82,10 @@ class _Escenario:
         self.sesion = await CrearSesionEnVivoUseCase(
             self.comision_consulta,
             self.pregunta_consulta,
+            MateriaSiempreActiva(),
             SesionesEnVivo(self.event_store),
             RelojDePrueba(),
-        ).execute(comision_id, 3, 45)
+        ).execute(comision_id, 3, 45, docente_id=DOCENTE_DE_PRUEBA)
         for i, asignada in enumerate(self.sesion.preguntas):
             self.pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(
                 texto=f"Enunciado {i}", opciones=OPCIONES, tipo="opcion_multiple"
@@ -104,7 +107,7 @@ class _Escenario:
                 FakeParticipantesAlMenosUno(),
                 self.autorizacion,
                 RelojDePrueba(),
-            ).execute(self.sesion.id)
+            ).execute(self.sesion.id, docente_id=DOCENTE_DE_PRUEBA)
         self.estado = ObtenerEstadoSesionUseCase(
             self.event_store,
             self.pregunta_consulta,
@@ -117,7 +120,7 @@ class _Escenario:
         )
         self.ranking = ObtenerRankingUseCase(self.event_store, self.proyecciones, self.estudiantes)
         self.listar_sesiones = ListarSesionesEnVivoUseCase(
-            self.estudiantes, self.sesiones_query, self.materia_consulta
+            self.estudiantes, self.sesiones_query, self.materia_consulta, self.comision_consulta
         )
         return self
 
@@ -141,7 +144,7 @@ class _Escenario:
             self.canal,
             self.comision_consulta,
             RelojDePrueba(),
-        ).execute(self.sesion.id)
+        ).execute(self.sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     async def cerrar(self) -> None:
         await CerrarPreguntaActualUseCase(
@@ -152,7 +155,7 @@ class _Escenario:
             self.estudiantes,
             self.autorizacion,
             RelojDePrueba(),
-        ).execute(self.sesion.id)
+        ).execute(self.sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     async def finalizar(self) -> None:
         await FinalizarSesionEnVivoUseCase(
@@ -162,7 +165,7 @@ class _Escenario:
             self.estudiantes,
             self.autorizacion,
             RelojDePrueba(),
-        ).execute(self.sesion.id)
+        ).execute(self.sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     async def registrar_respuesta(self, estudiante_id, pregunta_id, puntaje: int) -> None:
         """Siembra una `RespuestaEnVivoRegistrada` en el stream del Estudiante."""
@@ -361,7 +364,7 @@ class TestListarParticipantes:
         e = await _escenario()
         ids = [await e.unir() for _ in range(3)]
 
-        participantes = await e.listar.execute(e.sesion.id)
+        participantes = await e.listar.execute(e.sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert [p.estudiante_id for p in participantes] == ids
 
@@ -369,14 +372,14 @@ class TestListarParticipantes:
         e = await _escenario()
 
         with pytest.raises(SesionNoExiste):
-            await e.listar.execute(uuid4())
+            await e.listar.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
     async def test_trae_el_nombre_resuelto_de_cada_participante(self):
         e = await _escenario()
         estudiante_id = await e.unir()
         e.estudiantes.nombres_por_estudiante[estudiante_id] = "Juan Pérez"
 
-        participantes = await e.listar.execute(e.sesion.id)
+        participantes = await e.listar.execute(e.sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert participantes[0].nombre == "Juan Pérez"
 
@@ -384,7 +387,7 @@ class TestListarParticipantes:
         e = await _escenario()
         estudiante_id = await e.unir()
 
-        participantes = await e.listar.execute(e.sesion.id)
+        participantes = await e.listar.execute(e.sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert participantes[0].nombre == "Estudiante sin nombre"
 
@@ -443,7 +446,9 @@ class TestControllerDeConsultas:
         controller = SesionesEnVivoQueryController(e.estado, e.listar, e.ranking)
 
         estado = await controller.obtener_estado(e.sesion.id, estudiante_id)
-        participantes = await controller.listar_participantes(e.sesion.id)
+        participantes = await controller.listar_participantes(
+            e.sesion.id, docente_id=DOCENTE_DE_PRUEBA
+        )
         ranking = await controller.obtener_ranking(e.sesion.id, es_estudiante=False)
 
         assert estado.ya_respondio is False

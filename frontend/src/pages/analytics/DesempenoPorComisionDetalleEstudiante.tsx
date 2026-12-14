@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { CriterioSinResponder } from "@/components/CriterioSinResponder"
 import { listarActividades } from "@/lib/actividad-evaluativa-api"
 import { obtenerDesempenoDeEstudiante, type DesempenoEstudianteResponse } from "@/lib/analytics-api"
 import {
@@ -68,6 +69,7 @@ export function DesempenoPorComisionDetalleEstudiante() {
           Ver evolución temporal
         </Link>
       </div>
+      <CriterioSinResponder />
 
       {error && (
         <div

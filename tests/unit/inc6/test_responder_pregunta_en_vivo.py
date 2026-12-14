@@ -59,9 +59,11 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 from tests.unit.inc6._fakes import (
     FakeCanalTiempoReal,
@@ -277,8 +279,12 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     estudiantes.estudiantes.add(estudiante_id)
 
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, 3, LIMITE)
+        comision_consulta,
+        pregunta_consulta,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(event_store),
+        RelojDePrueba(),
+    ).execute(comision_id, 3, LIMITE, docente_id=DOCENTE_DE_PRUEBA)
     await IniciarSesionEnVivoUseCase(
         SesionesEnVivo(event_store),
         pregunta_consulta,
@@ -286,7 +292,7 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
         FakeParticipantesAlMenosUno(),
         VerificarAutorizacionComisionService(comision_consulta),
         RelojDePrueba(),
-    ).execute(sesion.id)
+    ).execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
     pregunta_actual = sesion.preguntas[0].pregunta_id
     if mostrar is not None:
         hace = timedelta(seconds=LIMITE + 60 if mostrar == "viejo" else 2)

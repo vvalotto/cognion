@@ -8,7 +8,7 @@ from uuid import UUID
 from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
     ActividadEvaluativaEnVivo,
 )
-from src.actividad_evaluativa.entities.errors import ComisionNoAutorizada, SesionNoExiste
+from src.actividad_evaluativa.entities.errors import SesionNoExiste
 from src.actividad_evaluativa.entities.eventos_registro import historia
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
@@ -19,6 +19,7 @@ from src.actividad_evaluativa.entities.ports.participantes_sesion_query_port imp
     ParticipanteResumen,
     ParticipantesSesionQueryPort,
 )
+from src.actividad_evaluativa.use_cases._autorizacion_docente import exigir_docente_de_comision
 from src.actividad_evaluativa.use_cases._resolucion_nombres import resolver_nombres
 
 AGGREGATE_TYPE_SESION = "ActividadEvaluativaEnVivo"
@@ -40,23 +41,17 @@ class ListarParticipantesUseCase:
         self._estudiante_consulta = estudiante_consulta
         self._comision_consulta = comision_consulta
 
-    async def execute(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> list[ParticipanteResumen]:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> list[ParticipanteResumen]:
         """Devuelve los Estudiantes unidos en orden de unión, con `nombre` resuelto.
 
         Levanta `SesionNoExiste`, `ComisionNoAutorizada` (403) si `docente_id` no está
-        asignado a la Comisión de la sesión (`US-ADJ-57`; `None` = Administrador, sin chequeo).
+        asignado a la Comisión de la sesión (`US-ADJ-57`; es obligatorio, `US-RT-08`).
         """
         eventos = await self._event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
         if not eventos:
             raise SesionNoExiste(sesion_id)
-        if docente_id is not None:
-            sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
-            if not await self._comision_consulta.esta_asignado_a_comision(
-                docente_id, sesion.comision_id
-            ):
-                raise ComisionNoAutorizada(sesion.comision_id)
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos))
+        await exigir_docente_de_comision(self._comision_consulta, docente_id, sesion.comision_id)
         participantes = await self._participantes.listar(sesion_id)
         nombres = await resolver_nombres(
             self._estudiante_consulta, (p.estudiante_id for p in participantes)

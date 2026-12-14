@@ -27,6 +27,7 @@ from src.banco_preguntas.use_cases.importar_preguntas import ImportarPreguntasUs
 from src.banco_preguntas.use_cases.previsualizar_importacion import (
     PrevisualizarImportacionUseCase,
 )
+from tests.unit.inc2._fakes import DOCENTE_DE_PRUEBA, crear_verificador
 
 pytestmark = pytest.mark.historia("US-MF-01")
 
@@ -43,14 +44,17 @@ def _armar(existe: bool = True, asignado: bool = True):
     bancos.obtener_por_id.return_value = banco
     preguntas.filtrar.return_value = ResultadoPaginadoPreguntas(preguntas=[], total=0)
     comisiones.esta_asignado_a_materia.return_value = asignado
-    previsualizar = PrevisualizarImportacionUseCase(bancos, preguntas, comisiones)
-    return previsualizar, ImportarPreguntasUseCase(previsualizar, preguntas), preguntas
+    verificador = crear_verificador(bancos, comisiones)
+    previsualizar = PrevisualizarImportacionUseCase(preguntas, verificador)
+    return previsualizar, ImportarPreguntasUseCase(previsualizar, preguntas, verificador), preguntas
 
 
 def test_la_vista_previa_no_escribe() -> None:
     previsualizar, _, repo = _armar()
 
-    analisis = asyncio.run(previsualizar.execute(uuid.uuid4(), [_lectura(1, "A")]))
+    analisis = asyncio.run(
+        previsualizar.execute(uuid.uuid4(), [_lectura(1, "A")], docente_id=DOCENTE_DE_PRUEBA)
+    )
 
     assert len(analisis.a_importar) == 1
     repo.guardar.assert_not_called()
@@ -60,7 +64,7 @@ def test_importar_guarda_cada_nueva_y_cuenta() -> None:
     _, importar, repo = _armar()
     lecturas = [_lectura(1, "A"), _lectura(2, "B"), _lectura(3, "a")]
 
-    resultado = asyncio.run(importar.execute(uuid.uuid4(), lecturas))
+    resultado = asyncio.run(importar.execute(uuid.uuid4(), lecturas, docente_id=DOCENTE_DE_PRUEBA))
 
     assert (resultado.agregadas, resultado.omitidas, resultado.total_activas) == (2, 1, 2)
     assert repo.guardar.await_count == 2
@@ -80,7 +84,7 @@ def test_importar_un_archivo_invalido_no_guarda_nada(lecturas, rechazo) -> None:
     _, importar, repo = _armar()
 
     with pytest.raises(ImportacionInvalida):
-        asyncio.run(importar.execute(uuid.uuid4(), lecturas, rechazo))
+        asyncio.run(importar.execute(uuid.uuid4(), lecturas, rechazo, docente_id=DOCENTE_DE_PRUEBA))
 
     repo.guardar.assert_not_called()
 

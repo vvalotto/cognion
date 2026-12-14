@@ -1,8 +1,8 @@
 """Conducción de la pregunta actual de una sesión en vivo (`US-12.3.2`, `ADR-002`).
 
 Responsabilidad separada del agregado `ActividadEvaluativaEnVivo`: iniciar, avanzar, mostrar las
-opciones y cerrar. Cada operación valida, emite su evento y lo aplica a la sesión con la misma función
-que la reconstruye.
+opciones y cerrar. Cada operación valida, emite su evento y lo aplica a la sesión con la misma
+función que la reconstruye.
 """
 
 from __future__ import annotations

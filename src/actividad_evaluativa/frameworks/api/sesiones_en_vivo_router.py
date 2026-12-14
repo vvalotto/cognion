@@ -43,16 +43,16 @@ from src.actividad_evaluativa.frameworks.dependencies import (
 from src.actividad_evaluativa.interface_adapters.controllers.conduccion_en_vivo_controller import (
     ConduccionEnVivoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.participaciones_en_vivo_controller import (  # noqa: E501
     ParticipacionesEnVivoController,
 )
 from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_controller import (
     SesionesEnVivoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_listado_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_listado_controller import (  # noqa: E501
     SesionesEnVivoListadoController,
 )
-from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (
+from src.actividad_evaluativa.interface_adapters.controllers.sesiones_en_vivo_query_controller import (  # noqa: E501
     SesionesEnVivoQueryController,
 )
 from src.actividad_evaluativa.interface_adapters.presenters.sesion_en_vivo_presenter import (
@@ -94,7 +94,7 @@ async def crear_sesion_en_vivo(
         body.tiempo_limite_por_pregunta_segundos,
         body.unidad_tematica,
         body.tema,
-        usuario.usuario_id,
+        docente_id=usuario.usuario_id,
     )
 
 
@@ -108,7 +108,7 @@ async def iniciar_sesion_en_vivo(
     usuario: JWTPayload = Depends(get_current_user),
     controller: SesionesEnVivoController = Depends(get_sesiones_en_vivo_controller),
 ) -> SesionEnVivoSalida:
-    """Inicia la sesión (`EnEspera` → `EnCurso`) y presenta el enunciado; 404/422/403 si se rechaza."""
+    """Inicia la sesión (`EnEspera` → `EnCurso`) y presenta el enunciado; 404/422/403 si se rechaza."""  # noqa: E501
     return await controller.iniciar(sesion_id, usuario.usuario_id)
 
 
@@ -192,7 +192,7 @@ async def unirse_a_sesion_en_vivo(
     usuario: JWTPayload = Depends(get_current_user),
     controller: SesionesEnVivoController = Depends(get_sesiones_en_vivo_controller),
 ) -> ParticipacionEnVivoSalida:
-    """Une al Estudiante de la comisión a la sesión (idempotente, 200); 403/404/422 si se rechaza."""
+    """Une al Estudiante de la comisión a la sesión (idempotente, 200); 403/404/422 si se rechaza."""  # noqa: E501
     return await controller.unirse(sesion_id, usuario.usuario_id)
 
 

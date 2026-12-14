@@ -37,6 +37,10 @@ COMISION_DE_PRUEBA = UUID("00000000-0000-4000-8000-0000000000c1")
 mano en los tests (`US-RT-02`: una actividad solo la rinden los de sus comisiones)."""
 
 
+DOCENTE_DE_PRUEBA = UUID(int=8)
+"""Docente asignado a toda comisión y materia (`US-RT-08`: el `docente_id` ya no se omite)."""
+
+
 class FakeEstudianteConsultaPort(EstudianteConsultaPort):
     """Consulta de estudiantes en memoria — devuelve lo que se le precarga en `estudiantes`."""
 
@@ -115,12 +119,15 @@ class FakeComisionConsultaPort(ComisionConsultaPort):
         return comision_id in self.cerradas
 
     async def esta_asignado_a_comision(self, docente_id: UUID, comision_id: UUID) -> bool:
-        """Indica si `(docente_id, comision_id)` fue precargado en `asignaciones`."""
-        return (docente_id, comision_id) in self.asignaciones
+        """Indica si `(docente_id, comision_id)` fue precargado en `asignaciones`.
+
+        `DOCENTE_DE_PRUEBA` está asignado a todo: lo usan los tests que no tratan de autorización.
+        """
+        return docente_id == DOCENTE_DE_PRUEBA or (docente_id, comision_id) in self.asignaciones
 
     async def esta_asignado_a_materia(self, docente_id: UUID, materia_id: UUID) -> bool:
         """Indica si el docente tiene alguna comisión asignada cuyo `materia_id` coincida."""
-        return any(
+        return docente_id == DOCENTE_DE_PRUEBA or any(
             docente == docente_id and self.materias.get(comision) == materia_id
             for docente, comision in self.asignaciones
         )
@@ -136,6 +143,14 @@ class FakeMateriaConsultaPort(MateriaConsultaPort):
     async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
         """Busca una materia por id, o `None` si no existe."""
         return self.materias.get(materia_id)
+
+
+class MateriaSiempreActiva(MateriaConsultaPort):
+    """Toda materia existe y está activa: para los tests que no tratan de la baja de materias."""
+
+    async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
+        """Devuelve una materia activa con ese id."""
+        return MateriaDTO(id=materia_id, nombre="Materia de prueba", activa=True)
 
 
 class FakePreguntaConsultaPort(PreguntaConsultaPort):

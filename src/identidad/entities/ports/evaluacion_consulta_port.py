@@ -49,7 +49,7 @@ class EvaluacionConsultaPort(ABC):
     async def trabajo_en_curso(
         self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCurso:
-        """Cuenta evaluaciones en curso o suspendidas de esos estudiantes, sesiones en vivo y actividades.
+        """Cuenta evaluaciones en curso o suspendidas de esos estudiantes, sesiones y actividades.
 
         Las sesiones son las de la comisión, en espera o en curso (`US-MF-04a`). Las actividades son
         las de la comisión abiertas o programadas a `ahora` (`US-RT-03`).

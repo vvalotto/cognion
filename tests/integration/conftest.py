@@ -68,6 +68,29 @@ def _id_desde_headers(headers: dict[str, str]) -> uuid.UUID:
     return PyJWTIssuer().verificar(token).usuario_id
 
 
+async def asegurar_administrador(admin_headers: dict[str, str]) -> None:
+    """Crea la cuenta real del administrador de `admin_headers` si no existe (`US-RT-08`).
+
+    Los tests que llaman a un servidor real no pasan por la conexión permisiva del `conftest`:
+    ahí cada pedido comprueba que la cuenta del token existe.
+    """
+    from src.identidad.entities.usuario import Administrador
+
+    admin_id = _id_desde_headers(admin_headers)
+    async with unidad_de_trabajo() as session:
+        repo = SQLAlchemyUsuarioRepository(session)
+        if await repo.obtener_por_id(admin_id) is None:
+            await repo.guardar(
+                Usuario(
+                    id=admin_id,
+                    nombre="Admin",
+                    email=f"admin.{uuid.uuid4()}@fiuner.edu.ar",
+                    password_hash=BcryptPasswordHasher().hash("x"),
+                    perfil=Administrador(id=admin_id),
+                )
+            )
+
+
 async def asignar_docente_a_materia(materia_id: str, docente_headers: dict[str, str]) -> None:
     """Crea la fila real del Docente de `docente_headers` y una Comisión de `materia_id` asignada.
 

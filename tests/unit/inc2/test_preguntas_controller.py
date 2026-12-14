@@ -22,30 +22,41 @@ from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
 )
 from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from tests.unit.inc2._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeBancoRepository,
     FakeComisionConsultaPort,
+    FakeMateriaRepository,
     FakePreguntaRepository,
     FakeUsoDePreguntasPort,
+    crear_verificador,
 )
 
 
 def _controller(banco_repo: FakeBancoRepository, pregunta_repo: FakePreguntaRepository):
     comision_consulta = FakeComisionConsultaPort()
     return PreguntasController(
-        CargarPreguntaOpcionMultipleUseCase(banco_repo, pregunta_repo, comision_consulta),
-        CargarPreguntaVerdaderoFalsoUseCase(banco_repo, pregunta_repo, comision_consulta),
+        CargarPreguntaOpcionMultipleUseCase(
+            pregunta_repo, crear_verificador(banco_repo, comision_consulta)
+        ),
+        CargarPreguntaVerdaderoFalsoUseCase(
+            pregunta_repo, crear_verificador(banco_repo, comision_consulta)
+        ),
     )
 
 
 def _edicion_controller(banco_repo: FakeBancoRepository, pregunta_repo: FakePreguntaRepository):
     comision_consulta = FakeComisionConsultaPort()
-    verificador_autorizacion = VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
+    verificador_autorizacion = VerificarAutorizacionMateriaService(
+        banco_repo, comision_consulta, FakeMateriaRepository()
+    )
     verificador_uso = VerificarPreguntaEnUsoService(
         FakeUsoDePreguntasPort(), pregunta_repo, banco_repo
     )
     return PreguntasEdicionController(
         EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion, verificador_uso),
-        EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta, verificador_uso),
+        EliminarPreguntaUseCase(
+            pregunta_repo, crear_verificador(banco_repo, comision_consulta), verificador_uso
+        ),
     )
 
 
@@ -65,6 +76,7 @@ class TestPreguntasController:
             dificultad=Dificultad.MEDIO,
             importancia=Importancia.ALTO,
             opciones=[("Paraná", True), ("Concordia", False)],
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert pregunta.banco_id == banco.id
@@ -84,6 +96,7 @@ class TestPreguntasController:
             dificultad=Dificultad.MEDIO,
             importancia=Importancia.ALTO,
             respuesta_correcta=True,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert pregunta.banco_id == banco.id
@@ -103,10 +116,11 @@ class TestPreguntasController:
             dificultad=Dificultad.MEDIO,
             importancia=Importancia.ALTO,
             respuesta_correcta=True,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         resultado = await _edicion_controller(banco_repo, pregunta_repo).eliminar_pregunta(
-            pregunta_id=pregunta.id
+            pregunta_id=pregunta.id, docente_id=DOCENTE_DE_PRUEBA
         )
 
         assert resultado is None
@@ -128,6 +142,7 @@ class TestPreguntasController:
             dificultad=Dificultad.MEDIO,
             importancia=Importancia.ALTO,
             respuesta_correcta=True,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         editada = await _edicion_controller(banco_repo, pregunta_repo).editar_pregunta(
@@ -138,6 +153,7 @@ class TestPreguntasController:
             dificultad=Dificultad.BAJO,
             importancia=Importancia.ALTO,
             respuesta_correcta=False,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert editada.texto == "El sol es una estrella enana."

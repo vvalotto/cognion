@@ -21,6 +21,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 )
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeComisionConsultaPort,
     FakeEventStore,
     FakeMateriaConsultaPort,
@@ -105,7 +106,13 @@ class TestActividadesController:
         cierre = apertura + timedelta(days=7)
 
         actividad = await controller.crear_actividad(
-            materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+            materia_id,
+            apertura,
+            cierre,
+            10,
+            1,
+            comisiones_ids=frozenset({uuid4()}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert actividad.materia_id == materia_id
@@ -120,7 +127,7 @@ class TestActividadesController:
         nueva_fecha_cierre = cierre + timedelta(days=3)
 
         actividad = await controller.modificar_periodo_disponibilidad(
-            actividad_id, nueva_fecha_cierre
+            actividad_id, nueva_fecha_cierre, docente_id=DOCENTE_DE_PRUEBA
         )
 
         assert actividad.fecha_cierre == nueva_fecha_cierre
@@ -132,7 +139,7 @@ class TestActividadesController:
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
         controller = _controller(event_store)
 
-        actividad = await controller.cerrar_actividad(actividad_id)
+        actividad = await controller.cerrar_actividad(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert actividad.cerrada_manualmente is True
 
@@ -143,6 +150,8 @@ class TestActividadesController:
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
         controller = _controller(event_store)
 
-        actividad = await controller.modificar_titulo(actividad_id, "Parcial 1 (final)")
+        actividad = await controller.modificar_titulo(
+            actividad_id, "Parcial 1 (final)", docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert actividad.titulo == "Parcial 1 (final)"

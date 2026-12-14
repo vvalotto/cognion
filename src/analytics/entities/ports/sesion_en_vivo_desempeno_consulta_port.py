@@ -60,7 +60,7 @@ class SesionEnVivoDesempenoConsultaPort(ABC):
 
     @abstractmethod
     async def listar_puntajes_de_comision(self, comision_id: UUID) -> list[SesionDeComision]:
-        """Sesiones en vivo `Finalizada` de la comisión, con el puntaje de cada participante (`US-MF-04b`).
+        """Sesiones en vivo `Finalizada` de la comisión, con el puntaje de cada participante.
 
         Una sesión sin participantes tiene `puntos` vacío. Las en espera, en curso, canceladas o
         eliminadas no aparecen. Ordenadas por fecha de finalización.

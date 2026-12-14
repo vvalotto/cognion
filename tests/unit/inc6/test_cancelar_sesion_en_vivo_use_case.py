@@ -27,7 +27,12 @@ from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
 )
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
-from tests.unit.inc3._fakes import FakeEventStore, FakePreguntaConsultaPort
+from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
+    FakeEventStore,
+    FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
+)
 from tests.unit.inc6._fakes import FakeCanalTiempoReal, FakeComisionConsultaPort
 
 
@@ -40,8 +45,12 @@ async def _escenario():
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(3)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
-    ).execute(comision_id, 3, 30)
+        comision_consulta,
+        pregunta_consulta,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(event_store),
+        RelojDePrueba(),
+    ).execute(comision_id, 3, 30, docente_id=DOCENTE_DE_PRUEBA)
     canal = FakeCanalTiempoReal()
     return (
         CancelarSesionEnVivoUseCase(
@@ -67,7 +76,7 @@ class TestCancelar:
     async def test_persiste_el_evento_y_pasa_a_cancelada(self):
         use_case, event_store, _, sesion = await _escenario()
 
-        resultado = await use_case.execute(sesion.id)
+        resultado = await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.estado == EstadoSesionEnVivo.CANCELADA
         eventos = await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)
@@ -78,7 +87,7 @@ class TestCancelar:
     async def test_avisa_a_los_conectados(self):
         use_case, _, canal, sesion = await _escenario()
 
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == [(sesion.id, {"tipo": "sesion_cancelada"})]
 
@@ -88,7 +97,7 @@ class TestRechazos:
         use_case, _, canal, _ = await _escenario()
 
         with pytest.raises(SesionNoExiste):
-            await use_case.execute(uuid4())
+            await use_case.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -97,18 +106,18 @@ class TestRechazos:
         await _sembrar(event_store, sesion.id, "SesionEnVivoIniciada", 1)
 
         with pytest.raises(SesionYaIniciada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 2
         assert canal.publicados == []
 
     async def test_cancelar_dos_veces_no_emite_otro_evento(self):
         use_case, event_store, canal, sesion = await _escenario()
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
         canal.publicados.clear()
 
         with pytest.raises(SesionYaCancelada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(await event_store.load(AGGREGATE_TYPE_SESION, sesion.id)) == 2
         assert canal.publicados == []
@@ -126,7 +135,7 @@ class TestRechazos:
         event_store.append = append_con_carrera  # type: ignore[method-assign]
 
         with pytest.raises(SesionYaIniciada):
-            await use_case.execute(sesion.id)
+            await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert canal.publicados == []
 
@@ -136,7 +145,7 @@ class TestSesionesEnVivoControllerCancelar:
         use_case, _, _, sesion = await _escenario()
         controller = SesionesEnVivoController(None, None, None, use_case)  # type: ignore[arg-type]
 
-        resultado = await controller.cancelar(sesion.id)
+        resultado = await controller.cancelar(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.id == sesion.id
         assert resultado.estado == EstadoSesionEnVivo.CANCELADA

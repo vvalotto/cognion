@@ -69,3 +69,16 @@ Lo acotan:
 **Límite:** la política no protege contra una dependencia comprometida que venga dentro del propio script; solo le dificulta enviar el token a otro origen.
 
 **Se revisa** (pasar a cookie `HttpOnly`) si cambia el modelo de amenazas: por ejemplo, si las preguntas admiten HTML o contenido enriquecido, o si la página pasa a cargar algo de terceros.
+
+## Enmienda 2026-12-13 (`US-RT-08`, hallazgo `TRA-DI-01`): la baja de una cuenta corta la sesión
+
+**Lo que no decía.** Esta decisión descartó una lista de tokens revocados y aceptó que un token robado vale 8 horas. No decía que lo mismo pasaba con la baja de una cuenta: el administrador deshabilitaba a un docente y este seguía operando con su token hasta que vencía.
+
+**Decisión (Víctor, 2026-12-13).** La baja corta la sesión en el siguiente pedido. No hay lista de revocados ni estado de sesión nuevo: cada pedido autenticado y la conexión del canal en vivo comprueban, además de la firma y el vencimiento, que la cuenta del token **existe y no está deshabilitada**; si no, `401` (en el canal, cierre `1008`).
+
+**Cómo.** `get_current_user` recibe una dependency que entrega un `CuentaActivaPort` de `shared`; la respuesta sale de la interfaz pública de Identidad por una `Conexion` que registra `src/composicion/` (`ADR-033`), así que `shared` sigue sin importar de ningún contexto. La consulta lee una sola columna.
+
+**Límites.**
+- Un **bloqueo temporal** por intentos fallidos no corta la sesión abierta: solo impide un ingreso nuevo.
+- Cambiar o resetear la contraseña **no** invalida los tokens ya emitidos (no se reprodujo; queda fuera de esta enmienda).
+- Cuesta una consulta por pedido, aceptable a la escala del sistema.

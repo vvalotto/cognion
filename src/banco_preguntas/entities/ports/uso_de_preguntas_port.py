@@ -37,7 +37,7 @@ class UsoDePreguntasPort(ABC):
 
     @abstractmethod
     async def actividades_que_pueden_iniciarse(self, materia_id: UUID) -> list[ActividadQueSortea]:
-        """Actividades de la materia programadas o abiertas (no cerradas, vencidas ni eliminadas)."""
+        """Actividades de la materia programadas o abiertas (no cerradas, vencidas ni borradas)."""
 
     @abstractmethod
     async def sesiones_sin_terminar_con(self, pregunta_id: UUID) -> list[SesionEnVivoSinTerminar]:

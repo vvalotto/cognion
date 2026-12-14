@@ -39,7 +39,7 @@ class ActividadResumen:
     """`None` = las preguntas salen de cualquier tema del banco de la Materia."""
 
     def cerrada(self, ahora: datetime) -> bool:
-        """Cerrada a mano o con la fecha de cierre ya vencida; si no, puede iniciarse (`US-RT-01`)."""
+        """Cerrada a mano o con la fecha de cierre vencida; si no, puede iniciarse (`US-RT-01`)."""
         return self.cerrada_manualmente or self.fecha_cierre <= ahora
 
 

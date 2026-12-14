@@ -45,7 +45,7 @@ class ComisionesQueryController:
         incluir_inactivas: bool = False,
         docente_id: UUID | None = None,
     ) -> list[ComisionResumenSalida]:
-        """Lista las comisiones de una materia; `docente_id` acota a las del Docente (`US-ADJ-57`)."""
+        """Lista comisiones de la materia; `docente_id` acota a las del Docente (`US-ADJ-57`)."""
         comisiones = await self._listar_comisiones_de_materia.execute(
             materia_id, incluir_inactivas, docente_id
         )
@@ -54,7 +54,7 @@ class ComisionesQueryController:
     async def listar_estudiantes(
         self, comision_id: UUID, docente_id: UUID | None = None
     ) -> list[EstudianteResumenSalida]:
-        """Lista los estudiantes de una comisión (`ComisionNoAutorizada` si el Docente no es suyo)."""
+        """Lista los estudiantes de una comisión (`ComisionNoAutorizada` si no es del Docente)."""
         estudiantes = await self._listar_estudiantes_de_comision.execute(comision_id, docente_id)
         return presentar_estudiantes(estudiantes)
 

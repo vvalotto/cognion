@@ -43,7 +43,7 @@ from tests.step_defs.actividad_evaluativa._eliminacion_api import (
     eliminar_actividad,
     eliminar_sesion,
 )
-from tests.unit.inc3._fakes import FakeEventStore, FakePreguntaConsultaPort
+from tests.unit.inc3._fakes import DOCENTE_DE_PRUEBA, FakeEventStore, FakePreguntaConsultaPort
 from tests.unit.inc3.test_cerrar_actividad_use_case import _crear_actividad as _crear_en_store
 from tests.unit.inc3.test_cerrar_actividad_use_case import (
     _EventStoreQueChoca,
@@ -295,7 +295,7 @@ def _cierra(ctx):
     query = FakeEvaluacionActivaQueryPort([_resumen_de(actividad_id, e) for e in evaluaciones])
     ctx["caso"] = _use_case(store, query)
     try:
-        run(ctx["caso"].execute(actividad_id))
+        run(ctx["caso"].execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA))
         ctx["error"] = None
     except Exception as error:  # noqa: BLE001
         ctx["error"] = error
@@ -318,7 +318,7 @@ def _cerrada_con_resto(ctx):
         evaluacion_id = await _iniciar_evaluacion(store, actividad_id)
         query = FakeEvaluacionActivaQueryPort([_resumen_de(actividad_id, evaluacion_id)])
         caso = _use_case(store, query)
-        await caso.execute(actividad_id)
+        await caso.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
         flujo = await store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         store._streams[(AGGREGATE_TYPE_EVALUACION, evaluacion_id)] = flujo[:-1]
         return store, actividad_id, evaluacion_id, caso
@@ -331,7 +331,7 @@ def _vuelve_a_cerrar(ctx):
     store, actividad_id, _, caso = ctx["repetir"]
     ctx["antes"] = len(run(store.load(AGGREGATE_TYPE, actividad_id)))
     try:
-        run(caso.execute(actividad_id))
+        run(caso.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA))
         ctx["error"] = None
     except Exception as error:  # noqa: BLE001
         ctx["error"] = error

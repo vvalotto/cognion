@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { CriterioSinResponder } from "@/components/CriterioSinResponder"
 import { obtenerMiDesempeno, type DesempenoEstudianteResponse } from "@/lib/analytics-api"
 import { listarActividadesVisibles } from "@/lib/actividad-evaluativa-api"
 import { listarMisMaterias, type MateriaEstudianteResponse } from "@/lib/identidad-estudiante-api"
@@ -60,6 +61,7 @@ export function MiDesempeno() {
       <p className="mt-1 text-sm text-muted-foreground">
         Historial de tus evaluaciones de período abierto en la materia elegida.
       </p>
+      <CriterioSinResponder />
 
       {materias !== null && materias.length > 1 && (
         <div className="mt-4">

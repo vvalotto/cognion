@@ -45,7 +45,7 @@ class LectorDePeriodoAbierto:
     async def leer(
         self, cierre: CierreDeComision, estudiante_ids: Sequence[UUID]
     ) -> PeriodoAbiertoDeCierre:
-        """Actividades terminadas de la comisión y evaluaciones finalizadas en ellas (`US-RT-03`)."""
+        """Actividades terminadas de la comisión y sus evaluaciones finalizadas (`US-RT-03`)."""
         materia_id = cierre.materia_id
         actividades = await self._actividades.listar_actividades_de_comision(
             materia_id, cierre.comision_id, self._reloj.ahora()

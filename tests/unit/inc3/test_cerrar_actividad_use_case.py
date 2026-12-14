@@ -23,6 +23,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 )
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeComisionConsultaPort,
     FakeEventStore,
     FakeMateriaConsultaPort,
@@ -145,7 +146,7 @@ class TestCerrarActividadUseCase:
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
         use_case = _use_case(event_store, FakeEvaluacionActivaQueryPort())
 
-        actividad = await use_case.execute(actividad_id)
+        actividad = await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert actividad.cerrada_manualmente is True
         stream = await event_store.load(AGGREGATE_TYPE, actividad_id)
@@ -167,7 +168,7 @@ class TestCerrarActividadUseCase:
         evaluacion_activa_query = FakeEvaluacionActivaQueryPort([resumen])
         use_case = _use_case(event_store, evaluacion_activa_query)
 
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         stream_evaluacion = await event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         assert stream_evaluacion[-1].event_type == "EvaluacionFinalizada"
@@ -183,7 +184,7 @@ class TestCerrarActividadUseCase:
         )
         use_case = _use_case(event_store, evaluacion_activa_query)
 
-        actividad = await use_case.execute(actividad_id)
+        actividad = await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert actividad.cerrada_manualmente is True
 
@@ -193,9 +194,9 @@ class TestCerrarActividadUseCase:
         apertura, cierre = _fechas()
         actividad_id = await _crear_actividad(event_store, apertura, cierre)
         use_case = _use_case(event_store, FakeEvaluacionActivaQueryPort())
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
-        actividad = await use_case.execute(actividad_id)
+        actividad = await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert actividad.cerrada_manualmente is True
         stream = await event_store.load(AGGREGATE_TYPE, actividad_id)
@@ -208,12 +209,12 @@ class TestCerrarActividadUseCase:
         sin_tocar = await _iniciar_evaluacion(event_store, actividad_id)
         query = FakeEvaluacionActivaQueryPort([_resumen_de(actividad_id, sin_tocar)])
         use_case = _use_case(event_store, query)
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
         stream = await event_store.load(AGGREGATE_TYPE_EVALUACION, sin_tocar)
         # Simula un cierre que dejó a la evaluación sin finalizar: se quita su evento de cierre.
         event_store._streams[(AGGREGATE_TYPE_EVALUACION, sin_tocar)] = stream[:-1]
 
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         final = await event_store.load(AGGREGATE_TYPE_EVALUACION, sin_tocar)
         assert final[-1].event_type == "EvaluacionFinalizada"
@@ -228,7 +229,7 @@ class TestCerrarActividadUseCase:
         query = FakeEvaluacionActivaQueryPort([_resumen_de(actividad_id, e) for e in evaluaciones])
         use_case = _use_case(event_store, query)
 
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         finales = [
             (await event_store.load(AGGREGATE_TYPE_EVALUACION, e))[-1].event_type
@@ -241,7 +242,7 @@ class TestCerrarActividadUseCase:
         use_case = _use_case(event_store, FakeEvaluacionActivaQueryPort())
 
         with pytest.raises(ActividadNoExiste):
-            await use_case.execute(uuid4())
+            await use_case.execute(uuid4(), docente_id=DOCENTE_DE_PRUEBA)
 
     async def test_dispara_notificacion_de_cierre_con_materia_y_titulo(self):
         event_store = FakeEventStore()
@@ -266,7 +267,7 @@ class TestCerrarActividadUseCase:
             notificacion=notificacion,
         )
 
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(notificacion.cierres) == 1
         cierre_notificado = notificacion.cierres[0]
@@ -284,8 +285,8 @@ class TestCerrarActividadUseCase:
         use_case = _use_case(
             event_store, FakeEvaluacionActivaQueryPort(), notificacion=notificacion
         )
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
-        await use_case.execute(actividad_id)
+        await use_case.execute(actividad_id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(notificacion.cierres) == 1

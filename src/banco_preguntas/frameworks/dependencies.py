@@ -57,10 +57,20 @@ from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
 from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
 from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.cuenta_activa import get_cuenta_activa_port
 from src.shared.frameworks.db import SessionDep
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.interface_adapters.security.get_current_user import build_get_current_user
 from src.shared.interface_adapters.security.require_rol import require_rol
+
+
+def _verificador_de_materia(session: SessionDep) -> VerificarAutorizacionMateriaService:
+    """El único servicio de autorización por materia de Banco (`US-RT-10`)."""
+    return VerificarAutorizacionMateriaService(
+        SQLAlchemyBancoRepository(session),
+        crear_adaptador_de_comisiones(session),
+        SQLAlchemyMateriaRepository(session),
+    )
 
 
 def get_materias_controller(session: SessionDep) -> MateriasController:
@@ -80,12 +90,11 @@ def get_materias_controller(session: SessionDep) -> MateriasController:
 
 def get_preguntas_controller(session: SessionDep) -> PreguntasController:
     """Arma el `PreguntasController` con sus dependencias concretas."""
-    banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
-    comision_consulta = crear_adaptador_de_comisiones(session)
+    verificador = _verificador_de_materia(session)
     return PreguntasController(
-        CargarPreguntaOpcionMultipleUseCase(banco_repo, pregunta_repo, comision_consulta),
-        CargarPreguntaVerdaderoFalsoUseCase(banco_repo, pregunta_repo, comision_consulta),
+        CargarPreguntaOpcionMultipleUseCase(pregunta_repo, verificador),
+        CargarPreguntaVerdaderoFalsoUseCase(pregunta_repo, verificador),
     )
 
 
@@ -93,31 +102,26 @@ def get_preguntas_edicion_controller(session: SessionDep) -> PreguntasEdicionCon
     """Arma el `PreguntasEdicionController` (edición y baja) con sus dependencias concretas."""
     banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
-    comision_consulta = crear_adaptador_de_comisiones(session)
-    verificador_autorizacion = VerificarAutorizacionMateriaService(banco_repo, comision_consulta)
+    verificador_autorizacion = _verificador_de_materia(session)
     verificador_uso = VerificarPreguntaEnUsoService(
         USO_DE_PREGUNTAS.obtener(session), pregunta_repo, banco_repo
     )
     return PreguntasEdicionController(
         EditarPreguntaUseCase(pregunta_repo, verificador_autorizacion, verificador_uso),
-        EliminarPreguntaUseCase(pregunta_repo, banco_repo, comision_consulta, verificador_uso),
+        EliminarPreguntaUseCase(pregunta_repo, verificador_autorizacion, verificador_uso),
     )
 
 
 def get_bancos_controller(session: SessionDep) -> BancosController:
     """Arma el `BancosController` con sus dependencias concretas."""
-    banco_repo = SQLAlchemyBancoRepository(session)
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
-    comision_consulta = crear_adaptador_de_comisiones(session)
-    return BancosController(FiltrarBancoUseCase(banco_repo, pregunta_repo, comision_consulta))
+    return BancosController(FiltrarBancoUseCase(pregunta_repo, _verificador_de_materia(session)))
 
 
 def _previsualizar_importacion(session: SessionDep) -> PrevisualizarImportacionUseCase:
     """El análisis de la importación, que comparten la vista previa y la confirmación."""
     return PrevisualizarImportacionUseCase(
-        SQLAlchemyBancoRepository(session),
-        SQLAlchemyPreguntaRepository(session),
-        crear_adaptador_de_comisiones(session),
+        SQLAlchemyPreguntaRepository(session), _verificador_de_materia(session)
     )
 
 
@@ -132,7 +136,9 @@ def get_importacion_controller(session: SessionDep) -> ImportacionController:
     """Arma el `ImportacionController` con sus dependencias concretas."""
     return ImportacionController(
         ImportarPreguntasUseCase(
-            _previsualizar_importacion(session), SQLAlchemyPreguntaRepository(session)
+            _previsualizar_importacion(session),
+            SQLAlchemyPreguntaRepository(session),
+            _verificador_de_materia(session),
         )
     )
 
@@ -142,7 +148,7 @@ def get_jwt_issuer() -> JWTIssuerPort:
     return PyJWTIssuer()
 
 
-get_current_user = build_get_current_user(get_jwt_issuer())
+get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_port)
 """Dependency FastAPI que resuelve el usuario autenticado a partir del JWT recibido."""
 
 require_docente = require_rol([TipoPerfil.DOCENTE], get_current_user)

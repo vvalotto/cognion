@@ -26,7 +26,7 @@ class ComisionesController:
         eliminar_comision: EliminarComisionUseCase,
         activar_comision: ActivarComisionUseCase,
     ) -> None:
-        """Recibe los casos de uso de creación, asignación de docente, edición, baja y reactivación."""
+        """Recibe los casos de uso de crear, asignar docente, editar, dar de baja y reactivar."""
         self._crear_comision = crear_comision
         self._asignar_docente = asignar_docente
         self._editar_comision = editar_comision
@@ -57,5 +57,5 @@ class ComisionesController:
         return None if resultado is None else presentar_comision(resultado)
 
     async def activar_comision(self, comision_id: UUID) -> ComisionSalida:
-        """Delega la reactivación de una comisión deshabilitada en el caso de uso correspondiente."""
+        """Delega la reactivación de una comisión deshabilitada en su caso de uso."""
         return presentar_comision(await self._activar_comision.execute(comision_id))

@@ -1,0 +1,11 @@
+{
+  "us": "US-RT-11",
+  "fecha": "2026-12-13",
+  "ruff_src": "ok (E501 vigilado en src/)",
+  "mypy": "no issues found in 438 source files",
+  "import_linter": "12 contratos cumplidos, 0 rotos",
+  "radon": {"complejidad_promedio": "A (1.83)", "bloques_C_o_peor": 0},
+  "designreviewer": {"advertencias": 161, "tope": 161, "bloqueantes": 0},
+  "tests": {"pasaron": 3720, "saltados": 4, "fallaron": 0, "cobertura_pct": 98.04},
+  "openapi": "instantanea identica"
+}

@@ -5,11 +5,19 @@ from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaA
 from src.actividad_evaluativa.interface_adapters.controllers.revision_controller import (
     RevisionController,
 )
+from src.actividad_evaluativa.use_cases.obtener_revision_como_docente import (
+    ObtenerRevisionComoDocenteUseCase,
+)
 from src.actividad_evaluativa.use_cases.obtener_revision_evaluacion import (
     AGGREGATE_TYPE_EVALUACION,
     ObtenerRevisionEvaluacionUseCase,
 )
-from tests.unit.inc3._fakes import FakeEventStore, FakePreguntaConsultaPort
+from tests.unit.inc3._fakes import (
+    FakeComisionConsultaPort,
+    FakeEstudianteConsultaPort,
+    FakeEventStore,
+    FakePreguntaConsultaPort,
+)
 
 
 class TestRevisionController:
@@ -43,8 +51,12 @@ class TestRevisionController:
             ],
         )
         pregunta_consulta = FakePreguntaConsultaPort()
+        revision_uc = ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store)
         controller = RevisionController(
-            ObtenerRevisionEvaluacionUseCase(pregunta_consulta, event_store)
+            revision_uc,
+            ObtenerRevisionComoDocenteUseCase(
+                revision_uc, event_store, FakeEstudianteConsultaPort(), FakeComisionConsultaPort()
+            ),
         )
 
         revision = await controller.obtener_revision(evaluacion_id, estudiante_id)

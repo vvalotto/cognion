@@ -22,9 +22,6 @@ from pathlib import Path
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
-    crear_adaptador_de_comisiones,
-)
 from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
 )
@@ -43,12 +40,6 @@ from src.banco_preguntas.use_cases.cargar_datos_iniciales import (
     ArchivoDeDatos,
     ArchivoInvalido,
     CargarDatosInicialesUseCase,
-)
-from src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple import (
-    CargarPreguntaOpcionMultipleUseCase,
-)
-from src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso import (
-    CargarPreguntaVerdaderoFalsoUseCase,
 )
 from src.banco_preguntas.use_cases.crear_materia import CrearMateriaUseCase
 from src.shared.frameworks.db import unidad_de_trabajo
@@ -158,14 +149,11 @@ async def _main(argumentos: Sequence[str]) -> int:  # pragma: no cover - cablead
         materias = SQLAlchemyMateriaRepository(session)
         bancos = SQLAlchemyBancoRepository(session)
         preguntas = SQLAlchemyPreguntaRepository(session)
-        comisiones = crear_adaptador_de_comisiones(session)
         caso_de_uso = CargarDatosInicialesUseCase(
             materias,
             bancos,
             preguntas,
             CrearMateriaUseCase(materias, bancos),
-            CargarPreguntaOpcionMultipleUseCase(bancos, preguntas, comisiones),
-            CargarPreguntaVerdaderoFalsoUseCase(bancos, preguntas, comisiones),
         )
         return await ejecutar(argumentos, caso_de_uso)
 

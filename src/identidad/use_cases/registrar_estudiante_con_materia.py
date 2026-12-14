@@ -21,7 +21,7 @@ class EstudianteRegistrado:
 
 
 class RegistrarEstudianteConMateriaUseCase:
-    """Registra al Estudiante con `RegistrarEstudianteUseCase` y resuelve el nombre de su materia."""
+    """Registra al Estudiante con `RegistrarEstudianteUseCase` y resuelve su materia."""
 
     def __init__(
         self,

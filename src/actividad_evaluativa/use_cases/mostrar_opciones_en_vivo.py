@@ -10,7 +10,6 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
 )
 from src.actividad_evaluativa.entities.conduccion_de_pregunta import ConduccionDePregunta
 from src.actividad_evaluativa.entities.errors import (
-    ComisionNoAutorizada,
     ConcurrenciaOptimistaError,
     OpcionesYaMostradas,
 )
@@ -18,6 +17,9 @@ from src.actividad_evaluativa.entities.eventos_en_vivo import OpcionesEnVivoMost
 from src.actividad_evaluativa.entities.ports.canal_tiempo_real_port import CanalTiempoRealPort
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.pregunta_consulta_port import PreguntaConsultaPort
+from src.actividad_evaluativa.use_cases._autorizacion_docente import (
+    exigir_docente_de_comision,
+)
 from src.actividad_evaluativa.use_cases.sesiones_en_vivo import SesionesEnVivo
 from src.shared.entities.ports.reloj import Reloj
 
@@ -53,22 +55,17 @@ class MostrarOpcionesEnVivoUseCase:
         self._comision_consulta = comision_consulta
         self._reloj = reloj
 
-    async def execute(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> ActividadEvaluativaEnVivo:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> ActividadEvaluativaEnVivo:
         """Muestra las opciones de la pregunta actual a todos los conectados.
 
         Levanta `SesionNoExiste`, `ComisionNoAutorizada` (403) si `docente_id` no está
-        asignado a la Comisión de la sesión (`US-ADJ-57`; `None` = Administrador, sin
-        chequeo), `SesionNoEnCurso` u `OpcionesYaMostradas` (incluida la carrera de dos pedidos
+        asignado a la Comisión de la sesión (`US-ADJ-57`; siempre se comprueba), `SesionNoEnCurso` u
+        `OpcionesYaMostradas` (incluida la carrera de dos pedidos
         simultáneos, que el chequeo optimista del event store resuelve dejando ganar a uno).
         Publica recién después de persistir; el canal es best-effort.
         """
         sesion, version = await self._sesiones.cargar(sesion_id)
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_comision(
-            docente_id, sesion.comision_id
-        ):
-            raise ComisionNoAutorizada(sesion.comision_id)
+        await exigir_docente_de_comision(self._comision_consulta, docente_id, sesion.comision_id)
 
         ahora = self._reloj.ahora()
         conduccion = ConduccionDePregunta(sesion)

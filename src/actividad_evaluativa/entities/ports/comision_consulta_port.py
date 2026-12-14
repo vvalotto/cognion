@@ -40,7 +40,7 @@ class ComisionConsultaPort(ABC):
 
     @abstractmethod
     async def obtener_horario(self, comision_id: UUID) -> str | None:
-        """Devuelve el horario con el que se conoce a la Comisión, o `None` si no existe (`US-MF-03`)."""
+        """Devuelve el horario con el que se conoce a la Comisión, o `None` si no existe."""
 
     @abstractmethod
     async def esta_cerrada(self, comision_id: UUID) -> bool:

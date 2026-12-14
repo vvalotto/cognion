@@ -11,12 +11,9 @@ from src.banco_preguntas.entities.opcion import Opcion
 from src.banco_preguntas.entities.ports.banco_repository_port import BancoRepositoryPort
 from src.banco_preguntas.entities.ports.materia_repository_port import MateriaRepositoryPort
 from src.banco_preguntas.entities.ports.pregunta_repository_port import PreguntaRepositoryPort
-from src.banco_preguntas.entities.pregunta_plantilla import PreguntaPlantillaOpcionMultiple
-from src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple import (
-    CargarPreguntaOpcionMultipleUseCase,
-)
-from src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso import (
-    CargarPreguntaVerdaderoFalsoUseCase,
+from src.banco_preguntas.entities.pregunta_plantilla import (
+    PreguntaPlantillaOpcionMultiple,
+    PreguntaPlantillaVerdaderoFalso,
 )
 from src.banco_preguntas.use_cases.crear_materia import CrearMateriaUseCase
 
@@ -82,22 +79,18 @@ def _sin_repetidas(
 class CargarDatosInicialesUseCase:
     """Crea la materia si falta y carga sus preguntas, omitiendo las ya existentes."""
 
-    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    def __init__(
         self,
         materia_repositorio: MateriaRepositoryPort,
         banco_repositorio: BancoRepositoryPort,
         pregunta_repositorio: PreguntaRepositoryPort,
         crear_materia: CrearMateriaUseCase,
-        cargar_opcion_multiple: CargarPreguntaOpcionMultipleUseCase,
-        cargar_verdadero_falso: CargarPreguntaVerdaderoFalsoUseCase,
     ) -> None:
-        """Recibe los repositorios y los casos de uso de alta que reutiliza."""
+        """Recibe los repositorios y el caso de uso de alta de materia que reutiliza."""
         self._materias = materia_repositorio
         self._bancos = banco_repositorio
         self._preguntas = pregunta_repositorio
         self._crear_materia = crear_materia
-        self._cargar_opcion_multiple = cargar_opcion_multiple
-        self._cargar_verdadero_falso = cargar_verdadero_falso
 
     async def execute(self, archivo: ArchivoDeDatos, simular: bool = False) -> ResultadoCarga:
         """Valida el archivo completo y carga lo que falta; con `simular` no escribe nada.
@@ -129,13 +122,23 @@ class CargarDatosInicialesUseCase:
         )
 
     async def _persistir(self, banco_id: UUID, preguntas: list[PreguntaACargar]) -> None:
-        """Guarda cada pregunta con el caso de uso de su tipo (sin autorización por Comisión)."""
+        """Guarda cada pregunta directo en el repositorio.
+
+        Es una carga del sistema, no de un docente: no hay a quién autorizar (`US-RT-10`).
+        """
         for pregunta in preguntas:
             if pregunta.opciones is not None:
-                await self._cargar_opcion_multiple.execute(
-                    banco_id, pregunta.metadatos, list(pregunta.opciones)
+                nueva: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso = (
+                    PreguntaPlantillaOpcionMultiple.crear(
+                        banco_id=banco_id,
+                        metadatos=pregunta.metadatos,
+                        opciones=list(pregunta.opciones),
+                    )
                 )
             else:
-                await self._cargar_verdadero_falso.execute(
-                    banco_id, pregunta.metadatos, bool(pregunta.respuesta_correcta)
+                nueva = PreguntaPlantillaVerdaderoFalso.crear(
+                    banco_id=banco_id,
+                    metadatos=pregunta.metadatos,
+                    respuesta_correcta=bool(pregunta.respuesta_correcta),
                 )
+            await self._preguntas.guardar(nueva)

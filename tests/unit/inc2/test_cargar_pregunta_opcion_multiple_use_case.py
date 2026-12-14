@@ -17,9 +17,11 @@ from src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple import (
     CargarPreguntaOpcionMultipleUseCase,
 )
 from tests.unit.inc2._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeBancoRepository,
     FakeComisionConsultaPort,
     FakePreguntaRepository,
+    crear_verificador,
 )
 
 
@@ -38,7 +40,7 @@ class TestCargarPreguntaOpcionMultipleUseCase:
         banco = Banco.crear(uuid.uuid4())
         await banco_repo.guardar(banco)
         use_case = CargarPreguntaOpcionMultipleUseCase(
-            banco_repo, pregunta_repo, FakeComisionConsultaPort()
+            pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
         )
 
         pregunta, evento = await use_case.execute(
@@ -51,6 +53,7 @@ class TestCargarPreguntaOpcionMultipleUseCase:
                 importancia=Importancia.ALTO,
             ),
             opciones=_opciones_validas(),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert pregunta.banco_id == banco.id
@@ -63,7 +66,7 @@ class TestCargarPreguntaOpcionMultipleUseCase:
         banco_repo = FakeBancoRepository()
         pregunta_repo = FakePreguntaRepository()
         use_case = CargarPreguntaOpcionMultipleUseCase(
-            banco_repo, pregunta_repo, FakeComisionConsultaPort()
+            pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
         )
 
         with pytest.raises(BancoNoExiste):
@@ -77,6 +80,7 @@ class TestCargarPreguntaOpcionMultipleUseCase:
                     importancia=Importancia.ALTO,
                 ),
                 opciones=_opciones_validas(),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
         assert len(pregunta_repo.preguntas) == 0
@@ -87,7 +91,7 @@ class TestCargarPreguntaOpcionMultipleUseCase:
         banco = Banco.crear(uuid.uuid4())
         await banco_repo.guardar(banco)
         use_case = CargarPreguntaOpcionMultipleUseCase(
-            banco_repo, pregunta_repo, FakeComisionConsultaPort()
+            pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
         )
 
         with pytest.raises(OpcionesInvalidas):
@@ -101,6 +105,7 @@ class TestCargarPreguntaOpcionMultipleUseCase:
                     importancia=Importancia.ALTO,
                 ),
                 opciones=[Opcion(texto="Paraná", es_correcta=True)],
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
         assert len(pregunta_repo.preguntas) == 0
@@ -112,7 +117,9 @@ class TestCargarPreguntaOpcionMultipleUseCase:
         comision_consulta = FakeComisionConsultaPort()
         banco = Banco.crear(uuid.uuid4())
         await banco_repo.guardar(banco)
-        use_case = CargarPreguntaOpcionMultipleUseCase(banco_repo, pregunta_repo, comision_consulta)
+        use_case = CargarPreguntaOpcionMultipleUseCase(
+            pregunta_repo, crear_verificador(banco_repo, comision_consulta)
+        )
 
         with pytest.raises(MateriaNoAutorizada):
             await use_case.execute(

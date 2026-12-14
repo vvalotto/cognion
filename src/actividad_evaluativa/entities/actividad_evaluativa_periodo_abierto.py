@@ -163,7 +163,7 @@ class ActividadEvaluativaPeriodoAbierto:
 
 
 def es_de_comision(comisiones_ids: frozenset[UUID], comision_id: UUID | None) -> bool:
-    """Si `comision_id` es una de las `comisiones_ids` de una actividad; sin comisión, nunca (`US-RT-02`).
+    """Si `comision_id` está en las `comisiones_ids` de la actividad; sin comisión, nunca.
 
     Es la única forma de preguntarlo: lo usan el listado, el inicio de la evaluación y Analytics.
     """
@@ -171,7 +171,7 @@ def es_de_comision(comisiones_ids: frozenset[UUID], comision_id: UUID | None) ->
 
 
 def esta_terminada(actividad: ActividadEvaluativaPeriodoAbierto, ahora: datetime) -> bool:
-    """Si la actividad ya no puede rendirse: cerrada a mano o con la fecha de cierre pasada (`US-RT-03`).
+    """Si la actividad ya no puede rendirse: cerrada a mano o con la fecha de cierre pasada.
 
     «Abierta» y «terminada» son excluyentes; una actividad que no es ninguna de las dos está
     programada. La nota final cuenta solo las terminadas y una comisión no se cierra con las demás.

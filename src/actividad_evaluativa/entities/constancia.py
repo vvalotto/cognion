@@ -72,7 +72,7 @@ def _pregunta(fila: DetallePreguntaRevision, numero: int) -> PreguntaDeConstanci
 
 @dataclass(frozen=True)
 class EncabezadoDeConstancia:
-    """Los datos que rodean a la evaluación: quién la rindió, de qué materia y comisión, y de qué actividad."""
+    """Los datos que rodean a la evaluación: quién la rindió, materia, comisión y actividad."""
 
     estudiante: str
     email: str

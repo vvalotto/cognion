@@ -63,7 +63,7 @@ export function Banco() {
 
   useEffect(() => {
     const controller = new AbortController()
-    listarMaterias(controller.signal)
+    listarMaterias(controller.signal, true)
       .then((materias) => setMateria(materias.find((m) => m.id === materiaId) ?? null))
       .catch(() => {})
     return () => controller.abort()

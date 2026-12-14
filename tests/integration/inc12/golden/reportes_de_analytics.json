@@ -3,13 +3,13 @@
   {
    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
    "nombre": "cca98428",
-   "porcentaje_aciertos_acumulado": 57.14,
+   "porcentaje_aciertos_acumulado": 50.0,
    "actividades_pendientes": 1
   },
   {
    "estudiante_id": "3831b83a-ba0d-5790-bdde-6af246e733aa",
    "nombre": "3831b83a",
-   "porcentaje_aciertos_acumulado": 66.67,
+   "porcentaje_aciertos_acumulado": 50.0,
    "actividades_pendientes": 1
   },
   {
@@ -29,7 +29,7 @@
   {
    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
    "titulo_actividad": "Actividad 0",
-   "porcentaje_aciertos_promedio": 67.0
+   "porcentaje_aciertos_promedio": 50.0
   },
   {
    "actividad_id": "bc43af2c-ad5c-56e5-8e03-c324c8a7529d",
@@ -41,7 +41,7 @@
   {
    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
    "nombre": "c5ee187f",
-   "porcentaje_aciertos_acumulado": 50.0,
+   "porcentaje_aciertos_acumulado": 25.0,
    "actividades_pendientes": 1
   },
   {
@@ -55,7 +55,7 @@
   {
    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
    "titulo_actividad": "Actividad 0",
-   "porcentaje_aciertos_promedio": 50.0
+   "porcentaje_aciertos_promedio": 25.0
   }
  ],
  "desempeno_0": {
@@ -72,13 +72,13 @@
     "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
     "finalizada_en": "2020-02-10 11:00:00+00:00",
     "cantidad_correctas": 2,
-    "cantidad_incorrectas": 1
+    "cantidad_incorrectas": 2
    }
   ],
   "resumen": {
    "total_correctas": 4,
-   "total_incorrectas": 3,
-   "porcentaje_acierto": 57,
+   "total_incorrectas": 4,
+   "porcentaje_acierto": 50,
    "cantidad_evaluaciones": 2
   },
   "sesiones_en_vivo": [
@@ -100,7 +100,7 @@
    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
    "titulo_actividad": "Actividad 0",
    "finalizada_en": "2020-02-10 11:00:00+00:00",
-   "porcentaje_acierto": 67
+   "porcentaje_acierto": 50
   },
   {
    "actividad_id": "bc43af2c-ad5c-56e5-8e03-c324c8a7529d",
@@ -116,13 +116,13 @@
     "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
     "finalizada_en": "2020-02-10 11:00:00+00:00",
     "cantidad_correctas": 2,
-    "cantidad_incorrectas": 1
+    "cantidad_incorrectas": 2
    }
   ],
   "resumen": {
    "total_correctas": 2,
-   "total_incorrectas": 1,
-   "porcentaje_acierto": 67,
+   "total_incorrectas": 2,
+   "porcentaje_acierto": 50,
    "cantidad_evaluaciones": 1
   },
   "sesiones_en_vivo": [
@@ -144,7 +144,7 @@
    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
    "titulo_actividad": "Actividad 0",
    "finalizada_en": "2020-02-10 11:00:00+00:00",
-   "porcentaje_acierto": 67
+   "porcentaje_acierto": 50
   }
  ],
  "desempeno_2": {
@@ -176,13 +176,13 @@
     "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
     "finalizada_en": "2020-02-10 11:00:00+00:00",
     "cantidad_correctas": 1,
-    "cantidad_incorrectas": 1
+    "cantidad_incorrectas": 3
    }
   ],
   "resumen": {
    "total_correctas": 1,
-   "total_incorrectas": 1,
-   "porcentaje_acierto": 50,
+   "total_incorrectas": 3,
+   "porcentaje_acierto": 25,
    "cantidad_evaluaciones": 1
   },
   "sesiones_en_vivo": []
@@ -192,7 +192,7 @@
    "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
    "titulo_actividad": "Actividad 0",
    "finalizada_en": "2020-02-10 11:00:00+00:00",
-   "porcentaje_acierto": 50
+   "porcentaje_acierto": 25
   }
  ],
  "ranking_materia": [
@@ -201,9 +201,9 @@
    "enunciado": "P2",
    "unidad_tematica": "Unidad 0",
    "tema": "Tema 2",
-   "cantidad_presentaciones": 3,
-   "cantidad_fallos": 2,
-   "tasa_error": 0.6666666666666666
+   "cantidad_presentaciones": 4,
+   "cantidad_fallos": 3,
+   "tasa_error": 0.75
   },
   {
    "pregunta_id": "58cf4d03-c7e7-5280-be45-f2abea41b578",
@@ -219,27 +219,27 @@
    "enunciado": "P1",
    "unidad_tematica": "Unidad 1",
    "tema": "Tema 1",
-   "cantidad_presentaciones": 3,
-   "cantidad_fallos": 1,
-   "tasa_error": 0.3333333333333333
+   "cantidad_presentaciones": 4,
+   "cantidad_fallos": 2,
+   "tasa_error": 0.5
   },
   {
    "pregunta_id": "0cf30f8c-055d-5136-8b98-1fa5d791e4a9",
    "enunciado": "P3",
    "unidad_tematica": "Unidad 1",
    "tema": "Tema 0",
-   "cantidad_presentaciones": 2,
-   "cantidad_fallos": 0,
-   "tasa_error": 0.0
+   "cantidad_presentaciones": 4,
+   "cantidad_fallos": 2,
+   "tasa_error": 0.5
   }
  ],
  "tasa_materia": [
   {
    "unidad_tematica": "Unidad 0",
    "tema": "Tema 2",
-   "cantidad_respuestas": 3,
-   "cantidad_incorrectas": 2,
-   "tasa_error": 0.6666666666666666
+   "cantidad_respuestas": 4,
+   "cantidad_incorrectas": 3,
+   "tasa_error": 0.75
   },
   {
    "unidad_tematica": "Unidad 0",
@@ -251,16 +251,16 @@
   {
    "unidad_tematica": "Unidad 1",
    "tema": "Tema 1",
-   "cantidad_respuestas": 3,
-   "cantidad_incorrectas": 1,
-   "tasa_error": 0.3333333333333333
+   "cantidad_respuestas": 4,
+   "cantidad_incorrectas": 2,
+   "tasa_error": 0.5
   },
   {
    "unidad_tematica": "Unidad 1",
    "tema": "Tema 0",
-   "cantidad_respuestas": 2,
-   "cantidad_incorrectas": 0,
-   "tasa_error": 0.0
+   "cantidad_respuestas": 4,
+   "cantidad_incorrectas": 2,
+   "tasa_error": 0.5
   }
  ],
  "ranking_comision": [
@@ -269,6 +269,15 @@
    "enunciado": "P2",
    "unidad_tematica": "Unidad 0",
    "tema": "Tema 2",
+   "cantidad_presentaciones": 3,
+   "cantidad_fallos": 2,
+   "tasa_error": 0.6666666666666666
+  },
+  {
+   "pregunta_id": "0cf30f8c-055d-5136-8b98-1fa5d791e4a9",
+   "enunciado": "P3",
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 0",
    "cantidad_presentaciones": 3,
    "cantidad_fallos": 2,
    "tasa_error": 0.6666666666666666
@@ -290,21 +299,19 @@
    "cantidad_presentaciones": 3,
    "cantidad_fallos": 1,
    "tasa_error": 0.3333333333333333
-  },
-  {
-   "pregunta_id": "0cf30f8c-055d-5136-8b98-1fa5d791e4a9",
-   "enunciado": "P3",
-   "unidad_tematica": "Unidad 1",
-   "tema": "Tema 0",
-   "cantidad_presentaciones": 1,
-   "cantidad_fallos": 0,
-   "tasa_error": 0.0
   }
  ],
  "tasa_comision": [
   {
    "unidad_tematica": "Unidad 0",
    "tema": "Tema 2",
+   "cantidad_respuestas": 3,
+   "cantidad_incorrectas": 2,
+   "tasa_error": 0.6666666666666666
+  },
+  {
+   "unidad_tematica": "Unidad 1",
+   "tema": "Tema 0",
    "cantidad_respuestas": 3,
    "cantidad_incorrectas": 2,
    "tasa_error": 0.6666666666666666
@@ -322,13 +329,6 @@
    "cantidad_respuestas": 3,
    "cantidad_incorrectas": 1,
    "tasa_error": 0.3333333333333333
-  },
-  {
-   "unidad_tematica": "Unidad 1",
-   "tema": "Tema 0",
-   "cantidad_respuestas": 1,
-   "cantidad_incorrectas": 0,
-   "tasa_error": 0.0
   }
  ],
  "completitud_0": {

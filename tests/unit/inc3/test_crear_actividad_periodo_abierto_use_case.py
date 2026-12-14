@@ -22,6 +22,7 @@ from src.actividad_evaluativa.use_cases.verificar_autorizacion_comision import (
 )
 from tests._reloj import RelojDePrueba
 from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeComisionConsultaPort,
     FakeEventStore,
     FakeMateriaConsultaPort,
@@ -66,7 +67,13 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         actividad, evento = await use_case.execute(
-            materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+            materia_id,
+            apertura,
+            cierre,
+            10,
+            1,
+            comisiones_ids=frozenset({uuid4()}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert actividad.materia_id == materia_id
@@ -101,6 +108,7 @@ class TestCrearActividadPeriodoAbiertoUseCase:
             1,
             titulo="Parcial 1",
             comisiones_ids=frozenset({uuid4()}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert actividad.titulo == "Parcial 1"
@@ -126,6 +134,7 @@ class TestCrearActividadPeriodoAbiertoUseCase:
             10,
             1,
             comisiones_ids=frozenset({comision_1, comision_2}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert actividad.comisiones_ids == frozenset({comision_1, comision_2})
@@ -148,7 +157,15 @@ class TestCrearActividadPeriodoAbiertoUseCase:
         apertura, cierre = _fechas()
 
         with pytest.raises(ComisionesRequeridas):
-            await use_case.execute(materia_id, apertura, cierre, 10, 1, comisiones_ids=comisiones)
+            await use_case.execute(
+                materia_id,
+                apertura,
+                cierre,
+                10,
+                1,
+                comisiones_ids=comisiones,
+                docente_id=DOCENTE_DE_PRUEBA,
+            )
 
         assert not event_store._streams
 
@@ -173,6 +190,7 @@ class TestCrearActividadPeriodoAbiertoUseCase:
             1,
             tema="Cohesión",
             comisiones_ids=frozenset({uuid4()}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert actividad.tema == "Cohesión"
@@ -205,6 +223,7 @@ class TestCrearActividadPeriodoAbiertoUseCase:
             unidad_tematica="Principios de Diseño",
             tema="Cohesión",
             comisiones_ids=frozenset({uuid4()}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert actividad.unidad_tematica == "Principios de Diseño"
@@ -241,6 +260,7 @@ class TestCrearActividadPeriodoAbiertoUseCase:
                 unidad_tematica="Principios de Diseño",
                 tema="Cohesión",
                 comisiones_ids=frozenset({uuid4()}),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_rechaza_preguntas_insuficientes_del_tema_elegido_aunque_el_banco_completo_alcance(
@@ -267,6 +287,7 @@ class TestCrearActividadPeriodoAbiertoUseCase:
                 1,
                 tema="Cohesión",
                 comisiones_ids=frozenset({uuid4()}),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_rechaza_preguntas_insuficientes(self):
@@ -281,7 +302,13 @@ class TestCrearActividadPeriodoAbiertoUseCase:
 
         with pytest.raises(PreguntasInsuficientes):
             await use_case.execute(
-                materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+                materia_id,
+                apertura,
+                cierre,
+                10,
+                1,
+                comisiones_ids=frozenset({uuid4()}),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
         assert await event_store.load(AGGREGATE_TYPE, materia_id) == []
@@ -298,7 +325,13 @@ class TestCrearActividadPeriodoAbiertoUseCase:
 
         with pytest.raises(PeriodoInvalido):
             await use_case.execute(
-                materia_id, cierre, apertura, 10, 1, comisiones_ids=frozenset({uuid4()})
+                materia_id,
+                cierre,
+                apertura,
+                10,
+                1,
+                comisiones_ids=frozenset({uuid4()}),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_rechaza_cantidad_intentos_invalida(self):
@@ -313,7 +346,13 @@ class TestCrearActividadPeriodoAbiertoUseCase:
 
         with pytest.raises(CantidadIntentosInvalida):
             await use_case.execute(
-                materia_id, apertura, cierre, 10, 0, comisiones_ids=frozenset({uuid4()})
+                materia_id,
+                apertura,
+                cierre,
+                10,
+                0,
+                comisiones_ids=frozenset({uuid4()}),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_dispara_notificar_apertura_con_los_datos_de_la_actividad_creada(self):
@@ -338,6 +377,7 @@ class TestCrearActividadPeriodoAbiertoUseCase:
             1,
             titulo="Parcial 1",
             comisiones_ids=frozenset({comision_1}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert len(notificacion.aperturas) == 1
@@ -359,7 +399,13 @@ class TestCrearActividadPeriodoAbiertoUseCase:
 
         with pytest.raises(MateriaNoExiste):
             await use_case.execute(
-                uuid4(), apertura, cierre, 10, 1, comisiones_ids=frozenset({uuid4()})
+                uuid4(),
+                apertura,
+                cierre,
+                10,
+                1,
+                comisiones_ids=frozenset({uuid4()}),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
 
@@ -386,7 +432,13 @@ class TestComisionCerrada:
 
         with pytest.raises(ComisionCerrada):
             await caso.execute(
-                materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({comision_id})
+                materia_id,
+                apertura,
+                cierre,
+                10,
+                1,
+                comisiones_ids=frozenset({comision_id}),
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
     async def test_una_comision_cerrada_de_otra_no_impide_crear_en_una_abierta(self):
@@ -409,7 +461,13 @@ class TestComisionCerrada:
         abierta = uuid4()
 
         actividad, _ = await caso.execute(
-            materia_id, apertura, cierre, 10, 1, comisiones_ids=frozenset({abierta})
+            materia_id,
+            apertura,
+            cierre,
+            10,
+            1,
+            comisiones_ids=frozenset({abierta}),
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert actividad.comisiones_ids == frozenset({abierta})

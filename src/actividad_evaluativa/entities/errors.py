@@ -272,7 +272,7 @@ class ComisionNoExiste(NoEncontrado):
 
 
 class ComisionCerrada(ReglaViolada):
-    """La comisión está cerrada: no admite crear ni iniciar actividades ni sesiones (`US-MF-04a`)."""
+    """La comisión está cerrada: no admite crear ni iniciar actividades o sesiones (`US-MF-04a`)."""
 
     codigo = "comision_cerrada"
 
@@ -361,7 +361,7 @@ class OpcionesYaMostradas(ReglaViolada):
 
 
 class ParticipacionNoExiste(NoEncontrado):
-    """El Estudiante no se unió a la sesión en vivo — no tiene `ParticipacionEnVivo` (`US-6.2.4`)."""
+    """El Estudiante no se unió a la sesión en vivo: no tiene `ParticipacionEnVivo` (`US-6.2.4`)."""
 
     def __init__(self, sesion_id: object, estudiante_id: object) -> None:
         """Guarda los ids y arma el mensaje de la excepción."""
@@ -476,6 +476,15 @@ class ComisionNoAutorizada(NoAutorizado):
         super().__init__(f"No podés ver las sesiones en vivo de la comisión '{comision_id}'.")
 
 
+class EvaluacionNoAutorizada(NoAutorizado):
+    """El Docente pidió la revisión de un estudiante que no es de ninguna de sus comisiones."""
+
+    def __init__(self, evaluacion_id: object) -> None:
+        """Guarda el id pedido y arma el mensaje de la excepción."""
+        self.evaluacion_id = evaluacion_id
+        super().__init__(f"No podés ver la revisión de la evaluación '{evaluacion_id}'.")
+
+
 class SesionYaCancelada(ReglaViolada):
     """La sesión en vivo ya está `Cancelada` — estado terminal (`US-ADJ-58`, INV-AEV-10)."""
 
@@ -506,3 +515,12 @@ class ActividadConEvaluaciones(ReglaViolada):
             f"No se puede eliminar la actividad '{actividad_id}': ya hay estudiantes que la "
             "iniciaron."
         )
+
+
+class MateriaDeshabilitada(ReglaViolada):
+    """La materia está dada de baja: se consulta, pero no admite contenido nuevo (`US-RT-10`)."""
+
+    def __init__(self, materia_id: object) -> None:
+        """Guarda el id de la materia y arma el mensaje de la excepción."""
+        self.materia_id = materia_id
+        super().__init__("La materia está dada de baja: se puede consultar, pero no admite crear.")

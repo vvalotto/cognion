@@ -89,14 +89,12 @@ class CerrarPreguntaActualUseCase:
         self._autorizacion = autorizacion
         self._reloj = reloj
 
-    async def execute(
-        self, sesion_id: UUID, docente_id: UUID | None = None
-    ) -> ActividadEvaluativaEnVivo:
+    async def execute(self, sesion_id: UUID, docente_id: UUID) -> ActividadEvaluativaEnVivo:
         """Cierra la pregunta actual y transmite el resultado a todos los conectados.
 
         Levanta `SesionNoExiste`, `ComisionNoAutorizada` (403) si `docente_id` no está
-        asignado a la Comisión de la sesión (`US-ADJ-57`; `None` = Administrador, sin
-        chequeo), `SesionNoEnCurso`, `OpcionesNoMostradasTodavia` o `PreguntaYaCerrada`
+        asignado a la Comisión de la sesión (`US-ADJ-57`; siempre se comprueba), `SesionNoEnCurso`,
+        `OpcionesNoMostradasTodavia` o `PreguntaYaCerrada`
         (incluida la carrera de dos cierres simultáneos, que el chequeo optimista del event
         store resuelve dejando ganar a uno). No calcula nada pesado — lee los read models ya
         acumulados (RNF de rendimiento) y publica recién después de persistir.

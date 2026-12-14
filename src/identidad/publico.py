@@ -22,6 +22,9 @@ from src.identidad.frameworks.repositories.comision_query_repository import (
 from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
+from src.identidad.frameworks.repositories.cuenta_activa_query_repository import (
+    SQLAlchemyCuentaActivaQueryRepository,
+)
 from src.identidad.frameworks.repositories.nombre_usuario_query_repository import (
     SQLAlchemyNombreUsuarioQueryRepository,
 )
@@ -42,7 +45,7 @@ class ComisionPublicada:
 
 @dataclass(frozen=True)
 class CierrePublicado:
-    """Estado de cierre de una comisión (`US-MF-04b`); `cerrada_en` y quién la cerró, `None` si está abierta."""
+    """Estado de cierre de una comisión (`US-MF-04b`): cuándo y quién la cerró, o `None`."""
 
     comision_id: UUID
     materia_id: UUID
@@ -148,8 +151,13 @@ class CuentasDeIdentidad:
     def __init__(self, session: AsyncSession) -> None:
         """Usa la sesión del consumidor."""
         self._usuarios = SQLAlchemyUsuarioRepository(session)
+        self._activas = SQLAlchemyCuentaActivaQueryRepository(session)
         self._nombres = SQLAlchemyNombreUsuarioQueryRepository(session)
         self._comisiones = SQLAlchemyComisionRepository(session)
+
+    async def esta_activa(self, usuario_id: UUID) -> bool:
+        """Si la cuenta existe y no está deshabilitada (el bloqueo temporal no la corta)."""
+        return await self._activas.esta_activa(usuario_id)
 
     async def es_estudiante(self, usuario_id: UUID) -> bool:
         """Si el identificador es de una cuenta existente con perfil de estudiante."""
@@ -172,7 +180,7 @@ class CuentasDeIdentidad:
         return comision is not None and comision.cerrada
 
     async def datos_de(self, usuario_id: UUID) -> CuentaPublicada | None:
-        """Nombre, email y comisión de la cuenta, o `None` si no existe (la comisión, si no es estudiante)."""
+        """Nombre, email y comisión de la cuenta, o `None` si no existe (comisión: solo alumnos)."""
         usuario = await self._usuarios.obtener_por_id(usuario_id)
         if usuario is None:
             return None

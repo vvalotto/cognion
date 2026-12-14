@@ -35,7 +35,7 @@ class ObtenerEncabezadoDeConstanciaUseCase:
         self._comision_consulta = comision_consulta
 
     async def execute(self, revision: RevisionEvaluacion) -> EncabezadoDeConstancia:
-        """Devuelve el encabezado de la evaluación; levanta `ActividadNoExiste` si la actividad ya no está."""
+        """Devuelve el encabezado de la evaluación; `ActividadNoExiste` si ya no existe."""
         actividad = await self._actividad_query.obtener(revision.actividad_id)
         if actividad is None:
             raise ActividadNoExiste(revision.actividad_id)

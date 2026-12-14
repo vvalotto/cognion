@@ -16,13 +16,13 @@ from uuid import UUID
 class DetallePreguntaRevision:
     """Detalle de una `PreguntaAsignada` dentro de la revisión de una `Evaluacion`.
 
-    `contenido_correcto` solo viene poblado si `not respondida or not es_correcta` — RF-13
-    expone la respuesta correcta únicamente cuando el estudiante falló o no respondió.
-    `opciones` sigue el mismo criterio que `ContenidoPregunta.opciones` — `None` para
-    Verdadero/Falso, lista de textos para Opción Múltiple — para resolver el texto de
-    `contenido_propio`/`contenido_correcto` sin conocer el tipo concreto (`US-3.4.7`).
-    `texto_propio`/`texto_correcto` son esas respuestas ya escritas como texto por el Banco de Preguntas
-    (`None` si no hay respuesta o el Banco no las pudo escribir): las usa la constancia en PDF (`US-MF-03`).
+    `contenido_correcto` solo viene poblado si `not respondida or not es_correcta` — RF-13 expone la
+    respuesta correcta únicamente cuando el estudiante falló o no respondió. `opciones` sigue el
+    mismo criterio que `ContenidoPregunta.opciones` — `None` para Verdadero/Falso, lista de textos
+    para Opción Múltiple — para resolver el texto de `contenido_propio`/`contenido_correcto` sin
+    conocer el tipo concreto (`US-3.4.7`). `texto_propio`/`texto_correcto` son esas respuestas ya
+    escritas como texto por el Banco de Preguntas (`None` si no hay respuesta o el Banco no las pudo
+    escribir): las usa la constancia en PDF (`US-MF-03`).
     """
 
     pregunta_id: UUID

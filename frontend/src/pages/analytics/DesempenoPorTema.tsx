@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { CriterioSinResponder } from "@/components/CriterioSinResponder"
 import { Pagination } from "@/components/ui/pagination"
 import { obtenerTasaErrorPorTema, type TasaErrorTemaResponse } from "@/lib/analytics-api"
 import { listarMaterias, type MateriaListItemResponse } from "@/lib/banco-preguntas-api"
@@ -92,6 +93,7 @@ export function DesempenoPorTema() {
       <p className="mt-1 text-sm text-muted-foreground">
         Tasa de error agregada por unidad y tema, de toda la materia o de una comisión puntual.
       </p>
+      <CriterioSinResponder />
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div>

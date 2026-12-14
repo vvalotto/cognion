@@ -52,13 +52,13 @@ class IniciarEvaluacionUseCase:
 
         Devuelve `(evaluacion, True)` si esta invocación creó una `Evaluacion` nueva, o
         `(evaluacion, False)` si ya existía una `EnCurso` y se reutilizó tal cual — incluida la
-        `Evaluacion` creada por una invocación concurrente que ganó la carrera al insertar el
-        primer evento (`US-ADJ-11`). Levanta `EstudianteNoExiste` si el actor no es un
-        Estudiante válido, `ActividadNoExiste` si `actividad_id` no tiene stream,
-        `EstudianteFueraDeLaActividad` (403, `US-RT-02`) si no es de ninguna de sus comisiones —
-        antes que cualquier otra regla—, `FueraDePeriodo` si `ahora` no está dentro de la ventana vigente de la actividad (o está
-        cerrada manualmente) y `ComisionCerrada` (422, `US-MF-04a`) si la comisión del
-        estudiante está cerrada; retomar una evaluación ya iniciada no se bloquea.
+        `Evaluacion` creada por una invocación concurrente que ganó la carrera al insertar el primer
+        evento (`US-ADJ-11`). Levanta `EstudianteNoExiste` si el actor no es un Estudiante válido,
+        `ActividadNoExiste` si `actividad_id` no tiene stream, `EstudianteFueraDeLaActividad` (403,
+        `US-RT-02`) si no es de ninguna de sus comisiones — antes que cualquier otra regla—,
+        `FueraDePeriodo` si `ahora` no está dentro de la ventana vigente de la actividad (o está
+        cerrada manualmente) y `ComisionCerrada` (422, `US-MF-04a`) si la comisión del estudiante
+        está cerrada; retomar una evaluación ya iniciada no se bloquea.
         """
         if not await self._estudiante_consulta.existe(estudiante_id):
             raise EstudianteNoExiste(estudiante_id)

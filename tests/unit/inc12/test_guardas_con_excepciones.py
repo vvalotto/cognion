@@ -91,7 +91,6 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
         "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
         "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.eventos_registro",
         "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.participacion_en_vivo",
-        "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.entities.ports.event_store_port",
         "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process -> src.actividad_evaluativa.frameworks.db.models",
         # `ADR-033`: interfaces publicadas.
         "src.*.frameworks.adapters.** -> src.banco_preguntas.publico",

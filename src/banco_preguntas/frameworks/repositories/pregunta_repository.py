@@ -161,7 +161,7 @@ class SQLAlchemyPreguntaRepository(PreguntaRepositoryPort):
         anterior: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
         nueva: PreguntaPlantillaOpcionMultiple | PreguntaPlantillaVerdaderoFalso,
     ) -> None:
-        """Da de baja `anterior` solo si sigue activa y guarda `nueva`; si no, `PreguntaInactiva`."""
+        """Da de baja `anterior` si sigue activa y guarda `nueva`; si no, `PreguntaInactiva`."""
         baja = await self._session.execute(
             update(PreguntaPlantillaModel)
             .where(PreguntaPlantillaModel.id == anterior.id, PreguntaPlantillaModel.activa)

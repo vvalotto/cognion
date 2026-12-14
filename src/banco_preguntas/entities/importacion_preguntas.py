@@ -136,7 +136,7 @@ def _normalizar(texto: str) -> str:
 
 
 def _clave(texto: str, opciones: Sequence[Opcion]) -> Clave:
-    """Una de verdadero/falso no tiene opciones, así que nunca coincide con una de opción múltiple."""
+    """Una de verdadero/falso no tiene opciones: nunca coincide con una de opción múltiple."""
     return _normalizar(texto), tuple(sorted(_normalizar(opcion.texto) for opcion in opciones))
 
 

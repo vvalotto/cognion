@@ -1,4 +1,4 @@
-"""Presenters de actividades de período abierto (`ADR-031`): entidades y resúmenes -> salidas de la API.
+"""Presenters de actividades de período abierto (`ADR-031`): entidades y resúmenes -> API.
 
 Los `dataclass` de salida tienen los mismos campos que los esquemas de `frameworks/api/schemas.py`;
 FastAPI los valida contra el `response_model` sin código extra. Sin Pydantic ni FastAPI.

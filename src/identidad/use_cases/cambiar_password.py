@@ -70,7 +70,7 @@ class CambiarPasswordUseCase:
         return PasswordCambiada(usuario_id=usuario.id)
 
     async def _registrar_fallo_y_rechazar(self, usuario: Usuario, ahora: datetime) -> NoReturn:
-        """Cuenta el intento fallido (atómico, `IDE-DI-01`), bloquea si llegó al umbral y rechaza."""
+        """Cuenta el intento fallido (atómico, `IDE-DI-01`), bloquea en el umbral y rechaza."""
         conteo = await self._usuario_repositorio.incrementar_intentos_password(usuario.id)
         alcanzo_umbral = usuario.registrar_fallo_cambio_password(conteo)
         exc = PasswordActualIncorrecta()

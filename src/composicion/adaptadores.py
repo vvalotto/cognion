@@ -20,11 +20,12 @@ from src.identidad.entities.ports.evaluacion_consulta_port import (
     TrabajoEnCurso,
 )
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
-from src.identidad.publico import ComisionesDeIdentidad
+from src.identidad.publico import ComisionesDeIdentidad, CuentasDeIdentidad
 from src.notificaciones.entities.ports.comision_consulta_port import (
     ComisionConsultaPort,
     DestinatarioNotificacion,
 )
+from src.shared.entities.ports.cuenta_activa_port import CuentaActivaPort
 
 
 class MateriasDesdeBanco(MateriaPort):
@@ -37,11 +38,18 @@ class MateriasDesdeBanco(MateriaPort):
     async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
         """Busca la materia por id, o `None` si no existe."""
         materia = await self._materias.obtener(materia_id)
-        return None if materia is None else MateriaDTO(id=materia.id, nombre=materia.nombre)
+        return (
+            None
+            if materia is None
+            else MateriaDTO(id=materia.id, nombre=materia.nombre, activa=materia.activa)
+        )
 
     async def listar(self) -> list[MateriaDTO]:
         """Lista las materias."""
-        return [MateriaDTO(id=m.id, nombre=m.nombre) for m in await self._materias.listar()]
+        return [
+            MateriaDTO(id=m.id, nombre=m.nombre, activa=m.activa)
+            for m in await self._materias.listar()
+        ]
 
 
 class EvaluacionesDesdeActividad(EvaluacionConsultaPort):
@@ -126,3 +134,15 @@ class UsoDePreguntasDesdeActividad(UsoDePreguntasPort):
             SesionEnVivoSinTerminar(s.creada_en)
             for s in await self._uso.sesiones_sin_terminar_con(pregunta_id)
         ]
+
+
+class CuentaActivaDesdeIdentidad(CuentaActivaPort):
+    """`CuentaActivaPort` de `shared` contestado por la interfaz pública de Identidad."""
+
+    def __init__(self, cuentas: CuentasDeIdentidad) -> None:
+        """Recibe la interfaz de cuentas de Identidad."""
+        self._cuentas = cuentas
+
+    async def esta_activa(self, usuario_id: UUID) -> bool:
+        """Si la cuenta existe y no está deshabilitada."""
+        return await self._cuentas.esta_activa(usuario_id)

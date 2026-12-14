@@ -214,7 +214,7 @@ def _estados_por_estudiante(
         if eventos[0].payload["estudiante_id"] not in estudiante_ids_str:
             continue
         evaluacion = Evaluacion.reconstruir(
-            historia([_a_evento_almacenado(evento) for evento in eventos])
+            historia([a_evento_almacenado(evento) for evento in eventos])
         )
         resultado[evaluacion.estudiante_id] = _ESTADO_A_TEXTO[evaluacion.estado]
     return resultado
@@ -307,7 +307,7 @@ def _resumen_de_stream(
         finalizada_en=evento_finalizada.occurred_at,
         cantidad_correctas=correctas,
         cantidad_incorrectas=incorrectas,
-        cantidad_asignadas=len(primero.payload["preguntas_asignadas"]),
+        cantidad_asignadas=len(_preguntas_asignadas(eventos)),
     )
 
 
@@ -323,8 +323,17 @@ def _stream_califica_para_materia(
     return any(evento.event_type == EVENT_TYPE_FINALIZADA for evento in eventos)
 
 
+def _preguntas_asignadas(eventos: list[EventoModel]) -> list[dict[str, Any]]:
+    """Las preguntas que se le asignaron al iniciar (`EvaluacionIniciada`), una lectura sola."""
+    asignadas: list[dict[str, Any]] = eventos[0].payload.get("preguntas_asignadas", [])
+    return asignadas
+
+
 def _respuestas_vigentes_de_stream(eventos: list[EventoModel]) -> list[RespuestaVigente]:
     """Quedándose con la última `RespuestaRegistrada` por pregunta (INV-AE-09, respuesta vigente).
+
+    Una pregunta asignada que nunca se respondió figura como **incorrecta**: es el mismo criterio
+    que la nota final, y lo comparten todos los informes (`US-RT-10`, `ANA-PR-02`).
 
     `eventos` ya viene ordenado por `sequence_number` ascendente — el último evento visto para
     cada `pregunta_id` es siempre el más reciente. `estudiante_id` se resuelve del primer evento
@@ -332,6 +341,9 @@ def _respuestas_vigentes_de_stream(eventos: list[EventoModel]) -> list[Respuesta
     """
     estudiante_id = UUID(eventos[0].payload["estudiante_id"])
     es_correcta_por_pregunta: dict[str, bool] = {}
+    for asignada in _preguntas_asignadas(eventos):
+        if "pregunta_id" in asignada:
+            es_correcta_por_pregunta[asignada["pregunta_id"]] = False
     for evento in eventos:
         if evento.event_type != EVENT_TYPE_RESPUESTA:
             continue
@@ -403,13 +415,13 @@ def _streams_vigentes(modelos: list[EventoModel]) -> list[list[EventoAlmacenado]
     """Agrupa por actividad y omite las eliminadas (`US-MF-02`), antes de reconstruirlas."""
     streams = [list(grupo) for _, grupo in groupby(modelos, key=lambda modelo: modelo.aggregate_id)]
     return [
-        [_a_evento_almacenado(evento) for evento in stream]
+        [a_evento_almacenado(evento) for evento in stream]
         for stream in streams
         if all(evento.event_type != EVENT_TYPE_ACTIVIDAD_ELIMINADA for evento in stream)
     ]
 
 
-def _a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
+def a_evento_almacenado(evento: EventoModel) -> EventoAlmacenado:
     """Adapta una fila `EventoModel` (ORM) al DTO puro que espera `.reconstruir()`."""
     return EventoAlmacenado(
         sequence_number=evento.sequence_number,

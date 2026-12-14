@@ -3695,7 +3695,7 @@
  },
  "info": {
   "title": "Cognion",
-  "version": "1.2.2"
+  "version": "1.2.3"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -5945,7 +5945,7 @@
   },
   "/evaluaciones/{evaluacion_id}/revision": {
    "get": {
-    "description": "Devuelve la revisión completa de una evaluación (RF-13).\n\nEl propio Estudiante dueño siempre puede pedir la suya. Un Docente puede pedir la de\ncualquier Estudiante — drill-down de \"Desempeño por comisión\" (`US-ADJ-44`, RF-20), sin\nverificación de pertenencia Docente↔Materia (RBAC por rol, mismo precedente que `US-4.2.1`).\nResponde 404/422 ante los rechazos de dominio — 422 si todavía no fue finalizada.",
+    "description": "Devuelve la revisión completa de una evaluación (RF-13).\n\nEl propio Estudiante dueño siempre puede pedir la suya. Un Docente puede pedir la de los\nEstudiantes de sus comisiones — drill-down de \"Desempeño por comisión\" (`US-ADJ-44`, RF-20);\nde otra comisión, 403 (`US-RT-08`). Responde 404/422 ante los rechazos de dominio — 422 si\ntodavía no fue finalizada.",
     "operationId": "obtener_revision_evaluaciones__evaluacion_id__revision_get",
     "parameters": [
      {

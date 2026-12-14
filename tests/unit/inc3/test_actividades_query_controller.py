@@ -5,7 +5,7 @@ from src.actividad_evaluativa.interface_adapters.controllers.actividades_query_c
 )
 from src.actividad_evaluativa.use_cases.listar_actividades import ListarActividadesUseCase
 from src.actividad_evaluativa.use_cases.obtener_actividad import ObtenerActividadUseCase
-from tests.unit.inc3._fakes import FakeComisionConsultaPort
+from tests.unit.inc3._fakes import DOCENTE_DE_PRUEBA, FakeComisionConsultaPort
 from tests.unit.inc3.test_listar_actividades_use_case import FakeActividadQueryPort, _resumen
 
 
@@ -24,7 +24,7 @@ class TestActividadesQueryController:
         query_port.resumenes[materia_id] = [_resumen(materia_id)]
         controller = _controller(query_port)
 
-        resultado = await controller.listar_actividades(materia_id)
+        resultado = await controller.listar_actividades(materia_id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert len(resultado) == 1
         assert resultado[0].materia_id == materia_id
@@ -36,6 +36,6 @@ class TestActividadesQueryController:
         query_port.resumenes[materia_id] = [resumen]
         controller = _controller(query_port)
 
-        resultado = await controller.obtener_actividad(resumen.id)
+        resultado = await controller.obtener_actividad(resumen.id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert resultado.id == resumen.id

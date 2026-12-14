@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.banco_preguntas.entities.errors import BancoNoExiste, MateriaNoAutorizada
-from src.banco_preguntas.entities.ports.banco_repository_port import BancoRepositoryPort
-from src.banco_preguntas.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.banco_preguntas.entities.ports.pregunta_repository_port import PreguntaRepositoryPort
 from src.banco_preguntas.entities.resultado_paginado_preguntas import (
     ResultadoPaginadoPreguntas,
+)
+from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
+    VerificarAutorizacionMateriaService,
 )
 
 
@@ -18,14 +18,12 @@ class FiltrarBancoUseCase:
 
     def __init__(
         self,
-        banco_repositorio: BancoRepositoryPort,
         pregunta_repositorio: PreguntaRepositoryPort,
-        comision_consulta: ComisionConsultaPort,
+        verificador_autorizacion: VerificarAutorizacionMateriaService,
     ) -> None:
-        """Recibe los repositorios de bancos, preguntas y el puerto de Comisión."""
-        self._banco_repositorio = banco_repositorio
+        """Recibe el repositorio de preguntas y el servicio de autorización por materia."""
         self._pregunta_repositorio = pregunta_repositorio
-        self._comision_consulta = comision_consulta
+        self._verificador_autorizacion = verificador_autorizacion
 
     async def execute(
         self,
@@ -36,7 +34,8 @@ class FiltrarBancoUseCase:
         importancia: str | None = None,
         pagina: int | None = None,
         tamanio_pagina: int | None = None,
-        docente_id: UUID | None = None,
+        *,
+        docente_id: UUID,
     ) -> ResultadoPaginadoPreguntas:
         """Valida que el `Banco` exista y devuelve las preguntas activas que matchean los filtros.
 
@@ -46,13 +45,7 @@ class FiltrarBancoUseCase:
         devuelve lista vacía. `pagina`/`tamanio_pagina` son opt-in (US-ADJ-03) — ver
         `PreguntaRepositoryPort.filtrar`.
         """
-        banco = await self._banco_repositorio.obtener_por_id(banco_id)
-        if banco is None:
-            raise BancoNoExiste(banco_id)
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_materia(
-            docente_id, banco.materia_id
-        ):
-            raise MateriaNoAutorizada(banco.materia_id)
+        await self._verificador_autorizacion.verificar(banco_id, docente_id)
 
         return await self._pregunta_repositorio.filtrar(
             banco_id=banco_id,

@@ -29,9 +29,10 @@ def crear_motor(config: Settings) -> AsyncEngine:
 
     En ejecución usa un pool de conexiones con `pool_pre_ping`: una sesión en vivo con 60 alumnos
     reutiliza conexiones en vez de abrir una por operación. Con `db_pool="nula"` usa `NullPool`, sin
-    conexiones persistentes: lo piden los tests, porque cada paso del BDD (`asyncio.run()`) y cada test de
-    `pytest-asyncio` corre en un event loop distinto y una conexión de `asyncpg` queda atada al loop que la creó.
-    El pool vale mientras haya un solo proceso y un solo loop (`docs/INSTALACION.md`).
+    conexiones persistentes: lo piden los tests, porque cada paso del BDD (`asyncio.run()`) y cada
+    test de `pytest-asyncio` corre en un event loop distinto y una conexión de `asyncpg` queda atada
+    al loop que la creó. El pool vale mientras haya un solo proceso y un solo loop
+    (`docs/INSTALACION.md`).
     """
     if config.db_pool == "nula":
         return create_async_engine(config.database_url, echo=False, poolclass=NullPool)

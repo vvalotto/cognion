@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { CriterioSinResponder } from "@/components/CriterioSinResponder"
 import { Pagination } from "@/components/ui/pagination"
 import {
   obtenerRankingPreguntasFalladas,
@@ -89,6 +90,7 @@ export function RankingPreguntasFalladas() {
       <p className="mt-1 text-sm text-muted-foreground">
         Ranking de preguntas por tasa de error, de toda la materia o de una comisión puntual.
       </p>
+      <CriterioSinResponder />
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div>

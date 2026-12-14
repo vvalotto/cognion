@@ -21,7 +21,12 @@ from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
 )
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
-from tests.unit.inc3._fakes import FakeEventStore, FakePreguntaConsultaPort
+from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
+    FakeEventStore,
+    FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
+)
 from tests.unit.inc6._fakes import FakeCanalTiempoReal, FakeComisionConsultaPort
 
 pytestmark = pytest.mark.historia("US-MF-02")
@@ -36,8 +41,8 @@ async def _escenario(event_store: FakeEventStore | None = None):
     event_store = event_store or FakeEventStore()
     sesiones = SesionesEnVivo(event_store)
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, preguntas, sesiones, RelojDePrueba()
-    ).execute(comision_id, 3, 30)
+        comision_consulta, preguntas, MateriaSiempreActiva(), sesiones, RelojDePrueba()
+    ).execute(comision_id, 3, 30, docente_id=DOCENTE_DE_PRUEBA)
     canal = FakeCanalTiempoReal()
     use_case = EliminarSesionEnVivoUseCase(sesiones, canal, comision_consulta, RelojDePrueba())
     return use_case, event_store, canal, sesion
@@ -61,7 +66,7 @@ async def _sembrar(event_store, sesion_id, tipo: str) -> None:
 async def test_agrega_el_evento_y_avisa_a_la_sala():
     use_case, event_store, canal, sesion = await _escenario()
 
-    await use_case.execute(sesion.id)
+    await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     assert (await _tipos(event_store, sesion.id))[-1] == "SesionEnVivoEliminada"
     assert canal.publicados == [(sesion.id, {"tipo": "sesion_cancelada"})]
@@ -71,7 +76,7 @@ async def test_una_cancelada_se_elimina():
     use_case, event_store, _, sesion = await _escenario()
     await _sembrar(event_store, sesion.id, "SesionEnVivoCancelada")
 
-    await use_case.execute(sesion.id)
+    await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     assert (await _tipos(event_store, sesion.id))[-1] == "SesionEnVivoEliminada"
 
@@ -81,18 +86,18 @@ async def test_una_iniciada_no_se_elimina_ni_avisa():
     await _sembrar(event_store, sesion.id, "SesionEnVivoIniciada")
 
     with pytest.raises(SesionYaIniciada):
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     assert canal.publicados == []
 
 
 async def test_inexistente_y_ya_eliminada():
     use_case, _, _, sesion = await _escenario()
-    await use_case.execute(sesion.id)
+    await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     for sesion_id in (uuid4(), sesion.id):
         with pytest.raises(SesionNoExiste):
-            await use_case.execute(sesion_id)
+            await use_case.execute(sesion_id, docente_id=DOCENTE_DE_PRUEBA)
 
 
 async def test_un_docente_de_otra_comision_no_elimina():
@@ -123,7 +128,7 @@ async def test_si_otro_cancela_primero_reintenta_y_elimina():
     use_case, _, _, sesion = await _escenario(event_store)
     event_store.evento_ganador = "SesionEnVivoCancelada"
 
-    await use_case.execute(sesion.id)
+    await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     assert (await _tipos(event_store, sesion.id))[-1] == "SesionEnVivoEliminada"
 
@@ -134,6 +139,6 @@ async def test_si_otro_inicia_primero_se_rechaza():
     event_store.evento_ganador = "SesionEnVivoIniciada"
 
     with pytest.raises(SesionYaIniciada):
-        await use_case.execute(sesion.id)
+        await use_case.execute(sesion.id, docente_id=DOCENTE_DE_PRUEBA)
 
     assert canal.publicados == []

@@ -405,10 +405,11 @@ def evaluacion_finalizada_de_estudiante_ajeno(context):
             evaluacion_id = await _evaluacion_finalizada(
                 store, actividad_id, estudiante.id, True, pregunta_id
             )
-            return evaluacion_id
+            return evaluacion_id, _comision.id
 
-    context["evaluacion_id"] = run_async(_setup())
+    context["evaluacion_id"], comision_id = run_async(_setup())
     context["headers"] = _headers_docente()
+    run_async(asignar_docente_a_comision_existente(str(comision_id), context["headers"]))
 
 
 @given("una Evaluacion Finalizada de un Estudiante")

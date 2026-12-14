@@ -64,6 +64,11 @@ async def _crear_comision_sin_sesion() -> str:
         await SQLAlchemyUsuarioRepository(session).guardar(admin_usuario)
         comision = Comision.crear(uuid.UUID(materia_id), "lu 10-12", admin_usuario.id)
         await SQLAlchemyComisionRepository(session).guardar(comision)
+    from tests.integration.conftest import asignar_docente_a_comision_existente
+
+    await asignar_docente_a_comision_existente(
+        str(comision.id), headers_de(uuid.uuid4(), TipoPerfil.DOCENTE)
+    )
     return str(comision.id)
 
 
@@ -88,7 +93,9 @@ class TestListarComoDocente:
         sesion_id, comision_id = await preparar_sesion()
         await iniciar_sesion(sesion_id)
 
-        response = await _get({"comision_id": comision_id}, _docente())
+        response = await _get(
+            {"comision_id": comision_id}, await headers_docente_de_comision(comision_id)
+        )
 
         assert response.status_code == 200
         cuerpo = response.json()
@@ -101,9 +108,12 @@ class TestListarComoDocente:
         sesion_id, comision_id = await preparar_sesion()
         await iniciar_y_finalizar(sesion_id)
 
-        sin_finalizadas = await _get({"comision_id": comision_id}, _docente())
+        sin_finalizadas = await _get(
+            {"comision_id": comision_id}, await headers_docente_de_comision(comision_id)
+        )
         con_finalizadas = await _get(
-            {"comision_id": comision_id, "estado": "Finalizada"}, _docente()
+            {"comision_id": comision_id, "estado": "Finalizada"},
+            await headers_docente_de_comision(comision_id),
         )
 
         assert sin_finalizadas.json() == []
@@ -118,7 +128,9 @@ class TestListarComoDocente:
     async def test_sin_sesiones_activas_devuelve_lista_vacia(self):
         comision_id = await _crear_comision_sin_sesion()
 
-        response = await _get({"comision_id": comision_id}, _docente())
+        response = await _get(
+            {"comision_id": comision_id}, await headers_docente_de_comision(comision_id)
+        )
 
         assert response.status_code == 200
         assert response.json() == []
@@ -172,7 +184,9 @@ class TestOrden:
         primera_sesion, comision_id = await preparar_sesion()
         segunda_sesion = await _crear_sesion(comision_id)
 
-        response = await _get({"comision_id": comision_id}, _docente())
+        response = await _get(
+            {"comision_id": comision_id}, await headers_docente_de_comision(comision_id)
+        )
 
         assert response.status_code == 200
         assert [s["id"] for s in response.json()] == [segunda_sesion, primera_sesion]
