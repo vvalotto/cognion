@@ -90,6 +90,20 @@ describe("Banco", () => {
     expect(screen.getByText("Pantalla de importación")).toBeInTheDocument()
   })
 
+  it("pide las materias incluyendo las dadas de baja y muestra el banco de una de ellas", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, [{ ...materiaResponse[0], activa: false }]))
+      .mockResolvedValueOnce(jsonResponse(200, paginado(preguntasResponse)))
+      .mockResolvedValueOnce(jsonResponse(200, paginado(preguntasResponse)))
+
+    renderBanco()
+
+    expect(
+      await screen.findByRole("heading", { name: "Ingeniería de Software" }),
+    ).toBeInTheDocument()
+    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("incluir_inactivas=true")
+  })
+
   it("muestra todas las preguntas activas de la materia sin filtros", async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(jsonResponse(200, materiaResponse))
