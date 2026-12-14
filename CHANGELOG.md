@@ -9,6 +9,12 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Added
+- **Límite de pedidos de recuperación de contraseña** (`US-RT-09`): como máximo 3 pedidos por correo y 10 por origen cada 15 minutos (`RECUPERACION_MAX_POR_CORREO`, `RECUPERACION_MAX_POR_ORIGEN`, `RECUPERACION_VENTANA_MINUTOS`). Un pedido de más responde el mismo `202` y el mismo mensaje, sin crear token ni mandar correo, así que no revela si la cuenta existe. El conteo vive en memoria del proceso (se pierde al reiniciar). Detrás de un proxy, el origen es el de `X-Forwarded-For` de los proxies declarados en `FORWARDED_ALLOW_IPS`.
+
+### Changed
+- **El envío de correo sale del request** (`US-RT-09`, enmienda de `ADR-006`): los avisos de actividad (apertura, cierre y eliminación) y el correo de recuperación se mandan desde el mismo proceso, hasta 5 a la vez (`ENVIO_CONCURRENCIA`), y el docente o quien pide la recuperación ya no esperan al servidor de correo. Un fallo se registra y no se reintenta; al apagar la aplicación se esperan hasta 10 segundos a los envíos pendientes (`ENVIO_ESPERA_APAGADO_SEGUNDOS`). **Riesgo declarado:** si el proceso se cae justo después de responder, ese correo se pierde.
+
 ## [1.2.3] - 2026-12-14
 
 Tercera tanda de la revisión técnica de diciembre de 2026 sobre la `1.2.2`: sin funcionalidad nueva y **sin migraciones**.
