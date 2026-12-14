@@ -1,0 +1,107 @@
+[
+ {
+  "verificacion": "H2 editar un V/F sin la respuesta correcta da 422 y no cambia nada",
+  "ok": true,
+  "detalle": "422 {\"detail\":\"Una pregunta de verdadero/falso necesita su respuesta correcta.\"}"
+ },
+ {
+  "verificacion": "H2 un «Falso» explícito sigue siendo válido",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H3 crear una actividad programada responde 201",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H3 crear una actividad ya abierta responde 201",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H3 el correo de la programada dice «programada» y cuándo abre",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H3 el correo de la abierta dice «disponible»",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H3 las fechas del correo salen como dd/mm/aaaa hh:mm (sin ISO ni UTC)",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "verificacion": "H4 ocho registros simultáneos con el mismo link individual crean una sola cuenta",
+  "ok": true,
+  "detalle": "[201, 422, 422, 422, 422, 422, 422, 422]"
+ },
+ {
+  "verificacion": "H4 una invitación anterior al cierre se rechaza (comisión cerrada)",
+  "ok": true,
+  "detalle": "422 comision_cerrada"
+ },
+ {
+  "verificacion": "H4 reabierta la comisión, la misma invitación vuelve a servir y no se había gastado",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "verificacion": "H4 eliminar una comisión con invitaciones y estudiantes la da de baja (200)",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 una invitación de una comisión de baja se rechaza",
+  "ok": true,
+  "detalle": "422 comision_deshabilitada"
+ },
+ {
+  "verificacion": "H4 el autoregistro en una comisión de baja se rechaza",
+  "ok": true,
+  "detalle": "422 comision_deshabilitada"
+ },
+ {
+  "verificacion": "H4 no se genera una invitación en una comisión de baja",
+  "ok": true,
+  "detalle": "422 comision_deshabilitada"
+ },
+ {
+  "verificacion": "H4 reactivar la comisión responde 200",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 una comisión sin nada que la use se borra (204)",
+  "ok": true,
+  "detalle": "204"
+ },
+ {
+  "verificacion": "H4 con una invitación pendiente la baja es lógica y no da 500",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 (preparación) actividad en la comisión",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "verificacion": "H4 con una actividad la baja es lógica y la actividad sigue visible",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "H4 un estudiante que participó en una sesión en vivo queda deshabilitado, no borrado",
+  "ok": true,
+  "detalle": "200 {\"id\":\"bf8aeb03-071e-4c73-887a-233365fe2711\",\"nombre\":\"Vivo\",\"email\":\"vivo.4184c6@example.com\",\"perf"
+ },
+ {
+  "verificacion": "H4 el ranking de esa sesión conserva su nombre",
+  "ok": true,
+  "detalle": "[{\"posicion\":1,\"estudiante_id\":\"bf8aeb03-071e-4c73-887a-233365fe2711\",\"puntaje_acumulado\":2998,\"nombre\":\"Vivo\"}]"
+ }
+]

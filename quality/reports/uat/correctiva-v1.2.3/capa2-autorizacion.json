@@ -1,0 +1,112 @@
+[
+ {
+  "verificacion": "login del administrador",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "el token de sesión dura 60 minutos (lo configurado en el servidor)",
+  "ok": true,
+  "detalle": "59.9 min"
+ },
+ {
+  "verificacion": "el docente de A crea la sesión en vivo",
+  "ok": true,
+  "detalle": "201 {\"id\":\"ee4f3eae-90fd-446c-996e-0abfccc1910c\",\"comision_id\":\"2733e49a-ae60-4e03-9393-96d9531535c5\",\"materia_id\":\"8b824893"
+ },
+ {
+  "verificacion": "un estudiante de OTRA comisión no puede unirse → 403",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "un estudiante de otra comisión no consulta el estado → 403",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "un estudiante de otra comisión no ve el ranking → 403",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "un docente de otra comisión no consulta el estado → 403",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "un docente de otra comisión no ve el ranking → 403",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "un docente de otra comisión no ve los participantes → 403",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "un docente de otra comisión no conduce la sesión → 403",
+  "ok": true,
+  "detalle": "403"
+ },
+ {
+  "verificacion": "una sesión inexistente sigue dando 404",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "verificacion": "un estudiante de la comisión SÍ se une → 200",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "el estudiante de la comisión consulta el estado → 200",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "el docente de la comisión consulta el estado → 200",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "verificacion": "el docente de la comisión ve a 1 participante y ningún ajeno",
+  "ok": true,
+  "detalle": "200 1"
+ },
+ {
+  "verificacion": "canal sin token → rechazada",
+  "ok": true,
+  "detalle": "rechazado HTTP 403"
+ },
+ {
+  "verificacion": "canal con token inválido → rechazada",
+  "ok": true,
+  "detalle": "rechazado HTTP 403"
+ },
+ {
+  "verificacion": "canal con un estudiante de OTRA comisión → rechazada",
+  "ok": true,
+  "detalle": "rechazado HTTP 403"
+ },
+ {
+  "verificacion": "canal con un docente de OTRA comisión → rechazada",
+  "ok": true,
+  "detalle": "rechazado HTTP 403"
+ },
+ {
+  "verificacion": "canal de una sesión inexistente → rechazada",
+  "ok": true,
+  "detalle": "rechazado HTTP 403"
+ },
+ {
+  "verificacion": "canal con un estudiante de la comisión → abierto",
+  "ok": true,
+  "detalle": "abierto"
+ },
+ {
+  "verificacion": "canal con el docente de la comisión → abierto",
+  "ok": true,
+  "detalle": "abierto"
+ }
+]

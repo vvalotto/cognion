@@ -2,7 +2,7 @@
 
 > Estado documental: vigente
 > Fuente de verdad para: navegación documental y jerarquía de lectura
-> Última actualización: 2026-12-12 (segunda iteración correctiva)
+> Última actualización: 2026-12-14 (tercera iteración correctiva)
 
 ## 1. Propósito
 
@@ -59,9 +59,10 @@ Código y tests › baselines (`.cm/baselines/`) › ADRs (`docs/adr/`) › matr
 | Revisión de calidad de diseño | `docs/revision-diseno-2026-11/` | Informe de 60 hallazgos sobre la `1.0.0`, por vistas (conformidad, contextos, dominio, implementación, calidad, tests, instrumentos, frontend, despliegue, proceso, documentación) y plan priorizado. Foto del 2026-11-14. |
 | Incremento 12 — Calidad de diseño | `docs/plans/inc12/` | Proceso del incremento y seguimiento por hallazgo. Cerrado en `BL-019`. |
 | Plan de mejoras funcionales sobre `v1.1.0` | `docs/plans/mejoras-v1.2.0/` | Alcance, revisión de impacto, orden y criterio de cierre de las mejoras que salieron en `v1.2.0`. Cerrado en `BL-020`. |
-| Revisión técnica por contexto | `docs/revision-tecnica-2026-12/` | Plan maestro y hallazgos de la revisión de diciembre de 2026 sobre `1.2.0`, por Bounded Context. Sus correcciones salieron en `v1.2.1` y `v1.2.2`. |
-| Iteraciones correctivas de la revisión técnica | `docs/plans/correctiva-rt/`, `docs/plans/correctiva-rt-2/`, `docs/specs/correctiva-rt/`, `docs/reports/correctiva-rt/` | Planes, especificaciones y reportes de `US-RT-01` a `US-RT-07`. Cerradas en `BL-021` y `BL-022`. |
+| Revisión técnica por contexto | `docs/revision-tecnica-2026-12/` | Plan maestro y hallazgos de la revisión de diciembre de 2026 sobre `1.2.0`, por Bounded Context. Sus correcciones salieron en `v1.2.1`, `v1.2.2` y `v1.2.3`. |
+| Iteraciones correctivas de la revisión técnica | `docs/plans/correctiva-rt/`, `docs/plans/correctiva-rt-2/`, `docs/plans/correctiva-rt-3/`, `docs/specs/correctiva-rt/`, `docs/reports/correctiva-rt/` | Planes, especificaciones y reportes de `US-RT-01` a `US-RT-11`. Cerradas en `BL-021`, `BL-022` y `BL-023`. |
 | Plan de la iteración correctiva 2 | `docs/plans/correctiva-rt-2/` | Alcance, orden y criterio de cierre de `US-RT-05` a `US-RT-07`, que salen en `v1.2.2`. |
+| Plan de la iteración correctiva 3 | `docs/plans/correctiva-rt-3/` | Alcance, orden y criterio de cierre de `US-RT-08`, `US-RT-10` y `US-RT-11`, que salen en `v1.2.3`. |
 | Plan vigente | `docs/rf/PLAN_v2.md` | Versiones `1.x` y lo que sigue. |
 | Plan original | `docs/rf/PLAN_v1.md` | Los 7 incrementos y su orden por riesgo (histórico). |
 | Material didáctico | `docs/didactica/` | Material de clase armado a partir del proyecto. |

@@ -24,6 +24,7 @@ cambios. Este documento solo dice dónde está el proyecto respecto de ese plan 
 | `1.2.0` | `BL-020` | [Plan de mejoras funcionales](../plans/mejoras-v1.2.0/plan.md): [#616](https://github.com/vvalotto/cognion/issues/616) a [#619](https://github.com/vvalotto/cognion/issues/619) | Publicada |
 | `1.2.1` | `BL-021` | Correcciones de la [revisión técnica de diciembre de 2026](../revision-tecnica-2026-12/plan-maestro.md): `US-RT-01` a `US-RT-04` ([#766](https://github.com/vvalotto/cognion/issues/766) a [#769](https://github.com/vvalotto/cognion/issues/769)) | Publicada |
 | `1.2.2` | `BL-022` | Segunda tanda de la revisión técnica ([plan](../plans/correctiva-rt-2/plan.md)): `US-RT-05` a `US-RT-07` ([#770](https://github.com/vvalotto/cognion/issues/770) a [#772](https://github.com/vvalotto/cognion/issues/772)) | Publicada |
+| `1.2.3` | `BL-023` | Tercera tanda de la revisión técnica ([plan](../plans/correctiva-rt-3/plan.md)): `US-RT-08`, `US-RT-10` y `US-RT-11` ([#773](https://github.com/vvalotto/cognion/issues/773), [#775](https://github.com/vvalotto/cognion/issues/775), [#776](https://github.com/vvalotto/cognion/issues/776)) | Lista para publicar |
 
 La congelación funcional terminó el 2026-12-05. `1.2.0` no es un incremento del plan original: es un plan de
 mejoras acotado sobre la línea base `1.1.0` (antes figuraba como «Incremento 11»).
