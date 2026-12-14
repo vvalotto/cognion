@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { CriterioSinResponder } from "@/components/CriterioSinResponder"
 import {
   obtenerEvolucionTemporalComision,
   obtenerEvolucionTemporalEstudiante,
@@ -206,6 +207,7 @@ export function EvolucionTemporal() {
         ]}
       />
       <h1 className="text-lg font-semibold">Evolución temporal</h1>
+      <CriterioSinResponder />
 
       {error && (
         <div

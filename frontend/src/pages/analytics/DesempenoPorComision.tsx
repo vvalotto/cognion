@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { CriterioSinResponder } from "@/components/CriterioSinResponder"
 import { Pagination } from "@/components/ui/pagination"
 import {
   obtenerDesempenoPorComision,
@@ -127,6 +128,7 @@ export function DesempenoPorComision() {
       <p className="mt-1 text-sm text-muted-foreground">
         Elegí una materia y una comisión para ver el desempeño de cada estudiante.
       </p>
+      <CriterioSinResponder />
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div>
