@@ -7,7 +7,7 @@
 | Fecha cierre | 2026-12-14 |
 | Git tag inicial | `v1.2.2` (`BL-022`) |
 | Git tag cierre | `v1.2.3` |
-| Milestone | [Iteración correctiva 3 — Revisión técnica](https://github.com/vvalotto/cognion/milestone/24) (3 Issues cerrados, 0 abiertos; se cierra al publicar la versión) |
+| Milestone | [Iteración correctiva 3 — Revisión técnica](https://github.com/vvalotto/cognion/milestone/24) (3 Issues cerrados, 0 abiertos; cerrado al publicar la versión) |
 | Estado | ✅ Completado, con los límites de *No verificado* |
 | DoD | [Plan](../../docs/plans/correctiva-rt-3/plan.md): las tres historias mergeadas; suite, contratos y guardas en verde; UAT sin hallazgos 🔴; documentación viva al día |
 
@@ -61,3 +61,11 @@ Capa 1 (CI), Capa 2 (HTTP) y navegador real en `quality/reports/uat/correctiva-v
 ## No verificado
 
 Celular real; uso en una clase real; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
+
+---
+
+## Publicación (2026-12-14)
+
+PR [#798](https://github.com/vvalotto/cognion/pull/798) a `main` (`9279051`), mergeado sin esperar su CI completo porque `main` tenía el mismo contenido que `develop` y su suite ya había pasado ahí (PR [#796](https://github.com/vvalotto/cognion/pull/796) y [#797](https://github.com/vvalotto/cognion/pull/797)). Tag `v1.2.3`. CD del tag en verde:
+imagen `ghcr.io/vvalotto/cognion:v1.2.3` y [release](https://github.com/vvalotto/cognion/releases/tag/v1.2.3) con
+`cognion-1.2.3-instalacion.tar.gz`. La imagen publicada no se instaló en ningún servidor.
