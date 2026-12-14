@@ -1,0 +1,203 @@
+{
+  "metadata": {
+    "us_id": "US-RT-10",
+    "us_title": "Consistencia de reglas repetidas y criterio de los informes",
+    "us_points": 8,
+    "producto": "cognion",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-14T11:15:56.936704+00:00",
+    "completed_at": null,
+    "total_elapsed_seconds": 2266,
+    "effective_seconds": 2266,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-12-14T11:15:57.168588+00:00",
+      "completed_at": "2026-12-14T11:17:58.757221+00:00",
+      "elapsed_seconds": 121,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Escenarios BDD",
+      "started_at": "2026-12-14T11:17:58.906765+00:00",
+      "completed_at": "2026-12-14T11:19:20.012534+00:00",
+      "elapsed_seconds": 81,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan",
+      "started_at": "2026-12-14T11:19:20.152869+00:00",
+      "completed_at": "2026-12-14T11:19:33.996518+00:00",
+      "elapsed_seconds": 13,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-14T11:19:34.140458+00:00",
+      "completed_at": null,
+      "elapsed_seconds": 0,
+      "status": "in_progress",
+      "tasks": [
+        {
+          "task_id": "T1",
+          "task_name": "Tests rojos",
+          "task_type": "test",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-12-14T11:19:34.288359+00:00",
+          "completed_at": "2026-12-14T11:22:07.531922+00:00",
+          "elapsed_seconds": 153,
+          "actual_minutes": 2.55,
+          "variance_minutes": -27.45,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T2",
+          "task_name": "activa en materias y errores",
+          "task_type": "code",
+          "estimated_minutes": 20.0,
+          "started_at": "2026-12-14T11:22:07.688401+00:00",
+          "completed_at": "2026-12-14T11:22:21.495199+00:00",
+          "elapsed_seconds": 13,
+          "actual_minutes": 0.22,
+          "variance_minutes": -19.78,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T3",
+          "task_name": "Banco servicio autorizacion",
+          "task_type": "code",
+          "estimated_minutes": 40.0,
+          "started_at": "2026-12-14T11:22:21.649537+00:00",
+          "completed_at": "2026-12-14T11:24:30.034074+00:00",
+          "elapsed_seconds": 128,
+          "actual_minutes": 2.13,
+          "variance_minutes": -37.87,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T4",
+          "task_name": "Identidad",
+          "task_type": "code",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-12-14T11:24:30.183201+00:00",
+          "completed_at": "2026-12-14T11:24:42.712335+00:00",
+          "elapsed_seconds": 12,
+          "actual_minutes": 0.2,
+          "variance_minutes": -24.8,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T5",
+          "task_name": "Actividad Evaluativa",
+          "task_type": "code",
+          "estimated_minutes": 25.0,
+          "started_at": "2026-12-14T11:24:42.883078+00:00",
+          "completed_at": "2026-12-14T11:25:26.254265+00:00",
+          "elapsed_seconds": 43,
+          "actual_minutes": 0.72,
+          "variance_minutes": -24.28,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T6",
+          "task_name": "Analytics sin responder",
+          "task_type": "code",
+          "estimated_minutes": 15.0,
+          "started_at": "2026-12-14T11:25:26.418960+00:00",
+          "completed_at": "2026-12-14T11:25:51.277782+00:00",
+          "elapsed_seconds": 24,
+          "actual_minutes": 0.4,
+          "variance_minutes": -14.6,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T7",
+          "task_name": "Corregir tests existentes",
+          "task_type": "test",
+          "estimated_minutes": 60.0,
+          "started_at": "2026-12-14T11:25:51.441864+00:00",
+          "completed_at": "2026-12-14T11:49:36.157549+00:00",
+          "elapsed_seconds": 1424,
+          "actual_minutes": 23.73,
+          "variance_minutes": -36.27,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T8",
+          "task_name": "Frontend rotulo",
+          "task_type": "code",
+          "estimated_minutes": 30.0,
+          "started_at": "2026-12-14T11:49:36.708763+00:00",
+          "completed_at": "2026-12-14T11:51:42.738834+00:00",
+          "elapsed_seconds": 126,
+          "actual_minutes": 2.1,
+          "variance_minutes": -27.9,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T9",
+          "task_name": "BDD step defs",
+          "task_type": "code",
+          "estimated_minutes": 40.0,
+          "started_at": "2026-12-14T11:51:43.252453+00:00",
+          "completed_at": "2026-12-14T11:53:42.373780+00:00",
+          "elapsed_seconds": 119,
+          "actual_minutes": 1.98,
+          "variance_minutes": -38.02,
+          "file_created": null,
+          "status": "completed"
+        },
+        {
+          "task_id": "T10",
+          "task_name": "Gates y suite completa",
+          "task_type": "test",
+          "estimated_minutes": 60.0,
+          "started_at": "2026-12-14T11:53:43.623201+00:00",
+          "completed_at": null,
+          "elapsed_seconds": 0,
+          "actual_minutes": 0.0,
+          "variance_minutes": -60.0,
+          "file_created": null,
+          "status": "in_progress"
+        }
+      ],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 10,
+    "completed_tasks": 9,
+    "total_phases": 4,
+    "estimated_total_minutes": 345.0,
+    "actual_total_minutes": 34.03,
+    "variance_minutes": -310.97,
+    "variance_percent": -90.14
+  }
+}
