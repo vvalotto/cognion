@@ -66,7 +66,7 @@ async def test_el_aviso_de_apertura_llega_solo_al_estudiante_habilitado(session,
     comision, ana, _ = await _comision_con_dos_estudiantes(session)
     canal = _Canal()
     canal.enviados = []
-    monkeypatch.setattr(publico, "SmtpCanalEnvio", lambda: canal)
+    monkeypatch.setattr(publico, "SmtpCanalEnvio", lambda **_: canal)
     ahora = datetime.now(UTC)
 
     await publico.AvisosDeNotificaciones(session).avisar_apertura(

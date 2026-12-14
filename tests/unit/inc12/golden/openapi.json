@@ -6405,7 +6405,7 @@
   },
   "/identidad/recuperar-password/solicitar": {
    "post": {
-    "description": "Solicita la recuperación de contraseña; endpoint público, sin JWT.\n\nResponde siempre 202 con el mismo mensaje genérico, exista o no una cuenta con ese email\n(INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto.",
+    "description": "Solicita la recuperación de contraseña; endpoint público, sin JWT.\n\nResponde siempre 202 con el mismo mensaje genérico, exista o no una cuenta con ese email\n(INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto. Los\npedidos de más por correo o por origen (`US-RT-09`) responden igual y no mandan nada.",
     "operationId": "solicitar_recuperacion_password_identidad_recuperar_password_solicitar_post",
     "requestBody": {
      "content": {

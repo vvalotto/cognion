@@ -23,7 +23,9 @@ class AvisosDeNotificaciones:
 
     def __init__(self, session: AsyncSession) -> None:
         """Usa la sesión del consumidor para resolver los destinatarios."""
-        self._avisar = AvisarActividadUseCase(COMISIONES.obtener(session), SmtpCanalEnvio())
+        self._avisar = AvisarActividadUseCase(
+            COMISIONES.obtener(session), SmtpCanalEnvio(fuera_del_request=True)
+        )
 
     async def avisar_apertura(
         self,
@@ -90,8 +92,8 @@ class EmailsDeNotificaciones:
 
     def __init__(self) -> None:
         """Arma el canal de envío."""
-        self._canal = SmtpCanalEnvio()
+        self._canal = SmtpCanalEnvio(fuera_del_request=True)
 
     async def enviar(self, destinatario: str, asunto: str, cuerpo: str) -> None:
-        """Envía el email; no captura excepciones (lo decide quien lo pide)."""
+        """Deja el email en el despachador y vuelve; un fallo de envío se registra ahí."""
         await self._canal.enviar(destinatario, asunto, cuerpo)

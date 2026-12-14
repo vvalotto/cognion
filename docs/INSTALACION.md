@@ -56,6 +56,12 @@ aplicación: `./cognion.sh email` (pide los datos sin eco y prueba la conexión)
 `./cognion.sh email consola`. Con `ENTORNO=produccion` la aplicación **exige** el correo configurado y no arranca en modo consola; el valor por
 defecto, `local`, es el que se probó.
 
+Los correos salen **desde el mismo proceso, después de responder**: quien crea una actividad o pide recuperar la contraseña no espera al servidor de correo.
+Un correo que falla se registra en el log y no se reintenta, y si la aplicación se cae justo después de responder ese correo se pierde. Al apagar la
+aplicación se espera hasta 10 segundos a los envíos pendientes. El pedido de recuperar la contraseña se limita a 3 por correo y 10 por origen cada 15
+minutos; el origen sale de `X-Forwarded-For`, que la aplicación solo acepta de los proxies de `FORWARDED_ALLOW_IPS` (el `docker-compose.yml` ya lo fija a la
+red interna con Caddy): no lo cambies, o todos los pedidos aparecerán con el origen del proxy y se limitarán entre sí.
+
 ## 4. Camino B — local, sin Docker
 
 1. Instalá `uv`, Node 22 y PostgreSQL 14+ (con `psql` y un rol con permiso para crear bases).

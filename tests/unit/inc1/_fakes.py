@@ -19,6 +19,7 @@ from src.identidad.entities.ports.evaluacion_consulta_port import (
     TrabajoEnCurso,
 )
 from src.identidad.entities.ports.invitacion_repository_port import InvitacionRepositoryPort
+from src.identidad.entities.ports.limite_de_recuperacion_port import LimiteDeRecuperacionPort
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
 from src.identidad.entities.ports.nombre_usuario_query_port import NombreUsuarioQueryPort
 from src.identidad.entities.ports.notificador_port import NotificadorPort
@@ -350,6 +351,18 @@ class FakeTokenRecuperacionPasswordRepository(TokenRecuperacionPasswordRepositor
         self.tokens = {
             id_: token for id_, token in self.tokens.items() if token.usuario_id != usuario_id
         }
+
+
+class FakeLimiteDeRecuperacion(LimiteDeRecuperacionPort):
+    """Admite todos los pedidos salvo que se le pida rechazar (`US-RT-09`)."""
+
+    def __init__(self, admite: bool = True) -> None:
+        self.admite = admite
+        self.consultas: list[tuple[str, str]] = []
+
+    def admitir(self, correo: str, origen: str) -> bool:
+        self.consultas.append((correo, origen))
+        return self.admite
 
 
 class FakeCanalRecuperacion(CanalRecuperacionPort):

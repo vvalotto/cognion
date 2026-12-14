@@ -11,6 +11,9 @@ from src.identidad.frameworks.adapters.canal_recuperacion_port_in_process import
     crear_canal_de_recuperacion,
 )
 from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS
+from src.identidad.frameworks.limite_de_recuperacion_en_memoria import (
+    obtener_limite_de_recuperacion,
+)
 from src.identidad.frameworks.repositories.comision_query_repository import (
     SQLAlchemyComisionQueryRepository,
 )
@@ -299,7 +302,9 @@ def get_recuperacion_password_controller(session: SessionDep) -> RecuperacionPas
     canal_recuperacion = get_canal_recuperacion()
     hasher = get_password_hasher()
     return RecuperacionPasswordController(
-        SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal_recuperacion),
+        SolicitarRecuperacionPasswordUseCase(
+            usuario_repo, token_repo, canal_recuperacion, obtener_limite_de_recuperacion()
+        ),
         ConfirmarNuevaPasswordUseCase(usuario_repo, token_repo, hasher),
     )
 

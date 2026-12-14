@@ -1,0 +1,14 @@
+{
+  "us": "US-RT-09",
+  "fecha": "2026-12-14",
+  "ruff_src": "ok",
+  "mypy": "no issues found in 447 source files",
+  "import_linter": "12 contratos cumplidos, 0 rotos",
+  "designreviewer": {"advertencias": 160, "tope": 160, "bloqueantes": 0},
+  "tests": {"pasaron": 3800, "saltados": 4, "fallaron": 0, "cobertura_pct": 98.17},
+  "tests_nuevos": {"unitarios": 14, "integracion": 5, "bdd": 8},
+  "frontend": "tsc -b sin errores; oxlint con 2 avisos que ya existian (refs en Login y SesionEnVivoEstudiante)",
+  "openapi": "instantanea regenerada: solo cambia la descripcion del endpoint de recuperacion; api-schema.d.ts regenerado",
+  "medicion": "aviso de apertura a 60 estudiantes con un canal de 200 ms por correo: vuelve en menos de 1 s (esperando uno por uno serian 12 s). Sin servidor de correo real",
+  "nota": "una primera corrida completa dio 8 fallas: la instantanea de OpenAPI y 7 pasos de US-RT-10/11 que chocaban con tokens de recuperacion que dejaban mis pasos BDD; corregido y vuelta a correr en verde"
+}

@@ -10,6 +10,8 @@ from tests.guarda_base import verificar_base_descartable
 # `ADR-018` (enmendado, `US-12.2.5`): los tests corren cada paso en su propio event loop y no pueden reutilizar
 # conexiones; piden `NullPool`. Va antes de que cualquier módulo importe `src.settings`.
 os.environ["DB_POOL"] = "nula"
+# `US-RT-09`: en la suite el correo se envía en el momento (determinista); el despachador real se prueba aparte.
+os.environ["ENVIO_MODO"] = "inmediato"
 
 _CARPETAS_QUE_USAN_LA_BASE = ("integration", "step_defs", "uat")
 _RAIZ_TESTS = Path(__file__).resolve().parent
@@ -63,3 +65,15 @@ def actividades_con_comision(
     from tests._comisiones_de_actividad import parchear_post
 
     monkeypatch.setattr(httpx.AsyncClient, "post", parchear_post(httpx.AsyncClient.post))
+
+
+@pytest.fixture(autouse=True)
+def envio_y_limite_reiniciados() -> None:
+    """Cada test arranca con un despachador y un límite de recuperación nuevos (`US-RT-09`)."""
+    from src.identidad.frameworks.limite_de_recuperacion_en_memoria import (
+        reiniciar_limite_de_recuperacion,
+    )
+    from src.shared.frameworks.despachador_de_envios import reiniciar_despachador
+
+    reiniciar_despachador()
+    reiniciar_limite_de_recuperacion()

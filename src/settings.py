@@ -4,7 +4,7 @@ from typing import Literal
 from urllib.parse import urlparse
 from uuid import UUID
 
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _SECRET_KEY_EJEMPLO = "cambiar-por-un-secreto-seguro"
@@ -57,6 +57,14 @@ class Settings(BaseSettings):
         10  # tiempo máximo de cada operación con el servidor de correo (`US-RT-04`)
     )
     smtp_cuentas_por_materia: dict[UUID, CuentaSmtpMateria] = {}
+    # `US-RT-09`: el envío sale del request y sigue en el proceso; `inmediato` es de los tests.
+    envio_modo: Literal["segundo_plano", "inmediato"] = "segundo_plano"
+    envio_concurrencia: int = Field(default=5, gt=0)
+    envio_espera_apagado_segundos: int = Field(default=10, ge=0)
+    # `US-RT-09`: pedidos de recuperación de contraseña que se atienden por ventana.
+    recuperacion_max_por_correo: int = Field(default=3, gt=0)
+    recuperacion_max_por_origen: int = Field(default=10, gt=0)
+    recuperacion_ventana_minutos: int = Field(default=15, gt=0)
     verificador_vencimientos_cadencia_segundos: int = 120
     verificador_vencimientos_umbral_inactividad_minutos: int = 15
     administrador_bloqueo_temporal_minutos: int = 15
