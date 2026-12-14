@@ -13,16 +13,9 @@ from src.banco_preguntas.use_cases.cargar_datos_iniciales import (
     CargarDatosInicialesUseCase,
     PreguntaACargar,
 )
-from src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple import (
-    CargarPreguntaOpcionMultipleUseCase,
-)
-from src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso import (
-    CargarPreguntaVerdaderoFalsoUseCase,
-)
 from src.banco_preguntas.use_cases.crear_materia import CrearMateriaUseCase
 from tests.unit.inc2._fakes import (
     FakeBancoRepository,
-    FakeComisionConsultaPort,
     FakeMateriaRepository,
     FakePreguntaRepository,
 )
@@ -36,14 +29,11 @@ class Entorno:
         self.materias = FakeMateriaRepository()
         self.bancos = FakeBancoRepository()
         self.preguntas = FakePreguntaRepository()
-        comisiones = FakeComisionConsultaPort()
         self.caso_de_uso = CargarDatosInicialesUseCase(
             self.materias,
             self.bancos,
             self.preguntas,
             CrearMateriaUseCase(self.materias, self.bancos),
-            CargarPreguntaOpcionMultipleUseCase(self.bancos, self.preguntas, comisiones),
-            CargarPreguntaVerdaderoFalsoUseCase(self.bancos, self.preguntas, comisiones),
         )
 
 

@@ -11,9 +11,11 @@ from src.banco_preguntas.interface_adapters.controllers.bancos_controller import
 )
 from src.banco_preguntas.use_cases.filtrar_banco import FiltrarBancoUseCase
 from tests.unit.inc2._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeBancoRepository,
     FakeComisionConsultaPort,
     FakePreguntaRepository,
+    crear_verificador,
 )
 
 
@@ -44,10 +46,14 @@ class TestBancosController:
         await pregunta_repo.guardar(pregunta)
 
         controller = BancosController(
-            FiltrarBancoUseCase(banco_repo, pregunta_repo, FakeComisionConsultaPort())
+            FiltrarBancoUseCase(
+                pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
+            )
         )
 
-        resultado = await controller.filtrar_preguntas(banco_id=banco.id)
+        resultado = await controller.filtrar_preguntas(
+            banco_id=banco.id, docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert [p.id for p in resultado.preguntas] == [pregunta.id]
         assert resultado.total == 1
@@ -60,10 +66,14 @@ class TestBancosController:
         await pregunta_repo.guardar(_pregunta_om(banco.id))
 
         controller = BancosController(
-            FiltrarBancoUseCase(banco_repo, pregunta_repo, FakeComisionConsultaPort())
+            FiltrarBancoUseCase(
+                pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
+            )
         )
 
-        resultado = await controller.filtrar_preguntas(banco_id=banco.id, dificultad="bajo")
+        resultado = await controller.filtrar_preguntas(
+            banco_id=banco.id, dificultad="bajo", docente_id=DOCENTE_DE_PRUEBA
+        )
 
         assert resultado.preguntas == []
 
@@ -76,11 +86,13 @@ class TestBancosController:
             await pregunta_repo.guardar(_pregunta_om(banco.id))
 
         controller = BancosController(
-            FiltrarBancoUseCase(banco_repo, pregunta_repo, FakeComisionConsultaPort())
+            FiltrarBancoUseCase(
+                pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
+            )
         )
 
         resultado = await controller.filtrar_preguntas(
-            banco_id=banco.id, pagina=1, tamanio_pagina=2
+            banco_id=banco.id, pagina=1, tamanio_pagina=2, docente_id=DOCENTE_DE_PRUEBA
         )
 
         assert len(resultado.preguntas) == 2

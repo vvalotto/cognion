@@ -50,6 +50,7 @@ from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 from tests.unit.inc6._fakes import (
     FakeCanalTiempoReal,
@@ -70,7 +71,11 @@ async def _escenario(iniciada: bool = True, cerrada: bool = True, preguntas: int
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(preguntas)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
+        comision_consulta,
+        pregunta_consulta,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(event_store),
+        RelojDePrueba(),
     ).execute(comision_id, preguntas, 45, docente_id=DOCENTE_DE_PRUEBA)
     for i, asignada in enumerate(sesion.preguntas):
         pregunta_consulta.contenidos[asignada.pregunta_id] = ContenidoPregunta(

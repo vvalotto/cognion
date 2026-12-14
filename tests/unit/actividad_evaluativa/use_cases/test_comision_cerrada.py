@@ -19,6 +19,7 @@ from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 from tests.unit.inc6._fakes import (
     FakeCanalTiempoReal,
@@ -63,7 +64,11 @@ async def test_no_se_crea_una_sesion_en_vivo_en_una_comision_cerrada():
     preguntas = FakePreguntaConsultaPort()
     preguntas.ids_activas[materia_id] = [uuid4() for _ in range(10)]
     caso = CrearSesionEnVivoUseCase(
-        consulta, preguntas, SesionesEnVivo(FakeEventStore()), RelojDePrueba()
+        consulta,
+        preguntas,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(FakeEventStore()),
+        RelojDePrueba(),
     )
 
     with pytest.raises(ComisionCerrada):
@@ -76,7 +81,7 @@ async def test_un_estudiante_de_una_comision_cerrada_no_se_une():
     preguntas.ids_activas[materia_id] = [uuid4() for _ in range(10)]
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        consulta, preguntas, SesionesEnVivo(event_store), RelojDePrueba()
+        consulta, preguntas, MateriaSiempreActiva(), SesionesEnVivo(event_store), RelojDePrueba()
     ).execute(comision_id, 5, 30, docente_id=DOCENTE_DE_PRUEBA)
     estudiantes = FakeEstudianteConsultaPort()
     estudiante_id = uuid4()

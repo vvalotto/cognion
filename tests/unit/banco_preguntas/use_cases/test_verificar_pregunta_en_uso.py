@@ -19,9 +19,12 @@ from src.banco_preguntas.entities.ports.uso_de_preguntas_port import (
 from src.banco_preguntas.entities.pregunta_plantilla import PreguntaPlantillaVerdaderoFalso
 from src.banco_preguntas.use_cases.verificar_pregunta_en_uso import VerificarPreguntaEnUsoService
 from tests.unit.inc2._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeBancoRepository,
+    FakeMateriaRepository,
     FakePreguntaRepository,
     FakeUsoDePreguntasPort,
+    crear_verificador,
 )
 
 pytestmark = pytest.mark.historia("US-RT-01")
@@ -155,11 +158,13 @@ class TestCasosDeUso:
         uso.actividades = [_actividad(5)]
         repo = servicio._pregunta_repositorio
         caso = EliminarPreguntaUseCase(
-            repo, servicio._banco_repositorio, FakeComisionConsultaPort(), servicio
+            repo,
+            crear_verificador(servicio._banco_repositorio, FakeComisionConsultaPort()),
+            servicio,
         )
 
         with pytest.raises(PreguntaEnUso):
-            await caso.execute(pregunta_id=preguntas[0].id)
+            await caso.execute(pregunta_id=preguntas[0].id, docente_id=DOCENTE_DE_PRUEBA)
 
         assert repo.preguntas[preguntas[0].id].activa is True
 
@@ -174,7 +179,7 @@ class TestCasosDeUso:
         uso.actividades = [_actividad(5)]
         repo = servicio._pregunta_repositorio
         autorizacion = VerificarAutorizacionMateriaService(
-            servicio._banco_repositorio, FakeComisionConsultaPort()
+            servicio._banco_repositorio, FakeComisionConsultaPort(), FakeMateriaRepository()
         )
         caso = EditarPreguntaUseCase(repo, autorizacion, servicio)
         p = preguntas[0]
@@ -190,6 +195,7 @@ class TestCasosDeUso:
                     importancia=p.importancia,
                 ),
                 respuesta_correcta=p.respuesta_correcta,
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
         assert len(repo.preguntas) == 5 and p.activa is True
@@ -206,7 +212,7 @@ class TestCasosDeUso:
         caso = EditarPreguntaUseCase(
             repo,
             VerificarAutorizacionMateriaService(
-                servicio._banco_repositorio, FakeComisionConsultaPort()
+                servicio._banco_repositorio, FakeComisionConsultaPort(), FakeMateriaRepository()
             ),
             servicio,
         )
@@ -222,6 +228,7 @@ class TestCasosDeUso:
                 importancia=p.importancia,
             ),
             respuesta_correcta=p.respuesta_correcta,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert devuelta is p and len(repo.preguntas) == 1 and evento.version_anterior_id is None

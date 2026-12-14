@@ -45,6 +45,7 @@ from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 from tests.unit.inc6._fakes import (
     FakeCanalTiempoReal,
@@ -90,7 +91,11 @@ async def _escenario(opciones: list[str] | None = None, con_participante: bool =
         )
     event_store = FakeEventStore()
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
+        comision_consulta,
+        pregunta_consulta,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(event_store),
+        RelojDePrueba(),
     ).execute(comision_id, 3, 30, docente_id=DOCENTE_DE_PRUEBA)
     if con_participante:
         await _unir(event_store, sesion.id)
@@ -253,6 +258,7 @@ class TestSesionesEnVivoControllerIniciar:
         crear = CrearSesionEnVivoUseCase(
             FakeComisionConsultaPort(),
             pregunta_consulta,
+            MateriaSiempreActiva(),
             SesionesEnVivo(event_store),
             RelojDePrueba(),
         )

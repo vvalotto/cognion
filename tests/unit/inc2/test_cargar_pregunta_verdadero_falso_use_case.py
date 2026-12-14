@@ -12,9 +12,11 @@ from src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso import (
     CargarPreguntaVerdaderoFalsoUseCase,
 )
 from tests.unit.inc2._fakes import (
+    DOCENTE_DE_PRUEBA,
     FakeBancoRepository,
     FakeComisionConsultaPort,
     FakePreguntaRepository,
+    crear_verificador,
 )
 
 
@@ -25,7 +27,7 @@ class TestCargarPreguntaVerdaderoFalsoUseCase:
         banco = Banco.crear(uuid.uuid4())
         await banco_repo.guardar(banco)
         use_case = CargarPreguntaVerdaderoFalsoUseCase(
-            banco_repo, pregunta_repo, FakeComisionConsultaPort()
+            pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
         )
 
         pregunta, evento = await use_case.execute(
@@ -38,6 +40,7 @@ class TestCargarPreguntaVerdaderoFalsoUseCase:
                 importancia=Importancia.ALTO,
             ),
             respuesta_correcta=True,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert pregunta.banco_id == banco.id
@@ -53,7 +56,7 @@ class TestCargarPreguntaVerdaderoFalsoUseCase:
         banco = Banco.crear(uuid.uuid4())
         await banco_repo.guardar(banco)
         use_case = CargarPreguntaVerdaderoFalsoUseCase(
-            banco_repo, pregunta_repo, FakeComisionConsultaPort()
+            pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
         )
 
         pregunta, _evento = await use_case.execute(
@@ -66,6 +69,7 @@ class TestCargarPreguntaVerdaderoFalsoUseCase:
                 importancia=Importancia.ALTO,
             ),
             respuesta_correcta=False,
+            docente_id=DOCENTE_DE_PRUEBA,
         )
 
         assert pregunta.respuesta_correcta is False
@@ -74,7 +78,7 @@ class TestCargarPreguntaVerdaderoFalsoUseCase:
         banco_repo = FakeBancoRepository()
         pregunta_repo = FakePreguntaRepository()
         use_case = CargarPreguntaVerdaderoFalsoUseCase(
-            banco_repo, pregunta_repo, FakeComisionConsultaPort()
+            pregunta_repo, crear_verificador(banco_repo, FakeComisionConsultaPort())
         )
 
         with pytest.raises(BancoNoExiste):
@@ -88,6 +92,7 @@ class TestCargarPreguntaVerdaderoFalsoUseCase:
                     importancia=Importancia.ALTO,
                 ),
                 respuesta_correcta=True,
+                docente_id=DOCENTE_DE_PRUEBA,
             )
 
         assert len(pregunta_repo.preguntas) == 0
@@ -99,7 +104,9 @@ class TestCargarPreguntaVerdaderoFalsoUseCase:
         comision_consulta = FakeComisionConsultaPort()
         banco = Banco.crear(uuid.uuid4())
         await banco_repo.guardar(banco)
-        use_case = CargarPreguntaVerdaderoFalsoUseCase(banco_repo, pregunta_repo, comision_consulta)
+        use_case = CargarPreguntaVerdaderoFalsoUseCase(
+            pregunta_repo, crear_verificador(banco_repo, comision_consulta)
+        )
 
         with pytest.raises(MateriaNoAutorizada):
             await use_case.execute(

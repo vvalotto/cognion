@@ -23,6 +23,9 @@ from src.banco_preguntas.entities.pregunta_plantilla import (
 from src.banco_preguntas.entities.resultado_paginado_preguntas import (
     ResultadoPaginadoPreguntas,
 )
+from src.banco_preguntas.use_cases.verificar_autorizacion_materia import (
+    VerificarAutorizacionMateriaService,
+)
 
 
 class FakeMateriaRepository(MateriaRepositoryPort):
@@ -62,6 +65,10 @@ class FakeMateriaRepository(MateriaRepositoryPort):
         return [m for m in self.materias.values() if m.activa]
 
 
+DOCENTE_DE_PRUEBA = UUID(int=8)
+"""Docente asignado a toda materia: para los tests que no tratan de la autorización (`US-RT-10`)."""
+
+
 class FakeComisionConsultaPort(ComisionConsultaPort):
     """Puerto de consulta de Comisión en memoria (Banco de Preguntas → Identidad)."""
 
@@ -76,7 +83,9 @@ class FakeComisionConsultaPort(ComisionConsultaPort):
 
     async def esta_asignado_a_materia(self, docente_id: UUID, materia_id: UUID) -> bool:
         """Indica si el docente tiene al menos una comisión asignada en esa materia (`US-ADJ-57`)."""
-        return docente_id in self.docentes_asignados_por_materia.get(materia_id, set())
+        return docente_id == DOCENTE_DE_PRUEBA or docente_id in (
+            self.docentes_asignados_por_materia.get(materia_id, set())
+        )
 
 
 class FakeBancoRepository(BancoRepositoryPort):
@@ -192,3 +201,14 @@ class FakeUsoDePreguntasPort(UsoDePreguntasPort):
     async def sesiones_sin_terminar_con(self, pregunta_id: UUID) -> list[SesionEnVivoSinTerminar]:
         """Devuelve las sesiones precargadas, sin importar la pregunta."""
         return list(self.sesiones)
+
+
+def crear_verificador(
+    banco_repo: BancoRepositoryPort,
+    comision_consulta: ComisionConsultaPort,
+    materia_repo: MateriaRepositoryPort | None = None,
+) -> VerificarAutorizacionMateriaService:
+    """El servicio de autorización por materia armado con los dobles del test (`US-RT-10`)."""
+    return VerificarAutorizacionMateriaService(
+        banco_repo, comision_consulta, materia_repo or FakeMateriaRepository()
+    )

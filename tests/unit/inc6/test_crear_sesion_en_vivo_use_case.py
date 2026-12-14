@@ -40,6 +40,7 @@ from tests.unit.inc3._fakes import (
     FakeEstudianteConsultaPort,
     FakeEventStore,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 from tests.unit.inc6._fakes import (
     FakeCanalTiempoReal,
@@ -58,7 +59,11 @@ def _escenario(cantidad_ids: int = 20):
     pregunta_consulta.ids_activas[materia_id] = [uuid4() for _ in range(cantidad_ids)]
     event_store = FakeEventStore()
     use_case = CrearSesionEnVivoUseCase(
-        comision_consulta, pregunta_consulta, SesionesEnVivo(event_store), RelojDePrueba()
+        comision_consulta,
+        pregunta_consulta,
+        MateriaSiempreActiva(),
+        SesionesEnVivo(event_store),
+        RelojDePrueba(),
     )
     return use_case, event_store, pregunta_consulta, comision_id, materia_id
 

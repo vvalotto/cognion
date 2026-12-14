@@ -145,6 +145,14 @@ class FakeMateriaConsultaPort(MateriaConsultaPort):
         return self.materias.get(materia_id)
 
 
+class MateriaSiempreActiva(MateriaConsultaPort):
+    """Toda materia existe y está activa: para los tests que no tratan de la baja de materias."""
+
+    async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
+        """Devuelve una materia activa con ese id."""
+        return MateriaDTO(id=materia_id, nombre="Materia de prueba", activa=True)
+
+
 class FakePreguntaConsultaPort(PreguntaConsultaPort):
     """Conteo de preguntas activas en memoria — devuelve lo que se le precarga en `conteos`."""
 

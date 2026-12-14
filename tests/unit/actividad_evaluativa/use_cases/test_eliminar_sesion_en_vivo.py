@@ -21,7 +21,12 @@ from src.actividad_evaluativa.use_cases.sesiones_en_vivo import (
 )
 from tests._eventos import completo
 from tests._reloj import RelojDePrueba
-from tests.unit.inc3._fakes import DOCENTE_DE_PRUEBA, FakeEventStore, FakePreguntaConsultaPort
+from tests.unit.inc3._fakes import (
+    DOCENTE_DE_PRUEBA,
+    FakeEventStore,
+    FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
+)
 from tests.unit.inc6._fakes import FakeCanalTiempoReal, FakeComisionConsultaPort
 
 pytestmark = pytest.mark.historia("US-MF-02")
@@ -36,7 +41,7 @@ async def _escenario(event_store: FakeEventStore | None = None):
     event_store = event_store or FakeEventStore()
     sesiones = SesionesEnVivo(event_store)
     sesion = await CrearSesionEnVivoUseCase(
-        comision_consulta, preguntas, sesiones, RelojDePrueba()
+        comision_consulta, preguntas, MateriaSiempreActiva(), sesiones, RelojDePrueba()
     ).execute(comision_id, 3, 30, docente_id=DOCENTE_DE_PRUEBA)
     canal = FakeCanalTiempoReal()
     use_case = EliminarSesionEnVivoUseCase(sesiones, canal, comision_consulta, RelojDePrueba())

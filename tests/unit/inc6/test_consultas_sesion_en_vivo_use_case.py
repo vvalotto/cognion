@@ -54,6 +54,7 @@ from tests.unit.inc3._fakes import (
     FakeEventStore,
     FakeMateriaConsultaPort,
     FakePreguntaConsultaPort,
+    MateriaSiempreActiva,
 )
 from tests.unit.inc6._fakes import (
     FakeCanalTiempoReal,
@@ -81,6 +82,7 @@ class _Escenario:
         self.sesion = await CrearSesionEnVivoUseCase(
             self.comision_consulta,
             self.pregunta_consulta,
+            MateriaSiempreActiva(),
             SesionesEnVivo(self.event_store),
             RelojDePrueba(),
         ).execute(comision_id, 3, 45, docente_id=DOCENTE_DE_PRUEBA)
