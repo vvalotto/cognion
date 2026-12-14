@@ -11,6 +11,7 @@ from src.identidad.use_cases.solicitar_recuperacion_password import (
 )
 from tests.unit.inc1._fakes import (
     FakeCanalRecuperacion,
+    FakeLimiteDeRecuperacion,
     FakePasswordHasher,
     FakeTokenRecuperacionPasswordRepository,
     FakeUsuarioRepository,
@@ -23,7 +24,9 @@ def _controller(
     canal: FakeCanalRecuperacion,
 ) -> RecuperacionPasswordController:
     return RecuperacionPasswordController(
-        SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal),
+        SolicitarRecuperacionPasswordUseCase(
+            usuario_repo, token_repo, canal, FakeLimiteDeRecuperacion()
+        ),
         ConfirmarNuevaPasswordUseCase(usuario_repo, token_repo, FakePasswordHasher()),
     )
 
@@ -45,7 +48,7 @@ class TestRecuperacionPasswordControllerSolicitar:
 
         controller = _controller(usuario_repo, token_repo, canal)
 
-        await controller.solicitar("docente@fiuner.edu.ar")
+        await controller.solicitar("docente@fiuner.edu.ar", "10.0.0.1")
 
         assert len(token_repo.tokens) == 1
         assert len(canal.enviados) == 1
@@ -57,7 +60,7 @@ class TestRecuperacionPasswordControllerSolicitar:
 
         controller = _controller(usuario_repo, token_repo, canal)
 
-        await controller.solicitar("inexistente@fiuner.edu.ar")
+        await controller.solicitar("inexistente@fiuner.edu.ar", "10.0.0.1")
 
         assert token_repo.tokens == {}
         assert canal.enviados == []

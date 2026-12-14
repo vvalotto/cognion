@@ -1139,7 +1139,8 @@ export interface paths {
          * @description Solicita la recuperación de contraseña; endpoint público, sin JWT.
          *
          *     Responde siempre 202 con el mismo mensaje genérico, exista o no una cuenta con ese email
-         *     (INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto.
+         *     (INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto. Los
+         *     pedidos de más por correo o por origen (`US-RT-09`) responden igual y no mandan nada.
          */
         post: operations["solicitar_recuperacion_password_identidad_recuperar_password_solicitar_post"];
         delete?: never;
