@@ -73,9 +73,7 @@ async def test_no_se_carga_una_pregunta_de_opcion_multiple(aula_de_baja: Aula):
         {"texto": "D", "es_correcta": False},
     ]
 
-    respuesta = await pedir(
-        "POST", "/preguntas/opcion-multiple", aula_de_baja.docente, json=cuerpo
-    )
+    respuesta = await pedir("POST", "/preguntas/opcion-multiple", aula_de_baja.docente, json=cuerpo)
 
     assert respuesta.status_code == 422, respuesta.text
 
