@@ -190,12 +190,24 @@ huérfano).
 
 #### `Estudiante` (Entity, `id = usuario_id`, subordinada de `Usuario`)
 
+Sin atributos propios: sus comisiones son sus **inscripciones** (`US-13.1.1`, `ADR-042`). El registro
+por invitación y el autoregistro crean la cuenta y su primera inscripción en la misma transacción.
+
+- **INV-ID-05 — reemplazada por `ADR-042`** (decía que todo `Estudiante` tiene un único `comision_id`).
+
+#### `Inscripción` (Entity, identificada por el par `estudiante_id` + `comision_id`)
+
 | Atributo | Tipo | Notas |
 |---|---|---|
-| `comision_id` | referencia a `Comisión` | asignado en el registro, sin aprobación del docente (RF-01) |
+| `estudiante_id` | referencia a `Estudiante` | |
+| `comision_id` | referencia a `Comisión` | |
+| `estado` | `activa` / `de_baja` | dejar la materia no borra la inscripción |
+| `inscripta_en` | fecha y hora | se renueva al reactivarla |
+| `baja_en`, `baja_por` | fecha y usuario, nulos mientras está activa | cuándo y quién la dio de baja |
 
-- **INV-ID-05:** un `Estudiante` siempre tiene `comision_id` asignado desde su creación
-  (RF-01) — no existe `Estudiante` sin comisión.
+- **INV-ID-25:** hay a lo sumo una inscripción por par estudiante–comisión; volver a la comisión que se dejó la reactiva.
+- **INV-ID-26:** un estudiante tiene a lo sumo una inscripción activa en una comisión abierta y habilitada por materia (`YaCursaLaMateria`, 409). Una inscripción en una comisión cerrada no cuenta: así se recursa.
+- **INV-ID-27:** solo se inscribe en una comisión abierta y habilitada, y solo se da de baja una inscripción activa (`InscripcionNoActiva`, 409).
 
 #### `Docente` (Entity, `id = usuario_id`, subordinada de `Usuario`)
 
@@ -224,11 +236,8 @@ por materia.
 | `docentes_asignados` | lista de referencias a `Docente` (`Usuario.id` con perfil `Docente`) | mutada por `AsignarDocenteAComision` |
 | `cerrada`, `cerrada_por`, `cerrada_en`, `reabierta_por`, `reabierta_en` | bool, referencias a `Docente` y fechas (nulas hasta que ocurre) | estado de cierre (`US-MF-04a`); distinto de `activa` (la baja lógica) y independiente de ella |
 
-`estudiantes_inscriptos` **no** es estado propio de `Comisión` — es un read model derivado de
-`Estudiante.comision_id` (INV-ID-05). Mantenerlo como colección propia de `Comisión` obligaría
-a mutar dos aggregates en la misma transacción (`Usuario` + `Comisión`) cada vez que se
-registra un estudiante; con `Estudiante.comision_id` como única fuente de verdad, el registro
-de un estudiante solo toca el aggregate `Usuario`.
+`estudiantes_inscriptos` **no** es estado propio de `Comisión` — es un read model derivado de las
+inscripciones activas (`ADR-042`), para no mutar la `Comisión` cada vez que alguien se anota o la deja.
 
 **Invariantes:**
 - **INV-ID-07:** puede existir más de una `Comisión` para la misma materia.

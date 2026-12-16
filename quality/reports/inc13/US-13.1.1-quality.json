@@ -1,0 +1,31 @@
+{
+  "us_id": "US-13.1.1",
+  "fecha": "2026-12-16",
+  "componente": "src/identidad (20 archivos modificados o nuevos)",
+  "metricas": {
+    "pylint": 9.79,
+    "cc_promedio": 1.56,
+    "mi_minimo": 41.31,
+    "coverage": 98.02
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 20,
+    "errors": 24,
+    "warnings": 337,
+    "infos": 136,
+    "reporte": "quality/reports/inc13/US-13.1.1-codeguard.json"
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "Suite completa: 3834 en verde y 1 falla (escenario de US-8.3.4 que verificaba en head la clave foránea de estudiante.comision_id); se acotó a la revisión c4d6f8b0a2e5 y se volvió a correr en verde, junto con los 15 escenarios de la US.",
+    "Errores de CodeGuard: 17 de DeadCode son argumentos de métodos abstractos en puertos (falsos positivos) y 7 son timeouts de su invocación de pylint; pylint corrido aparte sobre los mismos archivos da 9.79.",
+    "DesignReviewer: 0 bloqueantes, 159 advertencias (tope 160).",
+    "La migración corre en un subproceso de alembic en los tests y no suma cobertura en proceso (0 % informado); la ejercitan dos escenarios BDD y un ensayo de subida y bajada sobre una copia de la base de desarrollo (17 estudiantes, sin diferencias)."
+  ]
+}
