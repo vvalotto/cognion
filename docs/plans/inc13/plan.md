@@ -55,7 +55,8 @@ Sin baseline ni tag.
 
 ### Al terminar el incremento
 
-1. UAT formal, Capa 1 y Capa 2, incluida la migración sobre una copia con datos de `v1.2.x`.
+1. UAT formal, Capa 1 y Capa 2, incluida la migración sobre una copia con datos de `v1.2.x`, y la
+   revisión funcional de Víctor de lo que no revisó iteración por iteración (la Iteración 1 entera).
 2. DesignReviewer, con 0 críticos.
 3. **ArchitectAnalyst**, con `--config pyproject.toml` y `coverage.json` generado antes. En el
    reporte se separa lo atribuible a `vvalotto/software_limpio#77` de los hallazgos reales.
@@ -69,4 +70,34 @@ el link de invitación, y el docente todavía no puede sacar a quien se anotó p
 
 ## Notas de cierre por iteración
 
-_Todavía ninguna._
+### Iteración 1 — Modelo (2026-12-16)
+
+**Hecho:** `US-13.1.1` ([#818](https://github.com/vvalotto/cognion/pull/818)) y `US-13.1.2`
+([#819](https://github.com/vvalotto/cognion/pull/819)), mergeadas en `develop` (`54c5df45`).
+
+**Verificado**
+
+- Suite completa en verde en el CI de #819, sobre el mismo código que quedó en `develop`.
+- DesignReviewer sobre `develop`: 0 críticos, 159 advertencias (en el tope).
+- Migración sobre una copia de la base del UAT de `v1.2.3`: 389 estudiantes, 389 inscripciones activas.
+- **Comparación con `v1.2.3`** sobre esa base (`comparar_versiones`, 5253 consultas de lectura): 31
+  diferencias, todas clasificadas. 16 son el cambio buscado (un docente deja de ver lo de actividades
+  dirigidas a comisiones que no son suyas, en completitud, tasa de error y preguntas más falladas), 10
+  son solo el orden de un listado y 5 son el instante en que cada servidor autofinalizó la misma
+  evaluación vencida. Dos agregados de esa base no se reconstruyen, igual que con `v1.2.3`.
+- En navegador, sobre la base migrada: registrarse eligiendo comisión, aviso de actividad nueva al
+  inscripto (correo en modo consola), rendir y ver la revisión, Mi desempeño, los cuatro informes del
+  docente, el bloqueo del cierre con una actividad abierta y el cierre con su resultado final.
+
+**Hallazgo menor:** el listado de estudiantes de una comisión (y el detalle de completitud) no tiene
+`ORDER BY`. Ya era así en `v1.2.3`, pero con la tabla de inscripciones Postgres lo devuelve en otro
+orden. Ordenarlo por nombre toca `src/`.
+
+**Se movió:** quien deja la materia con una evaluación a medias puede terminarla pero no la ve en su
+listado; queda para #811.
+
+**No verificado:** sesión en vivo a mano en el navegador (la cubren los tests y el E2E del CI), celular
+y envío real de correo.
+
+**Revisión funcional de Víctor:** no se hizo en esta iteración; la hace al final del incremento (decisión
+de Víctor, 2026-12-16).
