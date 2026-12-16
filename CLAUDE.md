@@ -29,7 +29,7 @@ Documentos de definición (no se modifican retroactivamente):
 
 **Despliegue:** (Incremento 10, cerrado en `BL-016`) paquete de instalación por versión con `deploy/servidor/` para Linux con Docker y guía única `docs/INSTALACION.md`. Antes: primera versión instalable y operable local en la Mac de Víctor (`docs/plans/DESPLIEGUE-LOCAL.md`, `ENTORNO=local`). Despliegue de prueba en una VM `e2-micro` de GCP con la cuenta personal de Víctor (`ADR-025`, `docs/plans/DESPLIEGUE-GCP.md`, scripts en `deploy/gcp/`): verificado una vez y destruido el 2026-10-24 por costo; se retoma con `v0.9.1`. Las Iteraciones 2 y 3 del Incremento 8 (CD, staging, backup, observabilidad) siguen en standby a la espera del convenio institucional con Google; 17 Issues en el [Milestone diferido](https://github.com/vvalotto/cognion/milestone/17). Pendientes de operación: costo real de la IP pública, backup a Cloud Storage, runbook.
 
-**Sin trabajo en curso.** No hay plan ni incremento abierto después de `v1.2.3`.
+**En curso: Incremento 13 — un estudiante en varias materias** (`v1.3.0`), plan en `docs/plans/inc13/plan.md`.
 
 **Reglas operativas vigentes:**
 - Los tests de integración y BDD vacían la base a la que apunte `DATABASE_URL`: usar siempre una base descartable inline (`DATABASE_URL=... pytest ...`), nunca la de desarrollo. `tests/conftest.py` corta la corrida (exit 4) si el nombre de la base no termina en `_test`. `tests/unit/` no toca la base.
@@ -160,7 +160,8 @@ el merge es a la rama default.
 | Push backend | DesignReviewer + trinquete de advertencias (`scripts/trinquete_designreviewer.py`) | Pre-push automático | Sí, si CRITICAL o si suben las advertencias |
 | Push/PR a develop | lint + import-linter + tests + DesignReviewer | GitHub Actions CI | Sí |
 | Merge/tag a main | build Docker; con tag, publicación en GHCR y GitHub Release (no despliega) | GitHub Actions CD | Sí |
-| Cierre de Incremento | DesignReviewer manual + verificación UX | Manual | 0 CRITICAL requerido |
+| Cierre de Iteración | DesignReviewer manual | Manual | 0 CRITICAL requerido |
+| Cierre de Incremento | DesignReviewer + ArchitectAnalyst manuales + verificación UX | Manual | 0 CRITICAL de DesignReviewer |
 | UAT | Tests funcionales (Capa 1 + Capa 2) | Manual | Debe aprobar antes de merge a main |
 
 **Notas operativas críticas:**
@@ -173,7 +174,14 @@ el merge es a la rama default.
   reportado: `vvalotto/software_limpio#70`. Mientras se corrige ahí, el hook `mypy` dedicado
   (arriba, sobre `src/` completo, mismo comando que CI) es la fuente de verdad local para
   tipos — bloquea el commit si hay errores reales.
-- **`ArchitectAnalyst` está fuera del cierre de baseline** (`IQ-03`, 2026-12-02): hoy solo informa ruido (9 críticas «Zone of Pain», 8 avisos de cohesión relacional y 5 de God Package que son el mismo bug upstream [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77): `Ca=Ce=0`), y lo útil —cobertura y capas— ya lo hacen el CI y `import-linter`. La configuración queda en `pyproject.toml` por si se corrige upstream; si se reincorpora, siempre con `--config pyproject.toml` y generando `coverage.json` antes (`pytest --cov=src --cov-report=json`). Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` tampoco detecta nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
+- **`ArchitectAnalyst` se corre al cierre de cada Incremento** (decisión de Víctor, 2026-12-16; reemplaza la
+  exclusión de `IQ-03`), siempre con `--config pyproject.toml` y generando `coverage.json` antes
+  (`pytest --cov=src --cov-report=json`, sobre base descartable). Parte de lo que informa es ruido conocido
+  («Zone of Pain», cohesión relacional y God Package por el bug upstream
+  [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77)): el reporte lo separa de los
+  hallazgos reales. Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` no detecta
+  nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en
+  `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
 
 ---
 
