@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from src.analytics.entities.errors import MateriaNoAutorizada
+from src.analytics.entities.errors import ComisionNoAutorizada, MateriaNoAutorizada
 from src.analytics.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     EvaluacionDesempenoConsultaPort,
@@ -90,20 +90,26 @@ class ObtenerDesempenoEstudianteUseCase:
         self._comision_consulta = comision_consulta
 
     async def execute(
-        self, estudiante_id: UUID, materia_id: UUID, docente_id: UUID | None = None
+        self,
+        estudiante_id: UUID,
+        materia_id: UUID,
+        docente_id: UUID | None = None,
+        comision_id: UUID | None = None,
     ) -> DesempenoEstudiante:
         """Devuelve el detalle ordenado por `finalizada_en` descendente y el resumen acumulado.
 
-        `docente_id` en `None` (llamada del propio Estudiante) no verifica nada (`US-ADJ-57`);
-        con un `docente_id`, levanta `MateriaNoAutorizada` si no tiene Comisión en `materia_id`.
+        Con `docente_id` solo entra lo de sus Comisiones en `materia_id`, y levanta
+        `MateriaNoAutorizada` si no tiene ninguna (`US-ADJ-57`, `US-13.1.2`). Sin `docente_id`
+        (llamada del propio Estudiante) entra todo, o solo lo de `comision_id` si lo indica:
+        levanta `ComisionNoAutorizada` si nunca estuvo inscripto en ella.
         """
-        if docente_id is not None and not await self._comision_consulta.esta_asignado_a_materia(
-            docente_id, materia_id
-        ):
-            raise MateriaNoAutorizada(materia_id)
-        resumenes = await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
-            [estudiante_id], materia_id
-        )
+        if docente_id is not None:
+            comisiones: frozenset[UUID] | None = await self._comisiones_de(docente_id, materia_id)
+        else:
+            comisiones = await self._cursada(estudiante_id, comision_id)
+        resumenes = await self._evaluacion_desempeno_consulta.acotado_a(
+            comisiones
+        ).listar_evaluaciones_finalizadas([estudiante_id], materia_id)
         ordenados = sorted(resumenes, key=lambda r: r.finalizada_en, reverse=True)
         evaluaciones = [
             EvaluacionDetalle(
@@ -115,15 +121,32 @@ class ObtenerDesempenoEstudianteUseCase:
             )
             for r in ordenados
         ]
-        sesiones_en_vivo = await self._sesiones_en_vivo(estudiante_id, materia_id)
+        sesiones_en_vivo = await self._sesiones_en_vivo(estudiante_id, materia_id, comisiones)
         return DesempenoEstudiante(
             evaluaciones=evaluaciones,
             resumen=_resumen_de(evaluaciones),
             sesiones_en_vivo=sesiones_en_vivo,
         )
 
+    async def _comisiones_de(self, docente_id: UUID, materia_id: UUID) -> frozenset[UUID]:
+        """Comisiones del Docente en la materia; levanta `MateriaNoAutorizada` si no tiene."""
+        propias = await self._comision_consulta.comisiones_del_docente(docente_id, materia_id)
+        if not propias:
+            raise MateriaNoAutorizada(materia_id)
+        return propias
+
+    async def _cursada(
+        self, estudiante_id: UUID, comision_id: UUID | None
+    ) -> frozenset[UUID] | None:
+        """La Comisión pedida por el Estudiante, o `None` (sin acotar) si no pidió ninguna."""
+        if comision_id is None:
+            return None
+        if not await self._comision_consulta.estudiante_estuvo_en(estudiante_id, comision_id):
+            raise ComisionNoAutorizada(comision_id)
+        return frozenset({comision_id})
+
     async def _sesiones_en_vivo(
-        self, estudiante_id: UUID, materia_id: UUID
+        self, estudiante_id: UUID, materia_id: UUID, visibles: frozenset[UUID] | None
     ) -> list[SesionEnVivoDetalle]:
         """Arma el detalle de sesiones en vivo, resolviendo el horario de cada comisión."""
         resumenes = await self._sesion_en_vivo_desempeno_consulta.listar_sesiones_finalizadas(
@@ -131,7 +154,11 @@ class ObtenerDesempenoEstudianteUseCase:
         )
         comisiones = await self._comision_consulta.listar_comisiones_por_materia(materia_id)
         horario_por_comision = {comision.id: comision.horario for comision in comisiones}
-        ordenados = sorted(resumenes, key=lambda r: r.finalizada_en, reverse=True)
+        ordenados = sorted(
+            (r for r in resumenes if visibles is None or r.comision_id in visibles),
+            key=lambda r: r.finalizada_en,
+            reverse=True,
+        )
         return [
             SesionEnVivoDetalle(
                 sesion_id=r.sesion_id,

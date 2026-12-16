@@ -274,10 +274,11 @@ def get_cuentas_controller(session: SessionDep) -> CuentasController:
 def get_estudiante_controller(session: SessionDep) -> EstudianteController:
     """Arma el `EstudianteController` con sus dependencias concretas."""
     usuario_repo = SQLAlchemyUsuarioRepository(session)
-    comision_repo = SQLAlchemyComisionRepository(session)
     materia_port = MATERIAS.obtener(session)
     return EstudianteController(
-        ListarMateriasDelEstudianteUseCase(usuario_repo, comision_repo, materia_port)
+        ListarMateriasDelEstudianteUseCase(
+            usuario_repo, SQLAlchemyInscripcionRepository(session), materia_port
+        )
     )
 
 

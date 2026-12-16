@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from uuid import UUID
 
+from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
+    ActividadEvaluativaPeriodoAbierto,
+)
 from src.actividad_evaluativa.entities.errors import EvaluacionNoAutorizada, EvaluacionNoExiste
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
 from src.actividad_evaluativa.entities.eventos_registro import historia
@@ -18,9 +21,11 @@ from src.actividad_evaluativa.use_cases.obtener_revision_evaluacion import (
     ObtenerRevisionEvaluacionUseCase,
 )
 
+AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
+
 
 class ObtenerRevisionComoDocenteUseCase:
-    """Entrega la revisión solo si el Docente está asignado a la comisión del estudiante.
+    """Entrega la revisión solo si el Docente tiene una comisión de la actividad con ese alumno.
 
     La comprobación va antes de leer la revisión: un docente ajeno no se entera ni de si la
     evaluación terminó (`ACT-PR-04`, drill-down de `US-ADJ-44` limitado a lo propio).
@@ -43,15 +48,25 @@ class ObtenerRevisionComoDocenteUseCase:
         """Arma la revisión de `evaluacion_id` para `docente_id`.
 
         Levanta `EvaluacionNoExiste` si no hay evaluación y `EvaluacionNoAutorizada` (403) si el
-        estudiante no tiene comisión o el docente no está asignado a la suya.
+        docente no está asignado a ninguna comisión de la actividad en la que el estudiante tenga
+        o haya tenido inscripción.
         """
         eventos = await self._event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         if not eventos:
             raise EvaluacionNoExiste(evaluacion_id)
-        estudiante_id = Evaluacion.reconstruir(historia(eventos)).estudiante_id
-        comision_id = await self._estudiante_consulta.obtener_comision_id(estudiante_id)
-        if comision_id is None or not await self._comision_consulta.esta_asignado_a_comision(
-            docente_id, comision_id
-        ):
-            raise EvaluacionNoAutorizada(evaluacion_id)
-        return await self._revision.execute(evaluacion_id, docente_id, verificar_propietario=False)
+        evaluacion = Evaluacion.reconstruir(historia(eventos))
+        for comision_id in await self._comisiones_de_la_rendicion(evaluacion):
+            if await self._comision_consulta.esta_asignado_a_comision(docente_id, comision_id):
+                return await self._revision.execute(
+                    evaluacion_id, docente_id, verificar_propietario=False
+                )
+        raise EvaluacionNoAutorizada(evaluacion_id)
+
+    async def _comisiones_de_la_rendicion(self, evaluacion: Evaluacion) -> frozenset[UUID]:
+        """Comisiones de la actividad en las que el estudiante tiene o tuvo inscripción."""
+        eventos = await self._event_store.load(AGGREGATE_TYPE_ACTIVIDAD, evaluacion.actividad_id)
+        if not eventos:
+            return frozenset()
+        actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
+        inscripciones = await self._estudiante_consulta.inscripciones(evaluacion.estudiante_id)
+        return actividad.comisiones_ids & inscripciones.comisiones_en_las_que_estuvo()

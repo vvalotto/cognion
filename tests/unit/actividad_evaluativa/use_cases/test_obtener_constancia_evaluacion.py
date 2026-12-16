@@ -96,10 +96,21 @@ class _Escenario:
         evaluacion_id = Evaluacion.id_para(actividad_id, estudiante_id)
         ahora = AHORA
         self.actividades.por_id[actividad_id] = ActividadResumen(
-            actividad_id, self.materia_id, titulo, ahora, ahora, 1, 1, False, 0, 1
+            actividad_id,
+            self.materia_id,
+            titulo,
+            ahora,
+            ahora,
+            1,
+            1,
+            False,
+            0,
+            1,
+            comisiones_ids=frozenset({self.comision_id}),
         )
+        self.estudiantes.comisiones_por_estudiante[estudiante_id] = self.comision_id
         self.estudiantes.datos_por_estudiante[estudiante_id] = DatosEstudiante(
-            "María González", "maria@ejemplo.edu.ar", self.comision_id
+            "María González", "maria@ejemplo.edu.ar"
         )
         self.preguntas.detalles[pregunta_id] = DetalleCorreccionPregunta(
             texto="¿Es verdadero?",

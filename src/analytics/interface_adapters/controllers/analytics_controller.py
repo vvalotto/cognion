@@ -40,14 +40,16 @@ class AnalyticsController:
         self._estudiante_consulta = estudiante_consulta
 
     async def obtener_mi_desempeno(
-        self, estudiante_id: UUID, materia_id: UUID
+        self, estudiante_id: UUID, materia_id: UUID, comision_id: UUID | None = None
     ) -> DesempenoEstudianteSalida:
         """Presenta el desempeño del propio Estudiante.
 
         Sin `docente_id` — el propio Estudiante no tiene restricción de pertenencia
         (`US-ADJ-57`).
         """
-        desempeno = await self._obtener_desempeno_estudiante.execute(estudiante_id, materia_id)
+        desempeno = await self._obtener_desempeno_estudiante.execute(
+            estudiante_id, materia_id, comision_id=comision_id
+        )
         return presentar_desempeno_estudiante(desempeno)
 
     async def obtener_desempeno_de_estudiante(

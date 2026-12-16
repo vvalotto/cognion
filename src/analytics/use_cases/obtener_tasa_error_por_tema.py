@@ -61,11 +61,9 @@ class ObtenerTasaErrorPorTemaUseCase:
         """
         await self._verificar_autorizacion(materia_id, comision_id, docente_id)
         estudiante_ids = await self._resolver_estudiante_ids(materia_id, comision_id)
-        respuestas = (
-            await self._evaluacion_desempeno_consulta.listar_respuestas_vigentes_de_materia(
-                materia_id, estudiante_ids
-            )
-        )
+        respuestas = await self._evaluacion_desempeno_consulta.acotado_a(
+            await self._comisiones_del_informe(materia_id, comision_id, docente_id)
+        ).listar_respuestas_vigentes_de_materia(materia_id, estudiante_ids)
         if not respuestas:
             return []
 
@@ -109,6 +107,14 @@ class ObtenerTasaErrorPorTemaUseCase:
             docente_id, comision_id
         ):
             raise ComisionNoAutorizada(comision_id)
+
+    async def _comisiones_del_informe(
+        self, materia_id: UUID, comision_id: UUID | None, docente_id: UUID
+    ) -> frozenset[UUID]:
+        """La comisión elegida o, sin elegir, las del docente en la materia (`US-13.1.2`)."""
+        if comision_id is not None:
+            return frozenset({comision_id})
+        return await self._comision_consulta.comisiones_del_docente(docente_id, materia_id)
 
     async def _resolver_estudiante_ids(
         self, materia_id: UUID, comision_id: UUID | None

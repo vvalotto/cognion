@@ -50,6 +50,7 @@ from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import (
     asignar_docente_a_comision_existente,
     asignar_docente_a_materia,
+    dirigir_actividades_sin_comision,
 )
 
 scenarios("../../features/inc5-adj/US-ADJ-44-desempeno-por-comision.feature")
@@ -410,9 +411,10 @@ def evaluacion_finalizada_de_estudiante_ajeno(context):
             evaluacion_id = await _evaluacion_finalizada(
                 store, actividad_id, estudiante.id, True, pregunta_id
             )
-            return evaluacion_id, _comision.id
+            return evaluacion_id, _comision.id, materia.id
 
-    context["evaluacion_id"], comision_id = run_async(_setup())
+    context["evaluacion_id"], comision_id, materia_id = run_async(_setup())
+    run_async(dirigir_actividades_sin_comision(str(materia_id)))
     context["headers"] = _headers_docente()
     run_async(asignar_docente_a_comision_existente(str(comision_id), context["headers"]))
 

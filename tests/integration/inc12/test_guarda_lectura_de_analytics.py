@@ -64,11 +64,11 @@ async def sin_eventos() -> AsyncIterator[None]:
 
 async def _consultas_sobre_eventos(nombre: str, alumnos: int) -> list[str]:
     """Siembra, ejecuta el reporte y devuelve el SQL que lee `events`."""
-    materia = uuid.uuid4()
+    materia, comision_id = uuid.uuid4(), uuid.uuid4()
     estudiantes = [uuid.uuid4() for _ in range(alumnos)]
     actividades = [uuid.uuid4(), uuid.uuid4()]
-    filas = list(escenario.historial(materia, estudiantes, actividades))
-    filas += list(escenario.historial(uuid.uuid4(), [uuid.uuid4()], [uuid.uuid4()]))
+    filas = list(escenario.historial(materia, estudiantes, actividades, comision_id))
+    filas += list(escenario.historial(uuid.uuid4(), [uuid.uuid4()], [uuid.uuid4()], uuid.uuid4()))
     consultas: list[str] = []
 
     def anotar(_conexion: Any, _cursor: Any, sql: str, *_resto: Any) -> None:
@@ -78,7 +78,7 @@ async def _consultas_sobre_eventos(nombre: str, alumnos: int) -> list[str]:
     async with SessionLocal() as sesion:
         await sesion.execute(escenario.insert(escenario.EventoModel), filas)
         await sesion.commit()
-        comision = escenario.Comision(estudiantes, uuid.uuid4())
+        comision = escenario.Comision(estudiantes, comision_id)
         reporte = escenario.reportes(sesion, comision, materia, actividades[0])[nombre]
         motor = sesion.bind.sync_engine
         event.listen(motor, "before_cursor_execute", anotar)

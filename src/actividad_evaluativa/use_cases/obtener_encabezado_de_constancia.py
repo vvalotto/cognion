@@ -41,9 +41,11 @@ class ObtenerEncabezadoDeConstanciaUseCase:
             raise ActividadNoExiste(revision.actividad_id)
         materia = await self._materia_consulta.obtener(actividad.materia_id)
         datos = await self._estudiante_consulta.obtener_datos(revision.estudiante_id)
+        inscripciones = await self._estudiante_consulta.inscripciones(revision.estudiante_id)
+        comision_id = inscripciones.comision_de(actividad.comisiones_ids)
         horario = (
-            await self._comision_consulta.obtener_horario(datos.comision_id)
-            if datos is not None and datos.comision_id is not None
+            await self._comision_consulta.obtener_horario(comision_id)
+            if datos is not None and comision_id is not None
             else None
         )
         return EncabezadoDeConstancia(

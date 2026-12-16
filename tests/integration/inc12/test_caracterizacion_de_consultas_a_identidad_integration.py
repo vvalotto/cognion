@@ -191,6 +191,7 @@ class TestComisionesYEstudiantes:
         e = await _escenario(session, "b5")
         adaptador = EstudiantesDeActividad(session)
 
-        assert await adaptador.obtener_comision_id(e.estudiante.id) == e.comision.id
-        assert await adaptador.obtener_comision_id(e.docente.id) is None
-        assert await adaptador.obtener_comision_id(uuid.uuid4()) is None
+        inscripciones = await adaptador.inscripciones(e.estudiante.id)
+        assert inscripciones.comisiones_activas() == [e.comision.id]
+        assert (await adaptador.inscripciones(e.docente.id)).comisiones_activas() == []
+        assert (await adaptador.inscripciones(uuid.uuid4())).comisiones_activas() == []

@@ -49,26 +49,29 @@ class ListarSesionesEnVivoUseCase:
         (Estudiante pidiendo una Comisión que no es la propia, o Docente no asignado a la que
         pide, `US-RT-08`).
         """
-        comision_efectiva = await self._comision_efectiva(usuario_id, rol, comision_id)
-        if comision_efectiva is None:
-            return []
-
-        sesiones = await self._sesiones_query.listar(comision_efectiva, estados)
+        sesiones: list[SesionEnVivoResumen] = []
+        for comision in await self._comisiones_efectivas(usuario_id, rol, comision_id):
+            sesiones += await self._sesiones_query.listar(comision, estados)
+        sesiones.sort(key=lambda sesion: sesion.creada_en, reverse=True)
         return await self._con_nombre_de_materia(sesiones)
 
-    async def _comision_efectiva(
+    async def _comisiones_efectivas(
         self, usuario_id: UUID, rol: TipoPerfil, comision_id: UUID | None
-    ) -> UUID | None:
-        """Devuelve la Comisión a consultar, o `None` si el Estudiante no cursa ninguna."""
+    ) -> list[UUID]:
+        """Devuelve las Comisiones a consultar; ninguna si el Estudiante no cursa nada."""
         if rol is TipoPerfil.ESTUDIANTE:
-            propia = await self._estudiante_consulta.obtener_comision_id(usuario_id)
-            if comision_id is not None and comision_id != propia:
+            propias = (
+                await self._estudiante_consulta.inscripciones(usuario_id)
+            ).comisiones_activas()
+            if comision_id is None:
+                return propias
+            if comision_id not in propias:
                 raise ComisionNoAutorizada(comision_id)
-            return propia
+            return [comision_id]
         if comision_id is None:
             raise ComisionRequerida()
         await exigir_docente_de_comision(self._comision_consulta, usuario_id, comision_id)
-        return comision_id
+        return [comision_id]
 
     async def _con_nombre_de_materia(
         self, sesiones: list[SesionEnVivoResumen]

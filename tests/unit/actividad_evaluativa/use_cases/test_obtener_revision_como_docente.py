@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
 
 import pytest
 
+from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
+    ActividadEvaluativaPeriodoAbierto,
+)
 from src.actividad_evaluativa.entities.errors import EvaluacionNoAutorizada, EvaluacionNoExiste
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
+from src.actividad_evaluativa.entities.eventos_registro import para_almacenar
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.use_cases.obtener_revision_como_docente import (
     ObtenerRevisionComoDocenteUseCase,
@@ -54,6 +59,24 @@ async def _evaluacion_finalizada(event_store: FakeEventStore):
     return evaluacion_id, estudiante_id
 
 
+async def _sembrar_actividad(event_store: FakeEventStore, actividad_id: UUID, comision_id: UUID):
+    """La actividad de la evaluación, dirigida a `comision_id`."""
+    ahora = datetime.now(UTC)
+    _, evento = ActividadEvaluativaPeriodoAbierto.crear(
+        materia_id=uuid4(),
+        titulo="Parcial",
+        fecha_apertura=ahora,
+        fecha_cierre=ahora + timedelta(days=1),
+        cantidad_preguntas=1,
+        cantidad_intentos_permitidos=1,
+        ahora=ahora,
+        comisiones_ids=frozenset({comision_id}),
+    )
+    payload = para_almacenar(evento)
+    payload.payload["actividad_id"] = str(actividad_id)
+    await event_store.append("ActividadEvaluativaPeriodoAbierto", actividad_id, 0, [payload])
+
+
 async def _armar(*, con_comision: bool = True):
     event_store = FakeEventStore()
     evaluacion_id, estudiante_id = await _evaluacion_finalizada(event_store)
@@ -61,6 +84,10 @@ async def _armar(*, con_comision: bool = True):
     estudiantes = FakeEstudianteConsultaPort()
     if con_comision:
         estudiantes.comisiones_por_estudiante[estudiante_id] = comision_id
+    else:
+        estudiantes.estudiantes_sin_comision.add(estudiante_id)
+    iniciada = (await event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id))[0]
+    await _sembrar_actividad(event_store, UUID(iniciada.payload["actividad_id"]), comision_id)
     comisiones = FakeComisionConsultaPort()
     comisiones.asignaciones.add((docente_id, comision_id))
     revision = ObtenerRevisionEvaluacionUseCase(FakePreguntaConsultaPort(), event_store)

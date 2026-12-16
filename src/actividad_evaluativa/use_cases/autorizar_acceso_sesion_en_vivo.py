@@ -37,7 +37,7 @@ class AutorizarAccesoSesionEnVivoUseCase:
         """Verifica que el usuario pertenezca a la comisión de la sesión.
 
         - Docente: asignado a la comisión de la sesión.
-        - Estudiante: su comisión es la de la sesión, aunque todavía no se haya unido.
+        - Estudiante: tiene inscripción activa en la comisión de la sesión, se haya unido o no.
         - Administrador: siempre.
 
         Levanta `SesionNoExiste` si la sesión no tiene eventos y `ComisionNoAutorizada` si el
@@ -55,9 +55,8 @@ class AutorizarAccesoSesionEnVivoUseCase:
                 usuario_id, comision_id
             )
         elif rol == TipoPerfil.ESTUDIANTE:
-            pertenece = await self._estudiante_consulta.obtener_comision_id(usuario_id) == (
-                comision_id
-            )
+            inscripciones = await self._estudiante_consulta.inscripciones(usuario_id)
+            pertenece = inscripciones.puede_ver({comision_id})
         else:
             pertenece = False
         if not pertenece:

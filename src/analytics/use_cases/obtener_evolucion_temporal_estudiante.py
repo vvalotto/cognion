@@ -50,11 +50,12 @@ class ObtenerEvolucionTemporalEstudianteUseCase:
         `docente_id` sin Comisión asignada en `materia_id` → `raise MateriaNoAutorizada`
         (`US-ADJ-57`).
         """
-        if not await self._comision_consulta.esta_asignado_a_materia(docente_id, materia_id):
+        comisiones = await self._comision_consulta.comisiones_del_docente(docente_id, materia_id)
+        if not comisiones:
             raise MateriaNoAutorizada(materia_id)
-        resumenes = await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
-            [estudiante_id], materia_id
-        )
+        resumenes = await self._evaluacion_desempeno_consulta.acotado_a(
+            comisiones
+        ).listar_evaluaciones_finalizadas([estudiante_id], materia_id)
         if not resumenes:
             return []
 

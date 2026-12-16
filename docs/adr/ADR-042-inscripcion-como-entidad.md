@@ -22,7 +22,7 @@ El vínculo entre un estudiante y su comisión era una columna, `estudiante.comi
 2. **Dejar la materia no borra:** la inscripción queda `de_baja` con fecha y autor, y se reactiva si el estudiante vuelve a la misma comisión.
 3. **A lo sumo una inscripción activa en una comisión abierta y habilitada por materia.** La regla la valida `InscribirUseCase` con la fila del estudiante bloqueada (`SELECT … FOR UPDATE`): no es un índice único porque depende del estado de la comisión.
 4. **Recursar no necesita un caso especial:** la inscripción en una comisión cerrada sigue activa y no cuenta para la regla.
-5. **Puente temporal:** hasta `US-13.1.2`, `Usuario.comision_vigente_id` (dato de lectura: la inscripción activa en una comisión abierta o, si no hay, la activa más reciente) alimenta la API de cuentas, «Mis materias» y lo que Identidad publica a otros contextos.
+5. **Identidad publica las inscripciones, no «la comisión del estudiante»** (`US-13.1.2`, 2026-12-16, retira el puente con el que salió `US-13.1.1`). Los demás contextos reciben todas las inscripciones, activas y de baja, y deciden con la comisión a la que está dirigida cada actividad o sesión: una evaluación cuenta para una comisión si su actividad está dirigida a ella. `Usuario.comision_vigente_id` queda solo dentro de Identidad, para la administración de cuentas, hasta #814; una guarda de test impide leerlo desde otro contexto.
 
 ## Consecuencias
 
@@ -30,4 +30,4 @@ El vínculo entre un estudiante y su comisión era una columna, `estudiante.comi
 - ✅ Una comisión con inscripciones, aun de baja, no se borra: se deshabilita.
 - ⚠️ Un `Estudiante` puede existir sin ninguna inscripción.
 - ⚠️ **La vuelta atrás de la migración se niega** en cuanto algún estudiante no tenga exactamente una inscripción; desde ahí se vuelve restaurando el respaldo (`ADR-035`).
-- ⚠️ Mientras dure el puente, los demás contextos ven una sola comisión por estudiante: no se habilita anotarse en una segunda materia desde la aplicación antes de `US-13.1.2`.
+- ⚠️ La comisión de una evaluación no se guarda, se deriva de su actividad. Si la actividad está dirigida a A y a B y el estudiante se cambia de A a B, lo rendido le cuenta en B; una actividad sembrada sin comisiones no cuenta para ninguna.

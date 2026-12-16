@@ -48,6 +48,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from tests._estudiantes import estudiante_en, guardar_usuario
+from tests._eventos import evento_completo
 from tests.integration.conftest import (
     asignar_docente_a_comision_existente,
     asignar_docente_a_materia,
@@ -89,6 +90,18 @@ async def _pregunta_persistida(session, banco_id, unidad_tematica: str, tema: st
     return pregunta.id
 
 
+async def _payload_de_actividad(session, actividad_id, materia_id) -> dict:
+    """Actividad dirigida a las comisiones que la materia tiene hasta ahora (`US-13.1.2`)."""
+    comisiones = await session.execute(
+        text("SELECT id FROM comision WHERE materia_id = :m"), {"m": materia_id}
+    )
+    return {
+        "actividad_id": str(actividad_id),
+        "materia_id": str(materia_id),
+        "comisiones_ids": [str(c) for c in comisiones.scalars()],
+    }
+
+
 async def _comision_con_estudiante(session, materia_id) -> tuple[uuid.UUID, Usuario]:
     hasher = BcryptPasswordHasher()
     usuario_repo = SQLAlchemyUsuarioRepository(session)
@@ -111,15 +124,15 @@ async def _comision_con_estudiante(session, materia_id) -> tuple[uuid.UUID, Usua
     return comision.id, estudiante
 
 
-async def _actividad_creada(store: SQLAlchemyEventStore, actividad_id, materia_id) -> None:
+async def _actividad_creada(session, store: SQLAlchemyEventStore, actividad_id, materia_id) -> None:
     await store.append(
         AGGREGATE_TYPE_ACTIVIDAD,
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 event_type="ActividadEvaluativaCreada",
-                payload={"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
+                payload=await _payload_de_actividad(session, actividad_id, materia_id),
             )
         ],
     )
@@ -196,7 +209,7 @@ class TestAnalyticsRouterRankingPreguntasFalladas:
 
         store = SQLAlchemyEventStore(session)
         actividad_id = uuid4()
-        await _actividad_creada(store, actividad_id, materia.id)
+        await _actividad_creada(session, store, actividad_id, materia.id)
         await _evaluacion_finalizada_con_respuesta(
             store, actividad_id, estudiante.id, pregunta_baja, True
         )
@@ -237,7 +250,7 @@ class TestAnalyticsRouterRankingPreguntasFalladas:
 
         store = SQLAlchemyEventStore(session)
         actividad_id = uuid4()
-        await _actividad_creada(store, actividad_id, materia.id)
+        await _actividad_creada(session, store, actividad_id, materia.id)
         await _evaluacion_finalizada_con_respuesta(
             store, actividad_id, estudiante_1.id, pregunta_id, False
         )

@@ -7,7 +7,6 @@ from uuid import UUID
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
-    es_de_comision,
 )
 from src.actividad_evaluativa.entities.errors import (
     ActividadNoExiste,
@@ -55,10 +54,12 @@ class IniciarEvaluacionUseCase:
         `Evaluacion` creada por una invocación concurrente que ganó la carrera al insertar el primer
         evento (`US-ADJ-11`). Levanta `EstudianteNoExiste` si el actor no es un Estudiante válido,
         `ActividadNoExiste` si `actividad_id` no tiene stream, `EstudianteFueraDeLaActividad` (403,
-        `US-RT-02`) si no es de ninguna de sus comisiones — antes que cualquier otra regla—,
+        `US-RT-02`) si no tiene inscripción activa en ninguna de sus comisiones y no la había
+        empezado — antes que cualquier otra regla—,
         `FueraDePeriodo` si `ahora` no está dentro de la ventana vigente de la actividad (o está
-        cerrada manualmente) y `ComisionCerrada` (422, `US-MF-04a`) si la comisión del estudiante
-        está cerrada; retomar una evaluación ya iniciada no se bloquea.
+        cerrada manualmente) y `ComisionCerrada` (422, `US-MF-04a`) si sus inscripciones en las
+        comisiones de la actividad son todas en comisiones cerradas; retomar una evaluación ya
+        iniciada no se bloquea.
         """
         if not await self._estudiante_consulta.existe(estudiante_id):
             raise EstudianteNoExiste(estudiante_id)
@@ -68,8 +69,11 @@ class IniciarEvaluacionUseCase:
             raise ActividadNoExiste(actividad_id)
 
         actividad = ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos_actividad))
-        comision_id = await self._estudiante_consulta.obtener_comision_id(estudiante_id)
-        if not es_de_comision(actividad.comisiones_ids, comision_id):
+        evaluacion_id = Evaluacion.id_para(actividad_id, estudiante_id)
+        eventos_evaluacion = await self._event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
+        inscripciones = await self._estudiante_consulta.inscripciones(estudiante_id)
+        comisiones = actividad.comisiones_ids
+        if not inscripciones.puede_abrir(comisiones, empezada=bool(eventos_evaluacion)):
             raise EstudianteFueraDeLaActividad(actividad_id)
         materia_id = actividad.materia_id
         cantidad_preguntas = actividad.cantidad_preguntas
@@ -78,13 +82,11 @@ class IniciarEvaluacionUseCase:
         if not actividad.esta_abierta(ahora):
             raise FueraDePeriodo(actividad_id, ahora)
 
-        evaluacion_id = Evaluacion.id_para(actividad_id, estudiante_id)
-        eventos_evaluacion = await self._event_store.load(AGGREGATE_TYPE_EVALUACION, evaluacion_id)
         if eventos_evaluacion:
             return Evaluacion.reconstruir(historia(eventos_evaluacion)), False
 
-        if await self._estudiante_consulta.comision_esta_cerrada(estudiante_id):
-            raise ComisionCerrada(comision_id)
+        if not inscripciones.puede_rendir(comisiones):
+            raise ComisionCerrada(inscripciones.comision_de(comisiones))
 
         ids_disponibles = await self._pregunta_consulta.listar_ids_activas_por_materia(
             materia_id, actividad.unidad_tematica, actividad.tema

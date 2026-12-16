@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.identidad.entities.inscripcion import EstadoInscripcion, Inscripcion
 from src.identidad.entities.ports.inscripcion_repository_port import InscripcionRepositoryPort
 from src.identidad.frameworks.db.models import ComisionModel, EstudianteModel, InscripcionModel
+from src.identidad.frameworks.repositories.inscripciones_query import inscripciones_de
 
 
 async def comision_vigente_de(session: AsyncSession, estudiante_id: UUID) -> UUID | None:
@@ -73,6 +74,11 @@ class SQLAlchemyInscripcionRepository(InscripcionRepositoryPort):
             .limit(1)
         )
         return (await self._session.execute(consulta)).scalar_one_or_none() is not None
+
+    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
+        """Materias en las que tiene alguna inscripción activa, sin repetir."""
+        filas = await inscripciones_de(self._session, estudiante_id)
+        return list(dict.fromkeys(materia for _, materia, activa, _ in filas if activa))
 
     async def guardar(self, inscripcion: Inscripcion) -> None:
         """Crea o actualiza la fila del par; no confirma (lo hace la unidad de trabajo)."""
