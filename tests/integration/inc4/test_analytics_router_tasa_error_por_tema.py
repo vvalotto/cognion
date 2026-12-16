@@ -47,6 +47,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import (
     asignar_docente_a_comision_existente,
     asignar_docente_a_materia,
@@ -58,7 +59,8 @@ AGGREGATE_TYPE_ACTIVIDAD = "ActividadEvaluativaPeriodoAbierto"
 
 async def _limpiar_tablas_banco_preguntas(session) -> None:
     """`tests/integration/inc4/conftest.py` no limpia estas tablas (solo `events`) — mismo
-    criterio que `tests/integration/inc4/test_pregunta_metadato_consulta_port_in_process.py`."""
+    criterio que `tests/integration/inc4/test_pregunta_metadato_consulta_port_in_process.py`.
+    """
     await session.execute(text("DELETE FROM pregunta_plantilla"))
     await session.execute(text("DELETE FROM banco"))
     await session.execute(text("DELETE FROM materia"))
@@ -104,10 +106,10 @@ async def _comision_con_estudiante(session, materia_id) -> tuple[uuid.UUID, Usua
     await comision_repo.guardar(comision)
     await session.commit()
 
-    estudiante = Usuario.crear_estudiante(
+    estudiante = estudiante_en(
         "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
-    await usuario_repo.guardar(estudiante)
+    await guardar_usuario(usuario_repo, estudiante)
     await session.commit()
     return comision.id, estudiante
 

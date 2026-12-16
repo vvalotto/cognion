@@ -494,7 +494,7 @@ def sin_aviso(context, correos):
         async with unidad_de_trabajo() as session:
             filas = await session.execute(
                 text(
-                    "SELECT u.email FROM usuario u JOIN estudiante e ON e.id = u.id "
+                    "SELECT u.email FROM usuario u JOIN inscripcion e ON e.estudiante_id = u.id "
                     "WHERE e.comision_id = CAST(:c AS uuid)"
                 ),
                 {"c": aula.comision_id},

@@ -20,6 +20,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/inc2/US-2.2.2-listado-cuentas.feature")
@@ -71,12 +72,10 @@ async def _crear_cuenta(
             await usuario_repo.guardar(admin)
             comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
             await comision_repo.guardar(comision)
-            usuario = Usuario.crear_estudiante(
-                nombre, email, hasher.hash("Correcta#2026"), comision.id
-            )
+            usuario = estudiante_en(nombre, email, hasher.hash("Correcta#2026"), comision.id)
         else:
             usuario = Usuario.crear(nombre, email, hasher.hash("Correcta#2026"), tipo_perfil)
-        await usuario_repo.guardar(usuario)
+        await guardar_usuario(usuario_repo, usuario)
         if bloqueada:
             usuario.bloqueada = True
             await usuario_repo.actualizar(usuario)

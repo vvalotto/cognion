@@ -18,6 +18,7 @@ from src.identidad.entities.ports.comision_query_port import (
     EstudianteConEmail,
     EstudianteResumen,
 )
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.listar_comisiones_de_materia import ListarComisionesDeMateriaUseCase
 from src.identidad.use_cases.listar_estudiantes_de_comision import (
     ListarEstudiantesDeComisionUseCase,
@@ -29,6 +30,7 @@ from src.identidad.use_cases.registrar_estudiante_con_materia import (
 )
 from tests.unit.inc1._fakes import (
     FakeComisionRepository,
+    FakeInscripcionRepository,
     FakeInvitacionRepository,
     FakeMateriaPort,
     FakeNombreUsuarioQuery,
@@ -49,6 +51,9 @@ class _ComisionQueryPortFake(ComisionQueryPort):
 
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
         return self.estudiantes_por_comision.get(comision_id, [])
+
+    async def tiene_inscripciones(self, comision_id: UUID) -> bool:
+        return bool(self.estudiantes_por_comision.get(comision_id))
 
     async def listar_estudiantes_con_email(self, comision_id: UUID) -> list[EstudianteConEmail]:
         return []
@@ -257,7 +262,11 @@ class TestRegistrarEstudianteConMateria:
         invitacion = Invitacion.crear(comision.id, uuid4())
         await invitacion_repo.guardar(invitacion)
         registrar = RegistrarEstudianteUseCase(
-            invitacion_repo, FakeUsuarioRepository(), FakePasswordHasher(), comision_repo
+            invitacion_repo,
+            FakeUsuarioRepository(),
+            FakePasswordHasher(),
+            comision_repo,
+            AltaDeEstudiante(FakeUsuarioRepository(), FakeInscripcionRepository()),
         )
         caso = RegistrarEstudianteConMateriaUseCase(registrar, comision_repo, materia_port)
         return caso, invitacion, comision

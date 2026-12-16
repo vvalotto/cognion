@@ -16,7 +16,7 @@ from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
 from src.identidad.entities.ports.materia_port import MateriaDTO
 from src.identidad.entities.resultado_paginado_cuentas import ResultadoPaginadoCuentas
-from src.identidad.entities.usuario import Estudiante, Usuario
+from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.listar_materias_del_estudiante import MateriaEstudianteResumen
 from src.identidad.use_cases.obtener_invitacion import InvitacionPreview
 from src.identidad.use_cases.obtener_ultima_invitacion_grupal import InvitacionGrupalEstado
@@ -230,7 +230,6 @@ def presentar_cuentas_paginadas(resultado: ResultadoPaginadoCuentas) -> CuentasP
 
 def presentar_cuenta_detalle(usuario: Usuario) -> CuentaDetalleSalida:
     """Arma el detalle de una cuenta; `comision_id` solo existe para los Estudiantes."""
-    comision_id = usuario.perfil.comision_id if isinstance(usuario.perfil, Estudiante) else None
     return CuentaDetalleSalida(
         id=usuario.id,
         nombre=usuario.nombre,
@@ -238,7 +237,7 @@ def presentar_cuenta_detalle(usuario: Usuario) -> CuentaDetalleSalida:
         perfil=usuario.tipo_perfil,
         bloqueada=usuario.bloqueada,
         creado_en=usuario.creado_en,
-        comision_id=comision_id,
+        comision_id=usuario.comision_vigente_id,
         deshabilitada=usuario.deshabilitada,
     )
 

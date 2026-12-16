@@ -38,17 +38,20 @@ class ListarMateriasDelEstudianteUseCase:
         """Devuelve la materia de la comisión del Estudiante, en una lista de a lo sumo un ítem.
 
         Lanza `UsuarioNoExiste`/`ComisionNoExiste`/`MateriaNoExiste` si alguna referencia
-        resultara inválida — no debería ocurrir dado INV-ID-05, pero cada repositorio/puerto
-        puede devolver `None`.
+        resultara inválida. Un Estudiante sin inscripciones activas no tiene materias.
         """
         usuario = await self._usuario_repositorio.obtener_por_id(estudiante_id)
         if usuario is None:
             raise UsuarioNoExiste(estudiante_id)
         assert isinstance(usuario.perfil, Estudiante)
 
-        comision = await self._comision_repositorio.obtener_por_id(usuario.perfil.comision_id)
+        comision_id = usuario.comision_vigente_id
+        if comision_id is None:
+            return []
+
+        comision = await self._comision_repositorio.obtener_por_id(comision_id)
         if comision is None:
-            raise ComisionNoExiste(usuario.perfil.comision_id)
+            raise ComisionNoExiste(comision_id)
 
         materia = await self._materia_port.obtener(comision.materia_id)
         if materia is None:

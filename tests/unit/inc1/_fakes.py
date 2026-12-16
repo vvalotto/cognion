@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from src.identidad.entities.bloqueo_cuenta import es_administrador_operativo
 from src.identidad.entities.comision import Comision
+from src.identidad.entities.inscripcion import Inscripcion
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperacionPort
 from src.identidad.entities.ports.comision_query_port import (
@@ -18,6 +19,7 @@ from src.identidad.entities.ports.evaluacion_consulta_port import (
     EvaluacionConsultaPort,
     TrabajoEnCurso,
 )
+from src.identidad.entities.ports.inscripcion_repository_port import InscripcionRepositoryPort
 from src.identidad.entities.ports.invitacion_repository_port import InvitacionRepositoryPort
 from src.identidad.entities.ports.limite_de_recuperacion_port import LimiteDeRecuperacionPort
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
@@ -140,6 +142,40 @@ def comision_repo_para(*comision_ids: UUID) -> FakeComisionRepository:
     return repo
 
 
+class FakeInscripcionRepository(InscripcionRepositoryPort):
+    """Inscripciones en memoria (`US-13.1.1`)."""
+
+    def __init__(self, comisiones: FakeComisionRepository | None = None) -> None:
+        """Con `comisiones` puede resolver si un estudiante cursa una materia."""
+        self.inscripciones: dict[tuple[UUID, UUID], Inscripcion] = {}
+        self.estudiantes_inexistentes: set[UUID] = set()
+        self._comisiones = comisiones or FakeComisionRepository()
+
+    async def bloquear_estudiante(self, estudiante_id: UUID) -> bool:
+        return estudiante_id not in self.estudiantes_inexistentes
+
+    async def obtener(self, estudiante_id: UUID, comision_id: UUID) -> Inscripcion | None:
+        return self.inscripciones.get((estudiante_id, comision_id))
+
+    async def cursa_materia(self, estudiante_id: UUID, materia_id: UUID) -> bool:
+        for (estudiante, comision_id), inscripcion in self.inscripciones.items():
+            comision = self._comisiones.comisiones.get(comision_id)
+            if (
+                estudiante == estudiante_id
+                and inscripcion.esta_activa
+                and comision is not None
+                and comision.materia_id == materia_id
+                and comision.activa
+                and not comision.cerrada
+            ):
+                return True
+        return False
+
+    async def guardar(self, inscripcion: Inscripcion) -> None:
+        clave = (inscripcion.estudiante_id, inscripcion.comision_id)
+        self.inscripciones[clave] = inscripcion
+
+
 class FakeComisionQueryRepository(ComisionQueryPort):
     def __init__(self) -> None:
         self.comisiones_por_materia: dict[UUID, list[Comision]] = {}
@@ -160,6 +196,9 @@ class FakeComisionQueryRepository(ComisionQueryPort):
 
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
         return self.estudiantes_por_comision.get(comision_id, [])
+
+    async def tiene_inscripciones(self, comision_id: UUID) -> bool:
+        return bool(self.estudiantes_por_comision.get(comision_id))
 
     async def listar_estudiantes_con_email(self, comision_id: UUID) -> list[EstudianteConEmail]:
         return self.estudiantes_con_email_por_comision.get(comision_id, [])

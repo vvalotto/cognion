@@ -16,6 +16,7 @@ from src.identidad.frameworks.repositories.comision_repository import (
 )
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 class TestListarEstudiantesConEmail:
@@ -32,8 +33,8 @@ class TestListarEstudiantesConEmail:
         await comision_repo.guardar(comision)
         await session.commit()
         email_estudiante = f"ana.{uuid.uuid4()}@fiuner.edu.ar"
-        estudiante = Usuario.crear_estudiante("Ana Pérez", email_estudiante, "hash", comision.id)
-        await usuario_repo.guardar(estudiante)
+        estudiante = estudiante_en("Ana Pérez", email_estudiante, "hash", comision.id)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
 
         resultado = await query_repo.listar_estudiantes_con_email(comision.id)
@@ -73,10 +74,10 @@ class TestListarEstudiantesConEmail:
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
         await session.commit()
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Bruno", f"bruno.{uuid.uuid4()}@fiuner.edu.ar", "hash", comision.id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
 
         resultado = await query_repo.listar_estudiantes(comision.id)

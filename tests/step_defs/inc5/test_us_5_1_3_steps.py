@@ -29,6 +29,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.step_defs.inc3._auth_headers import (
     admin_headers,
     asignar_docente_a_comision,
@@ -124,14 +125,16 @@ class _FakeSmtpServer:
 
     def mensajes_de_cierre(self) -> list[str]:
         """Filtra los mensajes de cierre — la creación de la actividad ya dispara uno de
-        apertura (`US-5.1.2`) sobre el mismo stub."""
+        apertura (`US-5.1.2`) sobre el mismo stub.
+        """
         return [m for m in self.mensajes if m.startswith("Subject: Actividad cerrada:")]
 
 
 async def _crear_materia_con_preguntas(cantidad: int) -> tuple[str, str, dict[str, str]]:
     """Devuelve `(materia_id, docente_id, headers)` — el Docente ya asignado a una Comisión de
     la materia (`US-ADJ-57`), reutilizable para crear/cerrar la actividad y para asignarlo
-    también a las Comisiones A/B de cada escenario."""
+    también a las Comisiones A/B de cada escenario.
+    """
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         nombre = f"Ingeniería de Software {uuid.uuid4()}"
@@ -159,7 +162,8 @@ async def _crear_comision_con_estudiantes(
     materia_id: str, cantidad: int, docente_id: str
 ) -> list[str]:
     """Crea la Comisión y la asigna a `docente_id` (`US-ADJ-57`) — el mismo Docente que crea y
-    cierra la actividad debe estar asignado a cada Comisión que la restrinja."""
+    cierra la actividad debe estar asignado a cada Comisión que la restrinja.
+    """
     async with unidad_de_trabajo() as session:
         usuario_repo = SQLAlchemyUsuarioRepository(session)
         comision_repo = SQLAlchemyComisionRepository(session)
@@ -173,8 +177,8 @@ async def _crear_comision_con_estudiantes(
         emails = []
         for i in range(cantidad):
             email = f"estudiante{i}.{uuid.uuid4()}@fiuner.edu.ar"
-            estudiante = Usuario.crear_estudiante(f"Estudiante {i}", email, "hash", comision.id)
-            await usuario_repo.guardar(estudiante)
+            estudiante = estudiante_en(f"Estudiante {i}", email, "hash", comision.id)
+            await guardar_usuario(usuario_repo, estudiante)
             emails.append(email)
 
     await asignar_docente_a_comision(str(comision.id), docente_id)

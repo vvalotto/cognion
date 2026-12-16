@@ -11,6 +11,7 @@ from src.identidad.entities.eventos import CuentaBloqueada, SesionIniciada
 from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.iniciar_sesion import IniciarSesionUseCase
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en
 from tests.unit.inc1._fakes import FakeJWTIssuer, FakePasswordHasher, FakeUsuarioRepository
 
 
@@ -51,7 +52,7 @@ class TestIniciarSesionUseCase:
         usuario_repo = FakeUsuarioRepository()
         hasher = FakePasswordHasher()
         jwt_issuer = FakeJWTIssuer()
-        usuario = Usuario.crear_estudiante(
+        usuario = estudiante_en(
             "Estudiante", "estudiante@fiuner.edu.ar", hasher.hash("Estudiante#2026"), uuid.uuid4()
         )
         usuario_repo.usuarios[usuario.id] = usuario

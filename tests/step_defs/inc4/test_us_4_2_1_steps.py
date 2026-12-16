@@ -28,6 +28,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import asignar_docente_a_materia
 
 scenarios("../../features/inc4/US-4.2.1-desempeno-estudiante-elegido.feature")
@@ -92,13 +93,13 @@ async def _crear_estudiante_real() -> Usuario:
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
 
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante",
             f"estudiante.{uuid.uuid4()}@fiuner.edu.ar",
             hasher.hash("x"),
             comision.id,
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         return estudiante
 
 

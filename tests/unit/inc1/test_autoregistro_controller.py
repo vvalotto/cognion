@@ -4,11 +4,13 @@ from src.identidad.entities.comision import Comision
 from src.identidad.interface_adapters.controllers.autoregistro_controller import (
     AutoregistroController,
 )
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.autoregistrar_docente import AutoregistrarDocenteUseCase
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
+    FakeInscripcionRepository,
     FakeMateriaPort,
     FakePasswordHasher,
     FakeUsuarioRepository,
@@ -29,7 +31,12 @@ def _controller(
     comision_query = comision_query or FakeComisionQueryRepository()
     return AutoregistroController(
         AutoregistrarDocenteUseCase(usuario_repo, hasher),
-        AutoregistrarEstudianteUseCase(usuario_repo, hasher, comision_repo),
+        AutoregistrarEstudianteUseCase(
+            usuario_repo,
+            hasher,
+            comision_repo,
+            AltaDeEstudiante(usuario_repo, FakeInscripcionRepository()),
+        ),
         materia_port,
         comision_query,
     )

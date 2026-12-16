@@ -25,7 +25,7 @@ async def _comisiones_para(materia_id: str) -> list[str]:
         filas = await session.execute(
             text(
                 "SELECT id FROM comision WHERE materia_id = CAST(:m AS uuid) "
-                "UNION SELECT comision_id FROM estudiante"
+                "UNION SELECT comision_id FROM inscripcion"
             ),
             {"m": materia_id},
         )

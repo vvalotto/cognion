@@ -1,6 +1,5 @@
 """Las cuatro altas de estudiante y las dos bajas, con lo nuevo de `US-RT-05`."""
 
-from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -13,17 +12,19 @@ from src.identidad.entities.errors import (
 )
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
-from src.identidad.entities.usuario import Usuario
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
 from src.identidad.use_cases.eliminar_cuenta import EliminarCuentaUseCase
 from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
 from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
 from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseCase
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
     FakeEvaluacionConsultaPort,
+    FakeInscripcionRepository,
     FakeInvitacionRepository,
     FakeNotificador,
     FakePasswordHasher,
@@ -47,7 +48,11 @@ class _Aula:
 
     def registrar(self) -> RegistrarEstudianteUseCase:
         return RegistrarEstudianteUseCase(
-            self.invitaciones, self.usuarios, FakePasswordHasher(), self.comisiones
+            self.invitaciones,
+            self.usuarios,
+            FakePasswordHasher(),
+            self.comisiones,
+            AltaDeEstudiante(self.usuarios, FakeInscripcionRepository()),
         )
 
     async def invitacion(self) -> Invitacion:
@@ -64,7 +69,12 @@ class TestLasCuatroAltasUsanLaMismaRegla:
     async def test_autoregistro(self, cerrada, activa, error):
         aula = _Aula()
         aula.comision.cerrada, aula.comision.activa = cerrada, activa
-        caso = AutoregistrarEstudianteUseCase(aula.usuarios, FakePasswordHasher(), aula.comisiones)
+        caso = AutoregistrarEstudianteUseCase(
+            aula.usuarios,
+            FakePasswordHasher(),
+            aula.comisiones,
+            AltaDeEstudiante(aula.usuarios, FakeInscripcionRepository()),
+        )
 
         with pytest.raises(error):
             await caso.execute("Ana", "ana@fiuner.edu.ar", CLAVE, aula.comision.id)
@@ -207,8 +217,8 @@ class TestEliminarEstudianteConParticipacionEnVivo:
         )
 
     async def _estudiante(self, usuarios):
-        estudiante = Usuario.crear_estudiante("Ana", "ana@fiuner.edu.ar", "h", uuid4())
-        await usuarios.guardar(estudiante)
+        estudiante = estudiante_en("Ana", "ana@fiuner.edu.ar", "h", uuid4())
+        await guardar_usuario(usuarios, estudiante)
         return estudiante
 
     async def test_con_participacion_en_vivo_queda_deshabilitado(self):

@@ -13,6 +13,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/inc1/US-1.1.4-autenticacion-jwt.feature")
@@ -107,10 +108,8 @@ async def _crear_estudiante_directo(email: str, password: str) -> None:
         await usuario_repo.guardar(admin)
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
-        estudiante = Usuario.crear_estudiante(
-            "Estudiante BDD", email, hasher.hash(password), comision.id
-        )
-        await usuario_repo.guardar(estudiante)
+        estudiante = estudiante_en("Estudiante BDD", email, hasher.hash(password), comision.id)
+        await guardar_usuario(usuario_repo, estudiante)
 
 
 @given(parsers.parse('un Usuario con perfil {perfil} y contraseña "{password}"'))

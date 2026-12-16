@@ -46,6 +46,7 @@ from src.identidad.use_cases.obtener_ultima_invitacion_grupal import InvitacionG
 from src.identidad.use_cases.registrar_estudiante_con_materia import EstudianteRegistrado
 from src.shared.entities.jwt import JWT
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en
 
 AHORA = datetime(2026, 11, 27, 10, 0, tzinfo=UTC)
 
@@ -63,7 +64,7 @@ def test_presenta_un_usuario_creado_y_el_autoregistro() -> None:
 
 def test_el_detalle_de_cuenta_trae_la_comision_solo_si_es_estudiante() -> None:
     comision_id = uuid4()
-    estudiante = Usuario.crear_estudiante("Vale", "vale@fiuner.edu.ar", "hash", comision_id)
+    estudiante = estudiante_en("Vale", "vale@fiuner.edu.ar", "hash", comision_id)
     docente = Usuario.crear("Ana", "ana@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
 
     assert presentar_cuenta_detalle(estudiante).comision_id == comision_id
@@ -138,7 +139,7 @@ def test_presenta_las_invitaciones() -> None:
 
 def test_presenta_el_registro_y_el_login() -> None:
     comision_id = uuid4()
-    usuario = Usuario.crear_estudiante("Vale", "vale@fiuner.edu.ar", "hash", comision_id)
+    usuario = estudiante_en("Vale", "vale@fiuner.edu.ar", "hash", comision_id)
 
     registro = presentar_registro(EstudianteRegistrado(usuario, comision_id, "ISW"))
     login = presentar_login(JWT("tok", TipoPerfil.ESTUDIANTE, AHORA))

@@ -23,6 +23,9 @@ from src.identidad.frameworks.repositories.comision_repository import (
 from src.identidad.frameworks.repositories.cuenta_query_repository import (
     SQLAlchemyCuentaQueryRepository,
 )
+from src.identidad.frameworks.repositories.inscripcion_repository import (
+    SQLAlchemyInscripcionRepository,
+)
 from src.identidad.frameworks.repositories.invitacion_repository import (
     SQLAlchemyInvitacionRepository,
 )
@@ -64,6 +67,7 @@ from src.identidad.interface_adapters.controllers.registro_controller import Reg
 from src.identidad.interface_adapters.controllers.usuarios_controller import UsuariosController
 from src.identidad.use_cases.activar_comision import ActivarComisionUseCase
 from src.identidad.use_cases.activar_cuenta import ActivarCuentaUseCase
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.asignar_docente_a_comision import AsignarDocenteAComisionUseCase
 from src.identidad.use_cases.autoregistrar_docente import AutoregistrarDocenteUseCase
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
@@ -211,7 +215,13 @@ def get_registro_controller(session: SessionDep) -> RegistroController:
     materia_port = MATERIAS.obtener(session)
     return RegistroController(
         RegistrarEstudianteConMateriaUseCase(
-            RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher, comision_repo),
+            RegistrarEstudianteUseCase(
+                invitacion_repo,
+                usuario_repo,
+                hasher,
+                comision_repo,
+                AltaDeEstudiante(usuario_repo, SQLAlchemyInscripcionRepository(session)),
+            ),
             comision_repo,
             materia_port,
         )
@@ -225,7 +235,12 @@ def get_autoregistro_controller(session: SessionDep) -> AutoregistroController:
     comision_repo = SQLAlchemyComisionRepository(session)
     return AutoregistroController(
         AutoregistrarDocenteUseCase(usuario_repo, hasher),
-        AutoregistrarEstudianteUseCase(usuario_repo, hasher, comision_repo),
+        AutoregistrarEstudianteUseCase(
+            usuario_repo,
+            hasher,
+            comision_repo,
+            AltaDeEstudiante(usuario_repo, SQLAlchemyInscripcionRepository(session)),
+        ),
         MATERIAS.obtener(session),
         SQLAlchemyComisionQueryRepository(session),
     )

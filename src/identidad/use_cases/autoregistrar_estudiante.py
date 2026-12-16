@@ -10,6 +10,7 @@ from src.identidad.entities.ports.comision_repository_port import ComisionReposi
 from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
 from src.identidad.entities.usuario import Usuario
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 
 
 class AutoregistrarEstudianteUseCase:
@@ -20,8 +21,10 @@ class AutoregistrarEstudianteUseCase:
         repositorio: UsuarioRepositoryPort,
         hasher: PasswordHasherPort,
         comision_repo: ComisionRepositoryPort,
+        alta: AltaDeEstudiante,
     ) -> None:
-        """Recibe el repositorio de usuarios, el hasher y el repositorio de comisiones."""
+        """Recibe los repositorios de usuarios y comisiones, el hasher y el alta de estudiantes."""
+        self._alta = alta
         self._repositorio = repositorio
         self._hasher = hasher
         self._comision_repo = comision_repo
@@ -47,8 +50,8 @@ class AutoregistrarEstudianteUseCase:
 
         Usuario.validar_password_nueva(password)
         password_hash = await self._hasher.hash_async(password)
-        usuario = Usuario.crear_estudiante(nombre, email, password_hash, comision_id)
-        await self._repositorio.guardar(usuario)
+        usuario = Usuario.crear_estudiante(nombre, email, password_hash)
+        await self._alta.guardar(usuario, comision_id)
 
         evento = UsuarioAutoregistrado(
             usuario_id=usuario.id, email=usuario.email, tipo_perfil=usuario.tipo_perfil.value

@@ -3,12 +3,13 @@ import uuid
 from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.listar_cuentas import ListarCuentasUseCase
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en
 from tests.unit.inc1._fakes import FakeCuentaQueryRepository
 
 
 def _usuario(nombre: str, email: str, tipo_perfil: TipoPerfil, bloqueada: bool = False) -> Usuario:
     if tipo_perfil is TipoPerfil.ESTUDIANTE:
-        usuario = Usuario.crear_estudiante(nombre, email, "hash", uuid.uuid4())
+        usuario = estudiante_en(nombre, email, "hash", uuid.uuid4())
     else:
         usuario = Usuario.crear(nombre, email, "hash", tipo_perfil)
     usuario.bloqueada = bloqueada

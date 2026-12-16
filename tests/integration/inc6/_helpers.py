@@ -26,6 +26,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 def headers_de(usuario_id: uuid.UUID, rol: TipoPerfil) -> dict[str, str]:
@@ -73,13 +74,13 @@ async def headers_docente_de_sesion(sesion_id: str) -> dict[str, str]:
 async def crear_estudiante(comision_id: str) -> tuple[str, dict[str, str]]:
     """Crea un `Usuario` Estudiante real en la Comisión indicada; devuelve su id y sus headers."""
     async with unidad_de_trabajo() as session:
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante",
             f"estudiante.{uuid.uuid4()}@fiuner.edu.ar",
             BcryptPasswordHasher().hash("x"),
             uuid.UUID(comision_id),
         )
-        await SQLAlchemyUsuarioRepository(session).guardar(estudiante)
+        await guardar_usuario(SQLAlchemyUsuarioRepository(session), estudiante)
     return str(estudiante.id), headers_de(estudiante.id, TipoPerfil.ESTUDIANTE)
 
 
@@ -92,7 +93,7 @@ async def crear_estudiantes(comision_id: str, cantidad: int) -> list[tuple[str, 
     """
     password_hash = BcryptPasswordHasher().hash("x")
     estudiantes = [
-        Usuario.crear_estudiante(
+        estudiante_en(
             f"Estudiante {i}",
             f"estudiante.{uuid.uuid4()}@fiuner.edu.ar",
             password_hash,
@@ -103,7 +104,7 @@ async def crear_estudiantes(comision_id: str, cantidad: int) -> list[tuple[str, 
     async with unidad_de_trabajo() as session:
         repositorio = SQLAlchemyUsuarioRepository(session)
         for estudiante in estudiantes:
-            await repositorio.guardar(estudiante)
+            await guardar_usuario(repositorio, estudiante)
     return [(str(e.id), headers_de(e.id, TipoPerfil.ESTUDIANTE)) for e in estudiantes]
 
 

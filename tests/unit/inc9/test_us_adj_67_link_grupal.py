@@ -22,6 +22,7 @@ from src.identidad.entities.errors import (
 )
 from src.identidad.entities.invitacion import EstadoInvitacion, Invitacion
 from src.identidad.frameworks.api.errores_invitacion import error_http_de_invitacion
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
 from src.identidad.use_cases.obtener_invitacion import ObtenerInvitacionUseCase
 from src.identidad.use_cases.obtener_ultima_invitacion_grupal import (
@@ -31,6 +32,7 @@ from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseC
 from src.identidad.use_cases.revocar_invitacion_grupal import RevocarInvitacionGrupalUseCase
 from tests.unit.inc1._fakes import (
     FakeComisionRepository,
+    FakeInscripcionRepository,
     FakeInvitacionRepository,
     FakeMateriaPort,
     FakePasswordHasher,
@@ -317,7 +319,13 @@ class TestRegistroConLinkGrupal:
             comision.id, docente_id
         )
         return (
-            RegistrarEstudianteUseCase(invitaciones, usuarios, hasher, comisiones),
+            RegistrarEstudianteUseCase(
+                invitaciones,
+                usuarios,
+                hasher,
+                comisiones,
+                AltaDeEstudiante(usuarios, FakeInscripcionRepository()),
+            ),
             invitacion,
             usuarios,
         )
@@ -371,7 +379,11 @@ class TestRegistroConLinkGrupal:
         individual = Invitacion.crear(comision.id, docente_id)
         await invitaciones.guardar(individual)
         registrar = RegistrarEstudianteUseCase(
-            invitaciones, FakeUsuarioRepository(), FakePasswordHasher(), comisiones
+            invitaciones,
+            FakeUsuarioRepository(),
+            FakePasswordHasher(),
+            comisiones,
+            AltaDeEstudiante(FakeUsuarioRepository(), FakeInscripcionRepository()),
         )
 
         await registrar.execute(individual.token, "Ana", "ana@fiuner.edu.ar", PASSWORD)

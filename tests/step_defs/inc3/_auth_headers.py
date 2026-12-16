@@ -18,6 +18,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 def docente_headers() -> dict[str, str]:
@@ -134,10 +135,10 @@ async def crear_estudiante() -> tuple[str, dict[str, str]]:
             await comision_repo.guardar(comision)
             comision_id = comision.id
 
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision_id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
 
     jwt_vo = PyJWTIssuer().emitir(estudiante.id, TipoPerfil.ESTUDIANTE)
     return str(estudiante.id), {"Authorization": f"Bearer {jwt_vo.token}"}
@@ -164,10 +165,10 @@ async def crear_estudiante_de_materia(materia_id: str) -> tuple[str, dict[str, s
         comision = Comision.crear(uuid.UUID(materia_id), "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
 
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
 
     jwt_vo = PyJWTIssuer().emitir(estudiante.id, TipoPerfil.ESTUDIANTE)
     return str(estudiante.id), {"Authorization": f"Bearer {jwt_vo.token}"}

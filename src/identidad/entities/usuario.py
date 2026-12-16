@@ -40,10 +40,9 @@ class Docente:
 
 @dataclass(frozen=True)
 class Estudiante:
-    """Perfil que rinde evaluaciones, asignado a una comisión desde su creación (INV-ID-05)."""
+    """Perfil que rinde evaluaciones. Sus comisiones son sus inscripciones (`Inscripcion`)."""
 
     id: UUID
-    comision_id: UUID
 
 
 Perfil = Administrador | Docente | Estudiante
@@ -64,6 +63,9 @@ class Usuario:
     creado_en: datetime = field(default_factory=_ahora)
     deshabilitada: bool = False
     bloqueada_hasta: datetime | None = None
+    comision_vigente_id: UUID | None = None
+    """Comisión de la inscripción vigente de un estudiante; dato de lectura, lo resuelve el
+    repositorio (`US-13.1.1`). `None` para otros perfiles o sin inscripciones activas."""
 
     @property
     def tipo_perfil(self) -> TipoPerfil:
@@ -78,8 +80,7 @@ class Usuario:
     def crear(nombre: str, email: str, password_hash: str, tipo_perfil: TipoPerfil) -> Usuario:
         """Crea un `Usuario` nuevo con perfil `Administrador` o `Docente`.
 
-        `Estudiante` no se crea por esta vía porque requiere `comision_id` — usar
-        `Usuario.crear_estudiante` (INV-ID-05, único camino: registro vía invitación).
+        `Estudiante` no se crea por esta vía: usar `Usuario.crear_estudiante`.
         """
         if tipo_perfil is TipoPerfil.ESTUDIANTE:
             raise ValueError(
@@ -192,13 +193,13 @@ class Usuario:
         return max(0, _INTENTOS_MAXIMOS_CAMBIO_PASSWORD - self.intentos_fallidos_password)
 
     @staticmethod
-    def crear_estudiante(nombre: str, email: str, password_hash: str, comision_id: UUID) -> Usuario:
-        """Crea un `Usuario` nuevo con perfil `Estudiante` asignado a `comision_id` (INV-ID-05)."""
+    def crear_estudiante(nombre: str, email: str, password_hash: str) -> Usuario:
+        """Crea un `Usuario` nuevo con perfil `Estudiante`, sin inscripciones."""
         usuario_id = uuid4()
         return Usuario(
             id=usuario_id,
             nombre=nombre,
             email=normalizar_email(email),
             password_hash=password_hash,
-            perfil=Estudiante(id=usuario_id, comision_id=comision_id),
+            perfil=Estudiante(id=usuario_id),
         )

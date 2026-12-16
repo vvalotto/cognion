@@ -1,5 +1,6 @@
 """Steps BDD de US-ADJ-47
-(`tests/features/inc5-adj/US-ADJ-47-completitud-por-actividad.feature`)."""
+(`tests/features/inc5-adj/US-ADJ-47-completitud-por-actividad.feature`).
+"""
 
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
 
@@ -93,10 +95,10 @@ async def _comision_con_estudiantes(session, materia_id, cantidad: int):
 
     estudiantes = []
     for _ in range(cantidad):
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
         estudiantes.append(estudiante)
     return comision, estudiantes

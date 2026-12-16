@@ -9,6 +9,7 @@ from src.identidad.frameworks.repositories.comision_repository import (
 )
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 class TestSQLAlchemyUsuarioRepositoryIntegration:
@@ -40,7 +41,8 @@ class TestSQLAlchemyUsuarioRepositoryIntegration:
 
     async def test_obtener_por_id_con_usuario_sin_perfil_retorna_none(self, session):
         """Caso defensivo: fila `usuario` huérfana sin perfil asociado (no debería ocurrir
-        vía la API pública, ver INV-ID-09, pero el gateway debe manejarlo sin romper)."""
+        vía la API pública, ver INV-ID-09, pero el gateway debe manejarlo sin romper).
+        """
         repo = SQLAlchemyUsuarioRepository(session)
         usuario_id = uuid.uuid4()
         session.add(
@@ -83,12 +85,12 @@ class TestSQLAlchemyUsuarioRepositoryIntegration:
         await comision_repo.guardar(comision)
         await session.commit()
 
-        estudiante = Usuario.crear_estudiante("Nico", "nico.est@fiuner.edu.ar", "hash", comision.id)
-        await usuario_repo.guardar(estudiante)
+        estudiante = estudiante_en("Nico", "nico.est@fiuner.edu.ar", "hash", comision.id)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
         recuperado = await usuario_repo.obtener_por_id(estudiante.id)
 
         assert recuperado is not None
         assert isinstance(recuperado.perfil, Estudiante)
-        assert recuperado.perfil.comision_id == comision.id
+        assert recuperado.comision_vigente_id == comision.id
         assert recuperado.tipo_perfil == TipoPerfil.ESTUDIANTE
