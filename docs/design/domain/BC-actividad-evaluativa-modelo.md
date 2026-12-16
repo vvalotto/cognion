@@ -998,6 +998,22 @@ Es una consulta: no hay comandos ni eventos nuevos y no se guarda nada.
   correcta solo si falló) son las de la revisión.
 - Las horas van en UTC-3 con desplazamiento fijo. Faltantes (materia, estudiante, horario): se imprime «—».
 
+## 20. Estudiantes con varias inscripciones (`US-13.1.2`, `ADR-042`, 2026-12-16)
+
+Este contexto ya no pregunta por «la comisión del estudiante». `EstudianteConsultaPort.inscripciones`
+devuelve `InscripcionesDelEstudiante`, un objeto de valor que concentra las reglas:
+
+| Pregunta | Regla |
+|---|---|
+| ¿Ve la actividad o la sesión? | Tiene una inscripción **activa** en alguna de sus comisiones |
+| ¿Puede empezarla? | Además, alguna de esas comisiones está **abierta** |
+| ¿Puede retomarla? | La había empezado y **estuvo** inscripto en alguna de sus comisiones, aunque después la haya dejado |
+| ¿Qué comisión imprime la constancia? | Entre las de la actividad: activa antes que de baja, abierta antes que cerrada |
+
+El docente abre la revisión de una evaluación si está asignado a una comisión de la actividad en la
+que el estudiante tiene o tuvo inscripción. El intento sigue siendo uno por actividad: cambiar de
+comisión no habilita otro.
+
 ## 20. Próximo paso
 
 **Ampliación de `US-ADJ-58` (`Incremento 6-ADJ`, 2026-09-27):** comando `CancelarSesionEnVivo`, evento
