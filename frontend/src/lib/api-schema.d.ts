@@ -399,7 +399,8 @@ export interface paths {
          *
          *     `estudiante_id` sale siempre del token — nunca de un parámetro de la request, evita que
          *     un estudiante consulte el desempeño de otro (esa consulta es exclusiva del Docente,
-         *     `US-4.2.1`, con su propio endpoint y su propia verificación de rol).
+         *     `US-4.2.1`, con su propio endpoint y su propia verificación de rol). Con `comision_id`
+         *     devuelve solo lo de esa cursada; 403 si nunca estuvo inscripto en ella (`US-13.1.2`).
          */
         get: operations["obtener_mi_desempeno_analytics_materias__materia_id__mi_desempeno_get"];
         put?: never;
@@ -4290,7 +4291,9 @@ export interface operations {
     };
     obtener_mi_desempeno_analytics_materias__materia_id__mi_desempeno_get: {
         parameters: {
-            query?: never;
+            query?: {
+                comision_id?: string | null;
+            };
             header?: never;
             path: {
                 materia_id: string;

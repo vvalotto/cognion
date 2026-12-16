@@ -69,6 +69,7 @@ router = APIRouter(prefix="/analytics", tags=["analytics"])
 )
 async def obtener_mi_desempeno(
     materia_id: UUID,
+    comision_id: UUID | None = None,
     usuario: JWTPayload = Depends(get_current_user),
     controller: AnalyticsController = Depends(get_analytics_controller),
 ) -> DesempenoEstudianteSalida:
@@ -76,9 +77,10 @@ async def obtener_mi_desempeno(
 
     `estudiante_id` sale siempre del token — nunca de un parámetro de la request, evita que
     un estudiante consulte el desempeño de otro (esa consulta es exclusiva del Docente,
-    `US-4.2.1`, con su propio endpoint y su propia verificación de rol).
+    `US-4.2.1`, con su propio endpoint y su propia verificación de rol). Con `comision_id`
+    devuelve solo lo de esa cursada; 403 si nunca estuvo inscripto en ella (`US-13.1.2`).
     """
-    return await controller.obtener_mi_desempeno(usuario.usuario_id, materia_id)
+    return await controller.obtener_mi_desempeno(usuario.usuario_id, materia_id, comision_id)
 
 
 @router.get(

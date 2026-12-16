@@ -20,7 +20,7 @@ from itertools import groupby
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, String, cast, or_, select
+from sqlalchemy import ColumnElement, Select, String, cast, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
@@ -58,12 +58,19 @@ _ESTADO_A_TEXTO = {
 class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
     """Deriva el desempeño de cada `Evaluacion` finalizada agrupando `events` en memoria."""
 
-    def __init__(self, session: AsyncSession) -> None:
-        """Recibe la sesión async compartida con el event store de Actividad Evaluativa."""
+    def __init__(self, session: AsyncSession, comisiones: frozenset[UUID] | None = None) -> None:
+        """Recibe la sesión compartida con el event store y, opcional, a qué comisiones se acota."""
         self._session = session
+        self._comisiones = comisiones
+
+    def acotado_a(self, comisiones: frozenset[UUID] | None) -> EvaluacionDesempenoConsultaPort:
+        """Ver `EvaluacionDesempenoConsultaPort.acotado_a`."""
+        return EvaluacionDesempenoConsultaPortInProcess(self._session, comisiones)
 
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_ids: list[UUID], materia_id: UUID | None
+        self,
+        estudiante_ids: list[UUID],
+        materia_id: UUID | None,
     ) -> list[EvaluacionDesempenoResumen]:
         """Ver `EvaluacionDesempenoConsultaPort.listar_evaluaciones_finalizadas`."""
         if not estudiante_ids:
@@ -75,11 +82,15 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
             return []
 
         actividad_ids = {_actividad_de(eventos) for eventos in eventos_evaluacion}
-        materia_por_actividad = await _materia_por_actividad(self._session, actividad_ids)
+        materia_por_actividad = await _materia_por_actividad(
+            self._session, actividad_ids, self._comisiones
+        )
         return _resumenes_filtrados(eventos_evaluacion, materia_por_actividad, materia_id)
 
     async def listar_respuestas_vigentes_de_materia(
-        self, materia_id: UUID, estudiante_ids: list[UUID] | None
+        self,
+        materia_id: UUID,
+        estudiante_ids: list[UUID] | None,
     ) -> list[RespuestaVigente]:
         """Ver `EvaluacionDesempenoConsultaPort.listar_respuestas_vigentes_de_materia`."""
         if estudiante_ids is not None and not estudiante_ids:
@@ -94,13 +105,10 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
             return []
 
         actividad_ids = {_actividad_de(eventos) for eventos in streams}
-        materia_por_actividad = await _materia_por_actividad(self._session, actividad_ids)
-        respuestas: list[RespuestaVigente] = []
-        for eventos in streams:
-            if not _stream_califica_para_materia(eventos, materia_id, materia_por_actividad):
-                continue
-            respuestas.extend(_respuestas_vigentes_de_stream(eventos))
-        return respuestas
+        materia_por_actividad = await _materia_por_actividad(
+            self._session, actividad_ids, self._comisiones
+        )
+        return _respuestas_de_la_materia(streams, materia_id, materia_por_actividad)
 
     async def listar_actividades_abiertas(self, materia_id: UUID, comision_id: UUID) -> list[UUID]:
         """Ver `EvaluacionDesempenoConsultaPort.listar_actividades_abiertas`."""
@@ -221,38 +229,27 @@ def _estados_por_estudiante(
 
 
 async def _materia_por_actividad(
-    session: AsyncSession, actividad_ids: set[UUID]
+    session: AsyncSession,
+    actividad_ids: set[UUID],
+    comisiones: frozenset[UUID] | None = None,
 ) -> dict[UUID, UUID]:
-    """Resuelve `materia_id` de cada `actividad_id` leyendo el primer evento de su stream.
+    """Resuelve `materia_id` de cada actividad vigente, reconstruyendo su stream.
 
-    Una actividad eliminada no figura en el resultado (`US-MF-02`): trae en la misma consulta su
-    evento de eliminación.
-
-    `materia_id` no cambia después de creada la actividad — no hace falta replay completo.
-    Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo.
+    Una actividad eliminada no figura en el resultado (`US-MF-02`). Con `comisiones`, tampoco
+    figura la que no está dirigida a ninguna de ellas (`US-13.1.2`): es lo que decide para qué
+    comisión cuenta lo rendido. Se reconstruye porque las comisiones de una actividad se pueden
+    modificar. Función de módulo (no método) — mismo criterio de WMC que el resto de este archivo.
     """
     if not actividad_ids:
         return {}
-    resultado = await session.execute(
-        select(EventoModel).where(
-            EventoModel.aggregate_type == AGGREGATE_TYPE_ACTIVIDAD,
-            EventoModel.aggregate_id.in_(actividad_ids),
-            or_(
-                EventoModel.sequence_number == 1,
-                EventoModel.event_type == EVENT_TYPE_ACTIVIDAD_ELIMINADA,
-            ),
-        )
-    )
-    modelos = resultado.scalars().all()
-    eliminadas = {
-        modelo.aggregate_id
-        for modelo in modelos
-        if modelo.event_type == EVENT_TYPE_ACTIVIDAD_ELIMINADA
-    }
+    actividades = [
+        ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos))
+        for eventos in await _streams_de_actividades(session, actividad_ids)
+    ]
     return {
-        modelo.aggregate_id: UUID(modelo.payload["materia_id"])
-        for modelo in modelos
-        if modelo.aggregate_id not in eliminadas
+        actividad.id: actividad.materia_id
+        for actividad in actividades
+        if comisiones is None or actividad.comisiones_ids & comisiones
     }
 
 
@@ -309,6 +306,19 @@ def _resumen_de_stream(
         cantidad_incorrectas=incorrectas,
         cantidad_asignadas=len(_preguntas_asignadas(eventos)),
     )
+
+
+def _respuestas_de_la_materia(
+    streams: list[list[EventoModel]],
+    materia_id: UUID,
+    materia_por_actividad: dict[UUID, UUID],
+) -> list[RespuestaVigente]:
+    """Respuestas vigentes de los streams que califican para la materia."""
+    respuestas: list[RespuestaVigente] = []
+    for eventos in streams:
+        if _stream_califica_para_materia(eventos, materia_id, materia_por_actividad):
+            respuestas.extend(_respuestas_vigentes_de_stream(eventos))
+    return respuestas
 
 
 def _stream_califica_para_materia(

@@ -30,3 +30,7 @@ class InscripcionRepositoryPort(ABC):
     @abstractmethod
     async def guardar(self, inscripcion: Inscripcion) -> None:
         """Crea la inscripción del par o actualiza la existente; no confirma."""
+
+    @abstractmethod
+    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
+        """Materias en las que tiene alguna inscripción activa, sin repetir."""

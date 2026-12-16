@@ -4676,7 +4676,7 @@
   },
   "/analytics/materias/{materia_id}/mi-desempeno": {
    "get": {
-    "description": "Desempeño del Estudiante autenticado en `materia_id`: detalle y resumen (RF-15).\n\n`estudiante_id` sale siempre del token — nunca de un parámetro de la request, evita que\nun estudiante consulte el desempeño de otro (esa consulta es exclusiva del Docente,\n`US-4.2.1`, con su propio endpoint y su propia verificación de rol).",
+    "description": "Desempeño del Estudiante autenticado en `materia_id`: detalle y resumen (RF-15).\n\n`estudiante_id` sale siempre del token — nunca de un parámetro de la request, evita que\nun estudiante consulte el desempeño de otro (esa consulta es exclusiva del Docente,\n`US-4.2.1`, con su propio endpoint y su propia verificación de rol). Con `comision_id`\ndevuelve solo lo de esa cursada; 403 si nunca estuvo inscripto en ella (`US-13.1.2`).",
     "operationId": "obtener_mi_desempeno_analytics_materias__materia_id__mi_desempeno_get",
     "parameters": [
      {
@@ -4687,6 +4687,23 @@
        "format": "uuid",
        "title": "Materia Id",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "comision_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Comision Id"
       }
      }
     ],

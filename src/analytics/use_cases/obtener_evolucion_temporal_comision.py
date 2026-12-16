@@ -68,7 +68,9 @@ class ObtenerEvolucionTemporalComisionUseCase:
         estudiantes = await self._comision_consulta.listar_estudiantes(comision_id)
         por_actividad: dict[UUID, list[tuple[int, datetime]]] = {}
         resumenes = agrupar_por_estudiante(
-            await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
+            await self._evaluacion_desempeno_consulta.acotado_a(
+                frozenset({comision_id})
+            ).listar_evaluaciones_finalizadas(
                 [estudiante.id for estudiante in estudiantes], materia_id
             )
         )

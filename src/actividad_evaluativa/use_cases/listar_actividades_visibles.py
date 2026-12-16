@@ -6,7 +6,6 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID
 
-from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import es_de_comision
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
 from src.actividad_evaluativa.entities.ports.actividad_query_port import (
     ActividadQueryPort,
@@ -60,11 +59,11 @@ class ListarActividadesVisiblesUseCase:
         Una actividad solo es visible para un Estudiante de una de sus Comisiones; sin comisión,
         el Estudiante no ve ninguna (`US-RT-02`).
         """
-        comision_estudiante = await self._estudiante_consulta.obtener_comision_id(estudiante_id)
+        inscripciones = await self._estudiante_consulta.inscripciones(estudiante_id)
         resumenes = [
             resumen
             for resumen in await self._actividad_query.listar_por_materia(materia_id)
-            if es_de_comision(resumen.comisiones_ids, comision_estudiante)
+            if inscripciones.puede_ver(resumen.comisiones_ids)
         ]
         evaluacion_id_por_actividad = {
             resumen.id: Evaluacion.id_para(resumen.id, estudiante_id) for resumen in resumenes
@@ -74,11 +73,10 @@ class ListarActividadesVisiblesUseCase:
         )
 
         ahora = datetime.now(UTC)
-        comision_cerrada = await self._estudiante_consulta.comision_esta_cerrada(estudiante_id)
         return [
             replace(
                 _a_visible(resumen, evaluacion_id_por_actividad[resumen.id], finalizadas, ahora),
-                comision_cerrada=comision_cerrada,
+                comision_cerrada=not inscripciones.puede_rendir(resumen.comisiones_ids),
             )
             for resumen in resumenes
         ]

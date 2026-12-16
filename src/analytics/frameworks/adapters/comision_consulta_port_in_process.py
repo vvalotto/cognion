@@ -43,6 +43,14 @@ class ComisionConsultaPortInProcess(ComisionConsultaPort):
         """Ver `ComisionConsultaPort.esta_asignado_a_comision` (`US-ADJ-57`)."""
         return await self._comisiones.docente_esta_en_comision(docente_id, comision_id)
 
+    async def comisiones_del_docente(self, docente_id: UUID, materia_id: UUID) -> frozenset[UUID]:
+        """Ver `ComisionConsultaPort.comisiones_del_docente` (`US-13.1.2`)."""
+        return await self._comisiones.comisiones_del_docente(docente_id, materia_id)
+
+    async def estudiante_estuvo_en(self, estudiante_id: UUID, comision_id: UUID) -> bool:
+        """Ver `ComisionConsultaPort.estudiante_estuvo_en` (`US-13.1.2`)."""
+        return await self._comisiones.estudiante_estuvo_en(estudiante_id, comision_id)
+
     async def obtener_cierre(self, comision_id: UUID) -> CierreDeComision | None:
         """Ver `ComisionConsultaPort.obtener_cierre` (`US-MF-04b`)."""
         cierre = await self._comisiones.cierre_de(comision_id)

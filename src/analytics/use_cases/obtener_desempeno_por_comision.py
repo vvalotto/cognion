@@ -79,7 +79,9 @@ class ObtenerDesempenoPorComisionUseCase:
         )
 
         resumenes = agrupar_por_estudiante(
-            await self._evaluacion_desempeno_consulta.listar_evaluaciones_finalizadas(
+            await self._evaluacion_desempeno_consulta.acotado_a(
+                frozenset({comision_id})
+            ).listar_evaluaciones_finalizadas(
                 [estudiante.id for estudiante in estudiantes], materia_id
             )
         )

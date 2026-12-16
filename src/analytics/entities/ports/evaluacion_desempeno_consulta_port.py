@@ -76,8 +76,18 @@ class EvaluacionDesempenoConsultaPort(ABC):
     """Consulta de solo lectura: evaluaciones finalizadas de los estudiantes, con su desempeño."""
 
     @abstractmethod
+    def acotado_a(self, comisiones: frozenset[UUID] | None) -> EvaluacionDesempenoConsultaPort:
+        """La misma consulta, contando solo lo rendido en actividades dirigidas a `comisiones`.
+
+        Alcanza a `listar_evaluaciones_finalizadas` y `listar_respuestas_vigentes_de_materia`
+        (`US-13.1.2`). `None` es sin acotar.
+        """
+
+    @abstractmethod
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_ids: list[UUID], materia_id: UUID | None
+        self,
+        estudiante_ids: list[UUID],
+        materia_id: UUID | None,
     ) -> list[EvaluacionDesempenoResumen]:
         """Devuelve las `Evaluacion` finalizadas de esos estudiantes, en una sola consulta.
 
@@ -91,7 +101,9 @@ class EvaluacionDesempenoConsultaPort(ABC):
 
     @abstractmethod
     async def listar_respuestas_vigentes_de_materia(
-        self, materia_id: UUID, estudiante_ids: list[UUID] | None
+        self,
+        materia_id: UUID,
+        estudiante_ids: list[UUID] | None,
     ) -> list[RespuestaVigente]:
         """Devuelve las respuestas vigentes de toda `Evaluacion` finalizada de la materia.
 
