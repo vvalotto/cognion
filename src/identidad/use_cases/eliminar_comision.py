@@ -48,8 +48,8 @@ class EliminarComisionUseCase:
         return None
 
     async def _la_usa_alguien(self, comision_id: UUID, materia_id: UUID) -> bool:
-        """Si tiene estudiantes, invitaciones, actividades o sesiones en vivo."""
-        if await self._comision_query.listar_estudiantes(comision_id):
+        """Si tiene inscripciones (aun de baja), invitaciones, actividades o sesiones en vivo."""
+        if await self._comision_query.tiene_inscripciones(comision_id):
             return True
         if await self._invitacion_repositorio.existe_de_comision(comision_id):
             return True

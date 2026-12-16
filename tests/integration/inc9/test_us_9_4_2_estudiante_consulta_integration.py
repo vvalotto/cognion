@@ -22,6 +22,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
     SQLAlchemyUsuarioRepository,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 async def _estudiante(session, nombre: str, email: str) -> tuple[Usuario, Comision]:
@@ -32,8 +33,8 @@ async def _estudiante(session, nombre: str, email: str) -> tuple[Usuario, Comisi
     comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
     await SQLAlchemyComisionRepository(session).guardar(comision)
     await session.commit()
-    estudiante = Usuario.crear_estudiante(nombre, email, "hash", comision.id)
-    await usuarios.guardar(estudiante)
+    estudiante = estudiante_en(nombre, email, "hash", comision.id)
+    await guardar_usuario(usuarios, estudiante)
     await session.commit()
     return estudiante, comision
 

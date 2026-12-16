@@ -16,6 +16,7 @@ from src.identidad.entities.ports.invitacion_repository_port import InvitacionRe
 from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
 from src.identidad.entities.usuario import Usuario
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 
 
 class RegistrarEstudianteUseCase:
@@ -27,12 +28,14 @@ class RegistrarEstudianteUseCase:
         usuario_repositorio: UsuarioRepositoryPort,
         hasher: PasswordHasherPort,
         comision_repositorio: ComisionRepositoryPort,
+        alta: AltaDeEstudiante,
     ) -> None:
         """Recibe los repositorios y el hasher a usar."""
         self._invitacion_repositorio = invitacion_repositorio
         self._usuario_repositorio = usuario_repositorio
         self._hasher = hasher
         self._comision_repositorio = comision_repositorio
+        self._alta = alta
 
     async def execute(
         self, token: str, nombre: str, email: str, password: str
@@ -53,8 +56,8 @@ class RegistrarEstudianteUseCase:
 
         Usuario.validar_password_nueva(password)
         password_hash = await self._hasher.hash_async(password)
-        usuario = Usuario.crear_estudiante(nombre, email, password_hash, invitacion.comision_id)
-        await self._usuario_repositorio.guardar(usuario)
+        usuario = Usuario.crear_estudiante(nombre, email, password_hash)
+        await self._alta.guardar(usuario, invitacion.comision_id)
 
         invitacion.aceptar(datetime.now(UTC))
         if invitacion.grupal:

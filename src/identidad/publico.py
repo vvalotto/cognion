@@ -15,7 +15,6 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.identidad.entities.usuario import Estudiante
 from src.identidad.frameworks.repositories.comision_query_repository import (
     SQLAlchemyComisionQueryRepository,
 )
@@ -165,11 +164,12 @@ class CuentasDeIdentidad:
         return usuario is not None and usuario.tipo_perfil is TipoPerfil.ESTUDIANTE
 
     async def comision_del_estudiante(self, usuario_id: UUID) -> UUID | None:
-        """Comisión del estudiante; `None` si no existe o no es estudiante."""
+        """Comisión de la inscripción vigente; `None` si no existe, no es estudiante o no tiene.
+
+        Puente de `US-13.1.1`: supone una inscripción por estudiante y lo reemplaza `US-13.1.2`.
+        """
         usuario = await self._usuarios.obtener_por_id(usuario_id)
-        if usuario is None or not isinstance(usuario.perfil, Estudiante):
-            return None
-        return usuario.perfil.comision_id
+        return None if usuario is None else usuario.comision_vigente_id
 
     async def comision_esta_cerrada(self, usuario_id: UUID) -> bool:
         """Si el estudiante pertenece a una comisión cerrada (`US-MF-04a`); `False` si no."""
@@ -184,8 +184,9 @@ class CuentasDeIdentidad:
         usuario = await self._usuarios.obtener_por_id(usuario_id)
         if usuario is None:
             return None
-        comision_id = usuario.perfil.comision_id if isinstance(usuario.perfil, Estudiante) else None
-        return CuentaPublicada(usuario.id, usuario.nombre, usuario.email, comision_id)
+        return CuentaPublicada(
+            usuario.id, usuario.nombre, usuario.email, usuario.comision_vigente_id
+        )
 
     async def nombres(self, usuario_ids: list[UUID]) -> dict[UUID, str]:
         """Nombre de cada cuenta existente, en una sola consulta; las inexistentes no aparecen."""

@@ -22,6 +22,7 @@ from src.identidad.frameworks.db.models import (
     UsuarioModel,
 )
 from src.identidad.frameworks.repositories.email_unico import email_unico
+from src.identidad.frameworks.repositories.inscripcion_repository import comision_vigente_de
 from src.shared.entities.tipo_perfil import TipoPerfil
 
 _MODEL_POR_PERFIL: dict[TipoPerfil, type[AdministradorModel | DocenteModel | EstudianteModel]] = {
@@ -30,11 +31,10 @@ _MODEL_POR_PERFIL: dict[TipoPerfil, type[AdministradorModel | DocenteModel | Est
     TipoPerfil.ESTUDIANTE: EstudianteModel,
 }
 
-# Estudiante queda fuera: su constructor exige `comision_id`, que este dict no tiene forma de
-# proveer — el caso Estudiante se resuelve aparte en `_resolver_perfil` (ver isinstance abajo).
-_ENTITY_POR_PERFIL: dict[TipoPerfil, type[Administrador | Docente]] = {
+_ENTITY_POR_PERFIL: dict[TipoPerfil, type[Administrador | Docente | Estudiante]] = {
     TipoPerfil.ADMINISTRADOR: Administrador,
     TipoPerfil.DOCENTE: Docente,
+    TipoPerfil.ESTUDIANTE: Estudiante,
 }
 
 
@@ -115,8 +115,6 @@ class SQLAlchemyUsuarioRepository(UsuarioRepositoryPort):
     @staticmethod
     def _perfil_model(usuario: Usuario) -> AdministradorModel | DocenteModel | EstudianteModel:
         """Construye el modelo de perfil correspondiente al usuario."""
-        if isinstance(usuario.perfil, Estudiante):
-            return EstudianteModel(id=usuario.id, comision_id=usuario.perfil.comision_id)
         return _MODEL_POR_PERFIL[usuario.tipo_perfil](id=usuario.id)
 
     async def obtener_por_id(self, usuario_id: UUID) -> Usuario | None:
@@ -174,6 +172,11 @@ class SQLAlchemyUsuarioRepository(UsuarioRepositoryPort):
             creado_en=usuario_model.creado_en,
             deshabilitada=usuario_model.deshabilitada,
             bloqueada_hasta=usuario_model.bloqueada_hasta,
+            comision_vigente_id=(
+                await comision_vigente_de(self._session, usuario_model.id)
+                if isinstance(perfil, Estudiante)
+                else None
+            ),
         )
 
     async def _resolver_perfil(self, usuario_id: UUID) -> Perfil | None:
@@ -182,7 +185,5 @@ class SQLAlchemyUsuarioRepository(UsuarioRepositoryPort):
             perfil_model = await self._session.get(model_cls, usuario_id)
             if perfil_model is None:
                 continue
-            if isinstance(perfil_model, EstudianteModel):
-                return Estudiante(id=usuario_id, comision_id=perfil_model.comision_id)
             return _ENTITY_POR_PERFIL[tipo_perfil](id=usuario_id)
         return None

@@ -23,6 +23,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 scenarios("../../features/inc4-adj/US-ADJ-25-asignar-docente-comision.feature")
 
@@ -114,12 +115,12 @@ async def _crear_usuario(perfil: TipoPerfil) -> Usuario:
         usuario_repo = SQLAlchemyUsuarioRepository(session)
         if perfil == TipoPerfil.ESTUDIANTE:
             comision, _ = await _crear_comision(con_docente=False)
-            usuario = Usuario.crear_estudiante(
+            usuario = estudiante_en(
                 "Estudiante", f"est.{uuid.uuid4()}@fiuner.edu.ar", "hash", comision.id
             )
         else:
             usuario = Usuario.crear("Usuario", f"usr.{uuid.uuid4()}@fiuner.edu.ar", "hash", perfil)
-        await usuario_repo.guardar(usuario)
+        await guardar_usuario(usuario_repo, usuario)
         return usuario
 
 

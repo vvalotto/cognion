@@ -5,7 +5,16 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Table
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Table,
+)
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -59,16 +68,31 @@ class DocenteModel(Base):
 
 
 class EstudianteModel(Base):
-    """Fila de `estudiante`, marca de perfil sobre `usuario`, con su comisión (INV-ID-05)."""
+    """Fila de la tabla `estudiante`, marca de perfil sobre `usuario`."""
 
     __tablename__ = "estudiante"
 
     id: Mapped[uuid.UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("usuario.id"), primary_key=True
     )
-    comision_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("comision.id"), nullable=False
+
+
+class InscripcionModel(Base):
+    """Fila de `inscripcion`: un estudiante en una comisión, activa o de baja (`ADR-042`)."""
+
+    __tablename__ = "inscripcion"
+    __table_args__ = (Index("ix_inscripcion_comision_id", "comision_id"),)
+
+    estudiante_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("estudiante.id", ondelete="CASCADE"), primary_key=True
     )
+    comision_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("comision.id"), primary_key=True
+    )
+    estado: Mapped[str] = mapped_column(String(20), nullable=False)
+    inscripta_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    baja_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    baja_por: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
 
 
 class ComisionModel(Base):

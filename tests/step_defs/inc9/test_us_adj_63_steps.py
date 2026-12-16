@@ -13,9 +13,9 @@ import pytest
 from pytest_bdd import given, scenarios, then, when
 
 from src.identidad.entities.errors import CredencialesInvalidas
-from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.identidad.use_cases.iniciar_sesion import IniciarSesionUseCase
+from tests._estudiantes import estudiante_en
 from tests.unit.inc1._fakes import FakeJWTIssuer, FakeUsuarioRepository
 from tests.unit.inc9._hasher_async_comun import (
     HASH_PREVIO,
@@ -59,7 +59,7 @@ def hash_anterior(ctx: dict[str, Any]) -> None:
 def estudiante_con_password(ctx: dict[str, Any]) -> None:
     """Un Estudiante en un repositorio en memoria, con su contraseña hasheada con bcrypt real."""
     repo = FakeUsuarioRepository()
-    estudiante = Usuario.crear_estudiante(
+    estudiante = estudiante_en(
         "Estudiante",
         "estudiante@fiuner.edu.ar",
         ctx["hasher"].hash(PASSWORD),

@@ -24,6 +24,7 @@ from src.identidad.publico import (
     EstudiantePublicado,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 async def _sembrar(session: Any, sufijo: str) -> tuple[Comision, Usuario, Usuario]:
@@ -40,8 +41,8 @@ async def _sembrar(session: Any, sufijo: str) -> tuple[Comision, Usuario, Usuari
     await session.commit()
     comision.asignar_docente(docente.id)
     await comisiones.actualizar(comision)
-    estudiante = Usuario.crear_estudiante("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
-    await usuarios.guardar(estudiante)
+    estudiante = estudiante_en("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
+    await guardar_usuario(usuarios, estudiante)
     await session.commit()
     return comision, docente, estudiante
 

@@ -18,6 +18,7 @@ from src.identidad.frameworks.repositories.comision_repository import (
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 class TestComisionConsultaPortInProcess:
@@ -36,14 +37,14 @@ class TestComisionConsultaPortInProcess:
         await comision_repo.guardar(comision_b)
         await session.commit()
 
-        estudiante_en_ambas = Usuario.crear_estudiante(
+        estudiante_en_ambas = estudiante_en(
             "Ana Pérez", f"ana.{uuid.uuid4()}@fiuner.edu.ar", "hash", comision_a.id
         )
-        estudiante_solo_a = Usuario.crear_estudiante(
+        estudiante_solo_a = estudiante_en(
             "Bruno Díaz", f"bruno.{uuid.uuid4()}@fiuner.edu.ar", "hash", comision_a.id
         )
-        await usuario_repo.guardar(estudiante_en_ambas)
-        await usuario_repo.guardar(estudiante_solo_a)
+        await guardar_usuario(usuario_repo, estudiante_en_ambas)
+        await guardar_usuario(usuario_repo, estudiante_solo_a)
         await session.commit()
 
         notificaciones_port = COMISIONES.obtener(session)

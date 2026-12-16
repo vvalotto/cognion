@@ -26,6 +26,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import (
     asignar_docente_a_comision_existente,
     asignar_docente_a_materia,
@@ -51,10 +52,10 @@ async def _comision_con_estudiante(session, materia_id) -> tuple[uuid.UUID, Usua
     await comision_repo.guardar(comision)
     await session.commit()
 
-    estudiante = Usuario.crear_estudiante(
+    estudiante = estudiante_en(
         "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
-    await usuario_repo.guardar(estudiante)
+    await guardar_usuario(usuario_repo, estudiante)
     await session.commit()
     return comision.id, estudiante, _headers_para(estudiante)
 

@@ -29,6 +29,7 @@ from src.identidad.frameworks.repositories.comision_repository import (
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import _id_desde_headers, asignar_docente_a_materia
 
 
@@ -93,7 +94,8 @@ async def fake_smtp_server(monkeypatch):
 
 def _mensajes_de_cierre(bandeja: _BandejaSmtp) -> list[str]:
     """Filtra los mensajes de cierre — la creación de la actividad ya dispara los de apertura
-    (`US-5.1.2`) sobre el mismo `fake_smtp_server`, así que ambos conviven en `mensajes`."""
+    (`US-5.1.2`) sobre el mismo `fake_smtp_server`, así que ambos conviven en `mensajes`.
+    """
     return [m for m in bandeja.mensajes if m.startswith("Subject: Actividad cerrada:")]
 
 
@@ -156,8 +158,8 @@ async def _crear_comision_con_estudiantes(
     emails = []
     for i in range(cantidad):
         email = f"estudiante{i}.{uuid.uuid4()}@fiuner.edu.ar"
-        estudiante = Usuario.crear_estudiante(f"Estudiante {i}", email, "hash", comision.id)
-        await usuario_repo.guardar(estudiante)
+        estudiante = estudiante_en(f"Estudiante {i}", email, "hash", comision.id)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
         emails.append(email)
 

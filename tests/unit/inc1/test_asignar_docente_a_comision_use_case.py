@@ -8,6 +8,7 @@ from src.identidad.entities.eventos import DocenteAsignado
 from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.asignar_docente_a_comision import AsignarDocenteAComisionUseCase
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.unit.inc1._fakes import FakeComisionRepository, FakeUsuarioRepository
 
 
@@ -31,8 +32,8 @@ class TestAsignarDocenteAComisionUseCase:
     async def test_rechaza_usuario_que_no_es_docente(self):
         usuario_repo = FakeUsuarioRepository()
         comision_repo = FakeComisionRepository()
-        estudiante = Usuario.crear_estudiante("Est", "est@fiuner.edu.ar", "hash", uuid.uuid4())
-        await usuario_repo.guardar(estudiante)
+        estudiante = estudiante_en("Est", "est@fiuner.edu.ar", "hash", uuid.uuid4())
+        await guardar_usuario(usuario_repo, estudiante)
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", uuid.uuid4())
         await comision_repo.guardar(comision)
 

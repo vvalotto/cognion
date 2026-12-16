@@ -36,6 +36,7 @@ from src.shared.frameworks.despachador_de_envios import (
     obtener_despachador,
     reiniciar_despachador,
 )
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 pytestmark = pytest.mark.historia("US-RT-09")
 
@@ -277,10 +278,9 @@ def _comision_de_60(contexto, correo):
             comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
             await SQLAlchemyComisionRepository(session).guardar(comision)
             for i in range(60):
-                await usuarios.guardar(
-                    Usuario.crear_estudiante(
-                        f"E{i}", f"e{i}.{uuid.uuid4()}@x.com", "hash", comision.id
-                    )
+                await guardar_usuario(
+                    usuarios,
+                    estudiante_en(f"E{i}", f"e{i}.{uuid.uuid4()}@x.com", "hash", comision.id),
                 )
         return comision
 

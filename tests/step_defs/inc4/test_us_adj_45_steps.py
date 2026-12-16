@@ -29,6 +29,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import (
     asignar_docente_a_comision_existente,
     asignar_docente_a_materia,
@@ -93,10 +94,10 @@ async def _comision_con_estudiante(session, materia_id):
     await comision_repo.guardar(comision)
     await session.commit()
 
-    estudiante = Usuario.crear_estudiante(
+    estudiante = estudiante_en(
         "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
-    await usuario_repo.guardar(estudiante)
+    await guardar_usuario(usuario_repo, estudiante)
     await session.commit()
     return comision, estudiante
 
@@ -226,14 +227,14 @@ def comision_con_participacion_parcial(context):
             comision, estudiante_1 = await _comision_con_estudiante(session, materia_id)
             usuario_repo = SQLAlchemyUsuarioRepository(session)
             hasher = BcryptPasswordHasher()
-            estudiante_2 = Usuario.crear_estudiante(
+            estudiante_2 = estudiante_en(
                 "E2", f"e2.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
             )
-            await usuario_repo.guardar(estudiante_2)
-            estudiante_3 = Usuario.crear_estudiante(
+            await guardar_usuario(usuario_repo, estudiante_2)
+            estudiante_3 = estudiante_en(
                 "E3", f"e3.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
             )
-            await usuario_repo.guardar(estudiante_3)
+            await guardar_usuario(usuario_repo, estudiante_3)
 
             store = SQLAlchemyEventStore(session)
             actividad_a = uuid4()
@@ -334,7 +335,8 @@ def docente_hace_get_comision_de_otra_materia(context):
 @when("hace GET .../evolucion-temporal")
 def hace_get_evolucion_temporal(context):
     """Ambos endpoints comparten el mismo guard de rol (`require_docente`) — el resultado de
-    401/403 es idéntico sin importar cuál se elija, se usa el individual por simplicidad."""
+    401/403 es idéntico sin importar cuál se elija, se usa el individual por simplicidad.
+    """
     docente_hace_get_evolucion_estudiante(context)
 
 

@@ -8,6 +8,7 @@ from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.listar_materias_del_estudiante import (
     ListarMateriasDelEstudianteUseCase,
 )
+from tests._estudiantes import estudiante_en
 from tests.unit.inc1._fakes import FakeComisionRepository, FakeMateriaPort, FakeUsuarioRepository
 
 
@@ -21,7 +22,7 @@ def _crear_estudiante_con_comision(
     comision = Comision.crear(materia_id, "lu 10-12", uuid.uuid4())
     comision_repo.comisiones[comision.id] = comision
     materia_port.agregar(materia_id, nombre_materia)
-    usuario = Usuario.crear_estudiante("Juana Pérez", "juana@example.com", "hash", comision.id)
+    usuario = estudiante_en("Juana Pérez", "juana@example.com", "hash", comision.id)
     usuario_repo.usuarios[usuario.id] = usuario
     return usuario
 
@@ -56,9 +57,7 @@ class TestListarMateriasDelEstudianteUseCase:
         usuario_repo = FakeUsuarioRepository()
         comision_repo = FakeComisionRepository()
         materia_port = FakeMateriaPort()
-        estudiante = Usuario.crear_estudiante(
-            "Juana Pérez", "juana@example.com", "hash", uuid.uuid4()
-        )
+        estudiante = estudiante_en("Juana Pérez", "juana@example.com", "hash", uuid.uuid4())
         usuario_repo.usuarios[estudiante.id] = estudiante
         use_case = ListarMateriasDelEstudianteUseCase(usuario_repo, comision_repo, materia_port)
 
@@ -71,11 +70,19 @@ class TestListarMateriasDelEstudianteUseCase:
         materia_port = FakeMateriaPort()
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", uuid.uuid4())
         comision_repo.comisiones[comision.id] = comision
-        estudiante = Usuario.crear_estudiante(
-            "Juana Pérez", "juana@example.com", "hash", comision.id
-        )
+        estudiante = estudiante_en("Juana Pérez", "juana@example.com", "hash", comision.id)
         usuario_repo.usuarios[estudiante.id] = estudiante
         use_case = ListarMateriasDelEstudianteUseCase(usuario_repo, comision_repo, materia_port)
 
         with pytest.raises(MateriaNoExiste):
             await use_case.execute(estudiante.id)
+
+    async def test_sin_inscripciones_activas_no_tiene_materias(self):
+        usuario_repo = FakeUsuarioRepository()
+        estudiante = Usuario.crear_estudiante("Juana Pérez", "juana@example.com", "hash")
+        usuario_repo.usuarios[estudiante.id] = estudiante
+        use_case = ListarMateriasDelEstudianteUseCase(
+            usuario_repo, FakeComisionRepository(), FakeMateriaPort()
+        )
+
+        assert await use_case.execute(estudiante.id) == []

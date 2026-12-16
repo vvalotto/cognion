@@ -37,12 +37,12 @@ class TestUsuarioCrear:
 
 
 class TestUsuarioCrearEstudiante:
-    def test_crea_estudiante_con_comision_asignada(self):
+    def test_crea_estudiante_sin_comision(self):
         comision_id = uuid.uuid4()
-        usuario = Usuario.crear_estudiante("Est", "est@fiuner.edu.ar", "hash", comision_id)
+        usuario = Usuario.crear_estudiante("Est", "est@fiuner.edu.ar", "hash")
 
         assert isinstance(usuario.perfil, Estudiante)
-        assert usuario.perfil.comision_id == comision_id
+        assert usuario.comision_vigente_id is None
         assert usuario.tipo_perfil == TipoPerfil.ESTUDIANTE
 
 

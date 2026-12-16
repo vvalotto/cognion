@@ -24,6 +24,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 scenarios("../../features/inc4-adj/US-ADJ-23-listado-comisiones.feature")
 
@@ -116,13 +117,13 @@ async def _crear_materia_con_comision_y_docente(cantidad_estudiantes: int):
         comision.asignar_docente(docente.id)
         await comision_repo.actualizar(comision)
         for i in range(cantidad_estudiantes):
-            estudiante = Usuario.crear_estudiante(
+            estudiante = estudiante_en(
                 f"Estudiante {i}",
                 f"est.{uuid.uuid4()}@fiuner.edu.ar",
                 hasher.hash("x"),
                 comision.id,
             )
-            await usuario_repo.guardar(estudiante)
+            await guardar_usuario(usuario_repo, estudiante)
         return materia_id, comision, docente
 
 
@@ -173,7 +174,8 @@ def id_de_materia_inexistente(context):
 @given("una materia con una comisión")
 def materia_con_una_comision(context):
     """`US-ADJ-57`: el escenario de regresión necesita un Docente asignado — sin eso, el
-    endpoint ya no da 200 para cualquier Docente."""
+    endpoint ya no da 200 para cualquier Docente.
+    """
     materia_id, comision, docente = run_async(_crear_materia_con_comision_y_docente(0))
     context["materia_id"] = materia_id
     context["comision"] = comision

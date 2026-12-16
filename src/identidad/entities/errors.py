@@ -92,6 +92,28 @@ class ComisionCerrada(ReglaViolada):
         super().__init__("La comisión está cerrada.")
 
 
+class YaCursaLaMateria(Conflicto):
+    """El estudiante ya tiene una inscripción activa en otra comisión abierta de la materia."""
+
+    codigo = "ya_cursa_la_materia"
+
+    def __init__(self, materia_id: UUID) -> None:
+        """Guarda el id de la materia y arma el mensaje de la excepción."""
+        self.materia_id = materia_id
+        super().__init__("El estudiante ya cursa esta materia en otra comisión.")
+
+
+class InscripcionNoActiva(Conflicto):
+    """Se quiso dar de baja una inscripción que no existe o ya estaba dada de baja."""
+
+    codigo = "inscripcion_no_activa"
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__("El estudiante no tiene una inscripción activa en la comisión.")
+
+
 class ComisionConTrabajoEnCurso(ReglaViolada):
     """No se cierra una comisión con evaluaciones, sesiones en vivo o actividades sin terminar."""
 

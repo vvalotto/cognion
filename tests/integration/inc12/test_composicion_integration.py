@@ -31,6 +31,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.notificaciones.publico import AvisosDeNotificaciones, EmailsDeNotificaciones
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 async def _estudiante_en_comision(session, sufijo: str) -> tuple[Comision, Usuario]:
@@ -41,8 +42,8 @@ async def _estudiante_en_comision(session, sufijo: str) -> tuple[Comision, Usuar
     comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
     await SQLAlchemyComisionRepository(session).guardar(comision)
     await session.commit()
-    ana = Usuario.crear_estudiante("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
-    await usuarios.guardar(ana)
+    ana = estudiante_en("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
+    await guardar_usuario(usuarios, ana)
     await session.commit()
     return comision, ana
 

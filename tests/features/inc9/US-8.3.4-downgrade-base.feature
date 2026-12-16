@@ -28,7 +28,8 @@ Feature: alembic downgrade base funciona (US-8.3.4)
 
   @compatibilidad
   Scenario: La restricción de la comisión del estudiante tiene el nombre que usa el downgrade
-    Given una base descartable migrada hasta la última revisión
+    # Última revisión con `estudiante.comision_id`: la columna pasa a `inscripcion` en US-13.1.1.
+    Given una base descartable migrada hasta la revisión "c4d6f8b0a2e5"
     Then la clave foránea de la comisión del estudiante se llama "estudiante_comision_id_fkey"
 
   @downgrade @paso-a-paso

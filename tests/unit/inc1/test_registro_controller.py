@@ -3,12 +3,14 @@ import uuid
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.interface_adapters.controllers.registro_controller import RegistroController
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseCase
 from src.identidad.use_cases.registrar_estudiante_con_materia import (
     RegistrarEstudianteConMateriaUseCase,
 )
 from tests.unit.inc1._fakes import (
     FakeComisionRepository,
+    FakeInscripcionRepository,
     FakeInvitacionRepository,
     FakeMateriaPort,
     FakePasswordHasher,
@@ -34,7 +36,13 @@ class TestRegistroController:
 
         controller = RegistroController(
             RegistrarEstudianteConMateriaUseCase(
-                RegistrarEstudianteUseCase(invitacion_repo, usuario_repo, hasher, comision_repo),
+                RegistrarEstudianteUseCase(
+                    invitacion_repo,
+                    usuario_repo,
+                    hasher,
+                    comision_repo,
+                    AltaDeEstudiante(usuario_repo, FakeInscripcionRepository()),
+                ),
                 comision_repo,
                 materia_port,
             )

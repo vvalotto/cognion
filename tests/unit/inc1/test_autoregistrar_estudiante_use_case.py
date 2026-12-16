@@ -10,9 +10,11 @@ from src.identidad.entities.errors import (
 )
 from src.identidad.entities.eventos import UsuarioAutoregistrado
 from src.identidad.entities.usuario import Estudiante
+from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from tests.unit.inc1._fakes import (
     FakeComisionRepository,
+    FakeInscripcionRepository,
     FakePasswordHasher,
     FakeUsuarioRepository,
 )
@@ -29,7 +31,10 @@ class TestAutoregistrarEstudianteUseCase:
         comision_repo = FakeComisionRepository()
         comision = _comision()
         await comision_repo.guardar(comision)
-        use_case = AutoregistrarEstudianteUseCase(repo, hasher, comision_repo)
+        inscripciones = FakeInscripcionRepository()
+        use_case = AutoregistrarEstudianteUseCase(
+            repo, hasher, comision_repo, AltaDeEstudiante(repo, inscripciones)
+        )
 
         usuario, evento = await use_case.execute(
             "Ana", "ana.estudiante@fiuner.edu.ar", "ClaveSegura#1", comision.id
@@ -38,7 +43,7 @@ class TestAutoregistrarEstudianteUseCase:
         assert usuario.password_hash == "hashed:ClaveSegura#1"
         assert usuario.password_hash != "ClaveSegura#1"
         assert isinstance(usuario.perfil, Estudiante)
-        assert usuario.perfil.comision_id == comision.id
+        assert list(inscripciones.inscripciones) == [(usuario.id, comision.id)]
         assert usuario.bloqueada is False
         assert isinstance(evento, UsuarioAutoregistrado)
         assert evento.usuario_id == usuario.id
@@ -50,7 +55,9 @@ class TestAutoregistrarEstudianteUseCase:
         comision_repo = FakeComisionRepository()
         comision = _comision()
         await comision_repo.guardar(comision)
-        use_case = AutoregistrarEstudianteUseCase(repo, hasher, comision_repo)
+        use_case = AutoregistrarEstudianteUseCase(
+            repo, hasher, comision_repo, AltaDeEstudiante(repo, FakeInscripcionRepository())
+        )
         await use_case.execute("Ana", "ana.estudiante@fiuner.edu.ar", "Clave#Segura1", comision.id)
 
         with pytest.raises(EmailYaRegistrado):
@@ -64,7 +71,9 @@ class TestAutoregistrarEstudianteUseCase:
         repo = FakeUsuarioRepository()
         hasher = FakePasswordHasher()
         comision_repo = FakeComisionRepository()
-        use_case = AutoregistrarEstudianteUseCase(repo, hasher, comision_repo)
+        use_case = AutoregistrarEstudianteUseCase(
+            repo, hasher, comision_repo, AltaDeEstudiante(repo, FakeInscripcionRepository())
+        )
 
         with pytest.raises(ComisionNoExiste):
             await use_case.execute("Ana", "ana.estudiante@fiuner.edu.ar", "Clave#Segura1", uuid4())
@@ -77,7 +86,9 @@ class TestAutoregistrarEstudianteUseCase:
         comision_repo = FakeComisionRepository()
         comision = _comision()
         await comision_repo.guardar(comision)
-        use_case = AutoregistrarEstudianteUseCase(repo, hasher, comision_repo)
+        use_case = AutoregistrarEstudianteUseCase(
+            repo, hasher, comision_repo, AltaDeEstudiante(repo, FakeInscripcionRepository())
+        )
 
         with pytest.raises(PasswordDemasiadoCorta):
             await use_case.execute("Ana", "ana.estudiante@fiuner.edu.ar", "abc123", comision.id)
