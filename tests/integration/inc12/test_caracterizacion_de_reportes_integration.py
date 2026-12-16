@@ -88,6 +88,12 @@ class _Comisiones(ComisionConsultaPort):
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
         return [EstudianteResumen(id=a, nombre=str(a)[:8]) for a in NOMINAS[comision_id]]
 
+    async def comisiones_del_docente(self, docente_id: UUID, materia_id: UUID) -> frozenset[UUID]:
+        return frozenset(NOMINAS)
+
+    async def estudiante_estuvo_en(self, estudiante_id: UUID, comision_id: UUID) -> bool:
+        return True
+
     async def esta_asignado_a_materia(self, docente_id: UUID, materia_id: UUID) -> bool:
         return True
 

@@ -18,6 +18,7 @@ from src.app import app
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._eventos import evento_completo
 
 scenarios("../../features/inc4/US-4.1.2-desempeno-estudiante.feature")
 
@@ -64,7 +65,7 @@ async def _crear_actividad(store: SQLAlchemyEventStore, actividad_id, materia_id
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "ActividadEvaluativaCreada",
                 {"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
             )

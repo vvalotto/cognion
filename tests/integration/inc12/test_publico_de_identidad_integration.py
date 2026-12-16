@@ -96,9 +96,12 @@ class TestCuentasDeIdentidad:
         assert await cuentas.es_estudiante(estudiante.id) is True
         assert await cuentas.es_estudiante(docente.id) is False
         assert await cuentas.es_estudiante(uuid.uuid4()) is False
-        assert await cuentas.comision_del_estudiante(estudiante.id) == comision.id
-        assert await cuentas.comision_del_estudiante(docente.id) is None
-        assert await cuentas.comision_del_estudiante(uuid.uuid4()) is None
+        [inscripcion] = await cuentas.inscripciones_de(estudiante.id)
+        assert inscripcion.comision_id == comision.id
+        assert inscripcion.materia_id == comision.materia_id
+        assert (inscripcion.activa, inscripcion.abierta) == (True, True)
+        assert await cuentas.inscripciones_de(docente.id) == []
+        assert await cuentas.inscripciones_de(uuid.uuid4()) == []
 
     async def test_nombres_por_lote_sin_los_inexistentes(self, session):
         _, docente, estudiante = await _sembrar(session, "p4")

@@ -10,6 +10,10 @@ from src.actividad_evaluativa.entities.errors import (
     RespuestaConFormaInvalida,
 )
 from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
+from src.actividad_evaluativa.entities.inscripciones_del_estudiante import (
+    InscripcionEnComision,
+    InscripcionesDelEstudiante,
+)
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     DatosEstudiante,
     EstudianteConsultaPort,
@@ -54,20 +58,30 @@ class FakeEstudianteConsultaPort(EstudianteConsultaPort):
         """Estudiantes que no pertenecen a ninguna comisión (`US-RT-02`)."""
         self.estudiantes_con_comision_cerrada: set[UUID] = set()
         """Estudiantes cuya comisión está cerrada (`US-MF-04a`)."""
+        self.comision_por_defecto: UUID = COMISION_DE_PRUEBA
+        """Comisión de los estudiantes sin nada precargado."""
+        self.inscripciones_por_estudiante: dict[UUID, list[InscripcionEnComision]] = {}
+        """Inscripciones explícitas, para quien tiene más de una (`US-13.1.2`)."""
 
     async def existe(self, estudiante_id: UUID) -> bool:
         """Indica si el estudiante fue precargado como válido."""
         return estudiante_id in self.estudiantes
 
-    async def obtener_comision_id(self, estudiante_id: UUID) -> UUID | None:
-        """Devuelve la comisión precargada en `comisiones_por_estudiante`, si hay alguna."""
-        if estudiante_id in self.estudiantes_sin_comision:
-            return None
-        return self.comisiones_por_estudiante.get(estudiante_id, COMISION_DE_PRUEBA)
+    async def inscripciones(self, estudiante_id: UUID) -> InscripcionesDelEstudiante:
+        """Lo precargado en `inscripciones_por_estudiante`, o una sola inscripción activa.
 
-    async def comision_esta_cerrada(self, estudiante_id: UUID) -> bool:
-        """Indica si el estudiante fue precargado con la comisión cerrada (`US-MF-04a`)."""
-        return estudiante_id in self.estudiantes_con_comision_cerrada
+        Sin precarga, el estudiante tiene una inscripción en `comisiones_por_estudiante` (o en
+        `COMISION_DE_PRUEBA`), salvo que esté en `estudiantes_sin_comision`.
+        """
+        if estudiante_id in self.inscripciones_por_estudiante:
+            return InscripcionesDelEstudiante(
+                tuple(self.inscripciones_por_estudiante[estudiante_id])
+            )
+        if estudiante_id in self.estudiantes_sin_comision:
+            return InscripcionesDelEstudiante()
+        comision_id = self.comisiones_por_estudiante.get(estudiante_id, self.comision_por_defecto)
+        abierta = estudiante_id not in self.estudiantes_con_comision_cerrada
+        return InscripcionesDelEstudiante((InscripcionEnComision(comision_id, True, abierta),))
 
     async def obtener_nombres(self, ids: list[UUID]) -> dict[UUID, str]:
         """Devuelve los nombres precargados en `nombres_por_estudiante` (`US-6.3.1`).

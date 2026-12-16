@@ -171,6 +171,14 @@ class FakeInscripcionRepository(InscripcionRepositoryPort):
                 return True
         return False
 
+    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
+        materias = [
+            self._comisiones.comisiones[comision_id].materia_id
+            for (estudiante, comision_id), inscripcion in self.inscripciones.items()
+            if estudiante == estudiante_id and inscripcion.esta_activa
+        ]
+        return list(dict.fromkeys(materias))
+
     async def guardar(self, inscripcion: Inscripcion) -> None:
         clave = (inscripcion.estudiante_id, inscripcion.comision_id)
         self.inscripciones[clave] = inscripcion

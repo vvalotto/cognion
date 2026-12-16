@@ -87,5 +87,5 @@ class TestExisteYComision:
 
         assert await adaptador.existe(ana.id) is True
         assert await adaptador.existe(uuid.uuid4()) is False
-        assert await adaptador.obtener_comision_id(ana.id) == comision.id
-        assert await adaptador.obtener_comision_id(uuid.uuid4()) is None
+        assert (await adaptador.inscripciones(ana.id)).comisiones_activas() == [comision.id]
+        assert (await adaptador.inscripciones(uuid.uuid4())).comisiones_activas() == []

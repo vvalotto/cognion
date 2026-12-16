@@ -12,6 +12,7 @@ from __future__ import annotations
 import uuid
 from uuid import uuid4
 
+from sqlalchemy import text
 from httpx import ASGITransport, AsyncClient
 
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
@@ -32,6 +33,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from src.shared.frameworks.db import unidad_de_trabajo
 from tests._estudiantes import estudiante_en, guardar_usuario
 from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
@@ -178,6 +180,11 @@ async def _unir_y_responder_en_vivo(
 
 
 async def _crear_actividad(store: SQLAlchemyEventStore, actividad_id, materia_id) -> None:
+    async with unidad_de_trabajo() as session:
+        comisiones = await session.execute(
+            text("SELECT id FROM comision WHERE materia_id = :m"), {"m": materia_id}
+        )
+        comisiones_ids = [str(c) for c in comisiones.scalars()]
     await store.append(
         AGGREGATE_TYPE_ACTIVIDAD,
         actividad_id,
@@ -185,7 +192,11 @@ async def _crear_actividad(store: SQLAlchemyEventStore, actividad_id, materia_id
         [
             evento_completo(
                 event_type="ActividadEvaluativaCreada",
-                payload={"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
+                payload={
+                    "actividad_id": str(actividad_id),
+                    "materia_id": str(materia_id),
+                    "comisiones_ids": comisiones_ids,
+                },
             )
         ],
     )

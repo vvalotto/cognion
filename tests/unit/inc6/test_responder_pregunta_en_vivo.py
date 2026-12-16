@@ -277,6 +277,7 @@ async def _escenario(mostrar: str | None = "ahora", unirse: bool = True):
     proyecciones = FakeProyeccionesEnVivo()
     estudiantes = FakeEstudianteConsultaPort()
     estudiantes.estudiantes.add(estudiante_id)
+    estudiantes.comision_por_defecto = comision_id
 
     sesion = await CrearSesionEnVivoUseCase(
         comision_consulta,

@@ -17,6 +17,7 @@ from src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_pro
     EvaluacionDesempenoConsultaPortInProcess,
 )
 from src.shared.frameworks.db import SessionLocal
+from tests._eventos import evento_completo
 
 scenarios("../../features/inc4/US-4.1.1-infra-consulta-analytics.feature")
 
@@ -53,7 +54,7 @@ async def _crear_actividad(store: SQLAlchemyEventStore, actividad_id, materia_id
         actividad_id,
         0,
         [
-            EventoParaAlmacenar(
+            evento_completo(
                 "ActividadEvaluativaCreada",
                 {"actividad_id": str(actividad_id), "materia_id": str(materia_id)},
             )

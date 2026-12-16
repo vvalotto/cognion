@@ -420,7 +420,7 @@ def ve_su_materia(context):
     materias.agregar(ISW, "Ingeniería de Software")
     vistas = _en_base(
         lambda s: ListarMateriasDelEstudianteUseCase(
-            SQLAlchemyUsuarioRepository(s), SQLAlchemyComisionRepository(s), materias
+            SQLAlchemyUsuarioRepository(s), SQLAlchemyInscripcionRepository(s), materias
         ).execute(context["estudiante"])
     )
     assert [m.id for m in vistas] == [ISW]
