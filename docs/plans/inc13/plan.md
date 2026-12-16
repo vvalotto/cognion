@@ -55,7 +55,8 @@ Sin baseline ni tag.
 
 ### Al terminar el incremento
 
-1. UAT formal, Capa 1 y Capa 2, incluida la migración sobre una copia con datos de `v1.2.x`.
+1. UAT formal, Capa 1 y Capa 2, incluida la migración sobre una copia con datos de `v1.2.x`, y la
+   revisión funcional de Víctor de lo que no revisó iteración por iteración (la Iteración 1 entera).
 2. DesignReviewer, con 0 críticos.
 3. **ArchitectAnalyst**, con `--config pyproject.toml` y `coverage.json` generado antes. En el
    reporte se separa lo atribuible a `vvalotto/software_limpio#77` de los hallazgos reales.
@@ -98,4 +99,5 @@ listado; queda para #811.
 **No verificado:** sesión en vivo a mano en el navegador (la cubren los tests y el E2E del CI), celular
 y envío real de correo.
 
-**Revisión funcional de Víctor:** pendiente.
+**Revisión funcional de Víctor:** no se hizo en esta iteración; la hace al final del incremento (decisión
+de Víctor, 2026-12-16).
