@@ -253,7 +253,9 @@ class Mundo:
         return {item["id"]: item for item in respuesta.json()}
 
     def unirse(self, clave: str) -> Any:
-        return run(pedir("POST", f"/sesiones-en-vivo/{self.sesiones[clave]}/unirse", self.estudiante))
+        return run(
+            pedir("POST", f"/sesiones-en-vivo/{self.sesiones[clave]}/unirse", self.estudiante)
+        )
 
     def jugar_y_finalizar_sesion(self, clave: str) -> None:
         """El estudiante se une y el docente lleva la sesión de `clave` hasta el final."""
@@ -382,9 +384,7 @@ def puede_rendirla(m):
     assert m.finalizar(inicio.json()["id"]).status_code == 200
 
 
-@given(
-    "un estudiante que recursa: inscripto en A, cerrada, y en B, abierta, de la misma materia"
-)
+@given("un estudiante que recursa: inscripto en A, cerrada, y en B, abierta, de la misma materia")
 def recursa_sin_rendir(m):
     m.con_materia("A").con_otra_comision("B", de="A").nuevo_estudiante()
     m.inscribir("A").cerrar_por_base("A").inscribir("B")
@@ -392,9 +392,7 @@ def recursa_sin_rendir(m):
 
 @when("lista las actividades de la materia e intenta iniciar una dirigida solo a A")
 def lista_e_intenta_en_a(m):
-    _sql(
-        "UPDATE comision SET cerrada = false WHERE id = CAST(:c AS uuid)", c=m.comisiones["A"]
-    )
+    _sql("UPDATE comision SET cerrada = false WHERE id = CAST(:c AS uuid)", c=m.comisiones["A"])
     m.actividad("de A", "A")
     m.cerrar_por_base("A")
     m.respuestas["listado"] = m.mis_actividades("A")
@@ -666,7 +664,11 @@ def compartida_con_estudiantes(m):
 @when("la consulta un docente asignado solo a B")
 def consulta_completitud(m):
     respuesta = run(
-        pedir("GET", f"/analytics/actividades/{m.actividades['compartida']}/completitud", m.docente("B"))
+        pedir(
+            "GET",
+            f"/analytics/actividades/{m.actividades['compartida']}/completitud",
+            m.docente("B"),
+        )
     )
     assert respuesta.status_code == 200, respuesta.text
     m.respuestas["completitud"] = respuesta.json()
@@ -791,9 +793,7 @@ def pide_constancia(m, monkeypatch):
         return b"%PDF-de-prueba"
 
     monkeypatch.setattr(ConstanciaPdfPortFpdf, "generar", generar)
-    _sql(
-        "UPDATE comision SET horario = 'sa 8-10' WHERE id = CAST(:c AS uuid)", c=m.comisiones["G"]
-    )
+    _sql("UPDATE comision SET horario = 'sa 8-10' WHERE id = CAST(:c AS uuid)", c=m.comisiones["G"])
     m.actividad("de G", "G")
     evaluacion_id = m.rendir("de G")
     respuesta = run(pedir("GET", f"/evaluaciones/{evaluacion_id}/constancia", m.estudiante))

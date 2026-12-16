@@ -12,8 +12,8 @@ from __future__ import annotations
 import uuid
 from uuid import uuid4
 
-from sqlalchemy import text
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
@@ -32,8 +32,8 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 )
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
-from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from src.shared.frameworks.db import unidad_de_trabajo
+from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 from tests._estudiantes import estudiante_en, guardar_usuario
 from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia

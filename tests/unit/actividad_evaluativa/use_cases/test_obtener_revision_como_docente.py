@@ -10,9 +10,9 @@ import pytest
 from src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto import (
     ActividadEvaluativaPeriodoAbierto,
 )
-from src.actividad_evaluativa.entities.eventos_registro import para_almacenar
 from src.actividad_evaluativa.entities.errors import EvaluacionNoAutorizada, EvaluacionNoExiste
 from src.actividad_evaluativa.entities.evaluacion import Evaluacion
+from src.actividad_evaluativa.entities.eventos_registro import para_almacenar
 from src.actividad_evaluativa.entities.ports.event_store_port import EventoParaAlmacenar
 from src.actividad_evaluativa.use_cases.obtener_revision_como_docente import (
     ObtenerRevisionComoDocenteUseCase,

@@ -9,11 +9,11 @@ from src.actividad_evaluativa.entities.errors import (
     ConcurrenciaOptimistaError,
     RespuestaConFormaInvalida,
 )
-from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.inscripciones_del_estudiante import (
     InscripcionEnComision,
     InscripcionesDelEstudiante,
 )
+from src.actividad_evaluativa.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.actividad_evaluativa.entities.ports.estudiante_consulta_port import (
     DatosEstudiante,
     EstudianteConsultaPort,

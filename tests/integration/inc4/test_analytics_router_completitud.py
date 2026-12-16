@@ -13,8 +13,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from sqlalchemy import text
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
