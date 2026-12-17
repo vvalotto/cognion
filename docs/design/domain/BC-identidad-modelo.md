@@ -209,6 +209,12 @@ por invitación crea la cuenta y su primera inscripción en la misma transacció
 - **INV-ID-26:** un estudiante tiene a lo sumo una inscripción activa en una comisión abierta y habilitada por materia (`YaCursaLaMateria`, 409). Una inscripción en una comisión cerrada no cuenta: así se recursa.
 - **INV-ID-27:** solo se inscribe en una comisión abierta y habilitada, y solo se da de baja una inscripción activa (`InscripcionNoActiva`, 409).
 
+**Inscripción por autoservicio (`US-13.2.2`).** `AnotarseEnComision(estudiante_id, comision_id)` agrega dos condiciones
+antes de delegar en la inscripción común: la materia debe estar activa (`MateriaDeshabilitada`, 422) y la comisión debe
+tener al menos un docente asignado (`ComisionSinDocente`, 422). Son reglas de esta vía, no de la `Inscripción`. La
+consulta `ListarComisionesParaEstudiante` separa lo que el estudiante cursa de lo que se le ofrece y marca las comisiones
+de una materia que ya cursa.
+
 #### `Docente` (Entity, `id = usuario_id`, subordinada de `Usuario`)
 
 Sin atributos propios en v1 más allá de existir como tipo — es el actor real de

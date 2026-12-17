@@ -186,6 +186,14 @@ Cualquier persona puede crear su propia cuenta como Docente o Estudiante sin inv
 > `US-13.2.2`). Deja de regir el caso límite de comisión inexistente. El alta directa por el administrador (RF-03) crea
 > la cuenta de un Estudiante también sin inscripciones.
 
+> **Agregado 2026-12-17** (Incremento 13, `US-13.2.2`, Issue #810): surge del pedido de que un Estudiante pueda cursar
+> varias materias con una sola cuenta.
+
+**RF-26 — Inscripción del Estudiante en comisiones**  
+Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis materias», sin invitación ni aprobación. Puede cursar varias materias a la vez, con una sola comisión por materia, y si recursa una materia puede hacerlo en otra comisión.  
+- **Criterios de aceptación:** Se ofrecen solo las comisiones abiertas y habilitadas, de una materia activa y con al menos un docente asignado, con su materia, horario y docentes. Al anotarse, el Estudiante ve de inmediato las actividades de esa comisión. Una inscripción en una comisión cerrada no impide anotarse en otra comisión de la misma materia. Volver a anotarse en una comisión que dejó y sigue abierta reactiva la inscripción anterior. Solo el propio Estudiante se anota por esta vía.  
+- **Casos límite:** Ya cursa la materia en otra comisión abierta, o pide anotarse en dos comisiones de la misma materia a la vez — se acepta una sola inscripción. Comisión cerrada, dada de baja, de una materia dada de baja, sin docente o inexistente — el sistema rechaza la inscripción aunque se la pida directamente a la API.
+
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
 > y al menos una mayúscula, un número y un símbolo — regla única y transversal a los 7 comandos

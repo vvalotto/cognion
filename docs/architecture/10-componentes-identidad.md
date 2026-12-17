@@ -87,11 +87,12 @@ flowchart TB
 | use_cases | `crear_comision`, `editar_comision`, `eliminar_comision`, `activar_comision`, `asignar_docente_a_comision`, `autorizacion_comision` | Comisiones y quién está asignado |
 | use_cases | `generar_invitacion`, `generar_invitacion_grupal`, `obtener_invitacion`, `obtener_ultima_invitacion_grupal`, `revocar_invitacion_grupal`, `registrar_estudiante`, `registrar_estudiante_con_materia` | Invitaciones y registro |
 | use_cases | `autoregistrar_docente`, `autoregistrar_estudiante`, `listar_materias_del_estudiante` | Autoservicio y portal de entrada |
+| use_cases | `listar_comisiones_para_estudiante`, `anotarse_en_comision` | «Mis materias»: qué cursa y qué comisiones se le ofrecen, e inscripción por autoservicio (`US-13.2.2`) |
 | use_cases | `solicitar_recuperacion_password`, `confirmar_nueva_password` | Recuperación de contraseña |
 | (raíz del BC) | `publico.py`: `ComisionesDeIdentidad`, `CuentasDeIdentidad` y sus tipos | Interfaz que otros BC pueden importar, separada en comisiones y cuentas (`ADR-033`, `ADR-034`, `US-12.4.2`) |
 | frameworks | `conexiones.py`: `MATERIAS` y `EVALUACIONES` | Declara lo que Identidad necesita de Banco y de Actividad Evaluativa; lo registra `src/composicion/` al armar la aplicación (`ADR-033`, `US-12.4.3`) |
-| entities/ports | 12 puertos: repositorios (usuario, comisión, invitación, token), consultas (`ComisionQueryPort`, `CuentaQueryPort`, `NombreUsuarioQueryPort`), `PasswordHasherPort`, `NotificadorPort`, `CanalRecuperacionPort`, `MateriaPort`, `EvaluacionConsultaPort` | Contratos hacia persistencia, seguridad y otros BC |
-| interface_adapters | 13 controllers y `presenters/identidad_presenter` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`) |
+| entities/ports | Puertos: repositorios (usuario, comisión, invitación, token), consultas (`ComisionQueryPort`, `ComisionesAbiertasPort`, `CuentaQueryPort`, `NombreUsuarioQueryPort`), `PasswordHasherPort`, `NotificadorPort`, `CanalRecuperacionPort`, `MateriaPort`, `EvaluacionConsultaPort` | Contratos hacia persistencia, seguridad y otros BC |
+| interface_adapters | Controllers y `presenters/identidad_presenter` | Delegan en casos de uso y devuelven tipos de salida (`ADR-031`) |
 | frameworks | `PasswordHasher` | bcrypt en un ejecutor propio, para no bloquear el event loop (`ADR-014`, `US-ADJ-63`) |
 | frameworks | `NotificadorSmtp` | Correo de invitación, adaptador propio (`ADR-012`) |
 | frameworks | CLI `bootstrap_administrador` | Primer administrador al instalar (`ADR-016`) |
@@ -106,7 +107,7 @@ Bajo `/api`. "Autenticado" = cualquier usuario con token válido.
 | `POST /identidad/autoregistro/{docente,estudiante}` | Público |
 | `POST /identidad/recuperar-password/{solicitar,confirmar}` | Público |
 | `PUT /usuarios/me/password` | Autenticado |
-| `GET /identidad/estudiante/materias` | Estudiante |
+| `GET /identidad/estudiante/materias`, `GET /identidad/estudiante/comisiones`, `POST /identidad/estudiante/inscripciones` | Estudiante (siempre sobre sí mismo: el id sale del token) |
 | `POST /usuarios`; `GET/PATCH/DELETE /usuarios[/{id}]`; `POST /usuarios/{id}/{resetear-password,activar}` | Administrador |
 | `POST/PATCH/DELETE /comisiones[/{id}]`, `POST /comisiones/{id}/{activar,docentes}` | Administrador |
 | `GET /comisiones/{id}`, `GET /comisiones/{id}/estudiantes`, `GET /materias/{id}/comisiones` | Docente o administrador |
