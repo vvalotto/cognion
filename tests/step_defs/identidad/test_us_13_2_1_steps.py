@@ -83,7 +83,9 @@ def _sin_inscripciones(ctx) -> None:
 
 
 def _ingresar(ctx):
-    respuesta = run(pedir("POST", "/identidad/login", json={"email": ctx["email"], "password": CLAVE}))
+    respuesta = run(
+        pedir("POST", "/identidad/login", json={"email": ctx["email"], "password": CLAVE})
+    )
     assert respuesta.status_code == 200, respuesta.text
     return respuesta.json()
 
