@@ -438,12 +438,12 @@ describe("router (integración)", () => {
     expect(await screen.findByText("Acceso denegado")).toBeInTheDocument()
   })
 
-  it("la ruta /mis-actividades/materias renderiza Mis materias con sesión de estudiante", async () => {
+  it("la ruta /mis-actividades/materias renderiza Mis actividades con sesión de estudiante", async () => {
     setSession({ token: "t", rol: "estudiante" })
     await router.navigate("/mis-actividades/materias")
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole("heading", { name: "Mis materias" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Mis actividades" })).toBeInTheDocument()
   })
 
   it("la ruta /analytics/mi-desempeno muestra acceso denegado con sesión de rol distinto de estudiante", async () => {
@@ -680,8 +680,10 @@ describe("router (integración)", () => {
     })
 
     it("Estudiante navega de la Home a Mis Actividades por clic en la card", async () => {
-      vi.mocked(fetch).mockImplementation(async () =>
-        jsonResponse(200, [{ id: "mat-1", nombre: "Ingeniería de Software" }]),
+      vi.mocked(fetch).mockImplementation(async (input) =>
+        String(input).endsWith("/identidad/estudiante/comisiones")
+          ? jsonResponse(200, { cursando: [], abiertas: [] })
+          : jsonResponse(200, [{ id: "mat-1", nombre: "Ingeniería de Software" }]),
       )
       setSession({ token: "t", rol: "estudiante" })
       await router.navigate("/")
@@ -693,7 +695,7 @@ describe("router (integración)", () => {
       const [, cardMisActividades] = screen.getAllByText("Mis Actividades")
       await user.click(cardMisActividades)
 
-      expect(await screen.findByRole("heading", { name: "Mis materias" })).toBeInTheDocument()
+      expect(await screen.findByRole("heading", { name: "Mis actividades" })).toBeInTheDocument()
     })
   })
 

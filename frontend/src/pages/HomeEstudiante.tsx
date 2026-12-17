@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router"
 
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { listarMisMaterias } from "@/lib/identidad-estudiante-api"
+import { listarComisionesDelEstudiante, listarMisMaterias } from "@/lib/identidad-estudiante-api"
 import { useConsulta } from "@/lib/use-consulta"
 
 interface CardAcceso {
@@ -12,6 +13,12 @@ interface CardAcceso {
 }
 
 const CARDS: CardAcceso[] = [
+  {
+    icono: "📚",
+    titulo: "Mis materias",
+    descripcion: "Ver qué curso y anotarme en una comisión",
+    to: "/mis-materias",
+  },
   {
     icono: "📝",
     titulo: "Mis Actividades",
@@ -49,6 +56,8 @@ export function HomeEstudiante() {
 }
 
 function SinMaterias() {
+  const navigate = useNavigate()
+
   return (
     <>
       <p className="mt-1 text-sm text-muted-foreground">Tu cuenta está lista.</p>
@@ -61,6 +70,9 @@ function SinMaterias() {
         <p className="mt-1 text-sm text-muted-foreground">
           Anotate en tus comisiones para ver las actividades y rendirlas.
         </p>
+        <Button className="mt-4" onClick={() => void navigate("/mis-materias")}>
+          Ir a Mis materias
+        </Button>
       </div>
     </>
   )
@@ -68,12 +80,19 @@ function SinMaterias() {
 
 function Accesos() {
   const navigate = useNavigate()
+  const { datos } = useConsulta(listarComisionesDelEstudiante)
+  // Cursando es en comisión abierta; quien solo tiene cursadas cerradas ve los accesos sin la cuenta.
+  const cursando = new Set(datos?.cursando.map((comision) => comision.materia_id)).size
 
   return (
     <>
-      <p className="mt-1 text-sm text-muted-foreground">Accesos directos a tus áreas.</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {cursando > 0
+          ? `Estás cursando ${cursando} ${cursando === 1 ? "materia" : "materias"}.`
+          : "Accesos directos a tus áreas."}
+      </p>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {CARDS.map((card) => (
           <Card
             key={card.to}

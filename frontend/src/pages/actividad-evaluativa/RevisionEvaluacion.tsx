@@ -28,7 +28,7 @@ export function RevisionEvaluacion() {
     <div className="mx-auto max-w-2xl">
       <Breadcrumb
         items={[
-          { label: "Mis materias", to: "/mis-actividades/materias" },
+          { label: "Mis actividades", to: "/mis-actividades/materias" },
           { label: "Revisión" },
         ]}
       />

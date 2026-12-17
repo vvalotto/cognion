@@ -20,13 +20,13 @@ interface MateriaConResumen extends MateriaEstudianteResponse {
   cantidadPendientes: number
 }
 
-/** Pantalla "Mis materias" del Estudiante (`#est-materias`, `US-3.4.5`).
+/** Selector de materia de "Mis actividades" del Estudiante (`#est-materias`, `US-3.4.5`; titulado así desde `US-13.2.2`).
  *
  * El Badge resumen ("N pendiente" / "Sin actividades disponibles") no lo expone el backend —
  * se deriva acá contando el estado `"pendiente"` de `listarActividadesVisibles()` por materia,
  * aceptable a esta escala (un Estudiante cursa una cantidad chica de materias).
  */
-export function MisMaterias() {
+export function MateriasDeMisActividades() {
   const navigate = useNavigate()
   const [materias, setMaterias] = useState<MateriaConResumen[] | null>(null)
 
@@ -49,8 +49,8 @@ export function MisMaterias() {
 
   return (
     <div>
-      <Breadcrumb items={[{ label: "Actividad evaluativa" }, { label: "Mis materias" }]} />
-      <h1 className="text-lg font-semibold">Mis materias</h1>
+      <Breadcrumb items={[{ label: "Actividad evaluativa" }, { label: "Mis actividades" }]} />
+      <h1 className="text-lg font-semibold">Mis actividades</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Materias de tu comisión — elegí una para ver sus actividades.
       </p>

@@ -18,6 +18,7 @@ const ITEMS_POR_ROL: Record<Rol, ItemNav[]> = {
   ],
   estudiante: [
     { label: "Inicio", to: "/" },
+    { label: "Mis materias", to: "/mis-materias" },
     { label: "Mis Actividades", to: "/mis-actividades/materias" },
     { label: "Mi Desempeño", to: "/analytics/mi-desempeno" },
   ],

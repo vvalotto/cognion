@@ -3,8 +3,14 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-const { listarMisMateriasMock } = vi.hoisted(() => ({ listarMisMateriasMock: vi.fn() }))
-vi.mock("@/lib/identidad-estudiante-api", () => ({ listarMisMaterias: listarMisMateriasMock }))
+const { listarMisMateriasMock, listarComisionesMock } = vi.hoisted(() => ({
+  listarMisMateriasMock: vi.fn(),
+  listarComisionesMock: vi.fn(),
+}))
+vi.mock("@/lib/identidad-estudiante-api", () => ({
+  listarMisMaterias: listarMisMateriasMock,
+  listarComisionesDelEstudiante: listarComisionesMock,
+}))
 
 import { HomeEstudiante } from "@/pages/HomeEstudiante"
 
@@ -13,7 +19,8 @@ function renderHomeEstudiante() {
     <MemoryRouter initialEntries={["/"]}>
       <Routes>
         <Route path="/" element={<HomeEstudiante />} />
-        <Route path="/mis-actividades/materias" element={<p>Mis materias</p>} />
+        <Route path="/mis-materias" element={<p>Pantalla de Mis materias</p>} />
+        <Route path="/mis-actividades/materias" element={<p>Pantalla de Mis actividades</p>} />
         <Route path="/analytics/mi-desempeno" element={<p>Mi desempeño</p>} />
       </Routes>
     </MemoryRouter>,
@@ -23,6 +30,8 @@ function renderHomeEstudiante() {
 describe("HomeEstudiante", () => {
   beforeEach(() => {
     listarMisMateriasMock.mockReset()
+    listarComisionesMock.mockReset()
+    listarComisionesMock.mockResolvedValue({ cursando: [], abiertas: [] })
     listarMisMateriasMock.mockResolvedValue([{ id: "mat-1", nombre: "Ingeniería de Software" }])
   })
 
@@ -54,6 +63,37 @@ describe("HomeEstudiante", () => {
     expect(await screen.findByText("Mis Actividades")).toBeInTheDocument()
   })
 
+  it("el estado vacío lleva a Mis materias (US-13.2.2)", async () => {
+    listarMisMateriasMock.mockResolvedValue([])
+    renderHomeEstudiante()
+
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Ir a Mis materias" }))
+
+    expect(await screen.findByText("Pantalla de Mis materias")).toBeInTheDocument()
+  })
+
+  it.each([
+    [["m1"], "Estás cursando 1 materia."],
+    [["m1", "m2"], "Estás cursando 2 materias."],
+    [[], "Accesos directos a tus áreas."],
+  ])("con comisiones abiertas de %j dice «%s» (US-13.2.2)", async (materias, texto) => {
+    listarComisionesMock.mockResolvedValue({
+      cursando: materias.map((materia_id) => ({ materia_id })),
+      abiertas: [],
+    })
+    renderHomeEstudiante()
+
+    expect(await screen.findByText(texto)).toBeInTheDocument()
+  })
+
+  it("el acceso a Mis materias lleva a esa pantalla (US-13.2.2)", async () => {
+    renderHomeEstudiante()
+
+    await userEvent.setup().click(await screen.findByText("Mis materias"))
+
+    expect(await screen.findByText("Pantalla de Mis materias")).toBeInTheDocument()
+  })
+
   it("muestra el saludo genérico", () => {
     renderHomeEstudiante()
 
@@ -73,7 +113,7 @@ describe("HomeEstudiante", () => {
 
     await user.click(await screen.findByText("Mis Actividades"))
 
-    expect(await screen.findByText("Mis materias")).toBeInTheDocument()
+    expect(await screen.findByText("Pantalla de Mis actividades")).toBeInTheDocument()
   })
 
   it("navega a /analytics/mi-desempeno al hacer clic en Mi Desempeño", async () => {
