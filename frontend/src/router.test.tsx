@@ -680,10 +680,13 @@ describe("router (integración)", () => {
     })
 
     it("Estudiante navega de la Home a Mis Actividades por clic en la card", async () => {
+      vi.mocked(fetch).mockImplementation(async () =>
+        jsonResponse(200, [{ id: "mat-1", nombre: "Ingeniería de Software" }]),
+      )
       setSession({ token: "t", rol: "estudiante" })
       await router.navigate("/")
       render(<RouterProvider router={router} />)
-      await screen.findByRole("heading", { name: "Hola, Estudiante" })
+      await screen.findByText("Ver y rendir las actividades disponibles")
 
       const user = userEvent.setup()
       // "Mis Actividades" aparece dos veces: en el ítem del AppNav y en la card de la Home.

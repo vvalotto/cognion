@@ -47,7 +47,6 @@ const CARGAN_A_MANO: string[] = [
   "./pages/cuentas/EditarCuenta.tsx",
   "./pages/cuentas/EliminarCuenta.tsx",
   "./pages/cuentas/ResetearPassword.tsx",
-  "./pages/identidad/AutoregistroEstudiante.tsx",
   "./pages/identidad/EditarComision.tsx",
   "./pages/identidad/EliminarComision.tsx",
   "./pages/identidad/Registro.tsx",

@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router"
 
 import { Card } from "@/components/ui/card"
+import { listarMisMaterias } from "@/lib/identidad-estudiante-api"
+import { useConsulta } from "@/lib/use-consulta"
 
 interface CardAcceso {
   icono: string
@@ -29,13 +31,46 @@ const CARDS: CardAcceso[] = [
  *
  * Saludo genérico ("Hola, Estudiante") — misma decisión que `HomeDocente.tsx` (`US-ADJ-28`):
  * ningún endpoint expone el nombre del propio usuario autenticado.
+ *
+ * Sin ninguna inscripción muestra el estado vacío en lugar de los accesos (`US-13.2.1`). Hasta
+ * saberlo no muestra ninguno de los dos; si la consulta falla, muestra los accesos.
  */
 export function HomeEstudiante() {
-  const navigate = useNavigate()
+  const { datos: materias, cargando } = useConsulta(listarMisMaterias)
+  const sinMaterias = materias?.length === 0
 
+  // El título queda montado en los tres estados; cambia solo lo que va debajo.
   return (
     <div>
       <h1 className="text-lg font-semibold">Hola, Estudiante</h1>
+      {!cargando && (sinMaterias ? <SinMaterias /> : <Accesos />)}
+    </div>
+  )
+}
+
+function SinMaterias() {
+  return (
+    <>
+      <p className="mt-1 text-sm text-muted-foreground">Tu cuenta está lista.</p>
+
+      <div className="mt-6 text-center">
+        <p className="mb-2 text-4xl" aria-hidden="true">
+          📚
+        </p>
+        <h2 className="font-semibold">Todavía no cursás ninguna materia</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Anotate en tus comisiones para ver las actividades y rendirlas.
+        </p>
+      </div>
+    </>
+  )
+}
+
+function Accesos() {
+  const navigate = useNavigate()
+
+  return (
+    <>
       <p className="mt-1 text-sm text-muted-foreground">Accesos directos a tus áreas.</p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -56,6 +91,6 @@ export function HomeEstudiante() {
           </Card>
         ))}
       </div>
-    </div>
+    </>
   )
 }
