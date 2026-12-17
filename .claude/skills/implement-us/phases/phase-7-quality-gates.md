@@ -17,11 +17,15 @@ python .claude/tracking/tracker_cli.py start-phase 7 "Quality Gates"
 
 ## 🔴 Acción Requerida — Verificar precondiciones
 
-Confirmá que las tres suites de tests de fases anteriores pasan:
+**Perfil `clean-architecture-bc`: esta fase no repite la suite completa** (decisión de Víctor, 2026-12-17). Las suites
+completas ya corrieron en las Fases 5 y 6, y el CI del PR vuelve a correr todo y es obligatorio para mergear.
 
-```bash
-pytest tests/unit/ tests/integration/ tests/step_defs/ -v --tb=short
-```
+- Si no se tocó código ni tests después de la Fase 6: no corras pytest, seguí.
+- Si se tocó algo después de la Fase 6 (por ejemplo, un refactor por DesignReviewer): corré `tests/unit/`, los escenarios
+  de la historia y los tests de integración y BDD afectados por ese cambio.
+
+Otros perfiles: confirmá que las tres suites pasan con
+`pytest tests/unit/ tests/integration/ tests/step_defs/ -v --tb=short`.
 
 Si algún test falla, **no avances** — resolvé los fallos en la fase correspondiente primero.
 
@@ -29,7 +33,7 @@ Si algún test falla, **no avances** — resolvé los fallos en la fase correspo
 
 ## Acción
 
-> **Antes de las herramientas de abajo, corré `scripts/calidad.sh`** (agregá `--completo` si todavía no corriste pytest sobre una base `*_test`). Reproduce los gates del CI, DesignReviewer incluido, y es la forma de enterarse del acoplamiento *antes* del push. Si falla, resolvelo antes de seguir.
+> **Antes de las herramientas de abajo, corré `scripts/calidad.sh`** (sin `--completo`: la suite y la cobertura no se repiten en esta fase). Reproduce los gates del CI, DesignReviewer incluido, y es la forma de enterarse del acoplamiento *antes* del push. Si falla, resolvelo antes de seguir.
 
 Ejecutar herramientas de análisis estático y validar que todas las métricas de calidad superan los umbrales mínimos establecidos.
 
@@ -64,8 +68,7 @@ Ejecutar herramientas de análisis estático y validar que todas las métricas d
 > (por eso existe ese modo — rapidez en cada commit); Fase 7 no tiene esa restricción de
 > tiempo y necesita el reporte completo como evidencia de la US.
 >
-> El gate de **coverage** (`pytest --cov={COMPONENT_PATH}`, más abajo) no se acota — sigue
-> midiendo sobre el componente completo del BC, no solo los archivos modificados.
+> El gate de **coverage** no corre en esta fase: lo mide y lo hace cumplir el CI del PR (ver «Validar Coverage»).
 >
 > Consecuencia esperada: deuda preexistente en archivos no tocados por la US (CC/MI/pylint)
 > deja de aparecer en el reporte de Fase 7. Sigue visible en DesignReviewer (y su trinquete)
@@ -272,6 +275,12 @@ python quality/scripts/calculate_metrics.py {COMPONENT_PATH}
 ---
 
 ### 3. Validar Coverage
+
+> **Perfil `clean-architecture-bc`: no se mide en local.** El job `Tests` del CI corre la suite completa con cobertura y
+> bloquea el PR si bajan las capas internas de 95 % o `frameworks/` de 82 %. En `{US_ID}-quality.json` va
+> `"coverage": null` con la observación «La mide el CI del PR», y el reporte de Fase 9 dice lo mismo. El número se anota
+> en el comentario de cierre del Issue al mergear: no se hace un commit solo para agregarlo, porque volvería a disparar
+> el CI completo. Lo que sigue en esta sección es para los otros perfiles.
 
 ```bash
 pytest tests/ \
@@ -645,7 +654,7 @@ Antes de avanzar a Fase 8, confirmá que:
 - [ ] `quality/reports/{US_ID}-codeguard.json` existe con los 9 checks presentes
 - [ ] Pylint ≥ umbral del perfil activo
 - [ ] CC ≤ umbral del perfil activo
-- [ ] Coverage ≥ umbral del perfil activo
+- [ ] Coverage ≥ umbral del perfil activo (en `clean-architecture-bc`: delegada al CI del PR)
 - [ ] Tracking de Fase 7 cerrado
 
 ## 🔴 Acción Requerida — Verificar reporte antes de cerrar
