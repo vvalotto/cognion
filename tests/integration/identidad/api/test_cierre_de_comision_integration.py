@@ -163,22 +163,6 @@ class TestBloqueos:
         assert link.json()["detail"]["codigo"] == "comision_cerrada"
         assert sesion.status_code == 422
 
-    async def test_no_hay_autoregistro_en_una_comision_cerrada(self):
-        comision_id, docente = await _comision_con_docente()
-        async with _cliente() as client:
-            await _cerrar(client, comision_id, docente)
-            respuesta = await client.post(
-                "/identidad/autoregistro/estudiante",
-                json={
-                    "nombre": "Ana",
-                    "email": f"ana.{uuid.uuid4()}@fiuner.edu.ar",
-                    "password": "Clave-segura-123",
-                    "comision_id": comision_id,
-                },
-            )
-
-        assert respuesta.status_code == 422
-
     async def test_un_estudiante_no_se_une_a_una_sesion_de_una_comision_cerrada(self):
         sesion_id, comision_id = await preparar_sesion()
         estudiante_id, estudiante = await crear_estudiante(comision_id)

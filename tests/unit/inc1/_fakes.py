@@ -278,7 +278,6 @@ class FakeMateriaPort(MateriaPort):
         return self.materias.get(materia_id)
 
 
-
 class FakePasswordHasher(PasswordHasherPort):
     def hash(self, password: str) -> str:
         return f"hashed:{password}"

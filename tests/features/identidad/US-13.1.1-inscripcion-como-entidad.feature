@@ -78,17 +78,11 @@ Feature: Inscripción de un estudiante en comisiones (US-13.1.1)
     Then queda deshabilitada y la inscripción se conserva
 
   @backend
-  Scenario: El autoregistro crea la cuenta con su inscripción
-    Given una comisión abierta
-    When un estudiante se autoregistra en ella
-    Then queda con una inscripción activa en esa comisión
-    And ve la materia de esa comisión, igual que antes
-
-  @backend
   Scenario: El registro por invitación crea la cuenta con su inscripción
     Given una invitación vigente de una comisión abierta
     When un estudiante se registra con esa invitación
     Then queda con una inscripción activa en esa comisión
+    And ve la materia de esa comisión, igual que antes
 
   # --- D. Migración ---
 

@@ -185,20 +185,6 @@ def altas(e: base.Escenario) -> None:
         f"{r.status_code} {codigo_de(r)}",
     )
     r = e.c.post(
-        "/identidad/autoregistro/estudiante",
-        json={
-            "nombre": "Auto",
-            "email": f"auto.{SUF}@example.com",
-            "password": clave(),
-            "comision_id": comision,
-        },
-    )
-    verificar(
-        "H4 el autoregistro en una comisión de baja se rechaza",
-        r.status_code == 422 and codigo_de(r) == "comision_deshabilitada",
-        f"{r.status_code} {codigo_de(r)}",
-    )
-    r = e.c.post(
         f"/comisiones/{comision}/invitaciones", json={"docente_id": docente_id}, headers=doc
     )
     verificar(

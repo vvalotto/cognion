@@ -6,12 +6,6 @@ Feature: Bajas, invitaciones y comisiones cerradas (US-RT-05)
 
   # --- A. Una sola regla de alta ---
 
-  @backend @happy-path
-  Scenario: Autoregistro en una comisión dada de baja
-    Given una comisión dada de baja
-    When un estudiante se autoregistra en ella
-    Then se rechaza porque la comisión está deshabilitada y no se crea la cuenta
-
   @backend
   Scenario: Invitación anterior al cierre de la comisión
     Given una invitación emitida y la comisión después cerrada

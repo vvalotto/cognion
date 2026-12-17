@@ -127,9 +127,14 @@ comision=$(curl -s -X POST "${BASE}/comisiones" -H "Content-Type: application/js
   -d "{\"materia_id\":\"${materia_id}\",\"horario\":\"Lunes 18-22\",\"administrador_id\":\"${admin_id}\"}")
 comision_id=$(echo "$comision" | json id)
 
+docente_id=$(psql "$DB_URL" -t -A -c "SELECT id FROM usuario WHERE email = '${DOCENTE_EMAIL}';")
+curl -s -X POST "${BASE}/comisiones/${comision_id}/docentes" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${admin_token}" -d "{\"docente_id\":\"${docente_id}\"}" >/dev/null
 for n in 1 2 3; do
-  curl -s -X POST "${BASE}/identidad/autoregistro/estudiante" -H "Content-Type: application/json" \
-    -d "{\"nombre\":\"UAT Estudiante ${n}\",\"email\":\"${EMAIL_PREFIX}-est${n}@fiuner.edu.ar\",\"password\":\"${PASSWORD}\",\"comision_id\":\"${comision_id}\"}" >/dev/null
+  invitacion=$(curl -s -X POST "${BASE}/comisiones/${comision_id}/invitaciones" -H "Content-Type: application/json" \
+    -H "Authorization: Bearer ${docente_token}" -d "{\"docente_id\":\"${docente_id}\"}")
+  curl -s -X POST "${BASE}/identidad/registro" -H "Content-Type: application/json" \
+    -d "{\"token\":\"$(echo "$invitacion" | json token)\",\"nombre\":\"UAT Estudiante ${n}\",\"email\":\"${EMAIL_PREFIX}-est${n}@fiuner.edu.ar\",\"password\":\"${PASSWORD}\"}" >/dev/null
   eval "est${n}_token=\$(login \"${EMAIL_PREFIX}-est${n}@fiuner.edu.ar\")"
 done
 echo "OK — Docente, 3 Estudiantes, materia con 10 preguntas y Comisión creados"
