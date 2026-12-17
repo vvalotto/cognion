@@ -69,10 +69,11 @@ class SQLAlchemyCursadasAnterioresRepository(CursadasAnterioresPort):
         docentes: dict[UUID, list[str]] = {}
         if not comisiones:
             return docentes
+        columnas = comision_docentes.c
         consulta = (
-            select(comision_docentes.c.comision_id, UsuarioModel.nombre)
-            .join(UsuarioModel, UsuarioModel.id == comision_docentes.c.docente_id)
-            .where(comision_docentes.c.comision_id.in_(comisiones))
+            select(columnas.comision_id, UsuarioModel.nombre)
+            .join(UsuarioModel, UsuarioModel.id == columnas.docente_id)
+            .where(columnas.comision_id.in_(comisiones))
             .order_by(UsuarioModel.nombre)
         )
         for comision_id, nombre in (await self._session.execute(consulta)).all():

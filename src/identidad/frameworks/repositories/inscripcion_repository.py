@@ -59,10 +59,6 @@ class SQLAlchemyInscripcionRepository(InscripcionRepositoryPort):
             baja_por=modelo.baja_por,
         )
 
-    async def cursa_materia(self, estudiante_id: UUID, materia_id: UUID) -> bool:
-        """Si tiene una inscripción activa en una comisión abierta y habilitada de la materia."""
-        return await self.comision_que_cursa(estudiante_id, materia_id) is not None
-
     async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
         """La comisión abierta y habilitada de la materia en la que tiene inscripción activa."""
         consulta = (

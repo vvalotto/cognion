@@ -157,7 +157,15 @@ class FakeInscripcionRepository(InscripcionRepositoryPort):
     async def obtener(self, estudiante_id: UUID, comision_id: UUID) -> Inscripcion | None:
         return self.inscripciones.get((estudiante_id, comision_id))
 
-    async def cursa_materia(self, estudiante_id: UUID, materia_id: UUID) -> bool:
+    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
+        materias = [
+            self._comisiones.comisiones[comision_id].materia_id
+            for (estudiante, comision_id), inscripcion in self.inscripciones.items()
+            if estudiante == estudiante_id and inscripcion.esta_activa
+        ]
+        return list(dict.fromkeys(materias))
+
+    async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
         for (estudiante, comision_id), inscripcion in self.inscripciones.items():
             comision = self._comisiones.comisiones.get(comision_id)
             if (
@@ -168,21 +176,7 @@ class FakeInscripcionRepository(InscripcionRepositoryPort):
                 and comision.activa
                 and not comision.cerrada
             ):
-                return True
-        return False
-
-    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
-        materias = [
-            self._comisiones.comisiones[comision_id].materia_id
-            for (estudiante, comision_id), inscripcion in self.inscripciones.items()
-            if estudiante == estudiante_id and inscripcion.esta_activa
-        ]
-        return list(dict.fromkeys(materias))
-
-    async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
-        for (estudiante, comision), inscripcion in self.inscripciones.items():
-            if estudiante == estudiante_id and inscripcion.esta_activa:
-                return comision
+                return comision_id
         return None
 
     async def guardar(self, inscripcion: Inscripcion) -> None:
