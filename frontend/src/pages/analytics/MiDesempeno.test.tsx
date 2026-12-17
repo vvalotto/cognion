@@ -1,6 +1,6 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { MemoryRouter } from "react-router"
+import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { MiDesempeno } from "@/pages/analytics/MiDesempeno"
@@ -12,41 +12,82 @@ function jsonResponse(status: number, body: unknown): Response {
   })
 }
 
-function actividadVisible(id: string, titulo: string) {
-  return {
-    id,
-    materia_id: "m1",
-    titulo,
-    fecha_apertura: "2026-08-01T00:00:00+00:00",
-    fecha_cierre: "2026-09-01T00:00:00+00:00",
-    estado: "finalizada",
-    evaluacion_id: "e1",
-  }
+const IS_ABIERTA = {
+  id: "c-is",
+  materia_id: "m-is",
+  materia: "Ingeniería de Software",
+  horario: "Lunes 18:00",
+  docentes: ["Ana"],
+  ya_cursa_la_materia: true,
+}
+const GP_ANTERIOR = {
+  id: "c-gp",
+  materia_id: "m-gp",
+  materia: "Gestión de Proyectos",
+  horario: "Martes 10:00",
+  docentes: ["Beto"],
+  motivo: "cerrada",
+  fecha: "2026-11-01T00:00:00Z",
 }
 
-function desempeno(evaluaciones: unknown[], resumen: Record<string, number>) {
-  return { evaluaciones, resumen, sesiones_en_vivo: [] }
+function comisiones(cursando: unknown[], anteriores: unknown[]) {
+  return { cursando, abiertas: [], anteriores }
 }
 
-function evaluacionDetalle(actividadId: string, finalizadaEn: string, correctas: number, incorrectas: number) {
+function evaluacion(actividadId: string, titulo: string, apertura: string | null) {
   return {
     evaluacion_id: `ev-${actividadId}`,
     actividad_id: actividadId,
-    finalizada_en: finalizadaEn,
-    cantidad_correctas: correctas,
-    cantidad_incorrectas: incorrectas,
+    finalizada_en: "2026-08-30T10:00:00Z",
+    cantidad_correctas: 14,
+    cantidad_incorrectas: 3,
+    actividad_titulo: titulo,
+    actividad_apertura: apertura,
   }
 }
 
-function renderMiDesempeno() {
+function desempeno(evaluaciones: unknown[]) {
+  return {
+    evaluaciones,
+    resumen: {
+      total_correctas: 14,
+      total_incorrectas: 3,
+      porcentaje_acierto: 82,
+      cantidad_evaluaciones: evaluaciones.length,
+    },
+    sesiones_en_vivo: [],
+  }
+}
+
+/** Responde por URL; guarda a qué materia y comisión se pidió el desempeño. */
+function mockPorUrl(lista: unknown, resultados: Record<string, unknown> = {}) {
+  vi.mocked(fetch).mockImplementation(async (input) => {
+    const url = String(input)
+    if (url.includes("/identidad/estudiante/comisiones")) return jsonResponse(200, lista)
+    const comision = new URL(url, "http://x").searchParams.get("comision_id") ?? ""
+    return jsonResponse(200, resultados[comision] ?? desempeno([]))
+  })
+}
+
+function renderPantalla(ruta = "/analytics/mi-desempeno") {
   return render(
-    <MemoryRouter>
-      <MiDesempeno />
+    <MemoryRouter initialEntries={[ruta]}>
+      <Routes>
+        <Route path="/analytics/mi-desempeno" element={<MiDesempeno />} />
+        <Route path="/mis-materias" element={<p>Pantalla de Mis materias</p>} />
+      </Routes>
     </MemoryRouter>,
   )
 }
 
-describe("MiDesempeno", () => {
+function pedidosDeDesempeno() {
+  return vi
+    .mocked(fetch)
+    .mock.calls.map(([url]) => String(url))
+    .filter((url) => url.includes("/mi-desempeno"))
+}
+
+describe("MiDesempeno (US-13.2.4)", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn())
   })
@@ -56,156 +97,86 @@ describe("MiDesempeno", () => {
     cleanup()
   })
 
-  it("una sola materia: sin selector, muestra resumen y detalle", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Ingeniería de Software" }]))
-      .mockResolvedValueOnce(
-        jsonResponse(
-          200,
-          desempeno(
-            [evaluacionDetalle("a1", "2026-08-30T10:00:00Z", 14, 3)],
-            {
-              total_correctas: 14,
-              total_incorrectas: 3,
-              porcentaje_acierto: 82,
-              cantidad_evaluaciones: 1,
-            },
-          ),
-        ),
-      )
-      .mockResolvedValueOnce(jsonResponse(200, [actividadVisible("a1", "Parcial 1")]))
-
-    renderMiDesempeno()
+  it("ofrece lo que cursa primero y luego las cursadas anteriores, y abre la primera", async () => {
+    mockPorUrl(comisiones([IS_ABIERTA], [GP_ANTERIOR]), {
+      "c-is": desempeno([evaluacion("a1", "Parcial 1", "2026-08-01T00:00:00Z")]),
+    })
+    renderPantalla()
 
     expect(await screen.findByText("Parcial 1")).toBeInTheDocument()
-    expect(screen.getByText("14")).toBeInTheDocument()
-    expect(screen.getByText("3")).toBeInTheDocument()
-    expect(screen.getByText("82%")).toBeInTheDocument()
-    expect(screen.queryByLabelText("Materia")).not.toBeInTheDocument()
+    const opciones = screen.getAllByRole("option").map((o) => o.textContent)
+    expect(opciones).toEqual([
+      "Ingeniería de Software · Lunes 18:00 (cursando)",
+      "Gestión de Proyectos · Martes 10:00 (cerrada)",
+    ])
+    expect(pedidosDeDesempeno()[0]).toContain("/materias/m-is/mi-desempeno?comision_id=c-is")
+    expect(screen.queryByText(/cursada anterior/)).not.toBeInTheDocument()
   })
 
-  it("ordena el detalle por fecha de finalización descendente y usa un título de reserva si no se resuelve la actividad", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Ingeniería de Software" }]))
-      .mockResolvedValueOnce(
-        jsonResponse(
-          200,
-          desempeno(
-            [
-              evaluacionDetalle("a1", "2026-08-30T10:00:00Z", 14, 3),
-              evaluacionDetalle("a2", "2026-09-10T10:00:00Z", 5, 1),
-            ],
-            {
-              total_correctas: 19,
-              total_incorrectas: 4,
-              porcentaje_acierto: 83,
-              cantidad_evaluaciones: 2,
-            },
-          ),
-        ),
-      )
-      // Solo se resuelve el título de "a2" — "a1" queda sin match y usa el título de reserva.
-      .mockResolvedValueOnce(jsonResponse(200, [actividadVisible("a2", "Repaso Unidad 2")]))
+  it("al elegir una cursada anterior pide solo esa comisión, avisa que es de consulta y nombra la actividad", async () => {
+    mockPorUrl(comisiones([IS_ABIERTA], [GP_ANTERIOR]), {
+      "c-gp": desempeno([evaluacion("a9", "Parcial viejo", "2026-05-01T00:00:00Z")]),
+    })
+    renderPantalla()
+    await screen.findByRole("combobox", { name: "Materia y comisión" })
 
-    renderMiDesempeno()
+    await userEvent
+      .setup()
+      .selectOptions(screen.getByRole("combobox"), "Gestión de Proyectos · Martes 10:00 (cerrada)")
 
-    const titulos = (await screen.findAllByText(/Repaso Unidad 2|Evaluación/)).map(
-      (el) => el.textContent,
-    )
-    expect(titulos).toEqual(["Repaso Unidad 2", "Evaluación"])
+    expect(await screen.findByText("Parcial viejo")).toBeInTheDocument()
+    expect(screen.getByText("Estás viendo una cursada anterior. Es solo de consulta.")).toBeInTheDocument()
+    expect(pedidosDeDesempeno().at(-1)).toContain("/materias/m-gp/mi-desempeno?comision_id=c-gp")
   })
 
-  it("más de una materia: muestra el selector y actualiza al cambiar la selección", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(
-        jsonResponse(200, [
-          { id: "m1", nombre: "Ingeniería de Software" },
-          { id: "m2", nombre: "Gestión de Proyectos" },
-        ]),
-      )
-      .mockResolvedValueOnce(
-        jsonResponse(
-          200,
-          desempeno([evaluacionDetalle("a1", "2026-08-30T10:00:00Z", 14, 3)], {
-            total_correctas: 14,
-            total_incorrectas: 3,
-            porcentaje_acierto: 82,
-            cantidad_evaluaciones: 1,
-          }),
-        ),
-      )
-      .mockResolvedValueOnce(jsonResponse(200, [actividadVisible("a1", "Parcial 1")]))
+  it("una actividad sin título se nombra con su fecha de apertura", async () => {
+    mockPorUrl(comisiones([IS_ABIERTA], []), {
+      "c-is": desempeno([evaluacion("a1", "", "2026-08-01T12:00:00Z")]),
+    })
+    renderPantalla()
 
-    renderMiDesempeno()
-
-    expect(await screen.findByText("Parcial 1")).toBeInTheDocument()
-    const selector = screen.getByLabelText("Materia")
-    expect(selector).toBeInTheDocument()
-
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(
-        jsonResponse(
-          200,
-          desempeno([evaluacionDetalle("a2", "2026-09-01T10:00:00Z", 5, 1)], {
-            total_correctas: 5,
-            total_incorrectas: 1,
-            porcentaje_acierto: 83,
-            cantidad_evaluaciones: 1,
-          }),
-        ),
-      )
-      .mockResolvedValueOnce(jsonResponse(200, [actividadVisible("a2", "Repaso Unidad 2")]))
-
-    const user = userEvent.setup()
-    await user.selectOptions(selector, "m2")
-
-    expect(await screen.findByText("Repaso Unidad 2")).toBeInTheDocument()
-    expect(screen.queryByText("Parcial 1")).not.toBeInTheDocument()
+    expect(await screen.findByText(/^Actividad del /)).toBeInTheDocument()
   })
 
-  it("materia sin evaluaciones finalizadas: muestra el estado vacío", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Ingeniería de Software" }]))
-      .mockResolvedValueOnce(jsonResponse(200, desempeno([], {
-        total_correctas: 0,
-        total_incorrectas: 0,
-        porcentaje_acierto: 0,
-        cantidad_evaluaciones: 0,
-      })))
-      .mockResolvedValueOnce(jsonResponse(200, []))
-
-    renderMiDesempeno()
+  it("?comision= abre la pantalla con esa cursada elegida", async () => {
+    mockPorUrl(comisiones([IS_ABIERTA], [GP_ANTERIOR]))
+    renderPantalla("/analytics/mi-desempeno?comision=c-gp")
 
     expect(
-      await screen.findByText("Todavía no finalizaste ninguna evaluación de esta materia."),
+      await screen.findByText("Estás viendo una cursada anterior. Es solo de consulta."),
     ).toBeInTheDocument()
+    expect(pedidosDeDesempeno()[0]).toContain("comision_id=c-gp")
   })
 
-  it("error de red/servidor: muestra un mensaje genérico sin romper la pantalla", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Ingeniería de Software" }]))
-      .mockRejectedValueOnce(new Error("network error"))
+  it("una cursada anterior sin nada rendido muestra el detalle vacío", async () => {
+    mockPorUrl(comisiones([], [{ ...GP_ANTERIOR, motivo: "la_dejaste" }]))
+    renderPantalla()
 
-    renderMiDesempeno()
-
-    await waitFor(() =>
-      expect(
-        screen.getByText("No se pudo cargar tu desempeño. Intentá de nuevo más tarde."),
-      ).toBeInTheDocument(),
-    )
-  })
-
-  it("un fetch abortado (cambio de materia en curso) no muestra el mensaje de error", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Ingeniería de Software" }]))
-      .mockRejectedValueOnce(new DOMException("aborted", "AbortError"))
-      .mockRejectedValueOnce(new DOMException("aborted", "AbortError"))
-
-    renderMiDesempeno()
-
-    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(3))
     expect(
-      screen.queryByText("No se pudo cargar tu desempeño. Intentá de nuevo más tarde."),
-    ).not.toBeInTheDocument()
+      await screen.findByText("Todavía no finalizaste ninguna evaluación de esta comisión."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("option", { name: /\(la dejaste\)/ })).toBeInTheDocument()
+  })
+
+  it("sin comisiones ni cursadas anteriores muestra el estado vacío y lleva a Mis materias", async () => {
+    mockPorUrl(comisiones([], []))
+    renderPantalla()
+
+    expect(await screen.findByText("Todavía no hay resultados para mostrar.")).toBeInTheDocument()
+    expect(pedidosDeDesempeno()).toHaveLength(0)
+    await userEvent.setup().click(screen.getByRole("button", { name: "Ir a Mis materias" }))
+    expect(await screen.findByText("Pantalla de Mis materias")).toBeInTheDocument()
+  })
+
+  it("si falla la carga muestra el error", async () => {
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input).includes("/comisiones")) {
+        return jsonResponse(200, comisiones([IS_ABIERTA], []))
+      }
+      return jsonResponse(500, { detail: "boom" })
+    })
+    renderPantalla()
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo cargar tu desempeño")
   })
 })

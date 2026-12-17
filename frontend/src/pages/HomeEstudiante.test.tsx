@@ -20,7 +20,7 @@ function renderHomeEstudiante() {
       <Routes>
         <Route path="/" element={<HomeEstudiante />} />
         <Route path="/mis-materias" element={<p>Pantalla de Mis materias</p>} />
-        <Route path="/mis-actividades/materias" element={<p>Pantalla de Mis actividades</p>} />
+        <Route path="/mis-actividades" element={<p>Pantalla de Mis actividades</p>} />
         <Route path="/analytics/mi-desempeno" element={<p>Mi desempeño</p>} />
       </Routes>
     </MemoryRouter>,
@@ -107,7 +107,7 @@ describe("HomeEstudiante", () => {
     expect(screen.getByText("Mi Desempeño")).toBeInTheDocument()
   })
 
-  it("navega a /mis-actividades/materias al hacer clic en Mis Actividades", async () => {
+  it("navega a /mis-actividades al hacer clic en Mis Actividades", async () => {
     renderHomeEstudiante()
     const user = userEvent.setup()
 

@@ -1,4 +1,7 @@
+import { useNavigate } from "react-router"
+
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import type { CursadaAnterior } from "@/lib/identidad-estudiante-api"
 
@@ -17,6 +20,7 @@ function cuando(cursada: CursadaAnterior): string | null {
 
 /** Comisiones que el Estudiante dejó o que ya se cerraron; solo de consulta (`US-13.2.3`). */
 export function CursadasAnteriores({ cursadas }: { cursadas: CursadaAnterior[] }) {
+  const navigate = useNavigate()
   if (cursadas.length === 0) return null
   return (
     <>
@@ -32,6 +36,15 @@ export function CursadasAnteriores({ cursadas }: { cursadas: CursadaAnterior[] }
             <p className="text-muted-foreground">{cuando(cursada)}</p>
           </div>
           <p className="text-xs text-muted-foreground">Solo consulta: no se puede rendir.</p>
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`/analytics/mi-desempeno?comision=${cursada.id}`)}
+            >
+              Ver mi desempeño
+            </Button>
+          </div>
         </Card>
       ))}
     </>

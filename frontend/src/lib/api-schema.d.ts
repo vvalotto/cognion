@@ -2440,6 +2440,11 @@ export interface components {
             /** Materia */
             materia: string;
             /**
+             * Materia Id
+             * Format: uuid
+             */
+            materia_id: string;
+            /**
              * Motivo
              * @enum {string}
              */
@@ -2662,11 +2667,18 @@ export interface components {
          * @description Fila de detalle de una `Evaluacion` finalizada del Estudiante.
          */
         EvaluacionDetalleResponse: {
+            /** Actividad Apertura */
+            actividad_apertura?: string | null;
             /**
              * Actividad Id
              * Format: uuid
              */
             actividad_id: string;
+            /**
+             * Actividad Titulo
+             * @default
+             */
+            actividad_titulo: string;
             /** Cantidad Correctas */
             cantidad_correctas: number;
             /** Cantidad Incorrectas */

@@ -39,7 +39,7 @@ export function FueraDePeriodo() {
     <div className="mx-auto max-w-md">
       <Breadcrumb
         items={[
-          { label: "Mis actividades", to: "/mis-actividades/materias" },
+          { label: "Mis actividades", to: "/mis-actividades" },
           { label: "Actividades" },
           { label: titulo ?? "…" },
         ]}

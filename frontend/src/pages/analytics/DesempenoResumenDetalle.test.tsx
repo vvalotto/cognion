@@ -264,9 +264,19 @@ describe("armarFilas", () => {
     finalizadaEn: "2026-09-10T10:00:00Z",
     cantidadCorrectas: 2,
     cantidadIncorrectas: 1,
+    actividadTitulo: "",
+    actividadApertura: null,
   }
   const desempeno: DesempenoEstudianteResponse = { ...DESEMPENO, evaluaciones: [evaluacion] }
   const fechaApertura = "2026-09-01T11:00:00Z"
+
+  it("sin la actividad entre las visibles, la nombra con lo que trae la evaluación (US-13.2.4)", () => {
+    const propia = {
+      ...desempeno,
+      evaluaciones: [{ ...evaluacion, actividadTitulo: "Parcial 1", actividadApertura: fechaApertura }],
+    }
+    expect(armarFilas(propia, [])[0].titulo).toBe("Parcial 1")
+  })
 
   it("usa el título de la actividad", () => {
     const [fila] = armarFilas(desempeno, [{ id: "a1", titulo: "Parcial 1", fechaApertura }])
