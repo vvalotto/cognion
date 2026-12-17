@@ -19,7 +19,54 @@
     "errors": 22,
     "warnings": 2,
     "infos": 66,
-    "reporte": "quality/reports/inc13/US-13.2.1-codeguard.json"
+    "reporte": "quality/reports/inc13/US-13.2.1-codeguard.json",
+    "checks": {
+      "Security": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "PEP8": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "Complexity": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "DeadCode": {
+        "errors": 10,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Maintainability": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "Pylint": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 8
+      },
+      "Spelling": {
+        "errors": 10,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Types": {
+        "errors": 2,
+        "warnings": 0,
+        "infos": 8
+      },
+      "UnusedImports": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      }
+    }
   },
   "estado": "APROBADO",
   "observaciones": [
