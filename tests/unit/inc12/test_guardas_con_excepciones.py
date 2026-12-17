@@ -31,11 +31,10 @@ COMMITS_PERMITIDOS: dict[str, int] = {
     "src/shared/frameworks/db.py": 2,
 }
 
-# --- IM-02: `raise HTTPException` en los routers (4 desde `US-12.2.4`; 6 desde `US-12.2.2`, eran 136) -------------------------------------------------
+# --- IM-02: `raise HTTPException` en los routers (3 desde `US-13.2.1`; 4 desde `US-12.2.4`; eran 136) -------------------------------------------------
 # No cuenta las dependencias de autenticación (`dependencies.py`, `shared/.../require_rol.py`, `get_current_user.py`): ahí
 # el 401/403 es legítimo y no es una traducción de un error de dominio.
 HTTPEXCEPTION_EN_ROUTERS: dict[str, int] = {
-    "src/identidad/frameworks/api/autoregistro_router.py": 1,
     "src/identidad/frameworks/api/comisiones_router.py": 1,
     "src/identidad/frameworks/api/perfil_router.py": 2,
 }
@@ -115,7 +114,6 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
     "ADR-030: los repositorios de Banco de Preguntas no importan de otro contexto": [],
     "ADR-030: los repositorios de Actividad Evaluativa no importan de otro contexto": [],
     "ADR-029: los routers no importan los errores de dominio para traducirlos": [
-        "src.identidad.frameworks.api.autoregistro_router -> src.identidad.entities.errors",
         "src.identidad.frameworks.api.comisiones_router -> src.identidad.entities.errors",
         "src.identidad.frameworks.api.perfil_router -> src.identidad.entities.errors",
         "src.identidad.frameworks.api.registro_router -> src.identidad.entities.errors",
@@ -313,7 +311,7 @@ class TestGuardaDeHttpException:
         )
 
     def test_el_total_declarado_es_el_medido(self) -> None:
-        assert sum(HTTPEXCEPTION_EN_ROUTERS.values()) == 4
+        assert sum(HTTPEXCEPTION_EN_ROUTERS.values()) == 3
 
     def test_detecta_un_raise_con_from_y_sin_from(self) -> None:
         codigo = (

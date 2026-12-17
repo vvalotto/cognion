@@ -314,13 +314,8 @@
     "type": "object"
    },
    "AutoregistrarEstudianteRequest": {
-    "description": "Body de la request de autoregistro de un Estudiante (`US-ADJ-42`).",
+    "description": "Body de la request de autoregistro de un Estudiante (`US-ADJ-42`, `US-13.2.1`).",
     "properties": {
-     "comision_id": {
-      "format": "uuid",
-      "title": "Comision Id",
-      "type": "string"
-     },
      "email": {
       "maxLength": 255,
       "minLength": 3,
@@ -342,8 +337,7 @@
     "required": [
      "nombre",
      "email",
-     "password",
-     "comision_id"
+     "password"
     ],
     "title": "AutoregistrarEstudianteRequest",
     "type": "object"
@@ -497,26 +491,6 @@
      "importancia"
     ],
     "title": "CargarPreguntaVerdaderoFalsoRequest",
-    "type": "object"
-   },
-   "ComisionAutoregistroResponse": {
-    "description": "Comisión mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).\n\nEndpoint público, sin JWT — expone solo `id`/`horario`, sin `docentes_asignados` ni\n`activa` como sí hace `GET /materias/{id}/comisiones` (`US-4.2.2`, protegido por rol).",
-    "properties": {
-     "horario": {
-      "title": "Horario",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "horario"
-    ],
-    "title": "ComisionAutoregistroResponse",
     "type": "object"
    },
    "ComisionResponse": {
@@ -2131,26 +2105,6 @@
      "expira_en"
     ],
     "title": "LoginResponse",
-    "type": "object"
-   },
-   "MateriaAutoregistroResponse": {
-    "description": "Materia mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).\n\nEndpoint público, sin JWT — expone solo `id`/`nombre`, sin los campos adicionales de\n`GET /materias` (`US-2.1.9`, protegido por rol).",
-    "properties": {
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "nombre": {
-      "title": "Nombre",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "nombre"
-    ],
-    "title": "MateriaAutoregistroResponse",
     "type": "object"
    },
    "MateriaBasicaResponse": {
@@ -6148,7 +6102,7 @@
   },
   "/identidad/autoregistro/estudiante": {
    "post": {
-    "description": "Crea una cuenta de Estudiante activa de inmediato; endpoint público, sin JWT.\n\nResponde 409 si el email ya está registrado, 422 si `comision_id` no existe\n(`ComisionNoExiste`, INV-ID-14) o si `password` no cumple INV-ID-11 (ampliada, `US-ADJ-36`).",
+    "description": "Crea una cuenta de Estudiante activa de inmediato y sin inscripciones; público, sin JWT.\n\nResponde 409 si el email ya está registrado, o 422 si `password` no cumple INV-ID-11\n(ampliada, `US-ADJ-36`).",
     "operationId": "autoregistrar_estudiante_identidad_autoregistro_estudiante_post",
     "requestBody": {
      "content": {
@@ -6183,80 +6137,6 @@
      }
     },
     "summary": "Autoregistrar Estudiante",
-    "tags": [
-     "identidad"
-    ]
-   }
-  },
-  "/identidad/autoregistro/materias": {
-   "get": {
-    "description": "Lista las materias para el selector de la pantalla de autoregistro de Estudiante.\n\nEndpoint público, sin JWT (`US-ADJ-43`) — quien se autoregistra todavía no tiene cuenta,\nno puede llamar `GET /materias` (`US-2.1.9`, exige rol `docente`/`administrador`). Expone\nsolo `id`/`nombre`, sin los campos adicionales de ese endpoint protegido.",
-    "operationId": "listar_materias_autoregistro_identidad_autoregistro_materias_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/MateriaAutoregistroResponse"
-         },
-         "title": "Response Listar Materias Autoregistro Identidad Autoregistro Materias Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Listar Materias Autoregistro",
-    "tags": [
-     "identidad"
-    ]
-   }
-  },
-  "/identidad/autoregistro/materias/{materia_id}/comisiones": {
-   "get": {
-    "description": "Lista las comisiones activas de una materia para el mismo selector.\n\nEndpoint público, sin JWT (`US-ADJ-43`) — mismo motivo que `listar_materias_autoregistro`.\nMateria inexistente o sin comisiones → lista vacía (no distingue, mismo criterio que\n`ComisionQueryPort.listar_comisiones_por_materia`).",
-    "operationId": "listar_comisiones_autoregistro_identidad_autoregistro_materias__materia_id__comisiones_get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "materia_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Materia Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/ComisionAutoregistroResponse"
-         },
-         "title": "Response Listar Comisiones Autoregistro Identidad Autoregistro Materias  Materia Id  Comisiones Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Listar Comisiones Autoregistro",
     "tags": [
      "identidad"
     ]

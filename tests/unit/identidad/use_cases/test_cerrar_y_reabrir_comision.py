@@ -17,8 +17,6 @@ from src.identidad.entities.errors import (
 )
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
 from src.identidad.entities.ports.evaluacion_consulta_port import TrabajoEnCurso
-from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
-from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from src.identidad.use_cases.cerrar_comision import CerrarComisionUseCase
 from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
 from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
@@ -28,12 +26,9 @@ from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
     FakeEvaluacionConsultaPort,
-    FakeInscripcionRepository,
     FakeInvitacionRepository,
     FakeNombreUsuarioQuery,
     FakeNotificador,
-    FakePasswordHasher,
-    FakeUsuarioRepository,
 )
 
 AHORA = datetime(2026, 12, 6, 10, 0, tzinfo=UTC)
@@ -184,15 +179,3 @@ class TestBloqueosDeUnaComisionCerrada:
 
         with pytest.raises(ComisionCerrada):
             await caso.execute(e.comision.id, e.docente, "a@b.com", e.docente)
-
-    async def test_no_admite_autoregistro(self):
-        e = await self._cerrada()
-        caso = AutoregistrarEstudianteUseCase(
-            FakeUsuarioRepository(),
-            FakePasswordHasher(),
-            e.repo,
-            AltaDeEstudiante(FakeUsuarioRepository(), FakeInscripcionRepository()),
-        )
-
-        with pytest.raises(ComisionCerrada):
-            await caso.execute("Ana", "ana@b.com", "Clave-segura-123", e.comision.id)

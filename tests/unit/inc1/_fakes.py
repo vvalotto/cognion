@@ -277,8 +277,6 @@ class FakeMateriaPort(MateriaPort):
     async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
         return self.materias.get(materia_id)
 
-    async def listar(self) -> list[MateriaDTO]:
-        return list(self.materias.values())
 
 
 class FakePasswordHasher(PasswordHasherPort):

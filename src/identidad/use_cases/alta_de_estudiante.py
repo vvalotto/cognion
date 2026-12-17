@@ -13,8 +13,8 @@ from src.identidad.entities.usuario import Usuario
 class AltaDeEstudiante:
     """Guarda un estudiante nuevo y su inscripción, en la misma unidad de trabajo.
 
-    Lo comparten el registro por invitación y el autoregistro; las validaciones previas (correo,
-    contraseña, comisión que admite estudiantes) son de cada uno.
+    Lo usa el registro por invitación; las validaciones previas (correo, contraseña, comisión que
+    admite estudiantes) son suyas. El autoregistro no inscribe (`US-13.2.1`).
     """
 
     def __init__(

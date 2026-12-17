@@ -44,13 +44,6 @@ class MateriasDesdeBanco(MateriaPort):
             else MateriaDTO(id=materia.id, nombre=materia.nombre, activa=materia.activa)
         )
 
-    async def listar(self) -> list[MateriaDTO]:
-        """Lista las materias."""
-        return [
-            MateriaDTO(id=m.id, nombre=m.nombre, activa=m.activa)
-            for m in await self._materias.listar()
-        ]
-
 
 class EvaluacionesDesdeActividad(EvaluacionConsultaPort):
     """`EvaluacionConsultaPort` de Identidad contestado por la interfaz de Actividad Evaluativa."""

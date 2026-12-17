@@ -8,24 +8,20 @@ from uuid import uuid4
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.invitacion import EstadoInvitacion, Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
-from src.identidad.entities.ports.materia_port import MateriaDTO
 from src.identidad.entities.resultado_paginado_cuentas import ResultadoPaginadoCuentas
 from src.identidad.entities.usuario import Usuario
 from src.identidad.interface_adapters.presenters.identidad_presenter import (
     AutoregistroSalida,
-    ComisionAutoregistroSalida,
     ComisionResumenSalida,
     ComisionSalida,
     EstudianteResumenSalida,
     InvitacionGrupalEstadoSalida,
     InvitacionPreviewSalida,
     LoginSalida,
-    MateriaAutoregistroSalida,
     MateriaEstudianteSalida,
     UsuarioSalida,
     presentar_autoregistro,
     presentar_comision,
-    presentar_comisiones_autoregistro,
     presentar_comisiones_resumen,
     presentar_cuenta_detalle,
     presentar_cuentas_paginadas,
@@ -35,7 +31,6 @@ from src.identidad.interface_adapters.presenters.identidad_presenter import (
     presentar_invitacion_grupal_estado,
     presentar_invitacion_preview,
     presentar_login,
-    presentar_materias_autoregistro,
     presentar_materias_estudiante,
     presentar_registro,
     presentar_usuario,
@@ -102,18 +97,12 @@ def test_presenta_comisiones_y_estudiantes() -> None:
     assert presentar_comisiones_resumen([comision]) == [
         ComisionResumenSalida(comision.id, "lu 10-12", comision.docentes_asignados, True, False)
     ]
-    assert presentar_comisiones_autoregistro([comision]) == [
-        ComisionAutoregistroSalida(comision.id, "lu 10-12")
-    ]
     assert presentar_estudiantes([estudiante]) == [EstudianteResumenSalida(estudiante.id, "Vale")]
 
 
 def test_presenta_las_materias() -> None:
     materia_id = uuid4()
 
-    assert presentar_materias_autoregistro([MateriaDTO(materia_id, "ISW")]) == [
-        MateriaAutoregistroSalida(materia_id, "ISW")
-    ]
     assert presentar_materias_estudiante([MateriaEstudianteResumen(materia_id, "ISW")]) == [
         MateriaEstudianteSalida(materia_id, "ISW")
     ]

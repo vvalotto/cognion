@@ -13,7 +13,6 @@ from src.identidad.entities.errors import (
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
 from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
-from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
 from src.identidad.use_cases.eliminar_cuenta import EliminarCuentaUseCase
 from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
@@ -65,22 +64,7 @@ class _Aula:
     ("cerrada", "activa", "error"),
     [(True, True, ComisionCerrada), (False, False, ComisionDeshabilitada)],
 )
-class TestLasCuatroAltasUsanLaMismaRegla:
-    async def test_autoregistro(self, cerrada, activa, error):
-        aula = _Aula()
-        aula.comision.cerrada, aula.comision.activa = cerrada, activa
-        caso = AutoregistrarEstudianteUseCase(
-            aula.usuarios,
-            FakePasswordHasher(),
-            aula.comisiones,
-            AltaDeEstudiante(aula.usuarios, FakeInscripcionRepository()),
-        )
-
-        with pytest.raises(error):
-            await caso.execute("Ana", "ana@fiuner.edu.ar", CLAVE, aula.comision.id)
-
-        assert aula.usuarios.usuarios == {}
-
+class TestLasAltasEnUnaComisionUsanLaMismaRegla:
     async def test_registro_con_una_invitacion_anterior(self, cerrada, activa, error):
         aula = _Aula()
         invitacion = await aula.invitacion()

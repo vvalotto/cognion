@@ -386,7 +386,6 @@ forbidden_modules = [
 ]
 allow_indirect_imports = true
 ignore_imports = [
-    "src.identidad.frameworks.api.autoregistro_router -> src.identidad.entities.errors",
     "src.identidad.frameworks.api.comisiones_router -> src.identidad.entities.errors",
     "src.identidad.frameworks.api.perfil_router -> src.identidad.entities.errors",
     "src.identidad.frameworks.api.registro_router -> src.identidad.entities.errors",

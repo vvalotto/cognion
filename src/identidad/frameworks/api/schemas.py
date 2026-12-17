@@ -229,34 +229,11 @@ class AutoregistroResponse(BaseModel):
 
 
 class AutoregistrarEstudianteRequest(BaseModel):
-    """Body de la request de autoregistro de un Estudiante (`US-ADJ-42`)."""
+    """Body de la request de autoregistro de un Estudiante (`US-ADJ-42`, `US-13.2.1`)."""
 
     nombre: str = Field(..., min_length=1, max_length=200)
     email: str = Field(..., min_length=3, max_length=255)
     password: str = Field(..., min_length=8)
-    comision_id: UUID
-
-
-class MateriaAutoregistroResponse(BaseModel):
-    """Materia mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).
-
-    Endpoint público, sin JWT — expone solo `id`/`nombre`, sin los campos adicionales de
-    `GET /materias` (`US-2.1.9`, protegido por rol).
-    """
-
-    id: UUID
-    nombre: str
-
-
-class ComisionAutoregistroResponse(BaseModel):
-    """Comisión mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).
-
-    Endpoint público, sin JWT — expone solo `id`/`horario`, sin `docentes_asignados` ni
-    `activa` como sí hace `GET /materias/{id}/comisiones` (`US-4.2.2`, protegido por rol).
-    """
-
-    id: UUID
-    horario: str
 
 
 class LoginRequest(BaseModel):

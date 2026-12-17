@@ -14,7 +14,6 @@ from src.identidad.entities.comision import Comision
 from src.identidad.entities.comision_con_nombres import ComisionConNombres
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
-from src.identidad.entities.ports.materia_port import MateriaDTO
 from src.identidad.entities.resultado_paginado_cuentas import ResultadoPaginadoCuentas
 from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.listar_materias_del_estudiante import MateriaEstudianteResumen
@@ -167,22 +166,6 @@ class AutoregistroSalida:
     nombre: str
     email: str
     tipo_perfil: str
-
-
-@dataclass(frozen=True)
-class MateriaAutoregistroSalida:
-    """Una materia ofrecida en el autoregistro."""
-
-    id: UUID
-    nombre: str
-
-
-@dataclass(frozen=True)
-class ComisionAutoregistroSalida:
-    """Una comisión ofrecida en el autoregistro."""
-
-    id: UUID
-    horario: str
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -346,18 +329,6 @@ def presentar_autoregistro(usuario: Usuario) -> AutoregistroSalida:
         email=usuario.email,
         tipo_perfil=usuario.tipo_perfil.value,
     )
-
-
-def presentar_materias_autoregistro(materias: list[MateriaDTO]) -> list[MateriaAutoregistroSalida]:
-    """Arma las materias ofrecidas en el autoregistro."""
-    return [MateriaAutoregistroSalida(id=m.id, nombre=m.nombre) for m in materias]
-
-
-def presentar_comisiones_autoregistro(
-    comisiones: list[Comision],
-) -> list[ComisionAutoregistroSalida]:
-    """Arma las comisiones ofrecidas en el autoregistro."""
-    return [ComisionAutoregistroSalida(id=c.id, horario=c.horario) for c in comisiones]
 
 
 def presentar_login(jwt: JWT) -> LoginSalida:
