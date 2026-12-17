@@ -191,7 +191,7 @@ huérfano).
 #### `Estudiante` (Entity, `id = usuario_id`, subordinada de `Usuario`)
 
 Sin atributos propios: sus comisiones son sus **inscripciones** (`US-13.1.1`, `ADR-042`). El registro
-por invitación y el autoregistro crean la cuenta y su primera inscripción en la misma transacción.
+por invitación crea la cuenta y su primera inscripción en la misma transacción; el autoregistro y el alta por el administrador crean la cuenta sin inscripciones (`US-13.2.1`).
 
 - **INV-ID-05 — reemplazada por `ADR-042`** (decía que todo `Estudiante` tiene un único `comision_id`).
 
@@ -243,8 +243,8 @@ inscripciones activas (`ADR-042`), para no mutar la `Comisión` cada vez que alg
 - **INV-ID-07:** puede existir más de una `Comisión` para la misma materia.
 - **INV-ID-08:** un docente debe estar en `docentes_asignados` de una `Comisión` para poder
   ejecutar `GenerarInvitacion` sobre ella — resuelve el hot spot 4 original.
-- **INV-ID-24 (`US-MF-04a`):** una comisión cerrada no admite invitación individual ni grupal ni autoregistro (`ComisionCerrada`, 422); solo se cierra una comisión activa, abierta y sin trabajo en curso, y solo se reabre una cerrada y activa. Cierre y reapertura registran quién y cuándo; solo los docentes asignados las ejecutan.
-- **INV-ID-25 (`US-RT-05`, completa INV-ID-24):** una sola regla de alta, `Comision.exigir_admite_estudiantes()`: la comisión debe estar **activa y abierta** (`ComisionDeshabilitada` o `ComisionCerrada`, 422). La usan el autoregistro, el registro por invitación (individual o grupal), la invitación individual y el link grupal. Una invitación emitida antes del cierre o de la baja deja de servir —sin crear la cuenta ni consumirse— y vuelve a servir si la comisión se reabre o reactiva y no venció.
+- **INV-ID-24 (`US-MF-04a`):** una comisión cerrada no admite invitación individual ni grupal (`ComisionCerrada`, 422; el autoregistro ya no elige comisión desde `US-13.2.1`); solo se cierra una comisión activa, abierta y sin trabajo en curso, y solo se reabre una cerrada y activa. Cierre y reapertura registran quién y cuándo; solo los docentes asignados las ejecutan.
+- **INV-ID-25 (`US-RT-05`, completa INV-ID-24):** una sola regla de alta, `Comision.exigir_admite_estudiantes()`: la comisión debe estar **activa y abierta** (`ComisionDeshabilitada` o `ComisionCerrada`, 422). La usan el registro por invitación (individual o grupal), la invitación individual y el link grupal. Una invitación emitida antes del cierre o de la baja deja de servir —sin crear la cuenta ni consumirse— y vuelve a servir si la comisión se reabre o reactiva y no venció.
 - **INV-ID-26 (`US-RT-05`):** la invitación individual se relee bloqueando su fila antes de decidir (`SELECT ... FOR UPDATE`); con registros simultáneos con el mismo link solo uno crea la cuenta y los demás reciben `InvitacionYaUsada`. Un registro rechazado por correo o contraseña no gasta la invitación.
 - **INV-ID-27 (`US-RT-05`):** una comisión se borra físicamente solo si no tiene estudiantes, invitaciones (de cualquier estado), actividades ni sesiones en vivo (no eliminadas, de cualquier estado); si tiene alguno, la baja es lógica y las invitaciones se conservan. Un estudiante que figura en el ranking de una sesión en vivo, igual que quien tiene evaluaciones, pasa a baja lógica.
 
@@ -402,7 +402,7 @@ https://github.com/vvalotto/cognion/issues/2 (DoD tipo `Modelado`, `WORKFLOW-DES
 | `SolicitarRecuperacionPassword(email)` | Sin autenticar | `TokenRecuperacionPassword` (crea) | `RecuperacionPasswordSolicitada` | Ninguna expuesta al llamante — ver INV-ID-17 (no filtrar existencia de cuenta) |
 | `ConfirmarNuevaPassword(token, password_nueva)` | Sin autenticar | `TokenRecuperacionPassword` (consulta) → `Usuario` (muta) | `PasswordRecuperada`; además `CuentaDesbloqueada` si la cuenta estaba bloqueada (`US-ADJ-62`) | `TokenRecuperacionVencido`, `TokenRecuperacionInvalido`, `TokenRecuperacionYaUsado`, `PasswordDemasiadoCorta`/`PasswordSinComplejidadSuficiente` (INV-ID-11 ampliada) |
 | `AutoregistrarDocente(nombre, email, password)` | Sin autenticar | `Usuario` + `Docente` (crea ambos, misma transacción) | `UsuarioAutoregistrado` | `EmailYaRegistrado`, `PasswordDemasiadoCorta`/`PasswordSinComplejidadSuficiente` (INV-ID-11 ampliada) |
-| `AutoregistrarEstudiante(nombre, email, password, comision_id)` | Sin autenticar | `Usuario` + `Estudiante` (crea ambos, misma transacción) | `UsuarioAutoregistrado` | `EmailYaRegistrado`, `ComisionNoExiste`, `PasswordDemasiadoCorta`/`PasswordSinComplejidadSuficiente` (INV-ID-11 ampliada) |
+| `AutoregistrarEstudiante(nombre, email, password)` | Sin autenticar | `Usuario` + `Estudiante` (crea ambos, misma transacción) | `UsuarioAutoregistrado` | `EmailYaRegistrado`, `PasswordDemasiadoCorta`/`PasswordSinComplejidadSuficiente` (INV-ID-11 ampliada) |
 
 **Nota de diseño — dos comandos de autoregistro, no uno con `perfil` como parámetro:**
 a diferencia de `CrearUsuario` (§3, un solo comando parametrizado por `perfil` porque el actor
@@ -459,7 +459,7 @@ diferencia real es el actor (sin autenticar, no Administrador) y, para `Estudian
 (INV-ID-05 se sigue cumpliendo: el `Estudiante` creado tiene `comision_id` desde el alta).
 
 **Invariantes nuevas:**
-- **INV-ID-14:** `AutoregistrarEstudiante` exige que `comision_id` corresponda a una
+- **INV-ID-14** *(derogada por `US-13.2.1`: el autoregistro ya no recibe `comision_id`)*: `AutoregistrarEstudiante` exige que `comision_id` corresponda a una
   `Comisión` existente — mismo chequeo que ya hace `RegistrarEstudiante` indirectamente vía la
   `Invitación` (acá no hay invitación de por medio, así que se valida directo contra
   `Comisión`).

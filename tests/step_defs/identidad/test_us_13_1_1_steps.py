@@ -34,7 +34,6 @@ from src.identidad.frameworks.repositories.invitacion_repository import (
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
-from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from src.identidad.use_cases.dar_de_baja_inscripcion import DarDeBajaInscripcionUseCase
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
 from src.identidad.use_cases.inscribir import InscribirUseCase
@@ -394,19 +393,6 @@ def deshabilitada(context):
 @given("una comisión abierta")
 def una_comision_abierta(context):
     context["a"] = _nueva_comision(ISW)
-
-
-@when("un estudiante se autoregistra en ella")
-def autoregistro(context):
-    usuario, _ = _en_base(
-        lambda s: AutoregistrarEstudianteUseCase(
-            SQLAlchemyUsuarioRepository(s),
-            BcryptPasswordHasher(),
-            SQLAlchemyComisionRepository(s),
-            AltaDeEstudiante(SQLAlchemyUsuarioRepository(s), SQLAlchemyInscripcionRepository(s)),
-        ).execute("Ana", "ana.auto@fiuner.edu.ar", "ClaveSegura#1", context["a"])
-    )
-    context["estudiante"] = usuario.id
 
 
 @then("queda con una inscripción activa en esa comisión")

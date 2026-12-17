@@ -103,7 +103,7 @@ Bajo `/api`. "Autenticado" = cualquier usuario con token válido.
 |---|---|
 | `POST /identidad/login` | Público |
 | `GET /identidad/invitaciones/{token}`, `POST /identidad/registro` | Público (con token de invitación) |
-| `POST /identidad/autoregistro/{docente,estudiante}`, `GET /identidad/autoregistro/materias[/{id}/comisiones]` | Público |
+| `POST /identidad/autoregistro/{docente,estudiante}` | Público |
 | `POST /identidad/recuperar-password/{solicitar,confirmar}` | Público |
 | `PUT /usuarios/me/password` | Autenticado |
 | `GET /identidad/estudiante/materias` | Estudiante |

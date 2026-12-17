@@ -24,9 +24,6 @@ class _MateriasFalsas:
     async def obtener(self, materia_id: UUID) -> MateriaPublicada | None:
         return self._materias.get(materia_id)
 
-    async def listar(self) -> list[MateriaPublicada]:
-        return list(self._materias.values())
-
 
 class _EvaluacionesFalsas:
     def __init__(self, con_evaluaciones: set[UUID]) -> None:
@@ -59,7 +56,6 @@ class TestMateriasDesdeBanco:
         adaptador = MateriasDesdeBanco(falsas)
 
         assert await adaptador.obtener(materia.id) == MateriaDTO(materia.id, materia.nombre)
-        assert await adaptador.listar() == [MateriaDTO(materia.id, materia.nombre)]
 
     async def test_una_materia_inexistente_es_none(self):
         falsas: Any = _MateriasFalsas([])

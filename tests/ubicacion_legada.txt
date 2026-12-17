@@ -290,8 +290,6 @@ tests/integration/inc5/test_notificar_apertura_actividad_integration.py
 tests/integration/inc5/test_notificar_cierre_actividad_integration.py
 tests/integration/inc5/test_smtp_canal_envio_integration.py
 tests/integration/inc5-adj/test_autoregistro_docente_api_integration.py
-tests/integration/inc5-adj/test_autoregistro_estudiante_api_integration.py
-tests/integration/inc5-adj/test_autoregistro_selectores_api_integration.py
 tests/integration/inc6/_helpers.py
 tests/integration/inc6/conftest.py
 tests/integration/inc6/test_canal_tiempo_real.py
@@ -400,8 +398,6 @@ tests/step_defs/inc5-adj/test_us_adj_36_steps.py
 tests/step_defs/inc5-adj/test_us_adj_38_steps.py
 tests/step_defs/inc5-adj/test_us_adj_39_steps.py
 tests/step_defs/inc5-adj/test_us_adj_41_steps.py
-tests/step_defs/inc5-adj/test_us_adj_42_steps.py
-tests/step_defs/inc5-adj/test_us_adj_43_steps.py
 tests/step_defs/inc6/__init__.py
 tests/step_defs/inc6/test_us_6_1_2_steps.py
 tests/step_defs/inc6/test_us_6_1_3_steps.py
@@ -503,8 +499,6 @@ tests/features/inc5-adj/US-ADJ-36-contrasena-segura.feature
 tests/features/inc5-adj/US-ADJ-38-solicitar-recuperacion-password.feature
 tests/features/inc5-adj/US-ADJ-39-confirmar-recuperacion-password.feature
 tests/features/inc5-adj/US-ADJ-41-autoregistro-docente.feature
-tests/features/inc5-adj/US-ADJ-42-autoregistro-estudiante.feature
-tests/features/inc5-adj/US-ADJ-43-pantallas-autoregistro.feature
 tests/features/inc5-adj/US-ADJ-44-desempeno-por-comision.feature
 tests/features/inc5-adj/US-ADJ-45-evolucion-temporal.feature
 tests/features/inc5-adj/US-ADJ-46-ranking-preguntas-falladas.feature

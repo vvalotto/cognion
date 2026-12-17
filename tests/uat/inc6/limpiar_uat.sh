@@ -20,6 +20,7 @@ psql "$DB_URL" -q -c "
     AND payload->>'sesion_id' IN (SELECT aggregate_id::text FROM sesiones_uat);
   DELETE FROM events WHERE aggregate_type = 'ActividadEvaluativaEnVivo'
     AND aggregate_id IN (SELECT aggregate_id FROM sesiones_uat);
+  DELETE FROM invitacion WHERE comision_id IN (SELECT id FROM comision WHERE administrador_id IN (SELECT id FROM usuario WHERE email LIKE '${PREFIX}%'));
   DELETE FROM estudiante WHERE id IN (SELECT id FROM usuario WHERE email LIKE '${PREFIX}%');
   DELETE FROM comision_docentes WHERE comision_id IN (SELECT id FROM comision WHERE administrador_id IN (SELECT id FROM usuario WHERE email LIKE '${PREFIX}%'));
   DELETE FROM comision WHERE administrador_id IN (SELECT id FROM usuario WHERE email LIKE '${PREFIX}%');

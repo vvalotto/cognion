@@ -63,7 +63,7 @@ import { RecuperarPasswordSolicitar } from "@/pages/identidad/RecuperarPasswordS
 import { RecuperarPasswordTokenInvalido } from "@/pages/identidad/RecuperarPasswordTokenInvalido"
 import { AutoregistroDocente } from "@/pages/identidad/AutoregistroDocente"
 import { AutoregistroEstudiante } from "@/pages/identidad/AutoregistroEstudiante"
-import { AutoregistroExito } from "@/pages/identidad/AutoregistroExito"
+import { AutoregistroEstudianteExito, AutoregistroExito } from "@/pages/identidad/AutoregistroExito"
 import { AutoregistroPerfil } from "@/pages/identidad/AutoregistroPerfil"
 import { Registro } from "@/pages/identidad/Registro"
 import { RegistroError } from "@/pages/identidad/RegistroError"
@@ -93,6 +93,7 @@ export const router = createBrowserRouter([
       { path: "/autoregistro/docente", element: <AutoregistroDocente /> },
       { path: "/autoregistro/estudiante", element: <AutoregistroEstudiante /> },
       { path: "/autoregistro/exito", element: <AutoregistroExito /> },
+      { path: "/autoregistro/estudiante/exito", element: <AutoregistroEstudianteExito /> },
       { path: "/registro", element: <Registro /> },
       { path: "/registro/error", element: <RegistroError /> },
       { path: "/registro/exito", element: <RegistroExito /> },

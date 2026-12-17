@@ -5,32 +5,20 @@ import { PasswordInput } from "@/components/PasswordInput"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select } from "@/components/ui/select"
 import { ApiError } from "@/lib/api-client"
 import { emailsCoinciden } from "@/lib/emails"
 import { cumpleReglasPassword } from "@/lib/password-reglas"
 import { useErrorEnfocado } from "@/lib/use-error-enfocado"
-import {
-  autoregistrarEstudiante,
-  listarComisionesAutoregistro,
-  listarMateriasAutoregistro,
-  type ComisionAutoregistroResponse,
-  type MateriaAutoregistroResponse,
-} from "@/lib/identidad-autoregistro-api"
+import { autoregistrarEstudiante } from "@/lib/identidad-autoregistro-api"
 
 /**
  * Pantalla de autoregistro de Estudiante (`#autoregistro-estudiante`,
  * `wireframes-identidad-autoservicio.md` §5.3) — consume
- * `POST /identidad/autoregistro/estudiante` (`US-ADJ-42`). Selector Materia→Comisión en
- * cascada, antes de los datos personales (mismo orden que la spec).
+ * `POST /identidad/autoregistro/estudiante`. Pide solo los datos personales: las materias se
+ * eligen después de ingresar (`US-13.2.1`, `wireframes-identidad-mis-materias.md` §3.1).
  */
 export function AutoregistroEstudiante() {
   const navigate = useNavigate()
-
-  const [materias, setMaterias] = useState<MateriaAutoregistroResponse[] | null>(null)
-  const [materiaId, setMateriaId] = useState("")
-  const [comisiones, setComisiones] = useState<ComisionAutoregistroResponse[] | null>(null)
-  const [comisionId, setComisionId] = useState("")
 
   const [nombre, setNombre] = useState("")
   const [email, setEmail] = useState("")
@@ -49,28 +37,6 @@ export function AutoregistroEstudiante() {
     controladorSubmitRef.current = controller
     return () => controller.abort()
   }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    listarMateriasAutoregistro(controller.signal)
-      .then((resultado) => setMaterias(resultado))
-      .catch(() => {})
-    return () => controller.abort()
-  }, [])
-
-  useEffect(() => {
-    setComisionId("")
-    if (!materiaId) {
-      setComisiones(null)
-      return
-    }
-    const controller = new AbortController()
-    setComisiones(null)
-    listarComisionesAutoregistro(materiaId, controller.signal)
-      .then((resultado) => setComisiones(resultado))
-      .catch(() => {})
-    return () => controller.abort()
-  }, [materiaId])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -91,10 +57,9 @@ export function AutoregistroEstudiante() {
         nombre,
         email,
         password,
-        comisionId,
         controladorSubmitRef.current?.signal,
       )
-      void navigate("/autoregistro/exito")
+      void navigate("/autoregistro/estudiante/exito")
     } catch (err) {
       if (controladorSubmitRef.current?.signal.aborted) return
       if (err instanceof ApiError && (err.status === 409 || err.status === 422)) {
@@ -112,7 +77,7 @@ export function AutoregistroEstudiante() {
       </p>
       <h1 className="text-lg font-semibold">Creá tu cuenta de Estudiante</h1>
       <p className="mb-4 text-sm text-muted-foreground">
-        Elegí tu materia y comisión para quedar inscripto
+        Después de ingresar vas a elegir las materias que cursás.
       </p>
 
       {error && (
@@ -127,43 +92,6 @@ export function AutoregistroEstudiante() {
       )}
 
       <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="autoregistro-estudiante-materia">Materia</Label>
-          <Select
-            id="autoregistro-estudiante-materia"
-            required
-            value={materiaId}
-            onChange={(event) => setMateriaId(event.target.value)}
-          >
-            <option value="" disabled>
-              {materias === null ? "Cargando…" : "Elegí una materia"}
-            </option>
-            {materias?.map((materia) => (
-              <option key={materia.id} value={materia.id}>
-                {materia.nombre}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="autoregistro-estudiante-comision">Comisión</Label>
-          <Select
-            id="autoregistro-estudiante-comision"
-            required
-            disabled={!materiaId || comisiones === null}
-            value={comisionId}
-            onChange={(event) => setComisionId(event.target.value)}
-          >
-            <option value="" disabled>
-              {!materiaId ? "Elegí primero una materia" : comisiones === null ? "Cargando…" : "Elegí una comisión"}
-            </option>
-            {comisiones?.map((comision) => (
-              <option key={comision.id} value={comision.id}>
-                {comision.horario}
-              </option>
-            ))}
-          </Select>
-        </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="autoregistro-estudiante-nombre">Nombre completo</Label>
           <Input
@@ -215,7 +143,7 @@ export function AutoregistroEstudiante() {
             onChange={(event) => setConfirmarPassword(event.target.value)}
           />
         </div>
-        <Button type="submit" disabled={!comisionId || !passwordValida}>
+        <Button type="submit" disabled={!passwordValida}>
           Crear cuenta
         </Button>
         {password.length > 0 && !passwordValida && (

@@ -1,7 +1,10 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+const { listarMisMateriasMock } = vi.hoisted(() => ({ listarMisMateriasMock: vi.fn() }))
+vi.mock("@/lib/identidad-estudiante-api", () => ({ listarMisMaterias: listarMisMateriasMock }))
 
 import { HomeEstudiante } from "@/pages/HomeEstudiante"
 
@@ -18,8 +21,37 @@ function renderHomeEstudiante() {
 }
 
 describe("HomeEstudiante", () => {
+  beforeEach(() => {
+    listarMisMateriasMock.mockReset()
+    listarMisMateriasMock.mockResolvedValue([{ id: "mat-1", nombre: "Ingeniería de Software" }])
+  })
+
   afterEach(() => {
     cleanup()
+  })
+
+  it("sin inscripciones muestra el estado vacío y no los accesos (US-13.2.1)", async () => {
+    listarMisMateriasMock.mockResolvedValue([])
+    renderHomeEstudiante()
+
+    expect(await screen.findByText("Todavía no cursás ninguna materia")).toBeInTheDocument()
+    expect(screen.getByText("Tu cuenta está lista.")).toBeInTheDocument()
+    expect(screen.queryByText("Mis Actividades")).not.toBeInTheDocument()
+  })
+
+  it("mientras carga no muestra ni los accesos ni el estado vacío", () => {
+    listarMisMateriasMock.mockReturnValue(new Promise(() => {}))
+    renderHomeEstudiante()
+
+    expect(screen.queryByText("Mis Actividades")).not.toBeInTheDocument()
+    expect(screen.queryByText("Todavía no cursás ninguna materia")).not.toBeInTheDocument()
+  })
+
+  it("si la consulta de materias falla muestra los accesos", async () => {
+    listarMisMateriasMock.mockRejectedValue(new Error("red"))
+    renderHomeEstudiante()
+
+    expect(await screen.findByText("Mis Actividades")).toBeInTheDocument()
   })
 
   it("muestra el saludo genérico", () => {
@@ -28,10 +60,10 @@ describe("HomeEstudiante", () => {
     expect(screen.getByRole("heading", { name: "Hola, Estudiante" })).toBeInTheDocument()
   })
 
-  it("muestra las 2 cards de acceso", () => {
+  it("muestra las 2 cards de acceso", async () => {
     renderHomeEstudiante()
 
-    expect(screen.getByText("Mis Actividades")).toBeInTheDocument()
+    expect(await screen.findByText("Mis Actividades")).toBeInTheDocument()
     expect(screen.getByText("Mi Desempeño")).toBeInTheDocument()
   })
 
@@ -39,7 +71,7 @@ describe("HomeEstudiante", () => {
     renderHomeEstudiante()
     const user = userEvent.setup()
 
-    await user.click(screen.getByText("Mis Actividades"))
+    await user.click(await screen.findByText("Mis Actividades"))
 
     expect(await screen.findByText("Mis materias")).toBeInTheDocument()
   })
@@ -48,7 +80,7 @@ describe("HomeEstudiante", () => {
     renderHomeEstudiante()
     const user = userEvent.setup()
 
-    await user.click(screen.getByText("Mi Desempeño"))
+    await user.click(await screen.findByText("Mi Desempeño"))
 
     expect(await screen.findByText("Mi desempeño")).toBeInTheDocument()
   })
@@ -57,7 +89,7 @@ describe("HomeEstudiante", () => {
     renderHomeEstudiante()
     const user = userEvent.setup()
 
-    ;(screen.getByText("Mis Actividades").closest('[role="button"]') as HTMLElement).focus()
+    ;((await screen.findByText("Mis Actividades")).closest('[role="button"]') as HTMLElement).focus()
     await user.keyboard("{Enter}")
 
     await waitFor(() => {

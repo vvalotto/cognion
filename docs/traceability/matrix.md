@@ -63,7 +63,7 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-22 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-46 (backend); US-ADJ-50 (frontend); US-RT-10 (`Correctiva v1.2.3`: los informes cuentan lo no respondido como incorrecto, igual que la nota final; validada en `BL-023`) | Validado |
 | RF-23 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-47 (backend); US-ADJ-51 (frontend) | Validado |
 | RF-24 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-38, US-ADJ-39 (backend); US-ADJ-40 (frontend); US-RT-09 (`Correctiva`: límite de pedidos y envío fuera del request) | Validado |
-| RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend) | Validado |
+| RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend); US-13.2.1 (registro sin materia, Inc. 13, pendiente de UAT de cierre) | Validado |
 
 > **Sin RF asignado.** `US-MF-04a` (`Mejoras v1.2.0`: el docente cierra y reabre una comisión; Identidad, Actividad Evaluativa y Notificaciones; spec `docs/specs/mejoras-v1.2.0/US-MF-04a.md`; validada en `BL-020`) nace de un pedido del 2026-11-11 y no corresponde a ningún `RF` de `RF_v1`. Lo mismo `US-MF-04b` (resultado final por estudiante de una comisión cerrada y reporte en PDF; Analytics; [`ADR-038`](../adr/ADR-038-resultado-final-de-comision-y-politica-de-calculo.md); spec `docs/specs/mejoras-v1.2.0/US-MF-04b.md`; validada en `BL-020`) y `US-MF-04c` (el docente configura por comisión los parámetros de ese cálculo, con vista previa; Analytics; spec `docs/specs/mejoras-v1.2.0/US-MF-04c.md`; validada en `BL-020`).
 

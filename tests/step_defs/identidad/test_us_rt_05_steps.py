@@ -12,7 +12,6 @@ from sqlalchemy import text
 
 from src.shared.frameworks.db import unidad_de_trabajo
 from tests.integration.identidad.api._apoyo_de_alta_y_baja import (
-    CLAVE,
     admin_suelto,
     contar,
     crear_aula,
@@ -23,7 +22,6 @@ from tests.integration.identidad.api._apoyo_de_alta_y_baja import (
     registrar,
     registrar_juntos,
     sin_estudiantes,
-    sin_sesiones,
 )
 from tests.integration.inc6._helpers import crear_estudiante
 from tests.step_defs.actividad_evaluativa._eliminacion_api import crear_actividad, preparar_aula
@@ -62,22 +60,6 @@ def _codigo(respuesta) -> str:
 def _comision_de_baja(ctx):
     ctx["aula"] = run(crear_aula())
     run(dar_de_baja(ctx["aula"].comision_id))
-
-
-@when("un estudiante se autoregistra en ella")
-def _autoregistro(ctx):
-    ctx["respuesta"] = run(
-        pedir(
-            "POST",
-            "/identidad/autoregistro/estudiante",
-            json={
-                "nombre": "Estudiante",
-                "email": f"e.{uuid.uuid4()}@fiuner.edu.ar",
-                "password": CLAVE,
-                "comision_id": ctx["aula"].comision_id,
-            },
-        )
-    )
 
 
 @then("se rechaza porque la comisión está deshabilitada y no se crea la cuenta")

@@ -48,7 +48,7 @@ ESCENARIOS_DE_BACKEND = [
     "Avisos",
     "Link de invitación grupal",
     "Comisión deshabilitada",
-    "Invitación individual y autorregistro",
+    "Invitación individual",
 ]
 
 for _nombre in ESCENARIOS_DE_BACKEND:
@@ -362,8 +362,8 @@ def intenta_link_grupal(context):
     )
 
 
-@when("el docente genera una invitación individual, o un estudiante se autorregistra en ella")
-def invitacion_o_autoregistro(context):
+@when("el docente genera una invitación individual")
+def invitacion_individual(context):
     aula = _aula(context)
     docente_id = run(_leer(aula))["docentes_asignados"][0]
     context["respuestas"] = [
@@ -374,20 +374,7 @@ def invitacion_o_autoregistro(context):
                 aula.docente,
                 json={"docente_id": docente_id, "email_destinatario": "ana@fiuner.edu.ar"},
             )
-        ),
-        run(
-            pedir(
-                "POST",
-                "/identidad/autoregistro/estudiante",
-                {},
-                json={
-                    "nombre": "Ana",
-                    "email": f"ana.{uuid.uuid4()}@fiuner.edu.ar",
-                    "password": "Clave-segura-123",
-                    "comision_id": aula.comision_id,
-                },
-            )
-        ),
+        )
     ]
 
 

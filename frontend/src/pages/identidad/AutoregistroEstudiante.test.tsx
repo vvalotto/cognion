@@ -17,53 +17,22 @@ function jsonResponse(status: number, body: unknown): Response {
   })
 }
 
-const MATERIAS = [
-  { id: "mat-1", nombre: "Ingeniería de Software" },
-  { id: "mat-2", nombre: "Gestión de Proyectos" },
-]
-
-const COMISIONES = [
-  { id: "com-1", horario: "Lunes 18-21hs" },
-  { id: "com-2", horario: "Miércoles 18-21hs" },
-]
-
 function renderPantalla() {
   return render(
     <MemoryRouter initialEntries={["/autoregistro/estudiante"]}>
       <Routes>
         <Route path="/autoregistro/estudiante" element={<AutoregistroEstudiante />} />
         <Route path="/autoregistro" element={<p>Autoregistro perfil</p>} />
-        <Route path="/autoregistro/exito" element={<p>Autoregistro exito</p>} />
+        <Route path="/autoregistro/estudiante/exito" element={<p>Autoregistro exito</p>} />
       </Routes>
     </MemoryRouter>
   )
 }
 
-async function elegirMateriaYComision() {
-  const user = userEvent.setup()
-  await screen.findByRole("option", { name: "Ingeniería de Software" })
-  await user.selectOptions(screen.getByLabelText("Materia"), "mat-1")
-  await screen.findByRole("option", { name: "Lunes 18-21hs" })
-  await user.selectOptions(screen.getByLabelText("Comisión"), "com-1")
-  return user
-}
-
 describe("AutoregistroEstudiante", () => {
   beforeEach(() => {
     navigateMock.mockClear()
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((input: RequestInfo | URL) => {
-        const url = String(input)
-        if (url.includes("/identidad/autoregistro/materias/")) {
-          return Promise.resolve(jsonResponse(200, COMISIONES))
-        }
-        if (url.endsWith("/identidad/autoregistro/materias")) {
-          return Promise.resolve(jsonResponse(200, MATERIAS))
-        }
-        return Promise.resolve(jsonResponse(404, { detail: "no configurado" }))
-      }),
-    )
+    vi.stubGlobal("fetch", vi.fn())
   })
 
   afterEach(() => {
@@ -71,32 +40,20 @@ describe("AutoregistroEstudiante", () => {
     cleanup()
   })
 
-  it("puebla el selector de Materia al montar", async () => {
+  it("no pide materia ni comisión, ni consulta nada al montar (US-13.2.1)", () => {
     renderPantalla()
 
-    expect(await screen.findByRole("option", { name: "Ingeniería de Software" })).toBeInTheDocument()
-    expect(screen.getByRole("option", { name: "Gestión de Proyectos" })).toBeInTheDocument()
-  })
-
-  it("el selector de Comisión está deshabilitado hasta elegir una Materia", async () => {
-    renderPantalla()
-    await screen.findByRole("option", { name: "Ingeniería de Software" })
-
-    expect(screen.getByLabelText("Comisión")).toBeDisabled()
-  })
-
-  it("elegir una Materia puebla el selector de Comisión con las comisiones de esa materia", async () => {
-    renderPantalla()
-
-    await elegirMateriaYComision()
-
-    expect(screen.getByLabelText("Comisión")).not.toBeDisabled()
-    expect(screen.getByRole("option", { name: "Miércoles 18-21hs" })).toBeInTheDocument()
+    expect(screen.queryByLabelText("Materia")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Comisión")).not.toBeInTheDocument()
+    expect(
+      screen.getByText("Después de ingresar vas a elegir las materias que cursás."),
+    ).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it("autoregistro exitoso crea la cuenta y muestra la pantalla de éxito", async () => {
     renderPantalla()
-    const user = await elegirMateriaYComision()
+    const user = userEvent.setup()
 
     vi.mocked(fetch).mockResolvedValueOnce(
       jsonResponse(201, {
@@ -119,7 +76,7 @@ describe("AutoregistroEstudiante", () => {
 
   it("con la contraseña incompleta no se puede enviar y se explica por qué (spike #595)", async () => {
     renderPantalla()
-    const user = await elegirMateriaYComision()
+    const user = userEvent.setup()
     await user.type(screen.getByLabelText("Contraseña"), "cortita1234")
 
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeDisabled()
@@ -130,7 +87,7 @@ describe("AutoregistroEstudiante", () => {
 
   it("email ya registrado (409) muestra el error en el propio formulario, sin navegar", async () => {
     renderPantalla()
-    const user = await elegirMateriaYComision()
+    const user = userEvent.setup()
 
     vi.mocked(fetch).mockResolvedValueOnce(
       jsonResponse(409, { detail: "El email ya está registrado." }),
@@ -148,7 +105,7 @@ describe("AutoregistroEstudiante", () => {
 
   it("emails que no coinciden muestran error de cliente sin llamar al backend de autoregistro (hallazgo #5 de la UAT)", async () => {
     renderPantalla()
-    const user = await elegirMateriaYComision()
+    const user = userEvent.setup()
     const llamadasPrevias = vi.mocked(fetch).mock.calls.length
 
     await user.type(screen.getByLabelText("Nombre completo"), "Vale")
@@ -164,7 +121,7 @@ describe("AutoregistroEstudiante", () => {
 
   it("contraseñas que no coinciden muestran error de cliente sin llamar al backend de autoregistro", async () => {
     renderPantalla()
-    const user = await elegirMateriaYComision()
+    const user = userEvent.setup()
     const llamadasPrevias = vi.mocked(fetch).mock.calls.length
 
     await user.type(screen.getByLabelText("Nombre completo"), "Vale")

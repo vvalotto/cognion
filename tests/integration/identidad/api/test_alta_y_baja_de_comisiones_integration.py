@@ -11,7 +11,6 @@ import uuid
 import pytest
 
 from tests.integration.identidad.api._apoyo_de_alta_y_baja import (
-    CLAVE,
     admin_suelto,
     contar,
     crear_aula,
@@ -34,34 +33,11 @@ async def base_limpia():
     await limpiar_todo()
 
 
-async def _autoregistrar(comision_id: str):
-    return await pedir(
-        "POST",
-        "/identidad/autoregistro/estudiante",
-        json={
-            "nombre": "Estudiante",
-            "email": f"e.{uuid.uuid4()}@fiuner.edu.ar",
-            "password": CLAVE,
-            "comision_id": comision_id,
-        },
-    )
-
-
 def _codigo(respuesta) -> str:
     return respuesta.json()["detail"]["codigo"]
 
 
 class TestUnaSolaReglaDeAlta:
-    async def test_el_autoregistro_en_una_comision_de_baja_se_rechaza(self):
-        aula = await crear_aula()
-        await dar_de_baja(aula.comision_id)
-
-        respuesta = await _autoregistrar(aula.comision_id)
-
-        assert respuesta.status_code == 422
-        assert _codigo(respuesta) == "comision_deshabilitada"
-        assert await contar("estudiante") == 0
-
     async def test_una_invitacion_anterior_al_cierre_ya_no_sirve(self):
         aula = await crear_aula()
         invitacion = await invitar(aula)

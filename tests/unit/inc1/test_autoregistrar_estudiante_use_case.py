@@ -1,96 +1,44 @@
-from uuid import uuid4
-
 import pytest
 
-from src.identidad.entities.comision import Comision
-from src.identidad.entities.errors import (
-    ComisionNoExiste,
-    EmailYaRegistrado,
-    PasswordDemasiadoCorta,
-)
+from src.identidad.entities.errors import EmailYaRegistrado, PasswordDemasiadoCorta
 from src.identidad.entities.eventos import UsuarioAutoregistrado
 from src.identidad.entities.usuario import Estudiante
-from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
-from tests.unit.inc1._fakes import (
-    FakeComisionRepository,
-    FakeInscripcionRepository,
-    FakePasswordHasher,
-    FakeUsuarioRepository,
-)
+from tests.unit.inc1._fakes import FakePasswordHasher, FakeUsuarioRepository
 
 
-def _comision() -> Comision:
-    return Comision.crear(materia_id=uuid4(), horario="Lunes 10-12", administrador_id=uuid4())
+def _caso() -> tuple[AutoregistrarEstudianteUseCase, FakeUsuarioRepository]:
+    repo = FakeUsuarioRepository()
+    return AutoregistrarEstudianteUseCase(repo, FakePasswordHasher()), repo
 
 
 class TestAutoregistrarEstudianteUseCase:
-    async def test_crea_estudiante_activo_asignado_a_su_comision(self):
-        repo = FakeUsuarioRepository()
-        hasher = FakePasswordHasher()
-        comision_repo = FakeComisionRepository()
-        comision = _comision()
-        await comision_repo.guardar(comision)
-        inscripciones = FakeInscripcionRepository()
-        use_case = AutoregistrarEstudianteUseCase(
-            repo, hasher, comision_repo, AltaDeEstudiante(repo, inscripciones)
-        )
+    async def test_crea_un_estudiante_activo_y_sin_inscripciones(self):
+        caso, repo = _caso()
 
-        usuario, evento = await use_case.execute(
-            "Ana", "ana.estudiante@fiuner.edu.ar", "ClaveSegura#1", comision.id
-        )
+        usuario, evento = await caso.execute("Ana", "ana@fiuner.edu.ar", "ClaveSegura#1")
 
         assert usuario.password_hash == "hashed:ClaveSegura#1"
-        assert usuario.password_hash != "ClaveSegura#1"
         assert isinstance(usuario.perfil, Estudiante)
-        assert list(inscripciones.inscripciones) == [(usuario.id, comision.id)]
+        assert usuario.perfil == Estudiante(id=usuario.id)
         assert usuario.bloqueada is False
         assert isinstance(evento, UsuarioAutoregistrado)
         assert evento.usuario_id == usuario.id
         assert repo.usuarios[usuario.id] is usuario
 
     async def test_rechaza_email_duplicado(self):
-        repo = FakeUsuarioRepository()
-        hasher = FakePasswordHasher()
-        comision_repo = FakeComisionRepository()
-        comision = _comision()
-        await comision_repo.guardar(comision)
-        use_case = AutoregistrarEstudianteUseCase(
-            repo, hasher, comision_repo, AltaDeEstudiante(repo, FakeInscripcionRepository())
-        )
-        await use_case.execute("Ana", "ana.estudiante@fiuner.edu.ar", "Clave#Segura1", comision.id)
+        caso, repo = _caso()
+        await caso.execute("Ana", "ana@fiuner.edu.ar", "Clave#Segura1")
 
         with pytest.raises(EmailYaRegistrado):
-            await use_case.execute(
-                "Otra", "ana.estudiante@fiuner.edu.ar", "Clave#Segura2", comision.id
-            )
+            await caso.execute("Otra", "ana@fiuner.edu.ar", "Clave#Segura2")
 
         assert len(repo.usuarios) == 1
 
-    async def test_rechaza_comision_inexistente_sin_crear_el_usuario(self):
-        repo = FakeUsuarioRepository()
-        hasher = FakePasswordHasher()
-        comision_repo = FakeComisionRepository()
-        use_case = AutoregistrarEstudianteUseCase(
-            repo, hasher, comision_repo, AltaDeEstudiante(repo, FakeInscripcionRepository())
-        )
-
-        with pytest.raises(ComisionNoExiste):
-            await use_case.execute("Ana", "ana.estudiante@fiuner.edu.ar", "Clave#Segura1", uuid4())
-
-        assert len(repo.usuarios) == 0
-
     async def test_rechaza_password_debil_sin_crear_el_usuario(self):
-        repo = FakeUsuarioRepository()
-        hasher = FakePasswordHasher()
-        comision_repo = FakeComisionRepository()
-        comision = _comision()
-        await comision_repo.guardar(comision)
-        use_case = AutoregistrarEstudianteUseCase(
-            repo, hasher, comision_repo, AltaDeEstudiante(repo, FakeInscripcionRepository())
-        )
+        caso, repo = _caso()
 
         with pytest.raises(PasswordDemasiadoCorta):
-            await use_case.execute("Ana", "ana.estudiante@fiuner.edu.ar", "abc123", comision.id)
+            await caso.execute("Ana", "ana@fiuner.edu.ar", "abc123")
 
-        assert len(repo.usuarios) == 0
+        assert repo.usuarios == {}

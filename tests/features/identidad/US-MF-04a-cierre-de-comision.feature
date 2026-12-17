@@ -120,7 +120,7 @@ Feature: El docente cierra y reabre una comisión (US-MF-04a)
     And conserva «Ver revisión» y la descarga del PDF
 
   @backend @edge-case
-  Scenario: Invitación individual y autorregistro
+  Scenario: Invitación individual
     Given la comisión está cerrada
-    When el docente genera una invitación individual, o un estudiante se autorregistra en ella
+    When el docente genera una invitación individual
     Then se rechaza con 422

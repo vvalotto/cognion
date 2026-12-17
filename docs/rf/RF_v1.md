@@ -181,6 +181,11 @@ Cualquier persona puede crear su propia cuenta como Docente o Estudiante sin inv
 - **Criterios de aceptación:** El autoregistro convive con el registro por invitación existente (RF-01) y con el alta directa por el administrador (RF-03) — no los reemplaza, son tres vías de alta independientes. El autoregistro no admite el perfil Administrador. La contraseña elegida cumple la misma regla de complejidad que RF-19/RF-24.  
 - **Casos límite:** Email ya registrado — el sistema rechaza el autoregistro con un mensaje explicando el motivo. Comisión inexistente en el autoregistro de Estudiante — mismo rechazo.
 
+> **Revisión 2026-12-17 (RF-25, `US-13.2.1`, Incremento 13):** el Estudiante **ya no elige Materia ni Comisión al
+> autoregistrarse**: la cuenta nace sin inscripciones y después se anota en las comisiones que cursa («Mis materias»,
+> `US-13.2.2`). Deja de regir el caso límite de comisión inexistente. El alta directa por el administrador (RF-03) crea
+> la cuenta de un Estudiante también sin inscripciones.
+
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
 > y al menos una mayúscula, un número y un símbolo — regla única y transversal a los 7 comandos

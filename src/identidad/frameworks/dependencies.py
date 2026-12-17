@@ -232,17 +232,9 @@ def get_autoregistro_controller(session: SessionDep) -> AutoregistroController:
     """Arma el `AutoregistroController` con sus dependencias concretas."""
     usuario_repo = SQLAlchemyUsuarioRepository(session)
     hasher = get_password_hasher()
-    comision_repo = SQLAlchemyComisionRepository(session)
     return AutoregistroController(
         AutoregistrarDocenteUseCase(usuario_repo, hasher),
-        AutoregistrarEstudianteUseCase(
-            usuario_repo,
-            hasher,
-            comision_repo,
-            AltaDeEstudiante(usuario_repo, SQLAlchemyInscripcionRepository(session)),
-        ),
-        MATERIAS.obtener(session),
-        SQLAlchemyComisionQueryRepository(session),
+        AutoregistrarEstudianteUseCase(usuario_repo, hasher),
     )
 
 
