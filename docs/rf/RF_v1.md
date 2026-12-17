@@ -201,6 +201,11 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 > (en curso o suspendida) en la comisión que cursa, ni dejar una comisión cerrada. Si el cambio se rechaza, sigue anotado
 > donde estaba.
 
+> **Ampliado 2026-12-17 (RF-26, `US-13.2.4`, Issue #812):** «Mis actividades» reúne en una sola pantalla las actividades de todas
+> las comisiones que cursa, agrupadas por materia, y «Mi desempeño» se elige por **materia y comisión** (las que cursa y las
+> cursadas anteriores), con los resultados de cada una por separado. Una cursada anterior se consulta desde «Ver mi
+> desempeño» en «Mis materias»; es solo de consulta. La nota final no se muestra al estudiante.
+
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
 > y al menos una mayúscula, un número y un símbolo — regla única y transversal a los 7 comandos

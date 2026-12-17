@@ -96,7 +96,11 @@ def trae_materia(ctx):
 # --- B. Desempeño de una comisión que ya no cursa ---
 
 
-@given(parsers.re(r'un estudiante que rindió la actividad "(?P<titulo>[^"]+)" en una comisión que después dejó'))
+@given(
+    parsers.re(
+        r'un estudiante que rindió la actividad "(?P<titulo>[^"]+)" en una comisión que después dejó'
+    )
+)
 def rindio_y_dejo(ctx, titulo):
     _en_aula_con_materia(ctx)
     _rendir(ctx, titulo, ctx["comision"])
@@ -112,7 +116,11 @@ def rindio_sin_titulo_y_dejo(ctx):
     assert ctx["respuesta"].status_code == 204, ctx["respuesta"].text
 
 
-@given(parsers.re(r'un estudiante que rindió la actividad "(?P<titulo>[^"]+)" en la comisión que cursa'))
+@given(
+    parsers.re(
+        r'un estudiante que rindió la actividad "(?P<titulo>[^"]+)" en la comisión que cursa'
+    )
+)
 def rindio_en_la_que_cursa(ctx, titulo):
     _en_aula_con_materia(ctx)
     _rendir(ctx, titulo, ctx["comision"])
@@ -165,7 +173,11 @@ def resumen_en_cero(ctx):
 # --- C. Recursar ---
 
 
-@given(parsers.re(r'un estudiante que rindió "(?P<titulo>[^"]+)" en una comisión cerrada de una materia'))
+@given(
+    parsers.re(
+        r'un estudiante que rindió "(?P<titulo>[^"]+)" en una comisión cerrada de una materia'
+    )
+)
 def rindio_en_cerrada(ctx, titulo):
     _en_aula_con_materia(ctx)
     ctx["cerrada"] = ctx["comision"]
@@ -173,7 +185,9 @@ def rindio_en_cerrada(ctx, titulo):
     _cerrar(ctx["cerrada"])
 
 
-@given(parsers.re(r'que ahora cursa otra comisión de esa materia, donde rindió "(?P<titulo>[^"]+)"'))
+@given(
+    parsers.re(r'que ahora cursa otra comisión de esa materia, donde rindió "(?P<titulo>[^"]+)"')
+)
 def ahora_cursa_otra(ctx, titulo):
     ctx["actual"] = _nueva("martes", ctx["materia"])
     run(asignar_docente_a_comision_existente(ctx["actual"], ctx["aula"].docente))
