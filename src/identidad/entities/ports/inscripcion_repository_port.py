@@ -28,6 +28,10 @@ class InscripcionRepositoryPort(ABC):
         """Si tiene una inscripción activa en una comisión abierta y habilitada de la materia."""
 
     @abstractmethod
+    async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
+        """La comisión abierta y habilitada de la materia en la que está; `None` si no la cursa."""
+
+    @abstractmethod
     async def guardar(self, inscripcion: Inscripcion) -> None:
         """Crea la inscripción del par o actualiza la existente; no confirma."""
 

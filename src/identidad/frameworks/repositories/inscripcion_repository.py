@@ -61,6 +61,10 @@ class SQLAlchemyInscripcionRepository(InscripcionRepositoryPort):
 
     async def cursa_materia(self, estudiante_id: UUID, materia_id: UUID) -> bool:
         """Si tiene una inscripción activa en una comisión abierta y habilitada de la materia."""
+        return await self.comision_que_cursa(estudiante_id, materia_id) is not None
+
+    async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
+        """La comisión abierta y habilitada de la materia en la que tiene inscripción activa."""
         consulta = (
             select(InscripcionModel.comision_id)
             .join(ComisionModel, ComisionModel.id == InscripcionModel.comision_id)
@@ -73,7 +77,7 @@ class SQLAlchemyInscripcionRepository(InscripcionRepositoryPort):
             )
             .limit(1)
         )
-        return (await self._session.execute(consulta)).scalar_one_or_none() is not None
+        return (await self._session.execute(consulta)).scalar_one_or_none()
 
     async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
         """Materias en las que tiene alguna inscripción activa, sin repetir."""

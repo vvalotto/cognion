@@ -179,6 +179,12 @@ class FakeInscripcionRepository(InscripcionRepositoryPort):
         ]
         return list(dict.fromkeys(materias))
 
+    async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
+        for (estudiante, comision), inscripcion in self.inscripciones.items():
+            if estudiante == estudiante_id and inscripcion.esta_activa:
+                return comision
+        return None
+
     async def guardar(self, inscripcion: Inscripcion) -> None:
         clave = (inscripcion.estudiante_id, inscripcion.comision_id)
         self.inscripciones[clave] = inscripcion
@@ -238,6 +244,12 @@ class FakeEvaluacionConsultaPort(EvaluacionConsultaPort):
         self.comisiones_con_actividad: set[UUID] = set()
         self.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0, actividades=0)
         self.consultas_de_trabajo: list[tuple[UUID, UUID, list[UUID], datetime]] = []
+        self.sin_terminar: dict[tuple[UUID, UUID], list[str]] = {}
+
+    async def titulos_sin_terminar(
+        self, estudiante_id: UUID, comision_id: UUID, materia_id: UUID
+    ) -> list[str]:
+        return self.sin_terminar.get((estudiante_id, comision_id), [])
 
     async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         return estudiante_id in self.estudiantes_con_evaluaciones
