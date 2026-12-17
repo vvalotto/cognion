@@ -30,6 +30,7 @@ class CursadaAnteriorSalida:
     """Una cursada anterior tal como la ve el estudiante (`US-13.2.3`)."""
 
     id: UUID
+    materia_id: UUID
     materia: str
     horario: str
     docentes: list[str]
@@ -67,6 +68,7 @@ def _presentar(vista: ComisionParaEstudiante) -> ComisionParaEstudianteSalida:
 def _presentar_anterior(vista: CursadaAnteriorParaEstudiante) -> CursadaAnteriorSalida:
     return CursadaAnteriorSalida(
         id=vista.id,
+        materia_id=vista.materia_id,
         materia=vista.materia,
         horario=vista.horario,
         docentes=list(vista.docentes),

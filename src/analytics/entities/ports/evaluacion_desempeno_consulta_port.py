@@ -14,6 +14,14 @@ from uuid import UUID
 
 
 @dataclass(frozen=True)
+class NombreDeActividad:
+    """Cómo se nombra una actividad: su título (puede ser vacío) y cuándo abrió (`US-13.2.4`)."""
+
+    titulo: str
+    fecha_apertura: datetime
+
+
+@dataclass(frozen=True)
 class EvaluacionDesempenoResumen:
     """Resumen de una `Evaluacion` finalizada, solo con lo que Analytics necesita.
 
@@ -131,6 +139,17 @@ class EvaluacionDesempenoConsultaPort(ABC):
         reconstruye el stream completo, mismo criterio que `listar_actividades_abiertas`
         (`US-ADJ-44`). `actividad_ids` vacía devuelve `dict` vacío, sin consultar la base. Un
         id que no corresponde a ninguna actividad simplemente no aparece en el resultado.
+        """
+
+    @abstractmethod
+    async def obtener_nombres_de_actividades(
+        self, actividad_ids: list[UUID]
+    ) -> dict[UUID, NombreDeActividad]:
+        """Resuelve título *actual* y fecha de apertura de cada actividad (`US-13.2.4`).
+
+        Sirve para nombrar las actividades de una cursada anterior, que ya no figuran entre las
+        visibles del estudiante. Lista vacía devuelve `dict` vacío, sin consultar; un id sin
+        actividad no aparece en el resultado.
         """
 
     @abstractmethod

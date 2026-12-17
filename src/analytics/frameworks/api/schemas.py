@@ -16,6 +16,8 @@ class EvaluacionDetalleResponse(BaseModel):
     finalizada_en: datetime
     cantidad_correctas: int
     cantidad_incorrectas: int
+    actividad_titulo: str = ""
+    actividad_apertura: datetime | None = None
 
 
 class ResumenDesempenoResponse(BaseModel):

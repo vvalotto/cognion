@@ -34,6 +34,8 @@ class EvaluacionDetalleSalida:
     finalizada_en: datetime
     cantidad_correctas: int
     cantidad_incorrectas: int
+    actividad_titulo: str = ""
+    actividad_apertura: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -160,6 +162,8 @@ def presentar_desempeno_estudiante(desempeno: DesempenoEstudiante) -> DesempenoE
                 finalizada_en=e.finalizada_en,
                 cantidad_correctas=e.cantidad_correctas,
                 cantidad_incorrectas=e.cantidad_incorrectas,
+                actividad_titulo=e.actividad_titulo,
+                actividad_apertura=e.actividad_apertura,
             )
             for e in desempeno.evaluaciones
         ],

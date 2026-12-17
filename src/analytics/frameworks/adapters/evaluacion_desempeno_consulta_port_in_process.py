@@ -39,6 +39,7 @@ from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     ActividadResumen,
     EvaluacionDesempenoConsultaPort,
     EvaluacionDesempenoResumen,
+    NombreDeActividad,
     RespuestaVigente,
 )
 
@@ -135,6 +136,12 @@ class EvaluacionDesempenoConsultaPortInProcess(EvaluacionDesempenoConsultaPort):
                 for eventos in streams
             )
         }
+
+    async def obtener_nombres_de_actividades(
+        self, actividad_ids: list[UUID]
+    ) -> dict[UUID, NombreDeActividad]:
+        """Ver `EvaluacionDesempenoConsultaPort.obtener_nombres_de_actividades`."""
+        return await _nombres_de_actividades(self._session, actividad_ids)
 
     async def obtener_actividad_resumen(self, actividad_id: UUID) -> ActividadResumen | None:
         """Ver `EvaluacionDesempenoConsultaPort.obtener_actividad_resumen`."""
@@ -399,6 +406,19 @@ async def _streams_actividad_de_materia(
         .order_by(EventoModel.aggregate_id, EventoModel.sequence_number)
     )
     return _streams_vigentes(list(resultado.scalars().all()))
+
+
+async def _nombres_de_actividades(
+    session: AsyncSession, actividad_ids: list[UUID]
+) -> dict[UUID, NombreDeActividad]:
+    """Título y apertura de cada actividad, reconstruidas desde su stream (`US-13.2.4`)."""
+    if not actividad_ids:
+        return {}
+    streams = await _streams_de_actividades(session, set(actividad_ids))
+    actividades = (
+        ActividadEvaluativaPeriodoAbierto.reconstruir(historia(eventos)) for eventos in streams
+    )
+    return {a.id: NombreDeActividad(a.titulo, a.fecha_apertura) for a in actividades}
 
 
 async def _streams_de_actividades(

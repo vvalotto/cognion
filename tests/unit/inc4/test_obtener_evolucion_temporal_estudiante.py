@@ -42,6 +42,9 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
     async def obtener_titulos_actividades(self, actividad_ids):
         return {aid: self._titulos[aid] for aid in actividad_ids if aid in self._titulos}
 
+    async def obtener_nombres_de_actividades(self, actividad_ids):
+        return {}
+
     async def obtener_actividad_resumen(self, actividad_id):
         raise NotImplementedError
 

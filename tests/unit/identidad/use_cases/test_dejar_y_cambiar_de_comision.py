@@ -300,3 +300,4 @@ async def test_el_listado_resuelve_la_materia_de_cada_cursada_anterior() -> None
         ("IS", "lu", "la_dejaste", AHORA),
         ("IS", "mi", "cerrada", ANTES),
     ]
+    assert [c.materia_id for c in resultado.anteriores] == [MATERIA, MATERIA]  # `US-13.2.4`

@@ -1212,6 +1212,11 @@
       "title": "Materia",
       "type": "string"
      },
+     "materia_id": {
+      "format": "uuid",
+      "title": "Materia Id",
+      "type": "string"
+     },
      "motivo": {
       "enum": [
        "cerrada",
@@ -1223,6 +1228,7 @@
     },
     "required": [
      "id",
+     "materia_id",
      "materia",
      "horario",
      "docentes",
@@ -1733,9 +1739,26 @@
    "EvaluacionDetalleResponse": {
     "description": "Fila de detalle de una `Evaluacion` finalizada del Estudiante.",
     "properties": {
+     "actividad_apertura": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actividad Apertura"
+     },
      "actividad_id": {
       "format": "uuid",
       "title": "Actividad Id",
+      "type": "string"
+     },
+     "actividad_titulo": {
+      "default": "",
+      "title": "Actividad Titulo",
       "type": "string"
      },
      "cantidad_correctas": {

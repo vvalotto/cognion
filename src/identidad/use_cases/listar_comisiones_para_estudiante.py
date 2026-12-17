@@ -34,6 +34,7 @@ class CursadaAnteriorParaEstudiante:
     """Una cursada anterior con su materia resuelta (`US-13.2.3`)."""
 
     id: UUID
+    materia_id: UUID
     materia: str
     horario: str
     docentes: tuple[str, ...]
@@ -132,6 +133,7 @@ def _vista(comision: ComisionAbierta, materia: str, cursadas: set[UUID]) -> Comi
 def _vista_anterior(cursada: CursadaAnterior, materia: str) -> CursadaAnteriorParaEstudiante:
     return CursadaAnteriorParaEstudiante(
         id=cursada.id,
+        materia_id=cursada.materia_id,
         materia=materia,
         horario=cursada.horario,
         docentes=cursada.docentes,
