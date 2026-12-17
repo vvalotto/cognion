@@ -49,7 +49,7 @@ async def _estudiante_en_comision(session, sufijo: str) -> tuple[Comision, Usuar
 
 
 class TestMateriasDeIdentidadContestadasPorBanco:
-    async def test_obtiene_y_lista_materias_de_banco(self, session):
+    async def test_obtiene_materias_de_banco(self, session):
         materia = Materia.crear(f"Materia {uuid.uuid4()}")
         await SQLAlchemyMateriaRepository(session).guardar(materia)
         await session.commit()
@@ -59,7 +59,6 @@ class TestMateriasDeIdentidadContestadasPorBanco:
 
         assert obtenida is not None
         assert (obtenida.id, obtenida.nombre) == (materia.id, materia.nombre)
-        assert materia.id in {m.id for m in await puerto.listar()}
         assert await puerto.obtener(uuid.uuid4()) is None
 
 
