@@ -1,0 +1,80 @@
+{
+  "us_id": "US-13.2.3",
+  "fecha": "2026-12-17",
+  "componente": "src/identidad (dejar la materia, cambiar de comisión, cursadas anteriores), consulta en actividad_evaluativa y frontend (Mis materias)",
+  "metricas": {
+    "pylint": 9.89,
+    "cc_promedio": 1.58,
+    "cc_maximo": 8,
+    "mi_minimo": 44.88,
+    "coverage": null
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 20,
+    "errors": 42,
+    "warnings": 3,
+    "infos": 135,
+    "reporte": "quality/reports/inc13/US-13.2.3-codeguard.json",
+    "checks": {
+      "Security": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 20
+      },
+      "PEP8": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 20
+      },
+      "Complexity": {
+        "errors": 0,
+        "warnings": 1,
+        "infos": 19
+      },
+      "DeadCode": {
+        "errors": 20,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Maintainability": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 20
+      },
+      "Pylint": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 18
+      },
+      "Spelling": {
+        "errors": 20,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Types": {
+        "errors": 2,
+        "warnings": 0,
+        "infos": 18
+      },
+      "UnusedImports": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 20
+      }
+    }
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "Cobertura del backend: la mide el CI del PR.",
+    "DesignReviewer: 0 bloqueantes, 159 advertencias (tope 159). Subía a 162 en la primera corrida; se corrigió en el código.",
+    "Tests corridos en local: unitarios completos, 176 de integración y BDD de Identidad (incluye los escenarios de la historia) y Vitest con umbrales de cobertura vía scripts/calidad.sh.",
+    "Los errores de CodeGuard son del entorno de la herramienta (DeadCode y Spelling sin sus binarios, timeouts de 10 s de pylint y mypy); mypy sobre src/ corre en scripts/calidad.sh, en verde.",
+    "CodeGuard corrió antes de partir ListarComisionesParaEstudianteUseCase.execute (CC 12 a menos de 10); CC está medida después."
+  ]
+}

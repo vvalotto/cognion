@@ -75,27 +75,8 @@ class ListarComisionesParaEstudianteUseCase:
         materias = await self._materias_de(
             {c.materia_id for c in comisiones} | {c.materia_id for c in anteriores}
         )
-        cursadas = {c.materia_id for c in comisiones if c.inscripto}
-        cursando: list[ComisionParaEstudiante] = []
-        abiertas: list[ComisionParaEstudiante] = []
-        for comision in comisiones:
-            materia = materias.get(comision.materia_id)
-            if materia is None:
-                continue
-            vista = _vista(comision, materia.nombre, cursadas)
-            if comision.inscripto:
-                cursando.append(vista)
-            elif comision.docentes and materia.activa:
-                abiertas.append(vista)
-        return ComisionesParaEstudiante(
-            sorted(cursando, key=_orden),
-            sorted(abiertas, key=_orden),
-            [
-                _vista_anterior(c, materias[c.materia_id].nombre)
-                for c in anteriores
-                if c.materia_id in materias
-            ],
-        )
+        cursando, abiertas = _separar(comisiones, materias)
+        return ComisionesParaEstudiante(cursando, abiertas, _resolver(anteriores, materias))
 
     async def _materias_de(self, ids: set[UUID]) -> dict[UUID, MateriaDTO]:
         """Las materias de esas comisiones, por id; cada una se consulta una vez."""
@@ -105,6 +86,36 @@ class ListarComisionesParaEstudianteUseCase:
             if materia is not None:
                 materias[materia_id] = materia
         return materias
+
+
+def _separar(
+    comisiones: list[ComisionAbierta], materias: dict[UUID, MateriaDTO]
+) -> tuple[list[ComisionParaEstudiante], list[ComisionParaEstudiante]]:
+    """Lo que cursa y lo que se le ofrece, cada lista ordenada."""
+    cursadas = {c.materia_id for c in comisiones if c.inscripto}
+    cursando: list[ComisionParaEstudiante] = []
+    abiertas: list[ComisionParaEstudiante] = []
+    for comision in comisiones:
+        materia = materias.get(comision.materia_id)
+        if materia is None:
+            continue
+        vista = _vista(comision, materia.nombre, cursadas)
+        if comision.inscripto:
+            cursando.append(vista)
+        elif comision.docentes and materia.activa:
+            abiertas.append(vista)
+    return sorted(cursando, key=_orden), sorted(abiertas, key=_orden)
+
+
+def _resolver(
+    anteriores: list[CursadaAnterior], materias: dict[UUID, MateriaDTO]
+) -> list[CursadaAnteriorParaEstudiante]:
+    """Las cursadas anteriores con su materia; se omiten las de una materia inexistente."""
+    return [
+        _vista_anterior(c, materias[c.materia_id].nombre)
+        for c in anteriores
+        if c.materia_id in materias
+    ]
 
 
 def _vista(comision: ComisionAbierta, materia: str, cursadas: set[UUID]) -> ComisionParaEstudiante:
