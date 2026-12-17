@@ -46,7 +46,8 @@ import { Materias } from "@/pages/banco-preguntas/Materias"
 import { MateriasActividades } from "@/pages/actividad-evaluativa/MateriasActividades"
 import { MiDesempeno } from "@/pages/analytics/MiDesempeno"
 import { MisActividades } from "@/pages/actividad-evaluativa/MisActividades"
-import { MisMaterias } from "@/pages/actividad-evaluativa/MisMaterias"
+import { MateriasDeMisActividades } from "@/pages/actividad-evaluativa/MateriasDeMisActividades"
+import { MisMaterias } from "@/pages/identidad/MisMaterias"
 import { NuevaActividad } from "@/pages/actividad-evaluativa/NuevaActividad"
 import { NuevaComision } from "@/pages/identidad/NuevaComision"
 import { EditarMateria } from "@/pages/banco-preguntas/EditarMateria"
@@ -390,10 +391,18 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/mis-actividades/materias",
+        path: "/mis-materias",
         element: (
           <RequireRole rol="estudiante">
             <MisMaterias />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/mis-actividades/materias",
+        element: (
+          <RequireRole rol="estudiante">
+            <MateriasDeMisActividades />
           </RequireRole>
         ),
       },

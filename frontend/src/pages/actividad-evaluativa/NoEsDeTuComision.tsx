@@ -13,7 +13,7 @@ export function NoEsDeTuComision() {
     <div className="mx-auto max-w-md">
       <Breadcrumb
         items={[
-          { label: "Mis materias", to: "/mis-actividades/materias" },
+          { label: "Mis actividades", to: "/mis-actividades/materias" },
           { label: "Actividades" },
         ]}
       />

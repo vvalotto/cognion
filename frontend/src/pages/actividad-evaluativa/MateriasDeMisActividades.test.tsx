@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { MisMaterias } from "@/pages/actividad-evaluativa/MisMaterias"
+import { MateriasDeMisActividades } from "@/pages/actividad-evaluativa/MateriasDeMisActividades"
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -24,11 +24,11 @@ function actividadVisible(estado: string) {
   }
 }
 
-function renderMisMaterias() {
+function renderMateriasDeMisActividades() {
   return render(
     <MemoryRouter initialEntries={["/mis-actividades/materias"]}>
       <Routes>
-        <Route path="/mis-actividades/materias" element={<MisMaterias />} />
+        <Route path="/mis-actividades/materias" element={<MateriasDeMisActividades />} />
         <Route
           path="/mis-actividades/materias/:materiaId/actividades"
           element={<p>Actividades de la materia</p>}
@@ -38,7 +38,7 @@ function renderMisMaterias() {
   )
 }
 
-describe("MisMaterias", () => {
+describe("MateriasDeMisActividades", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn())
   })
@@ -53,7 +53,7 @@ describe("MisMaterias", () => {
       .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Ingeniería de Software" }]))
       .mockResolvedValueOnce(jsonResponse(200, [actividadVisible("pendiente")]))
 
-    renderMisMaterias()
+    renderMateriasDeMisActividades()
 
     expect(await screen.findByText("Ingeniería de Software")).toBeInTheDocument()
     expect(screen.getByText("1 pendiente")).toBeInTheDocument()
@@ -64,7 +64,7 @@ describe("MisMaterias", () => {
       .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Gestión de Proyectos" }]))
       .mockResolvedValueOnce(jsonResponse(200, [actividadVisible("finalizada")]))
 
-    renderMisMaterias()
+    renderMateriasDeMisActividades()
 
     expect(await screen.findByText("Sin actividades disponibles")).toBeInTheDocument()
   })
@@ -74,7 +74,7 @@ describe("MisMaterias", () => {
       .mockResolvedValueOnce(jsonResponse(200, [{ id: "m1", nombre: "Ingeniería de Software" }]))
       .mockResolvedValueOnce(jsonResponse(200, []))
 
-    renderMisMaterias()
+    renderMateriasDeMisActividades()
     const tarjeta = await screen.findByText("Ingeniería de Software")
 
     const user = userEvent.setup()

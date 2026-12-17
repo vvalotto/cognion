@@ -18,3 +18,21 @@ export async function listarMisMaterias(
   )
   return response.map((materia) => ({ id: materia.id, nombre: materia.nombre }))
 }
+
+export type ComisionParaEstudiante = Esquema<"ComisionParaEstudianteResponse">
+export type ComisionesParaEstudiante = Esquema<"ComisionesParaEstudianteResponse">
+
+/** Lo que cursa el Estudiante y las comisiones abiertas en las que se puede anotar (`US-13.2.2`). */
+export function listarComisionesDelEstudiante(
+  signal?: AbortSignal,
+): Promise<ComisionesParaEstudiante> {
+  return apiFetch<ComisionesParaEstudiante>("/identidad/estudiante/comisiones", { signal })
+}
+
+/** Anota al Estudiante autenticado en una comisión abierta (`US-13.2.2`). */
+export async function anotarse(comisionId: string): Promise<void> {
+  await apiFetch("/identidad/estudiante/inscripciones", {
+    method: "POST",
+    body: { comision_id: comisionId },
+  })
+}

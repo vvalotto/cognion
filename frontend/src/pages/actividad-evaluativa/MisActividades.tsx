@@ -175,7 +175,7 @@ export function MisActividades() {
     <div>
       <Breadcrumb
         items={[
-          { label: "Mis materias", to: "/mis-actividades/materias" },
+          { label: "Mis actividades", to: "/mis-actividades/materias" },
           { label: materia?.nombre ?? "…" },
           { label: "Actividades" },
         ]}

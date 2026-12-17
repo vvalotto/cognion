@@ -259,6 +259,36 @@ class MateriaEstudianteResponse(BaseModel):
     nombre: str
 
 
+class ComisionParaEstudianteResponse(BaseModel):
+    """Una comisión abierta tal como la ve el Estudiante (`US-13.2.2`)."""
+
+    id: UUID
+    materia_id: UUID
+    materia: str
+    horario: str
+    docentes: list[str]
+    ya_cursa_la_materia: bool
+
+
+class ComisionesParaEstudianteResponse(BaseModel):
+    """Comisiones que cursa el Estudiante y comisiones en las que se puede anotar."""
+
+    cursando: list[ComisionParaEstudianteResponse]
+    abiertas: list[ComisionParaEstudianteResponse]
+
+
+class AnotarseRequest(BaseModel):
+    """Body para anotarse en una comisión; el Estudiante sale del token."""
+
+    comision_id: UUID
+
+
+class InscripcionResponse(BaseModel):
+    """Comisión en la que el Estudiante quedó anotado."""
+
+    comision_id: UUID
+
+
 class SolicitarRecuperacionPasswordRequest(BaseModel):
     """Body de la request de solicitud de recuperación de contraseña (`US-ADJ-38`)."""
 

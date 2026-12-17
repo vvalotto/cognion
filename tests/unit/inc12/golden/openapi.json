@@ -269,6 +269,21 @@
     "title": "ActividadVisibleResponse",
     "type": "object"
    },
+   "AnotarseRequest": {
+    "description": "Body para anotarse en una comisión; el Estudiante sale del token.",
+    "properties": {
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id"
+    ],
+    "title": "AnotarseRequest",
+    "type": "object"
+   },
    "AsignarDocenteRequest": {
     "description": "Body de la request de asignación de un docente a una comisión.",
     "properties": {
@@ -493,6 +508,50 @@
     "title": "CargarPreguntaVerdaderoFalsoRequest",
     "type": "object"
    },
+   "ComisionParaEstudianteResponse": {
+    "description": "Una comisión abierta tal como la ve el Estudiante (`US-13.2.2`).",
+    "properties": {
+     "docentes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia": {
+      "title": "Materia",
+      "type": "string"
+     },
+     "materia_id": {
+      "format": "uuid",
+      "title": "Materia Id",
+      "type": "string"
+     },
+     "ya_cursa_la_materia": {
+      "title": "Ya Cursa La Materia",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "materia_id",
+     "materia",
+     "horario",
+     "docentes",
+     "ya_cursa_la_materia"
+    ],
+    "title": "ComisionParaEstudianteResponse",
+    "type": "object"
+   },
    "ComisionResponse": {
     "description": "Representación de una comisión devuelta por la API.",
     "properties": {
@@ -655,6 +714,31 @@
      "cerrada"
     ],
     "title": "ComisionResumenResponse",
+    "type": "object"
+   },
+   "ComisionesParaEstudianteResponse": {
+    "description": "Comisiones que cursa el Estudiante y comisiones en las que se puede anotar.",
+    "properties": {
+     "abiertas": {
+      "items": {
+       "$ref": "#/components/schemas/ComisionParaEstudianteResponse"
+      },
+      "title": "Abiertas",
+      "type": "array"
+     },
+     "cursando": {
+      "items": {
+       "$ref": "#/components/schemas/ComisionParaEstudianteResponse"
+      },
+      "title": "Cursando",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cursando",
+     "abiertas"
+    ],
+    "title": "ComisionesParaEstudianteResponse",
     "type": "object"
    },
    "CompletitudFilaResponse": {
@@ -1916,6 +2000,21 @@
      "actividad_id"
     ],
     "title": "IniciarEvaluacionRequest",
+    "type": "object"
+   },
+   "InscripcionResponse": {
+    "description": "Comisión en la que el Estudiante quedó anotado.",
+    "properties": {
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id"
+    ],
+    "title": "InscripcionResponse",
     "type": "object"
    },
    "InvitacionGrupalEstadoResponse": {
@@ -6137,6 +6236,80 @@
      }
     },
     "summary": "Autoregistrar Estudiante",
+    "tags": [
+     "identidad"
+    ]
+   }
+  },
+  "/identidad/estudiante/comisiones": {
+   "get": {
+    "description": "Devuelve lo que cursa el Estudiante autenticado y las comisiones en que se puede anotar.",
+    "operationId": "listar_comisiones_identidad_estudiante_comisiones_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ComisionesParaEstudianteResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Comisiones",
+    "tags": [
+     "identidad"
+    ]
+   }
+  },
+  "/identidad/estudiante/inscripciones": {
+   "post": {
+    "description": "Anota al Estudiante autenticado en una comisión abierta.",
+    "operationId": "anotarse_identidad_estudiante_inscripciones_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnotarseRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InscripcionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Anotarse",
     "tags": [
      "identidad"
     ]
