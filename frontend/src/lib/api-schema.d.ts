@@ -976,6 +976,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/identidad/estudiante/comisiones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Comisiones
+         * @description Devuelve lo que cursa el Estudiante autenticado y las comisiones en que se puede anotar.
+         */
+        get: operations["listar_comisiones_identidad_estudiante_comisiones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/identidad/estudiante/inscripciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anotarse
+         * @description Anota al Estudiante autenticado en una comisión abierta.
+         */
+        post: operations["anotarse_identidad_estudiante_inscripciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/identidad/estudiante/materias": {
         parameters: {
             query?: never;
@@ -1915,6 +1955,17 @@ export interface components {
             titulo: string;
         };
         /**
+         * AnotarseRequest
+         * @description Body para anotarse en una comisión; el Estudiante sale del token.
+         */
+        AnotarseRequest: {
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+        };
+        /**
          * AsignarDocenteRequest
          * @description Body de la request de asignación de un docente a una comisión.
          */
@@ -2019,6 +2070,30 @@ export interface components {
             unidad_tematica: string;
         };
         /**
+         * ComisionParaEstudianteResponse
+         * @description Una comisión abierta tal como la ve el Estudiante (`US-13.2.2`).
+         */
+        ComisionParaEstudianteResponse: {
+            /** Docentes */
+            docentes: string[];
+            /** Horario */
+            horario: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Materia */
+            materia: string;
+            /**
+             * Materia Id
+             * Format: uuid
+             */
+            materia_id: string;
+            /** Ya Cursa La Materia */
+            ya_cursa_la_materia: boolean;
+        };
+        /**
          * ComisionResponse
          * @description Representación de una comisión devuelta por la API.
          */
@@ -2080,6 +2155,16 @@ export interface components {
              * Format: uuid
              */
             id: string;
+        };
+        /**
+         * ComisionesParaEstudianteResponse
+         * @description Comisiones que cursa el Estudiante y comisiones en las que se puede anotar.
+         */
+        ComisionesParaEstudianteResponse: {
+            /** Abiertas */
+            abiertas: components["schemas"]["ComisionParaEstudianteResponse"][];
+            /** Cursando */
+            cursando: components["schemas"]["ComisionParaEstudianteResponse"][];
         };
         /**
          * CompletitudFilaResponse
@@ -2702,6 +2787,17 @@ export interface components {
              * Format: uuid
              */
             actividad_id: string;
+        };
+        /**
+         * InscripcionResponse
+         * @description Comisión en la que el Estudiante quedó anotado.
+         */
+        InscripcionResponse: {
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
         };
         /**
          * InvitacionGrupalEstadoResponse
@@ -5079,6 +5175,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutoregistroResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_comisiones_identidad_estudiante_comisiones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComisionesParaEstudianteResponse"];
+                };
+            };
+        };
+    };
+    anotarse_identidad_estudiante_inscripciones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotarseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InscripcionResponse"];
                 };
             };
             /** @description Validation Error */

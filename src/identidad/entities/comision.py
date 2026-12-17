@@ -10,6 +10,7 @@ from src.identidad.entities.errors import (
     ComisionCerrada,
     ComisionDeshabilitada,
     ComisionNoCerrada,
+    ComisionSinDocente,
     ComisionYaCerrada,
 )
 
@@ -88,6 +89,11 @@ class Comision:
         self.cerrada = False
         self.reabierta_por = docente_id
         self.reabierta_en = ahora
+
+    def exigir_tiene_docente(self) -> None:
+        """Levanta `ComisionSinDocente` si nadie la tiene asignada (`US-13.2.2`)."""
+        if not self.docentes_asignados:
+            raise ComisionSinDocente(self.id)
 
     def exigir_abierta(self) -> None:
         """Levanta `ComisionCerrada` si la comisión está cerrada (`US-MF-04a`)."""

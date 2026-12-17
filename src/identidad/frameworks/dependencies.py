@@ -20,6 +20,9 @@ from src.identidad.frameworks.repositories.comision_query_repository import (
 from src.identidad.frameworks.repositories.comision_repository import (
     SQLAlchemyComisionRepository,
 )
+from src.identidad.frameworks.repositories.comisiones_abiertas_repository import (
+    SQLAlchemyComisionesAbiertasRepository,
+)
 from src.identidad.frameworks.repositories.cuenta_query_repository import (
     SQLAlchemyCuentaQueryRepository,
 )
@@ -53,6 +56,9 @@ from src.identidad.interface_adapters.controllers.cuentas_controller import Cuen
 from src.identidad.interface_adapters.controllers.estudiante_controller import (
     EstudianteController,
 )
+from src.identidad.interface_adapters.controllers.inscripcion_controller import (
+    InscripcionController,
+)
 from src.identidad.interface_adapters.controllers.invitaciones_controller import (
     InvitacionesController,
 )
@@ -68,6 +74,7 @@ from src.identidad.interface_adapters.controllers.usuarios_controller import Usu
 from src.identidad.use_cases.activar_comision import ActivarComisionUseCase
 from src.identidad.use_cases.activar_cuenta import ActivarCuentaUseCase
 from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
+from src.identidad.use_cases.anotarse_en_comision import AnotarseEnComisionUseCase
 from src.identidad.use_cases.asignar_docente_a_comision import AsignarDocenteAComisionUseCase
 from src.identidad.use_cases.autoregistrar_docente import AutoregistrarDocenteUseCase
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
@@ -83,7 +90,11 @@ from src.identidad.use_cases.eliminar_cuenta import EliminarCuentaUseCase
 from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
 from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
 from src.identidad.use_cases.iniciar_sesion import IniciarSesionUseCase
+from src.identidad.use_cases.inscribir import InscribirUseCase
 from src.identidad.use_cases.listar_comisiones_de_materia import ListarComisionesDeMateriaUseCase
+from src.identidad.use_cases.listar_comisiones_para_estudiante import (
+    ListarComisionesParaEstudianteUseCase,
+)
 from src.identidad.use_cases.listar_cuentas import ListarCuentasUseCase
 from src.identidad.use_cases.listar_estudiantes_de_comision import (
     ListarEstudiantesDeComisionUseCase,
@@ -271,6 +282,24 @@ def get_estudiante_controller(session: SessionDep) -> EstudianteController:
         ListarMateriasDelEstudianteUseCase(
             usuario_repo, SQLAlchemyInscripcionRepository(session), materia_port
         )
+    )
+
+
+def get_inscripcion_controller(session: SessionDep) -> InscripcionController:
+    """Arma el `InscripcionController` con sus dependencias concretas (`US-13.2.2`)."""
+    comisiones = SQLAlchemyComisionRepository(session)
+    materias = MATERIAS.obtener(session)
+    return InscripcionController(
+        ListarComisionesParaEstudianteUseCase(
+            SQLAlchemyComisionesAbiertasRepository(session), materias
+        ),
+        AnotarseEnComisionUseCase(
+            comisiones,
+            materias,
+            InscribirUseCase(
+                comisiones, SQLAlchemyInscripcionRepository(session), RelojDelSistema()
+            ),
+        ),
     )
 
 

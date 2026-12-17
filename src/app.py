@@ -36,6 +36,7 @@ from src.identidad.frameworks.api.comision_cierre_router import router as comisi
 from src.identidad.frameworks.api.comisiones_router import router as comisiones_router
 from src.identidad.frameworks.api.cuentas_router import router as cuentas_router
 from src.identidad.frameworks.api.estudiante_router import router as estudiante_router
+from src.identidad.frameworks.api.inscripcion_router import router as inscripcion_router
 from src.identidad.frameworks.api.invitaciones_grupales_router import (
     router as invitaciones_grupales_router,
 )
@@ -138,6 +139,7 @@ app.include_router(comisiones_router)
 app.include_router(comision_cierre_router)
 app.include_router(identidad_materias_comisiones_router)
 app.include_router(estudiante_router)
+app.include_router(inscripcion_router)
 app.include_router(invitaciones_router)
 app.include_router(invitaciones_grupales_router)
 app.include_router(registro_router)

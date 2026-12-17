@@ -92,6 +92,17 @@ class ComisionCerrada(ReglaViolada):
         super().__init__("La comisión está cerrada.")
 
 
+class ComisionSinDocente(ReglaViolada):
+    """La comisión no tiene ningún docente asignado: no se ofrece para anotarse (`US-13.2.2`)."""
+
+    codigo = "comision_sin_docente"
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__("La comisión todavía no tiene un docente asignado.")
+
+
 class YaCursaLaMateria(Conflicto):
     """El estudiante ya tiene una inscripción activa en otra comisión abierta de la materia."""
 
