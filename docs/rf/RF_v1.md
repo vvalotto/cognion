@@ -194,6 +194,13 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 - **Criterios de aceptación:** Se ofrecen solo las comisiones abiertas y habilitadas, de una materia activa y con al menos un docente asignado, con su materia, horario y docentes. Al anotarse, el Estudiante ve de inmediato las actividades de esa comisión. Una inscripción en una comisión cerrada no impide anotarse en otra comisión de la misma materia. Volver a anotarse en una comisión que dejó y sigue abierta reactiva la inscripción anterior. Solo el propio Estudiante se anota por esta vía.  
 - **Casos límite:** Ya cursa la materia en otra comisión abierta, o pide anotarse en dos comisiones de la misma materia a la vez — se acepta una sola inscripción. Comisión cerrada, dada de baja, de una materia dada de baja, sin docente o inexistente — el sistema rechaza la inscripción aunque se la pida directamente a la API.
 
+> **Ampliado 2026-12-17 (RF-26, `US-13.2.3`, Issue #811):** el Estudiante también puede **dejar una materia** que cursa y
+> **pasarse a otra comisión de esa materia** en un solo paso, desde «Mis materias». Lo que ya rindió no se borra y cambiar
+> de comisión no le da otro intento en una actividad que ya rindió. Las comisiones que dejó o que se cerraron aparecen en
+> «Cursadas anteriores», solo de consulta. No puede dejar ni cambiar de comisión mientras tenga una evaluación sin terminar
+> (en curso o suspendida) en la comisión que cursa, ni dejar una comisión cerrada. Si el cambio se rechaza, sigue anotado
+> donde estaba.
+
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
 > y al menos una mayúscula, un número y un símbolo — regla única y transversal a los 7 comandos

@@ -36,7 +36,7 @@ class InscribirUseCase:
         comision = await self._comision_que_admite(comision_id)
         if not await self._inscripciones.bloquear_estudiante(estudiante_id):
             raise UsuarioNoExiste(estudiante_id)
-        if await self._inscripciones.cursa_materia(estudiante_id, comision.materia_id):
+        if await self._inscripciones.comision_que_cursa(estudiante_id, comision.materia_id):
             raise YaCursaLaMateria(comision.materia_id)
 
         inscripcion = await self._inscripciones.obtener(estudiante_id, comision_id)

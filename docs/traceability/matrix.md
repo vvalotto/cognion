@@ -64,7 +64,7 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-23 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-47 (backend); US-ADJ-51 (frontend) | Validado |
 | RF-24 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-38, US-ADJ-39 (backend); US-ADJ-40 (frontend); US-RT-09 (`Correctiva`: límite de pedidos y envío fuera del request) | Validado |
 | RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend); US-13.2.1 (registro sin materia, Inc. 13, pendiente de UAT de cierre) | Validado |
-| RF-26 | Identidad | 13 | US-13.1.1 (la inscripción como registro propio, `ADR-042`), US-13.2.2 (anotarse desde «Mis materias»); pendiente de UAT de cierre | Implementado |
+| RF-26 | Identidad | 13 | US-13.1.1 (la inscripción como registro propio, `ADR-042`), US-13.2.2 (anotarse desde «Mis materias»), US-13.2.3 (dejar la materia, cambiar de comisión, cursadas anteriores); pendiente de UAT de cierre | Implementado |
 
 > **Sin RF asignado.** `US-MF-04a` (`Mejoras v1.2.0`: el docente cierra y reabre una comisión; Identidad, Actividad Evaluativa y Notificaciones; spec `docs/specs/mejoras-v1.2.0/US-MF-04a.md`; validada en `BL-020`) nace de un pedido del 2026-11-11 y no corresponde a ningún `RF` de `RF_v1`. Lo mismo `US-MF-04b` (resultado final por estudiante de una comisión cerrada y reporte en PDF; Analytics; [`ADR-038`](../adr/ADR-038-resultado-final-de-comision-y-politica-de-calculo.md); spec `docs/specs/mejoras-v1.2.0/US-MF-04b.md`; validada en `BL-020`) y `US-MF-04c` (el docente configura por comisión los parámetros de ese cálculo, con vista previa; Analytics; spec `docs/specs/mejoras-v1.2.0/US-MF-04c.md`; validada en `BL-020`).
 

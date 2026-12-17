@@ -1,43 +1,49 @@
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { ApiError } from "@/lib/api-client"
 import {
-  anotarse,
   listarComisionesDelEstudiante,
   type ComisionParaEstudiante,
 } from "@/lib/identidad-estudiante-api"
 import { useConsulta } from "@/lib/use-consulta"
 
-type Aviso = { tipo: "exito" | "error"; texto: string }
+import { ejecutar, mensajeDeError, type Accion } from "./mis-materias/acciones"
+import { Confirmacion } from "./mis-materias/Confirmacion"
+import { CursadasAnteriores } from "./mis-materias/CursadasAnteriores"
+import { Detalle } from "./mis-materias/Detalle"
 
-const ERROR_GENERICO = "No pudimos anotarte. Revisá tu conexión e intentá de nuevo."
+type Aviso = { tipo: "exito" | "error"; texto: string }
 
 /**
  * «Mis materias» del Estudiante (`#materias`, `wireframes-identidad-mis-materias.md` §5,
- * `US-13.2.2`): lo que cursa y las comisiones abiertas en las que se puede anotar.
+ * `US-13.2.2`, `US-13.2.3`): lo que cursa, las comisiones abiertas en las que se puede anotar o a
+ * las que se puede cambiar, y sus cursadas anteriores.
  */
 export function MisMaterias() {
   const { datos, error, cargando, recargar } = useConsulta(listarComisionesDelEstudiante)
-  const [elegida, setElegida] = useState<ComisionParaEstudiante | null>(null)
+  const [accion, setAccion] = useState<Accion | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [aviso, setAviso] = useState<Aviso | null>(null)
 
   async function confirmar() {
-    if (!elegida || enviando) return
+    if (!accion || enviando) return
     setEnviando(true)
     try {
-      await anotarse(elegida.id)
-      setAviso({ tipo: "exito", texto: `Listo, ya estás cursando ${elegida.materia}.` })
+      setAviso({ tipo: "exito", texto: await ejecutar(accion) })
     } catch (e) {
-      setAviso({ tipo: "error", texto: e instanceof ApiError ? e.message : ERROR_GENERICO })
+      setAviso({ tipo: "error", texto: mensajeDeError(accion, e) })
     } finally {
       setEnviando(false)
-      setElegida(null)
+      setAccion(null)
       recargar()
     }
+  }
+
+  function pedir(nueva: Accion) {
+    setAviso(null)
+    setAccion(nueva)
   }
 
   return (
@@ -86,7 +92,12 @@ export function MisMaterias() {
                 {comision.materia}
                 <Badge>Cursando</Badge>
               </p>
-              <Detalle comision={comision} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Detalle comision={comision} />
+                <Button variant="destructive" onClick={() => pedir({ tipo: "dejar", comision })}>
+                  Dejar la materia
+                </Button>
+              </div>
             </Card>
           ))}
 
@@ -101,7 +112,9 @@ export function MisMaterias() {
               <div>
                 <h3 className="font-semibold">{comisiones[0].materia}</h3>
                 {comisiones[0].ya_cursa_la_materia && (
-                  <p className="mt-1 text-xs text-muted-foreground">Ya cursás esta materia.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Ya cursás esta materia. Podés pasarte a otra comisión.
+                  </p>
                 )}
               </div>
               {comisiones.map((comision) => (
@@ -110,20 +123,13 @@ export function MisMaterias() {
                   className="flex flex-wrap items-center justify-between gap-2"
                 >
                   <Detalle comision={comision} />
-                  {!comision.ya_cursa_la_materia && (
-                    <Button
-                      onClick={() => {
-                        setAviso(null)
-                        setElegida(comision)
-                      }}
-                    >
-                      Anotarme
-                    </Button>
-                  )}
+                  <BotonDeOferta comision={comision} cursando={datos.cursando} onPedir={pedir} />
                 </div>
               ))}
             </Card>
           ))}
+
+          <CursadasAnteriores cursadas={datos.anteriores} />
         </>
       )}
       {error !== null && datos && (
@@ -132,29 +138,14 @@ export function MisMaterias() {
         </p>
       )}
 
-      {elegida && (
+      {accion && (
         <Confirmacion
-          comision={elegida}
+          accion={accion}
           enviando={enviando}
           onConfirmar={() => void confirmar()}
-          onCancelar={() => setElegida(null)}
+          onCancelar={() => setAccion(null)}
         />
       )}
-    </div>
-  )
-}
-
-function docentesDe(comision: ComisionParaEstudiante): string | null {
-  if (comision.docentes.length === 0) return null
-  const rotulo = comision.docentes.length === 1 ? "Docente" : "Docentes"
-  return `${rotulo}: ${comision.docentes.join(", ")}`
-}
-
-function Detalle({ comision }: { comision: ComisionParaEstudiante }) {
-  return (
-    <div className="text-sm">
-      <p>{comision.horario}</p>
-      <p className="text-muted-foreground">{docentesDe(comision)}</p>
     </div>
   )
 }
@@ -171,54 +162,23 @@ function porMateria(
   return [...grupos]
 }
 
-function Confirmacion({
+function BotonDeOferta({
   comision,
-  enviando,
-  onConfirmar,
-  onCancelar,
+  cursando,
+  onPedir,
 }: {
   comision: ComisionParaEstudiante
-  enviando: boolean
-  onConfirmar: () => void
-  onCancelar: () => void
+  cursando: ComisionParaEstudiante[]
+  onPedir: (accion: Accion) => void
 }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    ref.current?.focus()
-  }, [])
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="anotarme-titulo"
-        tabIndex={-1}
-        className="w-full max-w-sm rounded-xl bg-card p-5 shadow-lg outline-none"
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && !enviando) onCancelar()
-        }}
-      >
-        <h2 id="anotarme-titulo" className="font-semibold">
-          Anotarme en {comision.materia}
-        </h2>
-        <div className="mt-2">
-          <Detalle comision={comision} />
-        </div>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Vas a ver las actividades de esta comisión, y su docente va a ver tu nombre y tus
-          resultados en ella.
-        </p>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="outline" disabled={enviando} onClick={onCancelar}>
-            Cancelar
-          </Button>
-          <Button disabled={enviando} onClick={onConfirmar}>
-            Anotarme
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
+  const origen = cursando.find((c) => c.materia_id === comision.materia_id)
+  if (origen) {
+    return (
+      <Button variant="outline" onClick={() => onPedir({ tipo: "cambiar", origen, destino: comision })}>
+        Cambiarme a esta
+      </Button>
+    )
+  }
+  if (comision.ya_cursa_la_materia) return null
+  return <Button onClick={() => onPedir({ tipo: "anotarse", comision })}>Anotarme</Button>
 }

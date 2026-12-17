@@ -157,7 +157,15 @@ class FakeInscripcionRepository(InscripcionRepositoryPort):
     async def obtener(self, estudiante_id: UUID, comision_id: UUID) -> Inscripcion | None:
         return self.inscripciones.get((estudiante_id, comision_id))
 
-    async def cursa_materia(self, estudiante_id: UUID, materia_id: UUID) -> bool:
+    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
+        materias = [
+            self._comisiones.comisiones[comision_id].materia_id
+            for (estudiante, comision_id), inscripcion in self.inscripciones.items()
+            if estudiante == estudiante_id and inscripcion.esta_activa
+        ]
+        return list(dict.fromkeys(materias))
+
+    async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
         for (estudiante, comision_id), inscripcion in self.inscripciones.items():
             comision = self._comisiones.comisiones.get(comision_id)
             if (
@@ -168,16 +176,8 @@ class FakeInscripcionRepository(InscripcionRepositoryPort):
                 and comision.activa
                 and not comision.cerrada
             ):
-                return True
-        return False
-
-    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
-        materias = [
-            self._comisiones.comisiones[comision_id].materia_id
-            for (estudiante, comision_id), inscripcion in self.inscripciones.items()
-            if estudiante == estudiante_id and inscripcion.esta_activa
-        ]
-        return list(dict.fromkeys(materias))
+                return comision_id
+        return None
 
     async def guardar(self, inscripcion: Inscripcion) -> None:
         clave = (inscripcion.estudiante_id, inscripcion.comision_id)
@@ -238,6 +238,12 @@ class FakeEvaluacionConsultaPort(EvaluacionConsultaPort):
         self.comisiones_con_actividad: set[UUID] = set()
         self.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0, actividades=0)
         self.consultas_de_trabajo: list[tuple[UUID, UUID, list[UUID], datetime]] = []
+        self.sin_terminar: dict[tuple[UUID, UUID], list[str]] = {}
+
+    async def titulos_sin_terminar(
+        self, estudiante_id: UUID, comision_id: UUID, materia_id: UUID
+    ) -> list[str]:
+        return self.sin_terminar.get((estudiante_id, comision_id), [])
 
     async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         return estudiante_id in self.estudiantes_con_evaluaciones

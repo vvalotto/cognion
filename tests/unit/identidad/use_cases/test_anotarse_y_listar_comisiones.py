@@ -17,6 +17,10 @@ from src.identidad.entities.errors import (
     MateriaDeshabilitada,
 )
 from src.identidad.entities.ports.comisiones_abiertas_port import ComisionAbierta
+from src.identidad.entities.ports.cursadas_anteriores_port import (
+    CursadaAnterior,
+    CursadasAnterioresPort,
+)
 from src.identidad.entities.ports.materia_port import MateriaDTO
 from src.identidad.use_cases.anotarse_en_comision import AnotarseEnComisionUseCase
 from src.identidad.use_cases.listar_comisiones_para_estudiante import (
@@ -111,7 +115,9 @@ async def _listar(*comisiones: ComisionAbierta):
     abiertas.listar.return_value = list(comisiones)
     materias = AsyncMock()
     materias.obtener.side_effect = MATERIAS.get
-    return await ListarComisionesParaEstudianteUseCase(abiertas, materias).execute(uuid4())
+    return await ListarComisionesParaEstudianteUseCase(
+        abiertas, _SinAnteriores(), materias
+    ).execute(uuid4())
 
 
 async def test_separa_lo_que_cursa_de_lo_que_se_ofrece() -> None:
@@ -166,3 +172,10 @@ async def test_ordena_por_materia_sin_distinguir_mayusculas_y_por_horario() -> N
         ("Ingeniería de Software", "lu"),
         ("Ingeniería de Software", "mi"),
     ]
+
+
+class _SinAnteriores(CursadasAnterioresPort):
+    """Un estudiante sin cursadas anteriores."""
+
+    async def listar(self, estudiante_id: UUID) -> list[CursadaAnterior]:
+        return []

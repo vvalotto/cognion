@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.identidad.entities.errors import ComisionNoExiste, MateriaDeshabilitada
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
 from src.identidad.entities.ports.materia_port import MateriaPort
+from src.identidad.use_cases._comision_ofrecida import comision_ofrecida
 from src.identidad.use_cases.inscribir import InscribirUseCase
 
 
@@ -30,13 +30,6 @@ class AnotarseEnComisionUseCase:
         Además de lo que rechaza `InscribirUseCase`, levanta `MateriaDeshabilitada` si la materia
         está dada de baja y `ComisionSinDocente` si la comisión no tiene docente asignado.
         """
-        comision = await self._comisiones.obtener_por_id(comision_id)
-        if comision is None:
-            raise ComisionNoExiste(comision_id)
-        comision.exigir_admite_estudiantes()
-        materia = await self._materias.obtener(comision.materia_id)
-        if materia is None or not materia.activa:
-            raise MateriaDeshabilitada(comision.materia_id)
-        comision.exigir_tiene_docente()
+        await comision_ofrecida(self._comisiones, self._materias, comision_id)
         inscripcion = await self._inscribir.execute(estudiante_id, comision_id)
         return inscripcion.comision_id

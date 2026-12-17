@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -270,11 +271,23 @@ class ComisionParaEstudianteResponse(BaseModel):
     ya_cursa_la_materia: bool
 
 
+class CursadaAnteriorResponse(BaseModel):
+    """Una comisión que el Estudiante dejó o que ya no está abierta (`US-13.2.3`)."""
+
+    id: UUID
+    materia: str
+    horario: str
+    docentes: list[str]
+    motivo: Literal["cerrada", "la_dejaste"]
+    fecha: datetime | None
+
+
 class ComisionesParaEstudianteResponse(BaseModel):
-    """Comisiones que cursa el Estudiante y comisiones en las que se puede anotar."""
+    """Lo que cursa el Estudiante, en qué se puede anotar y sus cursadas anteriores."""
 
     cursando: list[ComisionParaEstudianteResponse]
     abiertas: list[ComisionParaEstudianteResponse]
+    anteriores: list[CursadaAnteriorResponse]
 
 
 class AnotarseRequest(BaseModel):

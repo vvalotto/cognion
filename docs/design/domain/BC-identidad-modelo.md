@@ -215,6 +215,16 @@ tener al menos un docente asignado (`ComisionSinDocente`, 422). Son reglas de es
 consulta `ListarComisionesParaEstudiante` separa lo que el estudiante cursa de lo que se le ofrece y marca las comisiones
 de una materia que ya cursa.
 
+**Dejar la materia y cambiar de comisión (`US-13.2.3`).** `DejarLaMateria(estudiante_id, comision_id)` exige que la
+comisión esté abierta y habilitada y que el estudiante no tenga en ella una evaluación sin terminar
+(`TieneEvaluacionSinTerminar`, 409, con los títulos de las actividades; lo responde Actividad Evaluativa por
+`EvaluacionConsultaPort`), y delega en la baja común. `CambiarDeComision(estudiante_id, comision_id)` recibe solo el
+destino: la comisión de origen es la que cursa en esa materia (`NoCursaLaMateria`, 422, si no cursa ninguna). Bloquea al
+estudiante y **valida todo antes de la primera escritura**, porque la unidad de trabajo también confirma ante un error de
+dominio (`ADR-028`). Estas reglas son de la vía del estudiante, no de la `Inscripción`. Las cursadas anteriores son una
+lectura (`CursadasAnterioresPort`): inscripciones de baja (`la_dejaste`) o en comisiones cerradas o dadas de baja
+(`cerrada`), la más reciente primero.
+
 #### `Docente` (Entity, `id = usuario_id`, subordinada de `Usuario`)
 
 Sin atributos propios en v1 más allá de existir como tipo — es el actor real de

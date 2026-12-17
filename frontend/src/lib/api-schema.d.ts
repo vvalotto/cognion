@@ -1016,6 +1016,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/identidad/estudiante/inscripciones/cambio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cambiar De Comision
+         * @description Pasa al Estudiante autenticado a otra comisión de una materia que cursa.
+         */
+        post: operations["cambiar_de_comision_identidad_estudiante_inscripciones_cambio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/identidad/estudiante/inscripciones/{comision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Dejar La Materia
+         * @description Da de baja la inscripción del Estudiante autenticado en una comisión abierta.
+         */
+        delete: operations["dejar_la_materia_identidad_estudiante_inscripciones__comision_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/identidad/estudiante/materias": {
         parameters: {
             query?: never;
@@ -2158,11 +2198,13 @@ export interface components {
         };
         /**
          * ComisionesParaEstudianteResponse
-         * @description Comisiones que cursa el Estudiante y comisiones en las que se puede anotar.
+         * @description Lo que cursa el Estudiante, en qué se puede anotar y sus cursadas anteriores.
          */
         ComisionesParaEstudianteResponse: {
             /** Abiertas */
             abiertas: components["schemas"]["ComisionParaEstudianteResponse"][];
+            /** Anteriores */
+            anteriores: components["schemas"]["CursadaAnteriorResponse"][];
             /** Cursando */
             cursando: components["schemas"]["ComisionParaEstudianteResponse"][];
         };
@@ -2378,6 +2420,30 @@ export interface components {
             cuentas: components["schemas"]["CuentaResponse"][];
             /** Total */
             total: number;
+        };
+        /**
+         * CursadaAnteriorResponse
+         * @description Una comisión que el Estudiante dejó o que ya no está abierta (`US-13.2.3`).
+         */
+        CursadaAnteriorResponse: {
+            /** Docentes */
+            docentes: string[];
+            /** Fecha */
+            fecha: string | null;
+            /** Horario */
+            horario: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Materia */
+            materia: string;
+            /**
+             * Motivo
+             * @enum {string}
+             */
+            motivo: "cerrada" | "la_dejaste";
         };
         /**
          * DesempenoComisionFilaResponse
@@ -5229,6 +5295,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["InscripcionResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_de_comision_identidad_estudiante_inscripciones_cambio_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotarseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InscripcionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dejar_la_materia_identidad_estudiante_inscripciones__comision_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

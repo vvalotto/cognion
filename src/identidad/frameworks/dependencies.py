@@ -26,6 +26,9 @@ from src.identidad.frameworks.repositories.comisiones_abiertas_repository import
 from src.identidad.frameworks.repositories.cuenta_query_repository import (
     SQLAlchemyCuentaQueryRepository,
 )
+from src.identidad.frameworks.repositories.cursadas_anteriores_repository import (
+    SQLAlchemyCursadasAnterioresRepository,
+)
 from src.identidad.frameworks.repositories.inscripcion_repository import (
     SQLAlchemyInscripcionRepository,
 )
@@ -44,6 +47,9 @@ from src.identidad.frameworks.smtp.notificador_smtp import SmtpNotificador
 from src.identidad.interface_adapters.controllers.auth_controller import AuthController
 from src.identidad.interface_adapters.controllers.autoregistro_controller import (
     AutoregistroController,
+)
+from src.identidad.interface_adapters.controllers.cambio_de_inscripcion_controller import (
+    CambioDeInscripcionController,
 )
 from src.identidad.interface_adapters.controllers.comision_cierre_controller import (
     ComisionCierreController,
@@ -78,11 +84,14 @@ from src.identidad.use_cases.anotarse_en_comision import AnotarseEnComisionUseCa
 from src.identidad.use_cases.asignar_docente_a_comision import AsignarDocenteAComisionUseCase
 from src.identidad.use_cases.autoregistrar_docente import AutoregistrarDocenteUseCase
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
+from src.identidad.use_cases.cambiar_de_comision import CambiarDeComisionUseCase
 from src.identidad.use_cases.cambiar_password import CambiarPasswordUseCase
 from src.identidad.use_cases.cerrar_comision import CerrarComisionUseCase
 from src.identidad.use_cases.confirmar_nueva_password import ConfirmarNuevaPasswordUseCase
 from src.identidad.use_cases.crear_comision import CrearComisionUseCase
 from src.identidad.use_cases.crear_usuario import CrearUsuarioUseCase
+from src.identidad.use_cases.dar_de_baja_inscripcion import DarDeBajaInscripcionUseCase
+from src.identidad.use_cases.dejar_la_materia import DejarLaMateriaUseCase
 from src.identidad.use_cases.editar_comision import EditarComisionUseCase
 from src.identidad.use_cases.editar_cuenta import EditarCuentaUseCase
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
@@ -291,7 +300,9 @@ def get_inscripcion_controller(session: SessionDep) -> InscripcionController:
     materias = MATERIAS.obtener(session)
     return InscripcionController(
         ListarComisionesParaEstudianteUseCase(
-            SQLAlchemyComisionesAbiertasRepository(session), materias
+            SQLAlchemyComisionesAbiertasRepository(session),
+            SQLAlchemyCursadasAnterioresRepository(session),
+            materias,
         ),
         AnotarseEnComisionUseCase(
             comisiones,
@@ -299,6 +310,22 @@ def get_inscripcion_controller(session: SessionDep) -> InscripcionController:
             InscribirUseCase(
                 comisiones, SQLAlchemyInscripcionRepository(session), RelojDelSistema()
             ),
+        ),
+    )
+
+
+def get_cambio_de_inscripcion_controller(session: SessionDep) -> CambioDeInscripcionController:
+    """Arma el `CambioDeInscripcionController` con sus dependencias concretas (`US-13.2.3`)."""
+    comisiones = SQLAlchemyComisionRepository(session)
+    inscripciones = SQLAlchemyInscripcionRepository(session)
+    evaluaciones = EVALUACIONES.obtener(session)
+    reloj = RelojDelSistema()
+    return CambioDeInscripcionController(
+        DejarLaMateriaUseCase(
+            comisiones, evaluaciones, DarDeBajaInscripcionUseCase(inscripciones, reloj)
+        ),
+        CambiarDeComisionUseCase(
+            comisiones, MATERIAS.obtener(session), inscripciones, evaluaciones, reloj
         ),
     )
 

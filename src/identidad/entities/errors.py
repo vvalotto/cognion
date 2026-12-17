@@ -114,6 +114,33 @@ class YaCursaLaMateria(Conflicto):
         super().__init__("El estudiante ya cursa esta materia en otra comisión.")
 
 
+class NoCursaLaMateria(ReglaViolada):
+    """Se quiso cambiar de comisión en una materia que el estudiante no cursa (`US-13.2.3`)."""
+
+    codigo = "no_cursa_la_materia"
+
+    def __init__(self, materia_id: UUID) -> None:
+        """Guarda el id de la materia y arma el mensaje de la excepción."""
+        self.materia_id = materia_id
+        super().__init__("No cursás esta materia: anotate en la comisión.")
+
+
+class TieneEvaluacionSinTerminar(Conflicto):
+    """El estudiante no puede irse de una comisión con una evaluación a medias (`US-13.2.3`)."""
+
+    codigo = "tiene_evaluacion_sin_terminar"
+
+    def __init__(self, comision_id: UUID, actividades: list[str]) -> None:
+        """Guarda la comisión y los títulos de las actividades sin terminar."""
+        self.comision_id = comision_id
+        self.actividades = actividades
+        super().__init__(f"Tenés sin terminar {', '.join(actividades)}.")
+
+    def detalle(self) -> dict[str, Any]:
+        """Suma los títulos, para que la pantalla arme su mensaje."""
+        return {"codigo": self.codigo, "mensaje": str(self), "actividades": self.actividades}
+
+
 class InscripcionNoActiva(Conflicto):
     """Se quiso dar de baja una inscripción que no existe o ya estaba dada de baja."""
 
