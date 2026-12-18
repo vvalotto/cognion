@@ -23,7 +23,7 @@ const CARDS: CardAcceso[] = [
     icono: "📝",
     titulo: "Mis Actividades",
     descripcion: "Ver y rendir las actividades disponibles",
-    to: "/mis-actividades/materias",
+    to: "/mis-actividades",
   },
   {
     icono: "📊",

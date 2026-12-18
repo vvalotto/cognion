@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router"
+import { createBrowserRouter, Navigate } from "react-router"
 
 import { RequireRole } from "@/components/RequireRole"
 import { AppLayout } from "@/layouts/AppLayout"
@@ -46,7 +46,6 @@ import { Materias } from "@/pages/banco-preguntas/Materias"
 import { MateriasActividades } from "@/pages/actividad-evaluativa/MateriasActividades"
 import { MiDesempeno } from "@/pages/analytics/MiDesempeno"
 import { MisActividades } from "@/pages/actividad-evaluativa/MisActividades"
-import { MateriasDeMisActividades } from "@/pages/actividad-evaluativa/MateriasDeMisActividades"
 import { MisMaterias } from "@/pages/identidad/MisMaterias"
 import { NuevaActividad } from "@/pages/actividad-evaluativa/NuevaActividad"
 import { NuevaComision } from "@/pages/identidad/NuevaComision"
@@ -399,20 +398,18 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/mis-actividades/materias",
-        element: (
-          <RequireRole rol="estudiante">
-            <MateriasDeMisActividades />
-          </RequireRole>
-        ),
-      },
-      {
-        path: "/mis-actividades/materias/:materiaId/actividades",
+        path: "/mis-actividades",
         element: (
           <RequireRole rol="estudiante">
             <MisActividades />
           </RequireRole>
         ),
+      },
+      // Enlaces de antes de `US-13.2.4`: la pantalla por materia ya no existe.
+      { path: "/mis-actividades/materias", element: <Navigate to="/mis-actividades" replace /> },
+      {
+        path: "/mis-actividades/materias/:materiaId/actividades",
+        element: <Navigate to="/mis-actividades" replace />,
       },
       {
         path: "/mis-actividades/:actividadId/no-es-tu-comision",

@@ -2,7 +2,10 @@ import { useEffect, useState } from "react"
 
 import { Card } from "@/components/ui/card"
 import { Pagination } from "@/components/ui/pagination"
-import type { DesempenoEstudianteResponse } from "@/lib/analytics-api"
+import type {
+  DesempenoEstudianteResponse,
+  EvaluacionDesempenoResponse,
+} from "@/lib/analytics-api"
 import { nombreDeActividad, type ActividadNombrable } from "@/lib/nombre-actividad"
 
 const TAMANIO_PAGINA = 20
@@ -24,6 +27,16 @@ export interface FilaDesempeno {
   cantidadIncorrectas: number
 }
 
+/** La actividad nombrada con lo que trae la propia evaluación, si trae la fecha (`US-13.2.4`). */
+function nombrableDe(evaluacion: EvaluacionDesempenoResponse): ActividadNombrable | undefined {
+  if (!evaluacion.actividadApertura) return undefined
+  return {
+    id: evaluacion.actividadId,
+    titulo: evaluacion.actividadTitulo,
+    fechaApertura: evaluacion.actividadApertura,
+  }
+}
+
 /** Arma las filas de detalle a partir del desempeño y las actividades resueltas aparte. */
 export function armarFilas(
   desempeno: DesempenoEstudianteResponse,
@@ -34,7 +47,9 @@ export function armarFilas(
     .sort((a, b) => (a.finalizadaEn < b.finalizadaEn ? 1 : -1))
     .map((evaluacion) => ({
       evaluacionId: evaluacion.evaluacionId,
-      titulo: nombreDeActividad(actividadesPorId.get(evaluacion.actividadId)),
+      titulo: nombreDeActividad(
+        actividadesPorId.get(evaluacion.actividadId) ?? nombrableDe(evaluacion),
+      ),
       finalizadaEn: evaluacion.finalizadaEn,
       cantidadCorrectas: evaluacion.cantidadCorrectas,
       cantidadIncorrectas: evaluacion.cantidadIncorrectas,

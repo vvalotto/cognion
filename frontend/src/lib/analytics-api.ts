@@ -7,6 +7,9 @@ export interface EvaluacionDesempenoResponse {
   finalizadaEn: string
   cantidadCorrectas: number
   cantidadIncorrectas: number
+  /** Del propio detalle (`US-13.2.4`): sirve aunque la actividad ya no figure entre las visibles. */
+  actividadTitulo: string
+  actividadApertura: string | null
 }
 
 export interface ResumenDesempenoResponse {
@@ -114,6 +117,8 @@ function mapearDesempenoEstudiante(
       finalizadaEn: e.finalizada_en,
       cantidadCorrectas: e.cantidad_correctas,
       cantidadIncorrectas: e.cantidad_incorrectas,
+      actividadTitulo: e.actividad_titulo ?? "",
+      actividadApertura: e.actividad_apertura ?? null,
     })),
     resumen: {
       totalCorrectas: response.resumen.total_correctas,
@@ -139,9 +144,11 @@ function mapearDesempenoEstudiante(
 export async function obtenerMiDesempeno(
   materiaId: string,
   signal?: AbortSignal,
+  comisionId?: string,
 ): Promise<DesempenoEstudianteResponse> {
+  const consulta = comisionId ? `?comision_id=${encodeURIComponent(comisionId)}` : ""
   const response = await apiFetch<DesempenoEstudianteApiResponse>(
-    `/analytics/materias/${materiaId}/mi-desempeno`,
+    `/analytics/materias/${materiaId}/mi-desempeno${consulta}`,
     { signal },
   )
   return mapearDesempenoEstudiante(response)

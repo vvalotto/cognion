@@ -118,6 +118,9 @@ class FakeEvaluaciones(EvaluacionDesempenoConsultaPort, ActividadesDeComisionCon
     def acotado_a(self, comisiones):
         return self
 
+    async def obtener_nombres_de_actividades(self, actividad_ids):
+        return {}
+
     async def listar_evaluaciones_finalizadas(
         self, estudiante_ids: list[UUID], materia_id: UUID | None, comisiones=None
     ) -> list[EvaluacionDesempenoResumen]:

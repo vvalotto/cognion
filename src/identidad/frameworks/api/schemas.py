@@ -275,6 +275,7 @@ class CursadaAnteriorResponse(BaseModel):
     """Una comisión que el Estudiante dejó o que ya no está abierta (`US-13.2.3`)."""
 
     id: UUID
+    materia_id: UUID
     materia: str
     horario: str
     docentes: list[str]

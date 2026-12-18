@@ -14,6 +14,8 @@ from src.analytics.entities.errors import ComisionNoAutorizada, MateriaNoAutoriz
 from src.analytics.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     EvaluacionDesempenoConsultaPort,
+    EvaluacionDesempenoResumen,
+    NombreDeActividad,
 )
 from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import (
     SesionEnVivoDesempenoConsultaPort,
@@ -29,6 +31,8 @@ class EvaluacionDetalle:
     finalizada_en: datetime
     cantidad_correctas: int
     cantidad_incorrectas: int
+    actividad_titulo: str = ""
+    actividad_apertura: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -111,16 +115,10 @@ class ObtenerDesempenoEstudianteUseCase:
             comisiones
         ).listar_evaluaciones_finalizadas([estudiante_id], materia_id)
         ordenados = sorted(resumenes, key=lambda r: r.finalizada_en, reverse=True)
-        evaluaciones = [
-            EvaluacionDetalle(
-                evaluacion_id=r.evaluacion_id,
-                actividad_id=r.actividad_id,
-                finalizada_en=r.finalizada_en,
-                cantidad_correctas=r.cantidad_correctas,
-                cantidad_incorrectas=r.cantidad_incorrectas,
-            )
-            for r in ordenados
-        ]
+        nombres = await self._evaluacion_desempeno_consulta.obtener_nombres_de_actividades(
+            list({r.actividad_id for r in ordenados})
+        )
+        evaluaciones = [_detalle_de(r, nombres.get(r.actividad_id)) for r in ordenados]
         sesiones_en_vivo = await self._sesiones_en_vivo(estudiante_id, materia_id, comisiones)
         return DesempenoEstudiante(
             evaluaciones=evaluaciones,
@@ -173,6 +171,20 @@ class ObtenerDesempenoEstudianteUseCase:
             )
             for r in ordenados
         ]
+
+
+def _detalle_de(
+    resumen: EvaluacionDesempenoResumen, nombre: NombreDeActividad | None
+) -> EvaluacionDetalle:
+    return EvaluacionDetalle(
+        evaluacion_id=resumen.evaluacion_id,
+        actividad_id=resumen.actividad_id,
+        finalizada_en=resumen.finalizada_en,
+        cantidad_correctas=resumen.cantidad_correctas,
+        cantidad_incorrectas=resumen.cantidad_incorrectas,
+        actividad_titulo=nombre.titulo if nombre else "",
+        actividad_apertura=nombre.fecha_apertura if nombre else None,
+    )
 
 
 def _resumen_de(evaluaciones: list[EvaluacionDetalle]) -> ResumenDesempeno:

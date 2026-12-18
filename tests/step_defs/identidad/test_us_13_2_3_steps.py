@@ -640,6 +640,7 @@ def anterior_con_datos(ctx, motivo):
     assert abs((datetime.now(UTC) - fecha).total_seconds()) < 120
     assert anterior == {
         "id": ctx["comision"],
+        "materia_id": ctx["materia"],
         "materia": "Ingeniería de Software",
         "horario": "lunes",
         "docentes": ["Ana Ruiz"],

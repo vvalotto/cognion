@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { MemoryRouter, Route, Routes, useLocation } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const { listarMock, anotarseMock, dejarMock, cambiarMock } = vi.hoisted(() => ({
@@ -39,7 +40,11 @@ describe("MisMaterias (US-13.2.2)", () => {
   afterEach(cleanup)
 
   it("muestra las comisiones abiertas con materia, horario y docente", async () => {
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText("Ingeniería de Software")).toBeInTheDocument()
     expect(screen.getByText("Lunes 18 a 21")).toBeInTheDocument()
@@ -49,14 +54,22 @@ describe("MisMaterias (US-13.2.2)", () => {
 
   it("sin nada para ofrecer lo dice", async () => {
     listarMock.mockResolvedValue({ anteriores: [], cursando: [], abiertas: [] })
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText("No hay otras comisiones abiertas por ahora.")).toBeInTheDocument()
   })
 
   it("lo que cursa aparece con la etiqueta Cursando y sin botón", async () => {
     listarMock.mockResolvedValue({ anteriores: [], cursando: [comision({})], abiertas: [] })
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText("Cursando", { selector: "span" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Anotarme" })).not.toBeInTheDocument()
@@ -68,7 +81,11 @@ describe("MisMaterias (US-13.2.2)", () => {
       cursando: [],
       abiertas: [comision({ ya_cursa_la_materia: true })],
     })
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     expect(
       await screen.findByText("Ya cursás esta materia. Podés pasarte a otra comisión."),
@@ -82,14 +99,22 @@ describe("MisMaterias (US-13.2.2)", () => {
       cursando: [],
       abiertas: [comision({ docentes: ["Ana Ruiz", "Luis Paz"] })],
     })
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText("Docentes: Ana Ruiz, Luis Paz")).toBeInTheDocument()
   })
 
   it("pide confirmación y cancelar no anota", async () => {
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await user.click(await screen.findByRole("button", { name: "Anotarme" }))
     expect(screen.getByRole("dialog", { name: "Anotarme en Ingeniería de Software" })).toBeInTheDocument()
@@ -101,7 +126,11 @@ describe("MisMaterias (US-13.2.2)", () => {
 
   it("Escape cierra el diálogo", async () => {
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await user.click(await screen.findByRole("button", { name: "Anotarme" }))
     await user.keyboard("{Escape}")
@@ -112,7 +141,11 @@ describe("MisMaterias (US-13.2.2)", () => {
   it("al confirmar anota, avisa y recarga la lista", async () => {
     anotarseMock.mockResolvedValue(undefined)
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await user.click(await screen.findByRole("button", { name: "Anotarme" }))
     listarMock.mockResolvedValue({ anteriores: [], cursando: [comision({})], abiertas: [] })
@@ -134,7 +167,11 @@ describe("MisMaterias (US-13.2.2)", () => {
   ])("si falla muestra el mensaje y recarga", async (falla, mensaje) => {
     anotarseMock.mockRejectedValue(falla)
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await user.click(await screen.findByRole("button", { name: "Anotarme" }))
     const dialogo = screen.getByRole("dialog")
@@ -149,7 +186,11 @@ describe("MisMaterias (US-13.2.2)", () => {
   it("si no carga ofrece reintentar", async () => {
     listarMock.mockRejectedValueOnce(new Error("red"))
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await user.click(await screen.findByRole("button", { name: "Reintentar" }))
 
@@ -176,7 +217,11 @@ describe("MisMaterias: dejar y cambiar (US-13.2.3)", () => {
 
   async function abrirYConfirmar(boton: string, confirmacion: string) {
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
     await user.click(await screen.findByRole("button", { name: boton }))
     const dialogo = screen.getByRole("dialog")
     await user.click(
@@ -186,7 +231,11 @@ describe("MisMaterias: dejar y cambiar (US-13.2.3)", () => {
 
   it("dejar la materia pide confirmación con lo que implica", async () => {
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await user.click(await screen.findByRole("button", { name: "Dejar la materia" }))
 
@@ -206,7 +255,11 @@ describe("MisMaterias: dejar y cambiar (US-13.2.3)", () => {
 
   it("cambiarme muestra de dónde sale y a dónde va", async () => {
     const user = userEvent.setup()
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await user.click(await screen.findByRole("button", { name: "Cambiarme a esta" }))
 
@@ -259,7 +312,11 @@ describe("MisMaterias: dejar y cambiar (US-13.2.3)", () => {
   })
 
   it("sin cursadas anteriores no muestra la sección", async () => {
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     await screen.findByRole("button", { name: "Dejar la materia" })
     expect(screen.queryByText("Cursadas anteriores")).not.toBeInTheDocument()
@@ -273,16 +330,46 @@ describe("MisMaterias: dejar y cambiar (US-13.2.3)", () => {
       cursando: [],
       abiertas: [],
       anteriores: [
-        { id: "v1", materia: "Gestión de Proyectos", horario: "Jueves 14 a 18", docentes: ["Ana Ruiz"], motivo, fecha },
+        { id: "v1", materia_id: "m9", materia: "Gestión de Proyectos", horario: "Jueves 14 a 18", docentes: ["Ana Ruiz"], motivo, fecha },
       ],
     })
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText(etiqueta)).toBeInTheDocument()
     expect(screen.getByText(linea)).toBeInTheDocument()
     expect(screen.getByText("Jueves 14 a 18 · Ana Ruiz")).toBeInTheDocument()
     expect(screen.getByText("Solo consulta: no se puede rendir.")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Ver mi desempeño" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Ver mi desempeño" })).toBeInTheDocument()
+  })
+
+  it("«Ver mi desempeño» abre Mi desempeño con esa comisión elegida (US-13.2.4)", async () => {
+    listarMock.mockResolvedValue({
+      cursando: [],
+      abiertas: [],
+      anteriores: [
+        { id: "v1", materia_id: "m9", materia: "Gestión", horario: "Jueves", docentes: [], motivo: "cerrada", fecha: null },
+      ],
+    })
+    function Destino() {
+      const ubicacion = useLocation()
+      return <p>{`${ubicacion.pathname}${ubicacion.search}`}</p>
+    }
+    render(
+      <MemoryRouter initialEntries={["/mis-materias"]}>
+        <Routes>
+          <Route path="/mis-materias" element={<MisMaterias />} />
+          <Route path="/analytics/mi-desempeno" element={<Destino />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Ver mi desempeño" }))
+
+    expect(await screen.findByText("/analytics/mi-desempeno?comision=v1")).toBeInTheDocument()
   })
 
   it("una cursada anterior sin fecha no inventa una", async () => {
@@ -290,10 +377,14 @@ describe("MisMaterias: dejar y cambiar (US-13.2.3)", () => {
       cursando: [],
       abiertas: [],
       anteriores: [
-        { id: "v1", materia: "Gestión", horario: "Jueves", docentes: [], motivo: "cerrada", fecha: null },
+        { id: "v1", materia_id: "m9", materia: "Gestión", horario: "Jueves", docentes: [], motivo: "cerrada", fecha: null },
       ],
     })
-    render(<MisMaterias />)
+    render(
+      <MemoryRouter>
+        <MisMaterias />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText("Cerrada")).toBeInTheDocument()
     expect(screen.queryByText(/Cerrada en/)).not.toBeInTheDocument()

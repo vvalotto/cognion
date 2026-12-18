@@ -13,6 +13,8 @@ reporte; si cambia sin querer, este test lo atrapa.
 `US-13.2.1` quita las dos rutas públicas de los selectores del autoregistro y sus 2 esquemas (75 y 105).
 `US-13.2.2` suma la consulta de comisiones del estudiante y la ruta para anotarse, con 4 esquemas (77 y 109).
 `US-13.2.3` suma dejar la materia y cambiar de comisión, con el esquema de una cursada anterior (79 y 110).
+`US-13.2.4` agrega campos sin rutas ni esquemas nuevos: `materia_id` en la cursada anterior y `actividad_titulo` y
+`actividad_apertura` en el detalle del desempeño.
 """
 
 from __future__ import annotations

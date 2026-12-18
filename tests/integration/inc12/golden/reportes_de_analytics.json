@@ -65,14 +65,18 @@
     "actividad_id": "bc43af2c-ad5c-56e5-8e03-c324c8a7529d",
     "finalizada_en": "2020-02-11 11:00:00+00:00",
     "cantidad_correctas": 2,
-    "cantidad_incorrectas": 2
+    "cantidad_incorrectas": 2,
+    "actividad_titulo": "Actividad 1",
+    "actividad_apertura": "2020-01-31 10:00:00+00:00"
    },
    {
     "evaluacion_id": "79ddbc0d-16af-573a-82b2-7a4b902bce0d",
     "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
     "finalizada_en": "2020-02-10 11:00:00+00:00",
     "cantidad_correctas": 2,
-    "cantidad_incorrectas": 2
+    "cantidad_incorrectas": 2,
+    "actividad_titulo": "Actividad 0",
+    "actividad_apertura": "2020-01-31 10:00:00+00:00"
    }
   ],
   "resumen": {
@@ -116,7 +120,9 @@
     "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
     "finalizada_en": "2020-02-10 11:00:00+00:00",
     "cantidad_correctas": 2,
-    "cantidad_incorrectas": 2
+    "cantidad_incorrectas": 2,
+    "actividad_titulo": "Actividad 0",
+    "actividad_apertura": "2020-01-31 10:00:00+00:00"
    }
   ],
   "resumen": {
@@ -176,7 +182,9 @@
     "actividad_id": "bd677256-01a4-5658-8784-ff91713acec9",
     "finalizada_en": "2020-02-10 11:00:00+00:00",
     "cantidad_correctas": 1,
-    "cantidad_incorrectas": 3
+    "cantidad_incorrectas": 3,
+    "actividad_titulo": "Actividad 0",
+    "actividad_apertura": "2020-01-31 10:00:00+00:00"
    }
   ],
   "resumen": {
