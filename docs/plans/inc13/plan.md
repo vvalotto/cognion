@@ -28,7 +28,7 @@ otra comisión, conservando el historial de cada cursada. Reemplaza al Issue #76
 |---|---|---|---|
 | 1. Modelo | [#807](https://github.com/vvalotto/cognion/issues/807) `US-13.1.1` Inscripción y migración · [#808](https://github.com/vvalotto/cognion/issues/808) `US-13.1.2` el resto del sistema lee inscripciones | Specs de `US-13.1.1` y `US-13.1.2` aprobadas | Que **nada cambió**: registrarse, rendir, informes, avisos y cierre de comisión como hoy |
 | 2. Estudiante | [#809](https://github.com/vvalotto/cognion/issues/809) `US-13.2.1` registro sin materia · [#810](https://github.com/vvalotto/cognion/issues/810) `US-13.2.2` anotarse · [#811](https://github.com/vvalotto/cognion/issues/811) `US-13.2.3` dejar y cambiar · [#812](https://github.com/vvalotto/cognion/issues/812) `US-13.2.4` portal con varias comisiones | UX aprobada: `docs/design/ux/wireframes-identidad-mis-materias.md`; faltan las specs | Anotarse en dos materias, cambiar de comisión sin ganar otro intento, dejar una materia, recursar. En navegador y en el iPhone |
-| 3. Docente y administrador | [#813](https://github.com/vvalotto/cognion/issues/813) `US-13.3.1` docente da de baja · [#814](https://github.com/vvalotto/cognion/issues/814) `US-13.3.2` admin inscribe y da de baja · [#815](https://github.com/vvalotto/cognion/issues/815) `US-13.3.3` reapertura con conflicto · [#816](https://github.com/vvalotto/cognion/issues/816) `US-13.3.4` retiro de invitaciones | **Prototipo y wireframes aprobados** (gate de UX); specs | Dar de baja a un inscripto, inscribir desde administración, reabrir con conflicto, que no queden invitaciones |
+| 3. Docente y administrador | [#813](https://github.com/vvalotto/cognion/issues/813) `US-13.3.1` docente da de baja (suma el listado de estudiantes ordenado por nombre) · [#814](https://github.com/vvalotto/cognion/issues/814) `US-13.3.2` admin inscribe y da de baja · [#815](https://github.com/vvalotto/cognion/issues/815) `US-13.3.3` reapertura con conflicto · [#816](https://github.com/vvalotto/cognion/issues/816) `US-13.3.4` retiro de invitaciones | **Prototipo y wireframes aprobados** (gate de UX); specs | Dar de baja a un inscripto, inscribir desde administración, reabrir con conflicto, que no queden invitaciones |
 
 Dependencia a respetar: **#808 se mergea antes que #810.** `US-13.1.1` deja en
 `identidad/publico.py` un puente que supone una inscripción por estudiante, y `US-13.1.2` lo borra.
@@ -101,3 +101,36 @@ y envío real de correo.
 
 **Revisión funcional de Víctor:** no se hizo en esta iteración; la hace al final del incremento (decisión
 de Víctor, 2026-12-16).
+
+### Iteración 2 — Estudiante (2026-12-18)
+
+**Hecho:** `US-13.2.1` ([#821](https://github.com/vvalotto/cognion/pull/821)), `US-13.2.2`
+([#822](https://github.com/vvalotto/cognion/pull/822)), `US-13.2.3`
+([#823](https://github.com/vvalotto/cognion/pull/823)) y `US-13.2.4`
+([#824](https://github.com/vvalotto/cognion/pull/824)), mergeadas en `develop` (`cad56a36`). Registro
+sin materia, «Mis materias» (anotarse, cambiar de comisión, dejar la materia, cursadas anteriores) y
+el portal con varias comisiones (Mis actividades por materia, Mi desempeño por materia y comisión).
+
+**Verificado**
+
+- Suite completa en verde en el CI de #824 (3984 de 3988 con 4 salteados, tras corregir el golden de
+  reportes de `inc12`), sobre el mismo código que quedó en `develop`; E2E (Playwright) en verde con el
+  sembrado nuevo.
+- DesignReviewer sobre `develop`: 0 críticos, 159 advertencias (en el tope), 12 contratos de
+  `import-linter` cumplidos.
+- En navegador, contra bases descartables y por historia: registro e ingreso sin materia, anotarse
+  con confirmación, cambiar de comisión, dejar la materia, cursadas anteriores, Mis actividades
+  agrupada por materia, «Ver mi desempeño» y el selector de Mi desempeño entre cursando, cerrada y
+  dejada. Sin errores de consola. Ancho de celular en el navegador para `US-13.2.2` y `US-13.2.3`.
+
+**No verificado:** el celular real (iPhone); el bloqueo de dejar o cambiar con una evaluación a
+medias, a mano (lo cubren BDD y Vitest); el recorrido completo de un estudiante en dos materias
+de punta a punta en una sola sesión de navegador (cada tramo se probó por separado).
+
+**Se movió:** el orden del listado de estudiantes de una comisión, detectado en la Iteración 1, pasa a
+la Iteración 3 dentro de `US-13.3.1` (#813), que trabaja sobre ese listado: ordenarlo por nombre,
+también en el detalle de completitud.
+
+**Revisión funcional de Víctor:** pendiente (en el iPhone: anotarse en dos materias, cambiar de
+comisión sin ganar otro intento, dejar una materia y recursar).
+
