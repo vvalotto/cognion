@@ -101,3 +101,35 @@ y envío real de correo.
 
 **Revisión funcional de Víctor:** no se hizo en esta iteración; la hace al final del incremento (decisión
 de Víctor, 2026-12-16).
+
+### Iteración 2 — Estudiante (2026-12-18)
+
+**Hecho:** `US-13.2.1` ([#821](https://github.com/vvalotto/cognion/pull/821)), `US-13.2.2`
+([#822](https://github.com/vvalotto/cognion/pull/822)), `US-13.2.3`
+([#823](https://github.com/vvalotto/cognion/pull/823)) y `US-13.2.4`
+([#824](https://github.com/vvalotto/cognion/pull/824)), mergeadas en `develop` (`cad56a36`). Registro
+sin materia, «Mis materias» (anotarse, cambiar de comisión, dejar la materia, cursadas anteriores) y
+el portal con varias comisiones (Mis actividades por materia, Mi desempeño por materia y comisión).
+
+**Verificado**
+
+- Suite completa en verde en el CI de #824 (3984 de 3988 con 4 salteados, tras corregir el golden de
+  reportes de `inc12`), sobre el mismo código que quedó en `develop`; E2E (Playwright) en verde con el
+  sembrado nuevo.
+- DesignReviewer sobre `develop`: 0 críticos, 159 advertencias (en el tope), 12 contratos de
+  `import-linter` cumplidos.
+- En navegador, contra bases descartables y por historia: registro e ingreso sin materia, anotarse
+  con confirmación, cambiar de comisión, dejar la materia, cursadas anteriores, Mis actividades
+  agrupada por materia, «Ver mi desempeño» y el selector de Mi desempeño entre cursando, cerrada y
+  dejada. Sin errores de consola. Ancho de celular en el navegador para `US-13.2.2` y `US-13.2.3`.
+
+**No verificado:** el celular real (iPhone); el bloqueo de dejar o cambiar con una evaluación a
+medias, a mano (lo cubren BDD y Vitest); el recorrido completo de un estudiante en dos materias
+de punta a punta en una sola sesión de navegador (cada tramo se probó por separado).
+
+**Se movió:** el orden del listado de estudiantes de una comisión (`ORDER BY`), de la Iteración 1,
+sigue pendiente; toca `src/`.
+
+**Revisión funcional de Víctor:** pendiente (en el iPhone: anotarse en dos materias, cambiar de
+comisión sin ganar otro intento, dejar una materia y recursar).
+
