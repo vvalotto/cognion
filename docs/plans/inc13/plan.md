@@ -47,16 +47,16 @@ Dependencia a respetar: **#808 se mergea antes que #810.** `US-13.1.1` deja en
 2. **DesignReviewer** (`scripts/calidad.sh --backend`): 0 críticos; si bajan las advertencias, se
    ajusta el trinquete.
 3. Prueba en navegador real de lo que trajo la iteración, con datos sembrados.
-4. Revisión funcional de Víctor. Hallazgo solo de `frontend/`: se corrige directo; si toca `src/`:
-   spec y `/implement-us`.
-5. Nota de cierre en este plan: qué quedó hecho, qué se movió y qué no se verificó.
+4. Nota de cierre en este plan: qué quedó hecho, qué se movió y qué no se verificó.
 
 Sin baseline ni tag.
 
 ### Al terminar el incremento
 
 1. UAT formal, Capa 1 y Capa 2, incluida la migración sobre una copia con datos de `v1.2.x`, y la
-   revisión funcional de Víctor de lo que no revisó iteración por iteración (la Iteración 1 entera).
+   revisión funcional de Víctor de todo el incremento (decidido el 2026-12-18: no se hace por
+   iteración). Hallazgo solo de `frontend/`: se corrige directo; si toca `src/`: spec y
+   `/implement-us`.
 2. DesignReviewer, con 0 críticos.
 3. **ArchitectAnalyst**, con `--config pyproject.toml` y `coverage.json` generado antes. En el
    reporte se separa lo atribuible a `vvalotto/software_limpio#77` de los hallazgos reales.
@@ -131,6 +131,6 @@ de punta a punta en una sola sesión de navegador (cada tramo se probó por sepa
 la Iteración 3 dentro de `US-13.3.1` (#813), que trabaja sobre ese listado: ordenarlo por nombre,
 también en el detalle de completitud.
 
-**Revisión funcional de Víctor:** pendiente (en el iPhone: anotarse en dos materias, cambiar de
-comisión sin ganar otro intento, dejar una materia y recursar).
+**Revisión funcional de Víctor:** al cierre del incremento. De esta iteración, en el iPhone: anotarse
+en dos materias, cambiar de comisión sin ganar otro intento, dejar una materia y recursar.
 
