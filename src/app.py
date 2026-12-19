@@ -32,6 +32,9 @@ from src.banco_preguntas.frameworks.api.preguntas_router import router as pregun
 from src.composicion import conectar_contextos
 from src.identidad.frameworks.api.auth_router import router as auth_router
 from src.identidad.frameworks.api.autoregistro_router import router as autoregistro_router
+from src.identidad.frameworks.api.baja_de_estudiante_router import (
+    router as baja_de_estudiante_router,
+)
 from src.identidad.frameworks.api.cambio_de_inscripcion_router import (
     router as cambio_de_inscripcion_router,
 )
@@ -144,6 +147,7 @@ app.include_router(identidad_materias_comisiones_router)
 app.include_router(estudiante_router)
 app.include_router(inscripcion_router)
 app.include_router(cambio_de_inscripcion_router)
+app.include_router(baja_de_estudiante_router)
 app.include_router(invitaciones_router)
 app.include_router(invitaciones_grupales_router)
 app.include_router(registro_router)

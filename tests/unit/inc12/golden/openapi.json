@@ -1220,7 +1220,8 @@
      "motivo": {
       "enum": [
        "cerrada",
-       "la_dejaste"
+       "la_dejaste",
+       "de_baja"
       ],
       "title": "Motivo",
       "type": "string"
@@ -5569,6 +5570,58 @@
      }
     ],
     "summary": "Listar Estudiantes",
+    "tags": [
+     "identidad"
+    ]
+   }
+  },
+  "/comisiones/{comision_id}/estudiantes/{estudiante_id}": {
+   "delete": {
+    "description": "Da de baja a un inscripto; lo que rindió se conserva.\n\n403 si el Docente que llama no está asignado; 409 si no está anotado o tiene una evaluación\nsin terminar; 422 si la comisión está cerrada.",
+    "operationId": "dar_de_baja_estudiante_comisiones__comision_id__estudiantes__estudiante_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "estudiante_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Estudiante Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Dar De Baja Estudiante",
     "tags": [
      "identidad"
     ]

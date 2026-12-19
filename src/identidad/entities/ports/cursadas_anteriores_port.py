@@ -14,6 +14,7 @@ class MotivoDeCursadaAnterior(StrEnum):
 
     CERRADA = "cerrada"
     LA_DEJASTE = "la_dejaste"
+    DE_BAJA = "de_baja"
 
 
 @dataclass(frozen=True)

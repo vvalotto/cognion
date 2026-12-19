@@ -88,7 +88,7 @@ async def _roster_aplicable(
     for comision_id in comisiones:
         for estudiante in await comision_puerto.listar_estudiantes(comision_id):
             vistos[estudiante.id] = estudiante
-    return list(vistos.values())
+    return sorted(vistos.values(), key=lambda e: (e.nombre.casefold(), e.id))
 
 
 def _detalle_de(roster: list[EstudianteResumen], estados: dict[UUID, str]) -> list[CompletitudFila]:

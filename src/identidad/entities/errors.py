@@ -130,11 +130,12 @@ class TieneEvaluacionSinTerminar(Conflicto):
 
     codigo = "tiene_evaluacion_sin_terminar"
 
-    def __init__(self, comision_id: UUID, actividades: list[str]) -> None:
-        """Guarda la comisión y los títulos de las actividades sin terminar."""
+    def __init__(self, comision_id: UUID, actividades: list[str], *, propia: bool = True) -> None:
+        """Guarda la comisión y los títulos; `propia` elige a quién le habla el mensaje."""
         self.comision_id = comision_id
         self.actividades = actividades
-        super().__init__(f"Tenés sin terminar {', '.join(actividades)}.")
+        sujeto = "Tenés" if propia else "Tiene"
+        super().__init__(f"{sujeto} sin terminar {', '.join(actividades)}.")
 
     def detalle(self) -> dict[str, Any]:
         """Suma los títulos, para que la pantalla arme su mensaje."""
