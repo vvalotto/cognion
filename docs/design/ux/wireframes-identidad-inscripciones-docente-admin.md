@@ -1,6 +1,6 @@
 # BC Identidad — Wireframes: inscripciones, Docente y Administrador
 
-> Estado documental: **prototipo aprobado por Víctor el 2026-12-19; esta spec, pendiente de aprobación.**
+> Estado documental: **vigente — aprobado por Víctor el 2026-12-19** (prototipo y esta spec).
 >
 > Alcance: Iteración 3 del Incremento 13 — el Docente da de baja a un inscripto
 > ([#813](https://github.com/vvalotto/cognion/issues/813)), el Administrador inscribe y da de baja
