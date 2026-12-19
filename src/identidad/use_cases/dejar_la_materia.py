@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from src.identidad.entities.errors import ComisionNoExiste, TieneEvaluacionSinTerminar
+from src.identidad.entities.errors import ComisionNoExiste
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
 from src.identidad.entities.ports.evaluacion_consulta_port import EvaluacionConsultaPort
+from src.identidad.use_cases._reglas_de_baja import exigir_baja_posible
 from src.identidad.use_cases.dar_de_baja_inscripcion import DarDeBajaInscripcionUseCase
 
 
@@ -34,10 +35,5 @@ class DejarLaMateriaUseCase:
         comision = await self._comisiones.obtener_por_id(comision_id)
         if comision is None:
             raise ComisionNoExiste(comision_id)
-        comision.exigir_admite_estudiantes()
-        sin_terminar = await self._evaluaciones.titulos_sin_terminar(
-            estudiante_id, comision_id, comision.materia_id
-        )
-        if sin_terminar:
-            raise TieneEvaluacionSinTerminar(comision_id, sin_terminar)
+        await exigir_baja_posible(comision, self._evaluaciones, estudiante_id)
         await self._dar_de_baja.execute(estudiante_id, comision_id, por=estudiante_id)

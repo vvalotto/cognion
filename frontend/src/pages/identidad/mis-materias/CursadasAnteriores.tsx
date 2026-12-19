@@ -8,6 +8,7 @@ import type { CursadaAnterior } from "@/lib/identidad-estudiante-api"
 const ROTULOS = {
   cerrada: { etiqueta: "Cerrada", verbo: "Cerrada en", color: "estado-inactiva" as const },
   la_dejaste: { etiqueta: "La dejaste", verbo: "La dejaste en", color: "estado-en-espera" as const },
+  de_baja: { etiqueta: "De baja", verbo: "De baja desde", color: "estado-en-espera" as const },
 }
 
 function cuando(cursada: CursadaAnterior): string | null {

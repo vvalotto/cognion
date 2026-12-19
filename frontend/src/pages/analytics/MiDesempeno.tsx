@@ -23,7 +23,7 @@ interface OpcionDeCursada {
   anterior: boolean
 }
 
-const ROTULO_ANTERIOR = { cerrada: "cerrada", la_dejaste: "la dejaste" }
+const ROTULO_ANTERIOR = { cerrada: "cerrada", la_dejaste: "la dejaste", de_baja: "de baja" }
 
 function opcionesDe(comisiones: ComisionesParaEstudiante): OpcionDeCursada[] {
   const cursando = comisiones.cursando.map((c) => ({

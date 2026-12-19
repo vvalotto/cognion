@@ -21,8 +21,13 @@ from src.identidad.frameworks.db.models import (
 )
 
 
-def _motivo(dejada: bool) -> MotivoDeCursadaAnterior:
-    return MotivoDeCursadaAnterior.LA_DEJASTE if dejada else MotivoDeCursadaAnterior.CERRADA
+def _motivo(dejada: bool, por_otro: bool) -> MotivoDeCursadaAnterior:
+    """Una baja sin autor registrado se toma como propia."""
+    if not dejada:
+        return MotivoDeCursadaAnterior.CERRADA
+    if por_otro:
+        return MotivoDeCursadaAnterior.DE_BAJA
+    return MotivoDeCursadaAnterior.LA_DEJASTE
 
 
 class SQLAlchemyCursadasAnterioresRepository(CursadasAnterioresPort):
@@ -39,9 +44,15 @@ class SQLAlchemyCursadasAnterioresRepository(CursadasAnterioresPort):
             (de_baja, InscripcionModel.baja_en),
             (ComisionModel.cerrada.is_(True), ComisionModel.cerrada_en),
         )
+        por_otro = InscripcionModel.baja_por != InscripcionModel.estudiante_id
         consulta = (
             select(
-                ComisionModel.id, ComisionModel.materia_id, ComisionModel.horario, de_baja, fecha
+                ComisionModel.id,
+                ComisionModel.materia_id,
+                ComisionModel.horario,
+                de_baja,
+                fecha,
+                por_otro,
             )
             .join(InscripcionModel, InscripcionModel.comision_id == ComisionModel.id)
             .where(
@@ -58,10 +69,10 @@ class SQLAlchemyCursadasAnterioresRepository(CursadasAnterioresPort):
                 materia_id=materia,
                 horario=horario,
                 docentes=tuple(docentes.get(id_, ())),
-                motivo=_motivo(dejada),
+                motivo=_motivo(dejada, bool(ajena)),
                 fecha=cuando,
             )
-            for id_, materia, horario, dejada, cuando in filas
+            for id_, materia, horario, dejada, cuando, ajena in filas
         ]
 
     async def _docentes_de(self, comisiones: list[UUID]) -> dict[UUID, list[str]]:

@@ -621,6 +621,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/comisiones/{comision_id}/estudiantes/{estudiante_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Dar De Baja Estudiante
+         * @description Da de baja a un inscripto; lo que rindió se conserva.
+         *
+         *     403 si el Docente que llama no está asignado; 409 si no está anotado o tiene una evaluación
+         *     sin terminar; 422 si la comisión está cerrada.
+         */
+        delete: operations["dar_de_baja_estudiante_comisiones__comision_id__estudiantes__estudiante_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/comisiones/{comision_id}/invitaciones": {
         parameters: {
             query?: never;
@@ -2448,7 +2471,7 @@ export interface components {
              * Motivo
              * @enum {string}
              */
-            motivo: "cerrada" | "la_dejaste";
+            motivo: "cerrada" | "la_dejaste" | "de_baja";
         };
         /**
          * DesempenoComisionFilaResponse
@@ -4761,6 +4784,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EstudianteResumenResponse"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dar_de_baja_estudiante_comisiones__comision_id__estudiantes__estudiante_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                estudiante_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -64,6 +64,18 @@ export async function listarEstudiantesDeComision(
   })
 }
 
+/** El docente o el administrador dan de baja a un inscripto; lo rendido se conserva (`US-13.3.1`). */
+export async function darDeBajaEstudiante(
+  comisionId: string,
+  estudianteId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  await apiFetch<void>(`/comisiones/${comisionId}/estudiantes/${estudianteId}`, {
+    method: "DELETE",
+    signal,
+  })
+}
+
 type ComisionResponse = Esquema<"ComisionResponse">
 
 /**

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: inscripciones, docente y administrador (Incremento 13)</title>
+<style>
+  /* Mismos tokens que portal-entrada.html (paleta UNER, Roboto): continuidad visual. */
+  :root {
+    --background: #ffffff; --foreground: #2b2b2b; --card: #ffffff;
+    --muted: #f4f7f9; --muted-foreground: #707070; --border: #e2e6e9;
+    --primary: #1d75b5; --primary-dark: #145683; --primary-foreground: #ffffff;
+    --accent: #53aa74;
+    --destructive: #dc2626; --destructive-bg: #fef2f2; --destructive-border: #fecaca;
+    --success-bg: #eef7f1; --success-border: #bfe2cc;
+    --warning-bg: #fdf5e8; --warning-border: #f0ddb3;
+    --ring: #1d75b5; --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, 'Segoe UI', sans-serif; background: var(--muted); color: var(--foreground); -webkit-font-smoothing: antialiased; }
+
+  .proto-nav { background: var(--primary-dark); color: #fff; padding: 8px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .proto-nav .fila { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .proto-nav strong { margin-right: 4px; }
+  .proto-nav button { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); color: #fff; border-radius: 6px; padding: 6px 9px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .proto-nav button.active { background: #fff; color: var(--primary-dark); font-weight: 600; }
+
+  .top-strip { background: var(--primary); color: #eaf3fa; font-size: 12px; letter-spacing: .02em; padding: 7px 16px; text-align: right; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .app-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--primary); font-size: 15px; }
+  .brand-mini .logo { width: 26px; height: 26px; }
+  .who { font-size: 13px; color: var(--muted-foreground); display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .app-nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 12px; display: flex; gap: 2px; flex-wrap: wrap; }
+  .app-nav a { padding: 12px 10px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); border-bottom: 2px solid transparent; cursor: pointer; }
+  .app-nav a.current { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+
+  .app-body { padding: 24px 16px 70px; max-width: 900px; margin: 0 auto; }
+  .breadcrumb { font-size: 12px; color: var(--muted-foreground); margin-bottom: 6px; }
+  .page-title { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  .page-subtitle { font-size: 14px; color: var(--muted-foreground); margin: 0 0 22px; }
+  .seccion { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); margin: 28px 0 10px; }
+
+  .btn { padding: 10px 16px; min-height: 40px; font-size: 14px; font-weight: 600; border-radius: 8px; border: 1px solid transparent; cursor: pointer; background: var(--primary); color: #fff; font-family: inherit; }
+  .btn:hover { opacity: .92; }
+  .btn.outline { background: #fff; color: var(--foreground); border-color: var(--border); }
+  .btn.peligro { background: #fff; color: var(--destructive); border-color: var(--destructive-border); }
+  .btn.peligro.lleno { background: var(--destructive); color: #fff; border-color: var(--destructive); }
+  .btn.block { width: 100%; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px; }
+  .card.link { cursor: pointer; }
+  .card.link:hover { border-color: var(--primary); }
+  .card-title { font-weight: 600; font-size: 15px; }
+  .card-desc { font-size: 13px; color: var(--muted-foreground); margin-top: 3px; }
+  .fila-comision { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+  .fila-comision .horario { font-size: 14px; font-weight: 500; }
+  .fila-comision .docente { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+  .badge.ok { background: var(--success-bg); color: #14532d; }
+  .badge.warn { background: var(--warning-bg); color: #7a5210; }
+  .badge.neutro { background: var(--muted); color: var(--muted-foreground); }
+
+  .empty { text-align: center; padding: 36px 20px; background: #fff; border: 1px dashed var(--border); border-radius: var(--radius); }
+  .empty .emoji { font-size: 34px; }
+  .empty h3 { margin: 10px 0 6px; font-size: 16px; }
+  .empty p { margin: 0 auto 18px; font-size: 14px; color: var(--muted-foreground); max-width: 380px; }
+
+  .auth { max-width: 420px; margin: 28px auto 60px; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 26px 22px; }
+  .auth .marca { text-align: center; color: var(--primary); font-weight: 700; font-size: 22px; margin-bottom: 18px; }
+  .auth h1 { font-size: 18px; margin: 0 0 4px; }
+  .auth p.sub { font-size: 14px; color: var(--muted-foreground); margin: 0 0 18px; }
+  .chip { display: inline-block; background: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 500; margin-bottom: 10px; }
+  .field { margin-bottom: 15px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .field input, .field select { width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: inherit; }
+  .info { background: var(--success-bg); border: 1px solid var(--success-border); border-radius: var(--radius); padding: 12px 14px; font-size: 13px; margin-bottom: 18px; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(20,30,40,.45); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 22px; width: 100%; max-width: 420px; }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; }
+  .modal .acciones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1f3a2b; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 120; width: max-content; max-width: calc(100vw - 32px); }
+  .toast.show { opacity: 1; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 8px; text-align: center; }
+  .kpi b { display: block; font-size: 22px; color: var(--primary); }
+  .kpi span { font-size: 11px; color: var(--muted-foreground); }
+
+  @media (max-width: 520px) {
+    .app-header { padding: 10px 14px; }
+    .fila-comision { flex-direction: column; align-items: stretch; }
+  }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted-foreground); background:var(--muted); padding:8px 12px; }
+  td { padding:9px 12px; border-top:1px solid var(--border); }
+  td.acc { text-align:right; }
+  .card.tabla { padding:0; overflow:hidden; }
+  .aviso { border-radius:var(--radius); padding:11px 14px; font-size:13px; margin:12px 0; background:var(--destructive-bg); border:1px solid var(--destructive-border); color:#991b1b; }
+  .aviso ul { margin:6px 0 0; padding-left:18px; }
+  .aviso.gris { background:#fff; border-color:var(--border); color:var(--muted-foreground); }
+  select { width:100%; padding:10px 12px; font-size:16px; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:inherit; margin-bottom:12px; }
+</style></head><body>
+<div class="proto-nav"><div class="fila"><strong>Pantalla:</strong>
+<button data-s="docente">1. Docente · comisión</button>
+<button data-s="cerrada">2. Reabrir con conflicto</button>
+<button data-s="cuenta">3. Admin · cuenta de estudiante</button>
+<button data-s="admin">4. Admin · comisión</button>
+<button data-s="link">5. Link de invitación viejo</button></div></div>
+<div class="top-strip">FACULTAD DE INGENIERÍA · UNER</div>
+<header class="app-header"><div class="brand-mini">Cognión</div><div class="who" id="quien"></div></header>
+<main class="app-body" id="cuerpo"></main>
+<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+let alumnos=[["Juan Benítez",true],["Lucía Acosta",false],["Martín Gómez",false],["Sofía Fernández",false]];
+let cursa=[["Ingeniería de Software","Lunes 18:00 · Prof. Valotto"],["Gestión de Proyectos","Jueves 16:00 · Prof. Valotto"]];
+let actual="docente";
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
+function cerrar(){$("mbg").classList.remove("open")}
+function modal(titulo,cuerpo,ok,fn,peligro){$("modal").innerHTML=`<h3>${titulo}</h3>${cuerpo}<div class="acciones"><button class="btn outline" id="no">${ok?"Cancelar":"Entendido"}</button>${ok?`<button class="btn ${peligro?"peligro lleno":""}" id="si">${ok}</button>`:""}</div>`;$("mbg").classList.add("open");$("no").onclick=cerrar;if(ok)$("si").onclick=()=>{cerrar();fn()}}
+function baja(i){const [n,enCurso]=alumnos[i];
+ if(enCurso) return modal(`No se puede dar de baja a ${n} todavía`,"<p>Tiene una evaluación en curso o suspendida. Vas a poder cuando la finalice o venza la actividad.</p>");
+ modal(`¿Dar de baja a ${n}?`,"<p>Deja de ver las actividades de esta comisión y de recibir sus avisos.</p><p><strong>Lo que ya rindió no se borra</strong>: sigue en sus cursadas anteriores y en los informes de la comisión.</p><p>Puede volver a anotarse, porque la inscripción es libre.</p>","Dar de baja",()=>{alumnos.splice(i,1);render();toast(`Diste de baja a ${n}.`)},true)}
+function tabla(){return `<div class="card tabla"><table><tr><th>Estudiantes inscriptos (${alumnos.length})</th><th></th></tr>${alumnos.map((a,i)=>`<tr><td>${a[0]}</td><td class="acc"><button class="btn peligro" onclick="baja(${i})" aria-label="Dar de baja a ${a[0]}">Dar de baja</button></td></tr>`).join("")||"<tr><td>Esta comisión todavía no tiene estudiantes inscriptos.</td><td></td></tr>"}</table></div><p class="card-desc">Ordenados por el nombre completo, como está en la cuenta.</p>`}
+function inscribir(){modal("Inscribir en una comisión",`<p>Solo aparecen comisiones abiertas.</p><select id="com"><option value="n">Bases de Datos · Martes 14:00</option><option value="c">Ingeniería de Software · Miércoles 10:00</option></select><div id="nota"></div>`,"Inscribir",()=>{const c=$("sel");},false);
+ const s=$("com"),ok=$("si");const up=()=>{const cambia=s.value==="c"&&cursa.some(x=>x[0]==="Ingeniería de Software");$("nota").innerHTML=cambia?'<div class="info">Ya cursa Ingeniería de Software en <strong>Lunes 18:00</strong>. Se la cambia de comisión; lo rendido no se borra.</div>':"";ok.textContent=cambia?"Cambiar de comisión":"Inscribir"};s.onchange=up;up();
+ ok.onclick=()=>{const [m,h]=s.selectedOptions[0].text.split(" · ");const i=cursa.findIndex(x=>x[0]===m);i>=0?cursa[i]=[m,h]:cursa.push([m,h]);cerrar();render();toast(`Inscripción en ${m} guardada.`)}}
+function bajaAdmin(i){const [m]=cursa[i];modal(`¿Dar de baja de ${m}?`,"<p>Deja de ver sus actividades y avisos. <strong>Lo que ya rindió no se borra.</strong></p>","Dar de baja",()=>{cursa.splice(i,1);render();toast(`Baja en ${m} registrada.`)},true)}
+const P={
+ docente:()=>["Docente",`<div class="breadcrumb">Mis materias › Comisiones › Lunes 18:00</div><h1 class="page-title">Lunes 18:00</h1><p class="page-subtitle">Ingeniería de Software</p><div class="card"><div class="card-title">Estado de la comisión <span class="badge ok">Abierta</span></div><div class="card-desc">Se quita la tarjeta «Link de invitación para la clase». El resto de la pantalla (cerrar, parámetros, sesiones) no cambia.</div></div>${tabla()}`],
+ cerrada:()=>["Docente",`<div class="breadcrumb">Mis materias › Comisiones › Viernes 9:00</div><h1 class="page-title">Viernes 9:00 <span class="badge neutro">Cerrada</span></h1><p class="page-subtitle">Ingeniería de Software</p><div id="conflicto"></div><div class="card"><div class="card-title">Comisión cerrada</div><div class="card-desc">Cerrada por V. Valotto el 01/12/2026.</div><div class="fila-comision"><span></span><button class="btn outline" onclick="reabrir()">Reabrir comisión</button></div></div><div class="card tabla"><table><tr><th>Estudiantes inscriptos (2)</th></tr><tr><td>Lucía Acosta</td></tr><tr><td>Martín Gómez</td></tr></table></div><p class="card-desc">En una comisión cerrada no hay «Dar de baja»: nadie la está cursando.</p>`],
+ cuenta:()=>["Administrador",`<div class="breadcrumb">Administración › Cuentas › Lucía Acosta</div><h1 class="page-title">Lucía Acosta</h1><p class="page-subtitle">Detalle de cuenta · Estudiante</p><div class="seccion">Cursando</div>${cursa.map((c,i)=>`<div class="card"><div class="card-title">${c[0]}</div><div class="fila-comision" style="border:0;margin:0"><span class="docente">${c[1]}</span><button class="btn peligro" onclick="bajaAdmin(${i})">Dar de baja</button></div></div>`).join("")||'<div class="empty"><p>No está cursando ninguna materia.</p></div>'}<button class="btn block" onclick="inscribir()">Inscribir en una comisión</button><div class="seccion">Cursadas anteriores</div><div class="card"><div class="card-title">Bases de Datos <span class="badge neutro">Cerrada</span></div><div class="card-desc">Martes 14:00 · 2025</div></div><p class="card-desc">Debajo siguen, sin cambios, «Editar», «Resetear contraseña» y «Eliminar cuenta».</p>`],
+ admin:()=>["Administrador",`<div class="breadcrumb">Materias › Ingeniería de Software › Lunes 18:00</div><h1 class="page-title">Lunes 18:00</h1><p class="page-subtitle">Se quita el aviso sobre el link de invitación.</p><div class="card"><div class="card-title">Docentes asignados</div><div class="card-desc">V. Valotto (sin cambios)</div></div>${tabla()}`],
+ link:()=>["",`<div class="auth"><div class="marca">Cognión</div><h1>Los links de invitación ya no se usan</h1><p class="sub">Creá tu cuenta y después anotate en tus materias desde «Mis materias». Si ya tenés cuenta, ingresá.</p><button class="btn block">Crear cuenta</button><p></p><button class="btn outline block">Ingresar</button></div>`]};
+function reabrir(){modal("¿Reabrir la comisión Viernes 9:00?","<p>Los estudiantes podrán iniciar actividades y unirse a sesiones otra vez.</p>","Reabrir comisión",()=>{$("conflicto").innerHTML='<div class="aviso" role="alert"><strong>No se puede reabrir la comisión.</strong> Estos estudiantes ya cursan la materia en otra comisión abierta:<ul><li>Lucía Acosta — Lunes 18:00</li><li>Martín Gómez — Miércoles 10:00</li></ul></div>'})}
+function render(){const [rol,h]=P[actual]();$("quien").textContent=rol;$("cuerpo").innerHTML=h;document.querySelectorAll(".proto-nav button").forEach(b=>b.classList.toggle("active",b.dataset.s===actual))}
+document.querySelectorAll(".proto-nav button").forEach(b=>b.onclick=()=>{actual=b.dataset.s;render()});
+addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
+render();
+</script></body></html>

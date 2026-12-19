@@ -66,7 +66,7 @@ class SQLAlchemyComisionQueryRepository(ComisionQueryPort):
         ]
 
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
-        """Lista los estudiantes inscriptos en una comisión. Sin inscriptos → lista vacía."""
+        """Lista los inscriptos en una comisión, por nombre. Sin inscriptos → lista vacía."""
         query = (
             select(UsuarioModel)
             .join(InscripcionModel, InscripcionModel.estudiante_id == UsuarioModel.id)
@@ -74,6 +74,7 @@ class SQLAlchemyComisionQueryRepository(ComisionQueryPort):
                 InscripcionModel.comision_id == comision_id,
                 InscripcionModel.estado == EstadoInscripcion.ACTIVA.value,
             )
+            .order_by(UsuarioModel.nombre, UsuarioModel.id)
         )
         resultado = await self._session.execute(query)
         return [

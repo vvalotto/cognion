@@ -48,6 +48,9 @@ from src.identidad.interface_adapters.controllers.auth_controller import AuthCon
 from src.identidad.interface_adapters.controllers.autoregistro_controller import (
     AutoregistroController,
 )
+from src.identidad.interface_adapters.controllers.baja_de_estudiante_controller import (
+    BajaDeEstudianteController,
+)
 from src.identidad.interface_adapters.controllers.cambio_de_inscripcion_controller import (
     CambioDeInscripcionController,
 )
@@ -90,6 +93,7 @@ from src.identidad.use_cases.cerrar_comision import CerrarComisionUseCase
 from src.identidad.use_cases.confirmar_nueva_password import ConfirmarNuevaPasswordUseCase
 from src.identidad.use_cases.crear_comision import CrearComisionUseCase
 from src.identidad.use_cases.crear_usuario import CrearUsuarioUseCase
+from src.identidad.use_cases.dar_de_baja_estudiante import DarDeBajaEstudianteUseCase
 from src.identidad.use_cases.dar_de_baja_inscripcion import DarDeBajaInscripcionUseCase
 from src.identidad.use_cases.dejar_la_materia import DejarLaMateriaUseCase
 from src.identidad.use_cases.editar_comision import EditarComisionUseCase
@@ -311,6 +315,19 @@ def get_inscripcion_controller(session: SessionDep) -> InscripcionController:
                 comisiones, SQLAlchemyInscripcionRepository(session), RelojDelSistema()
             ),
         ),
+    )
+
+
+def get_baja_de_estudiante_controller(session: SessionDep) -> BajaDeEstudianteController:
+    """Arma el `BajaDeEstudianteController` con sus dependencias concretas (`US-13.3.1`)."""
+    return BajaDeEstudianteController(
+        DarDeBajaEstudianteUseCase(
+            SQLAlchemyComisionRepository(session),
+            EVALUACIONES.obtener(session),
+            DarDeBajaInscripcionUseCase(
+                SQLAlchemyInscripcionRepository(session), RelojDelSistema()
+            ),
+        )
     )
 
 

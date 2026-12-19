@@ -279,7 +279,7 @@ class CursadaAnteriorResponse(BaseModel):
     materia: str
     horario: str
     docentes: list[str]
-    motivo: Literal["cerrada", "la_dejaste"]
+    motivo: Literal["cerrada", "la_dejaste", "de_baja"]
     fecha: datetime | None
 
 

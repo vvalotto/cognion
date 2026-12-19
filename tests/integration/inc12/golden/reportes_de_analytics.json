@@ -342,19 +342,9 @@
  "completitud_0": {
   "detalle": [
    {
-    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
-    "nombre": "c5ee187f",
-    "estado": "finalizada"
-   },
-   {
-    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
-    "nombre": "93486bb1",
+    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
+    "nombre": "08c07b6c",
     "estado": "sin_iniciar"
-   },
-   {
-    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
-    "nombre": "cca98428",
-    "estado": "finalizada"
    },
    {
     "estudiante_id": "3831b83a-ba0d-5790-bdde-6af246e733aa",
@@ -367,9 +357,19 @@
     "estado": "en_curso"
    },
    {
-    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
-    "nombre": "08c07b6c",
+    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
+    "nombre": "93486bb1",
     "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
+    "nombre": "c5ee187f",
+    "estado": "finalizada"
+   },
+   {
+    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
+    "nombre": "cca98428",
+    "estado": "finalizada"
    }
   ],
   "resumen": {
@@ -382,19 +382,9 @@
  "completitud_1": {
   "detalle": [
    {
-    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
-    "nombre": "c5ee187f",
+    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
+    "nombre": "08c07b6c",
     "estado": "sin_iniciar"
-   },
-   {
-    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
-    "nombre": "93486bb1",
-    "estado": "sin_iniciar"
-   },
-   {
-    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
-    "nombre": "cca98428",
-    "estado": "finalizada"
    },
    {
     "estudiante_id": "3831b83a-ba0d-5790-bdde-6af246e733aa",
@@ -407,9 +397,19 @@
     "estado": "sin_iniciar"
    },
    {
-    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
-    "nombre": "08c07b6c",
+    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
+    "nombre": "93486bb1",
     "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
+    "nombre": "c5ee187f",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
+    "nombre": "cca98428",
+    "estado": "finalizada"
    }
   ],
   "resumen": {
@@ -422,18 +422,8 @@
  "completitud_2": {
   "detalle": [
    {
-    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
-    "nombre": "c5ee187f",
-    "estado": "sin_iniciar"
-   },
-   {
-    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
-    "nombre": "93486bb1",
-    "estado": "sin_iniciar"
-   },
-   {
-    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
-    "nombre": "cca98428",
+    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
+    "nombre": "08c07b6c",
     "estado": "sin_iniciar"
    },
    {
@@ -447,8 +437,18 @@
     "estado": "sin_iniciar"
    },
    {
-    "estudiante_id": "08c07b6c-a1e5-55f3-869d-fbc2e64e63f4",
-    "nombre": "08c07b6c",
+    "estudiante_id": "93486bb1-5349-5756-a4e0-5b7685de4f09",
+    "nombre": "93486bb1",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "c5ee187f-4ee7-5376-bf25-0004761d5cd0",
+    "nombre": "c5ee187f",
+    "estado": "sin_iniciar"
+   },
+   {
+    "estudiante_id": "cca98428-d5ea-5909-a175-fc60992561f2",
+    "nombre": "cca98428",
     "estado": "sin_iniciar"
    }
   ],
