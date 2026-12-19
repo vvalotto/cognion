@@ -206,6 +206,11 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 > cursadas anteriores), con los resultados de cada una por separado. Una cursada anterior se consulta desde «Ver mi
 > desempeño» en «Mis materias»; es solo de consulta. La nota final no se muestra al estudiante.
 
+> **Ampliado 2026-12-19 (RF-26, `US-13.3.1`, Issue #813):** el **Docente** (en sus comisiones) y el **Administrador** pueden
+> **dar de baja a un inscripto** desde el detalle de la comisión. Lo rendido no se borra, el Estudiante la ve en «Cursadas
+> anteriores» como «De baja» y puede volver a anotarse. No se puede con una evaluación sin terminar ni en una comisión
+> cerrada, y no se envía correo. El listado de inscriptos se muestra ordenado por nombre.
+
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
 > y al menos una mayúscula, un número y un símbolo — regla única y transversal a los 7 comandos

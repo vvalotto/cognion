@@ -100,7 +100,7 @@ def cerrada(ctx):
     apoyo._cerrar(ctx["comision"])
 
 
-@given(parsers.parse('una comisión con estudiantes anotados en este orden: {nombres}'))
+@given(parsers.parse("una comisión con estudiantes anotados en este orden: {nombres}"))
 def en_orden(ctx, nombres):
     _comision_con_docente(ctx)
     for nombre in nombres.split(", "):
