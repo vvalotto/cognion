@@ -9,6 +9,8 @@ interface ConfirmarModalProps {
   /** `peligro` pinta la confirmación en rojo (una acción seria, aunque reversible). */
   variante?: "normal" | "peligro"
   ocupado?: boolean
+  /** Sin acción que confirmar: el diálogo solo informa y se cierra con «Entendido». */
+  soloAviso?: boolean
   onConfirmar: () => void
   onCancelar: () => void
 }
@@ -23,6 +25,7 @@ export function ConfirmarModal({
   etiquetaConfirmar,
   variante = "normal",
   ocupado = false,
+  soloAviso = false,
   onConfirmar,
   onCancelar,
 }: ConfirmarModalProps) {
@@ -57,16 +60,18 @@ export function ConfirmarModal({
         <div className="mt-2 text-sm">{children}</div>
         <div className="mt-4 flex justify-end gap-2">
           <Button type="button" variant="outline" ref={cancelarRef} disabled={ocupado} onClick={onCancelar}>
-            Cancelar
+            {soloAviso ? "Entendido" : "Cancelar"}
           </Button>
-          <Button
-            type="button"
-            variant={variante === "peligro" ? "destructive-solid" : "default"}
-            disabled={ocupado}
-            onClick={onConfirmar}
-          >
-            {etiquetaConfirmar}
-          </Button>
+          {!soloAviso && (
+            <Button
+              type="button"
+              variant={variante === "peligro" ? "destructive-solid" : "default"}
+              disabled={ocupado}
+              onClick={onConfirmar}
+            >
+              {etiquetaConfirmar}
+            </Button>
+          )}
         </div>
       </div>
     </div>
