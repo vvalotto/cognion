@@ -8,7 +8,8 @@
 > ([#810](https://github.com/vvalotto/cognion/issues/810)), dejar la materia y cambiar de
 > comisión ([#811](https://github.com/vvalotto/cognion/issues/811)) y portal con varias
 > comisiones ([#812](https://github.com/vvalotto/cognion/issues/812)). Las pantallas de Docente y
-> Administrador (#813 a #816) tienen su propio diseño, todavía no hecho.
+> Administrador (#813 a #816) están en
+> [`wireframes-identidad-inscripciones-docente-admin.md`](wireframes-identidad-inscripciones-docente-admin.md).
 >
 > Prototipo: `docs/design/ux/prototipos/identidad-mis-materias.html` — navegable, 6 pantallas y
 > 3 casos (recién registrado, cursa dos materias, recursa una materia). Ante una contradicción
