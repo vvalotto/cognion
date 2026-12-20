@@ -211,6 +211,11 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 > anteriores» como «De baja» y puede volver a anotarse. No se puede con una evaluación sin terminar ni en una comisión
 > cerrada, y no se envía correo. El listado de inscriptos se muestra ordenado por nombre.
 
+> **Ampliado 2026-12-20 (RF-26, `US-13.3.2`, Issue #814):** el **Administrador** ve en la cuenta de un Estudiante lo que cursa,
+> las comisiones abiertas y sus cursadas anteriores, y puede **inscribirlo, cambiarlo de comisión o darlo de baja**, con las
+> mismas reglas que al anotarse. Un cambio hecho por el Administrador deja la comisión anterior como «De baja». Una cuenta
+> inactiva no se puede inscribir ni cambiar.
+
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
 > y al menos una mayúscula, un número y un símbolo — regla única y transversal a los 7 comandos
