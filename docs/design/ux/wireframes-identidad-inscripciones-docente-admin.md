@@ -46,6 +46,9 @@ otra comisión abierta:» y una lista «{nombre} — {horario de la otra comisi�
 
 La comisión cerrada lista a sus inscriptos sin «Dar de baja».
 
+**Reactivar una comisión deshabilitada** (administrador, detalle de la materia; `US-13.3.3`, aprobado
+2026-12-20): si hay conflicto, el mismo aviso con «**No se puede activar la comisión.**».
+
 ## 4. Administrador — cuenta de un estudiante (`#cuenta`, #814)
 
 `CuentaDetalle` con perfil Estudiante. La fila «Comisión» de la tarjeta de datos se reemplaza por:
