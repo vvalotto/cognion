@@ -134,3 +134,33 @@ también en el detalle de completitud.
 **Revisión funcional de Víctor:** al cierre del incremento. De esta iteración, en el iPhone: anotarse
 en dos materias, cambiar de comisión sin ganar otro intento, dejar una materia y recursar.
 
+### Iteración 3 — Docente y administrador (2026-12-20)
+
+**Hecho:** `US-13.3.1` ([#827](https://github.com/vvalotto/cognion/pull/827)), `US-13.3.2`
+([#828](https://github.com/vvalotto/cognion/pull/828)), `US-13.3.3`
+([#829](https://github.com/vvalotto/cognion/pull/829)) y `US-13.3.4`
+([#830](https://github.com/vvalotto/cognion/pull/830)), mergeadas en `develop` (`4e498057`). El docente y
+el administrador dan de baja a un inscripto, el administrador gestiona las inscripciones desde la cuenta,
+una comisión no se reabre si dejaría a alguien en dos, y se retiran las invitaciones (`ADR-043`, RF-01
+retirado, migración `e6f8a0b2c4d7` que borra la tabla `invitacion`).
+
+**Verificado**
+
+- Suite completa en verde en el CI de #830 (7 de 7 chequeos, con E2E de Playwright). En local: unit 2165,
+  BDD 848, integración 816 y Vitest 1021.
+- DesignReviewer sobre `develop`: 0 críticos, 151 advertencias (el tope bajó de 159 a 151 con el retiro),
+  12 contratos de `import-linter` cumplidos, `mypy` sin errores.
+- En navegador, el aviso de `/registro?token=…` con «Crear cuenta» e «Ingresar». Las pantallas del
+  docente y del administrador de las cuatro historias se vieron en sus iteraciones o se cubren con Vitest.
+
+**No verificado:** el celular real (iPhone); la tarjeta del link ausente del docente y el detalle del
+administrador sin el aviso, en navegador (los cubre Vitest); `alembic upgrade head` en la base de
+desarrollo de Víctor y en las bases descartables de la Iteración 1; el envío real de correo.
+
+**Se arrastra:** el detalle de «Eliminar» en «Sesiones en vivo» y «Volver» en el detalle de comisión
+se ven mal en ancho de celular; una prueba de `RevisionEvaluacionDocente` falla de vez en cuando en la
+suite completa y pasa sola.
+
+**Revisión funcional de Víctor:** al cierre del incremento. De esta iteración: dar de baja a un inscripto
+y que vuelva a anotarse, inscribir desde la cuenta del administrador, reabrir una comisión con conflicto,
+y abrir un link de invitación viejo.
