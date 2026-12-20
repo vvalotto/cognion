@@ -5903,6 +5903,173 @@
     ]
    }
   },
+  "/cuentas/{usuario_id}/comisiones": {
+   "get": {
+    "description": "Lo que cursa el estudiante, dónde se lo puede inscribir y lo que cursó.",
+    "operationId": "listar_comisiones_cuentas__usuario_id__comisiones_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "usuario_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Usuario Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ComisionesParaEstudianteResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Comisiones",
+    "tags": [
+     "cuentas"
+    ]
+   }
+  },
+  "/cuentas/{usuario_id}/inscripciones": {
+   "post": {
+    "description": "Inscribe al estudiante en una comisión abierta.",
+    "operationId": "inscribir_cuentas__usuario_id__inscripciones_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "usuario_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Usuario Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnotarseRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InscripcionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Inscribir",
+    "tags": [
+     "cuentas"
+    ]
+   }
+  },
+  "/cuentas/{usuario_id}/inscripciones/cambio": {
+   "post": {
+    "description": "Pasa al estudiante a otra comisión de una materia que cursa.",
+    "operationId": "cambiar_de_comision_cuentas__usuario_id__inscripciones_cambio_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "usuario_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Usuario Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnotarseRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InscripcionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar De Comision",
+    "tags": [
+     "cuentas"
+    ]
+   }
+  },
   "/evaluaciones": {
    "post": {
     "description": "Inicia la evaluación del Estudiante autenticado, o retoma la existente (INV-AE-05/06).\n\nResponde 404/422 ante los rechazos de dominio.",

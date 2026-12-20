@@ -43,6 +43,9 @@ from src.identidad.frameworks.api.comisiones_router import router as comisiones_
 from src.identidad.frameworks.api.cuentas_router import router as cuentas_router
 from src.identidad.frameworks.api.estudiante_router import router as estudiante_router
 from src.identidad.frameworks.api.inscripcion_router import router as inscripcion_router
+from src.identidad.frameworks.api.inscripciones_de_cuenta_router import (
+    router as inscripciones_de_cuenta_router,
+)
 from src.identidad.frameworks.api.invitaciones_grupales_router import (
     router as invitaciones_grupales_router,
 )
@@ -148,6 +151,7 @@ app.include_router(estudiante_router)
 app.include_router(inscripcion_router)
 app.include_router(cambio_de_inscripcion_router)
 app.include_router(baja_de_estudiante_router)
+app.include_router(inscripciones_de_cuenta_router)
 app.include_router(invitaciones_router)
 app.include_router(invitaciones_grupales_router)
 app.include_router(registro_router)
