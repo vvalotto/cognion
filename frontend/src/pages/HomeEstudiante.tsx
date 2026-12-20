@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router"
 
+import { obtenerNombre } from "@/lib/session"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { listarComisionesDelEstudiante, listarMisMaterias } from "@/lib/identidad-estudiante-api"
@@ -36,8 +37,7 @@ const CARDS: CardAcceso[] = [
 /**
  * Home del Estudiante (`#home-estudiante`, `wireframes-portal-entrada.md` §2.2, `US-ADJ-29`).
  *
- * Saludo genérico ("Hola, Estudiante") — misma decisión que `HomeDocente.tsx` (`US-ADJ-28`):
- * ningún endpoint expone el nombre del propio usuario autenticado.
+ * Saludo con el nombre de la cuenta ("Hola, {nombre}"; "Hola, Estudiante" si el token no lo trae); el nombre sale del token, como en `HomeDocente.tsx`.
  *
  * Sin ninguna inscripción muestra el estado vacío en lugar de los accesos (`US-13.2.1`). Hasta
  * saberlo no muestra ninguno de los dos; si la consulta falla, muestra los accesos.
@@ -49,7 +49,7 @@ export function HomeEstudiante() {
   // El título queda montado en los tres estados; cambia solo lo que va debajo.
   return (
     <div>
-      <h1 className="text-lg font-semibold">Hola, Estudiante</h1>
+      <h1 className="text-lg font-semibold">Hola, {obtenerNombre() ?? "Estudiante"}</h1>
       {!cargando && (sinMaterias ? <SinMaterias /> : <Accesos />)}
     </div>
   )

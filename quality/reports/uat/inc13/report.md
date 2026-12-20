@@ -1,7 +1,7 @@
 # Reporte UAT — Incremento 13 / `v1.3.0`, un estudiante en varias materias (2026-12-20)
 
 **Versión probada:** `develop` en `5c05c7f2` (informa `1.2.3`: `VERSION` se sube con el cierre). Diseño: [`design.md`](design.md).
-**Resultado:** ✅ **Sin hallazgos 🔴.** Una observación 🟡 de frontend (ver abajo). Queda sin verificar lo que necesita a Víctor.
+**Resultado:** ✅ **Sin hallazgos 🔴.** Una observación 🟡 de frontend, corregida (ver abajo). Queda sin verificar lo que necesita a Víctor.
 
 ## Resultados
 
@@ -15,7 +15,7 @@
 
 ## Observaciones
 
-1. 🟡 **El detalle de comisión del docente rotula «Abierta» a una comisión deshabilitada** y, como no admite bajas, tampoco muestra «Dar de baja». El rótulo solo distingue abierta de cerrada (`ComisionDetalleDocente.tsx`); el administrador sí la ve como deshabilitada. Solo toca `frontend/`: se puede corregir directo si Víctor lo ve necesario.
+1. 🟡→✅ **El detalle de comisión del docente rotulaba «Abierta» a una comisión deshabilitada** y, como no admite bajas, tampoco mostraba «Dar de baja». Ahora dice «Deshabilitada» con «La deshabilitó el administrador: no admite actividades ni bajas de estudiantes.» (`ComisionDetalleDocente.tsx`, con un test de Vitest). Verificado en navegador.
 2. Los scripts HTTP de las UAT anteriores no se corrieron (registran estudiantes con el link retirado); ver `design.md`.
 3. Se trabajó con una copia de una base de prueba de `v1.2.3` (datos sintéticos de la UAT de `BL-023`), no con datos reales de una instalación.
 
