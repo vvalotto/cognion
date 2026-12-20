@@ -16,6 +16,7 @@ reporte; si cambia sin querer, este test lo atrapa.
 `US-13.2.4` agrega campos sin rutas ni esquemas nuevos: `materia_id` en la cursada anterior y `actividad_titulo` y
 `actividad_apertura` en el detalle del desempeño.
 `US-13.3.1` suma la ruta de la baja de un inscripto y el motivo `de_baja`, sin esquemas nuevos (80 y 110).
+`US-13.3.2` suma las tres rutas del administrador sobre las inscripciones de una cuenta (83 y 110).
 """
 
 from __future__ import annotations
@@ -39,5 +40,5 @@ def test_el_esquema_openapi_es_identico_a_la_instantanea() -> None:
 
 def test_la_instantanea_tiene_las_cifras_medidas() -> None:
     esperado = json.loads(INSTANTANEA.read_text(encoding="utf-8"))
-    assert len(esperado["paths"]) == 80
+    assert len(esperado["paths"]) == 83
     assert len(esperado["components"]["schemas"]) == 110

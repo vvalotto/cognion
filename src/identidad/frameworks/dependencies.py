@@ -68,6 +68,9 @@ from src.identidad.interface_adapters.controllers.estudiante_controller import (
 from src.identidad.interface_adapters.controllers.inscripcion_controller import (
     InscripcionController,
 )
+from src.identidad.interface_adapters.controllers.inscripciones_de_cuenta_controller import (
+    InscripcionesDeCuentaController,
+)
 from src.identidad.interface_adapters.controllers.invitaciones_controller import (
     InvitacionesController,
 )
@@ -89,6 +92,7 @@ from src.identidad.use_cases.autoregistrar_docente import AutoregistrarDocenteUs
 from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from src.identidad.use_cases.cambiar_de_comision import CambiarDeComisionUseCase
 from src.identidad.use_cases.cambiar_password import CambiarPasswordUseCase
+from src.identidad.use_cases.cambiar_por_administrador import CambiarPorAdministradorUseCase
 from src.identidad.use_cases.cerrar_comision import CerrarComisionUseCase
 from src.identidad.use_cases.confirmar_nueva_password import ConfirmarNuevaPasswordUseCase
 from src.identidad.use_cases.crear_comision import CrearComisionUseCase
@@ -104,6 +108,8 @@ from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
 from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
 from src.identidad.use_cases.iniciar_sesion import IniciarSesionUseCase
 from src.identidad.use_cases.inscribir import InscribirUseCase
+from src.identidad.use_cases.inscribir_por_administrador import InscribirPorAdministradorUseCase
+from src.identidad.use_cases.listar_comisiones_de_cuenta import ListarComisionesDeCuentaUseCase
 from src.identidad.use_cases.listar_comisiones_de_materia import ListarComisionesDeMateriaUseCase
 from src.identidad.use_cases.listar_comisiones_para_estudiante import (
     ListarComisionesParaEstudianteUseCase,
@@ -313,6 +319,39 @@ def get_inscripcion_controller(session: SessionDep) -> InscripcionController:
             materias,
             InscribirUseCase(
                 comisiones, SQLAlchemyInscripcionRepository(session), RelojDelSistema()
+            ),
+        ),
+    )
+
+
+def get_inscripciones_de_cuenta_controller(
+    session: SessionDep,
+) -> InscripcionesDeCuentaController:
+    """Arma el `InscripcionesDeCuentaController` con sus dependencias concretas (`US-13.3.2`)."""
+    usuarios = SQLAlchemyUsuarioRepository(session)
+    comisiones = SQLAlchemyComisionRepository(session)
+    materias = MATERIAS.obtener(session)
+    inscripciones = SQLAlchemyInscripcionRepository(session)
+    reloj = RelojDelSistema()
+    return InscripcionesDeCuentaController(
+        ListarComisionesDeCuentaUseCase(
+            usuarios,
+            ListarComisionesParaEstudianteUseCase(
+                SQLAlchemyComisionesAbiertasRepository(session),
+                SQLAlchemyCursadasAnterioresRepository(session),
+                materias,
+            ),
+        ),
+        InscribirPorAdministradorUseCase(
+            usuarios,
+            AnotarseEnComisionUseCase(
+                comisiones, materias, InscribirUseCase(comisiones, inscripciones, reloj)
+            ),
+        ),
+        CambiarPorAdministradorUseCase(
+            usuarios,
+            CambiarDeComisionUseCase(
+                comisiones, materias, inscripciones, EVALUACIONES.obtener(session), reloj
             ),
         ),
     )

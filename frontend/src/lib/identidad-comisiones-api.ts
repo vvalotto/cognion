@@ -346,3 +346,9 @@ export async function desactivarInvitacionGrupal(
     { method: "POST", signal },
   )
 }
+
+/** Si el rechazo de una baja o de un cambio es por una evaluación a medias (`US-13.3.1`). */
+export function tieneEvaluacionSinTerminar(error: unknown): boolean {
+  if (!(error instanceof ApiError) || typeof error.detail !== "object") return false
+  return (error.detail as { codigo?: string } | null)?.codigo === "tiene_evaluacion_sin_terminar"
+}

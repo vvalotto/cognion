@@ -43,8 +43,12 @@ class CambiarDeComisionUseCase:
         self._evaluaciones = evaluaciones
         self._reloj = reloj
 
-    async def execute(self, estudiante_id: UUID, comision_id: UUID) -> UUID:
+    async def execute(
+        self, estudiante_id: UUID, comision_id: UUID, por: UUID | None = None
+    ) -> UUID:
         """Cambia al estudiante a `comision_id` y devuelve ese id.
+
+        `por` es quien hace el cambio; sin él, el propio estudiante.
 
         Levanta lo que levanta `comision_ofrecida` si el destino no se ofrece, `NoCursaLaMateria`
         si no cursa esa materia, `YaCursaLaMateria` si ya está en el destino y
@@ -56,7 +60,7 @@ class CambiarDeComisionUseCase:
             estudiante_id, origen.comision_id, destino.materia_id
         )
         if sin_terminar:
-            raise TieneEvaluacionSinTerminar(origen.comision_id, sin_terminar)
+            raise TieneEvaluacionSinTerminar(origen.comision_id, sin_terminar, propia=por is None)
 
         ahora = self._reloj.ahora()
         alta = await self._inscripciones.obtener(estudiante_id, comision_id)
@@ -64,7 +68,7 @@ class CambiarDeComisionUseCase:
             alta = Inscripcion(estudiante_id, comision_id, ahora)
         else:
             alta.reactivar(ahora)
-        origen.dar_de_baja(estudiante_id, ahora)
+        origen.dar_de_baja(por or estudiante_id, ahora)
         await self._inscripciones.guardar(origen)
         await self._inscripciones.guardar(alta)
         return comision_id

@@ -465,6 +465,15 @@ class AdministradorYaExiste(Conflicto):
         super().__init__("Ya existe un Administrador operativo; no se crea otro.")
 
 
+class CuentaInactiva(ReglaViolada):
+    """No se inscribe ni se cambia de comisión a una cuenta dada de baja (`US-13.3.2`)."""
+
+    def __init__(self, usuario_id: UUID) -> None:
+        """Guarda el id de la cuenta y arma el mensaje de la excepción."""
+        self.usuario_id = usuario_id
+        super().__init__("La cuenta está inactiva: activala antes de inscribirla.")
+
+
 class MateriaDeshabilitada(ReglaViolada):
     """La materia está dada de baja: se consulta, pero no admite contenido nuevo (`US-RT-10`)."""
 
