@@ -5367,7 +5367,7 @@
   },
   "/comisiones/{comision_id}/activar": {
    "post": {
-    "description": "Reactiva una comisión deshabilitada; 404 si no existe.",
+    "description": "Reactiva una comisión deshabilitada.\n\n404 si no existe y 422 si algún inscripto ya cursa la materia en otra comisión abierta.",
     "operationId": "activar_comision_comisiones__comision_id__activar_post",
     "parameters": [
      {
@@ -5856,7 +5856,7 @@
   },
   "/comisiones/{comision_id}/reabrir": {
    "post": {
-    "description": "Reabre una comisión cerrada; solo un docente asignado.\n\n403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está\ndeshabilitada.",
+    "description": "Reabre una comisión cerrada; solo un docente asignado.\n\n403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está\ndeshabilitada o si algún inscripto ya cursa la materia en otra comisión abierta (con quiénes).",
     "operationId": "reabrir_comision_comisiones__comision_id__reabrir_post",
     "parameters": [
      {

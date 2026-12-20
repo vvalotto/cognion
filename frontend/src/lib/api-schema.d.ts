@@ -547,7 +547,9 @@ export interface paths {
         put?: never;
         /**
          * Activar Comision
-         * @description Reactiva una comisión deshabilitada; 404 si no existe.
+         * @description Reactiva una comisión deshabilitada.
+         *
+         *     404 si no existe y 422 si algún inscripto ya cursa la materia en otra comisión abierta.
          */
         post: operations["activar_comision_comisiones__comision_id__activar_post"];
         delete?: never;
@@ -743,7 +745,7 @@ export interface paths {
          * @description Reabre una comisión cerrada; solo un docente asignado.
          *
          *     403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está
-         *     deshabilitada.
+         *     deshabilitada o si algún inscripto ya cursa la materia en otra comisión abierta (con quiénes).
          */
         post: operations["reabrir_comision_comisiones__comision_id__reabrir_post"];
         delete?: never;

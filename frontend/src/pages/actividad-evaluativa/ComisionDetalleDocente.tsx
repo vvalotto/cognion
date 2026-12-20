@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
 import { ConfirmarModal } from "@/components/ConfirmarModal"
+import { AvisoEstudiantesEnOtra } from "@/components/AvisoEstudiantesEnOtra"
 import { EstudiantesInscriptos } from "@/components/EstudiantesInscriptos"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,6 +19,8 @@ import {
   obtenerComision,
   obtenerUltimaInvitacionGrupal,
   reabrirComision,
+  EstudiantesEnOtraComisionError,
+  type EstudianteEnOtraComision,
   TrabajoEnCursoError,
 } from "@/lib/identidad-comisiones-api"
 import {
@@ -115,6 +118,7 @@ export function ComisionDetalleDocente() {
   const [errorEstado, setErrorEstado] = useState<string | null>(null)
   const [trabajoEnCurso, setTrabajoEnCurso] = useState<TrabajoEnCursoError | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [enOtra, setEnOtra] = useState<EstudianteEnOtraComision[] | null>(null)
 
   const senalDeEnvio = useSenalDeEnvio(comisionId)
 
@@ -156,6 +160,7 @@ export function ComisionDetalleDocente() {
     const accion = confirmando
     setErrorEstado(null)
     setTrabajoEnCurso(null)
+    setEnOtra(null)
     setAviso(null)
     setCambiandoEstado(true)
     const senal = senalDeEnvio()
@@ -174,6 +179,8 @@ export function ComisionDetalleDocente() {
       if (senal?.aborted) return
       if (err instanceof TrabajoEnCursoError) {
         setTrabajoEnCurso(err)
+      } else if (err instanceof EstudiantesEnOtraComisionError) {
+        setEnOtra(err.estudiantes)
       } else if (err instanceof ApiError && err.status === 403) {
         setErrorEstado("No estás asignado a esta comisión: no podés cerrarla ni reabrirla.")
       } else if (err instanceof ApiError && (err.status === 409 || err.status === 422)) {
@@ -258,6 +265,9 @@ export function ComisionDetalleDocente() {
         >
           {errorEstado}
         </div>
+      )}
+      {enOtra && (
+        <AvisoEstudiantesEnOtra titulo="No se puede reabrir la comisión." estudiantes={enOtra} />
       )}
       {trabajoEnCurso && (
         <div

@@ -43,16 +43,55 @@ export async function listarComisionesPorMateria(
   }))
 }
 
+export interface EstudianteEnOtraComision {
+  nombre: string
+  horario: string
+}
+
+/** Abrir la comisión dejaría a alguien en dos abiertas de la misma materia (`US-13.3.3`). */
+export class EstudiantesEnOtraComisionError extends Error {
+  estudiantes: EstudianteEnOtraComision[]
+
+  constructor(estudiantes: EstudianteEnOtraComision[]) {
+    super("Estos estudiantes ya cursan la materia en otra comisión abierta.")
+    this.name = "EstudiantesEnOtraComisionError"
+    this.estudiantes = estudiantes
+  }
+}
+
+/** Reabrir y reactivar comparten el rechazo por estudiantes en otra comisión. */
+async function abrirComision(
+  comisionId: string,
+  accion: "activar" | "reabrir",
+  signal?: AbortSignal,
+): Promise<ComisionDetalleResponse> {
+  try {
+    const response = await apiFetch<ComisionDetalleApiResponse>(
+      `/comisiones/${comisionId}/${accion}`,
+      { method: "POST", signal },
+    )
+    return mapearDetalle(response)
+  } catch (err) {
+    const detalle = err instanceof ApiError && err.status === 422 ? err.detail : null
+    if (
+      detalle &&
+      typeof detalle === "object" &&
+      (detalle as { codigo?: unknown }).codigo === "comision_con_estudiantes_en_otra"
+    ) {
+      throw new EstudiantesEnOtraComisionError(
+        (detalle as { estudiantes: EstudianteEnOtraComision[] }).estudiantes,
+      )
+    }
+    throw err
+  }
+}
+
 /** Reactiva una comisión deshabilitada. */
 export async function activarComision(
   comisionId: string,
   signal?: AbortSignal,
 ): Promise<ComisionDetalleResponse> {
-  const response = await apiFetch<ComisionDetalleApiResponse>(
-    `/comisiones/${comisionId}/activar`,
-    { method: "POST", signal },
-  )
-  return mapearDetalle(response)
+  return abrirComision(comisionId, "activar", signal)
 }
 
 export async function listarEstudiantesDeComision(
@@ -192,11 +231,7 @@ export async function reabrirComision(
   comisionId: string,
   signal?: AbortSignal,
 ): Promise<ComisionDetalleResponse> {
-  const response = await apiFetch<ComisionDetalleApiResponse>(
-    `/comisiones/${comisionId}/reabrir`,
-    { method: "POST", signal },
-  )
-  return mapearDetalle(response)
+  return abrirComision(comisionId, "reabrir", signal)
 }
 
 /** Asigna un Docente a una comisión (`US-ADJ-25`) — idempotente del lado del backend. */

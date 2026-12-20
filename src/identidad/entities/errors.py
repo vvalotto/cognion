@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import math
+from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any, ClassVar
 from uuid import UUID
 
+from src.identidad.entities.conflicto_de_apertura import EstudianteEnOtraComision
 from src.identidad.entities.eventos import CuentaBloqueada
 from src.shared.entities.errors import (
     Conflicto,
@@ -179,6 +181,26 @@ class ComisionConTrabajoEnCurso(ReglaViolada):
             "evaluaciones": self.evaluaciones,
             "sesiones": self.sesiones,
             "actividades": self.actividades,
+        }
+
+
+class ComisionConEstudiantesEnOtra(ReglaViolada):
+    """Abrir la comisión dejaría a alguien en dos abiertas de la misma materia (`US-13.3.3`)."""
+
+    codigo = "comision_con_estudiantes_en_otra"
+
+    def __init__(self, comision_id: UUID, estudiantes: list[EstudianteEnOtraComision]) -> None:
+        """Guarda la comisión y quiénes chocan, y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        self.estudiantes = estudiantes
+        super().__init__("Hay estudiantes que ya cursan la materia en otra comisión abierta.")
+
+    def detalle(self) -> dict[str, Any]:
+        """Suma quiénes chocan y en qué horario, para que la pantalla los liste."""
+        return {
+            "codigo": self.codigo,
+            "mensaje": str(self),
+            "estudiantes": [asdict(estudiante) for estudiante in self.estudiantes],
         }
 
 

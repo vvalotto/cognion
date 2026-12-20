@@ -216,6 +216,10 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 > mismas reglas que al anotarse. Un cambio hecho por el Administrador deja la comisión anterior como «De baja». Una cuenta
 > inactiva no se puede inscribir ni cambiar.
 
+> **Ampliado 2026-12-20 (RF-26, `US-13.3.3`, Issue #815):** una comisión no vuelve a estar abierta si eso deja a algún
+> inscripto en dos comisiones abiertas de la misma materia. **Reabrirla**, o **reactivarla** si estaba dada de baja, se
+> rechaza diciendo quiénes chocan y en qué horario cursan la materia.
+
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
 > y al menos una mayúscula, un número y un símbolo — regla única y transversal a los 7 comandos

@@ -17,6 +17,7 @@ reporte; si cambia sin querer, este test lo atrapa.
 `actividad_apertura` en el detalle del desempeño.
 `US-13.3.1` suma la ruta de la baja de un inscripto y el motivo `de_baja`, sin esquemas nuevos (80 y 110).
 `US-13.3.2` suma las tres rutas del administrador sobre las inscripciones de una cuenta (83 y 110).
+`US-13.3.3` no suma rutas ni esquemas: documenta el rechazo nuevo de reabrir y activar.
 """
 
 from __future__ import annotations
