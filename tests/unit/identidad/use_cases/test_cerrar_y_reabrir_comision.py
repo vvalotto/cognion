@@ -25,6 +25,7 @@ from tests._reloj import RelojDePrueba
 from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
+    FakeConflictoDeApertura,
     FakeEvaluacionConsultaPort,
     FakeInvitacionRepository,
     FakeNombreUsuarioQuery,
@@ -45,6 +46,7 @@ class _Escenario:
         self.evaluaciones = FakeEvaluacionConsultaPort()
         self.nombres = FakeNombreUsuarioQuery({self.docente: "Víctor"})
         self.reloj = RelojDePrueba(AHORA)
+        self.conflictos = FakeConflictoDeApertura()
 
     def cerrar(self) -> CerrarComisionUseCase:
         return CerrarComisionUseCase(
@@ -52,7 +54,7 @@ class _Escenario:
         )
 
     def reabrir(self) -> ReabrirComisionUseCase:
-        return ReabrirComisionUseCase(self.repo, self.nombres, self.reloj)
+        return ReabrirComisionUseCase(self.repo, self.nombres, self.reloj, self.conflictos)
 
 
 class TestCerrarComision:

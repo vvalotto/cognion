@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from src.identidad.entities.bloqueo_cuenta import es_administrador_operativo
 from src.identidad.entities.comision import Comision
+from src.identidad.entities.conflicto_de_apertura import EstudianteEnOtraComision
 from src.identidad.entities.inscripcion import Inscripcion
 from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperacionPort
@@ -14,6 +15,7 @@ from src.identidad.entities.ports.comision_query_port import (
     EstudianteResumen,
 )
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
+from src.identidad.entities.ports.conflicto_de_apertura_port import ConflictoDeAperturaPort
 from src.identidad.entities.ports.cuenta_query_port import CuentaQueryPort
 from src.identidad.entities.ports.evaluacion_consulta_port import (
     EvaluacionConsultaPort,
@@ -424,3 +426,19 @@ class FakeCanalRecuperacion(CanalRecuperacionPort):
         if self._falla:
             raise RuntimeError("Fallo simulado de envío")
         self.enviados.append((email_destinatario, token))
+
+
+class FakeConflictoDeApertura(ConflictoDeAperturaPort):
+    """Devuelve los choques sembrados por comisión y anota a quiénes se bloqueó."""
+
+    def __init__(self) -> None:
+        self.choques: dict[UUID, list[EstudianteEnOtraComision]] = {}
+        self.bloqueadas: list[UUID] = []
+
+    async def bloquear_inscriptos(self, comision_id: UUID) -> None:
+        self.bloqueadas.append(comision_id)
+
+    async def en_otra_abierta(
+        self, comision_id: UUID, materia_id: UUID
+    ) -> list[EstudianteEnOtraComision]:
+        return self.choques.get(comision_id, [])

@@ -23,6 +23,9 @@ from src.identidad.frameworks.repositories.comision_repository import (
 from src.identidad.frameworks.repositories.comisiones_abiertas_repository import (
     SQLAlchemyComisionesAbiertasRepository,
 )
+from src.identidad.frameworks.repositories.conflicto_de_apertura_repository import (
+    SQLAlchemyConflictoDeAperturaRepository,
+)
 from src.identidad.frameworks.repositories.cuenta_query_repository import (
     SQLAlchemyCuentaQueryRepository,
 )
@@ -176,7 +179,7 @@ def get_comisiones_controller(session: SessionDep) -> ComisionesController:
             SQLAlchemyInvitacionRepository(session),
             EVALUACIONES.obtener(session),
         ),
-        ActivarComisionUseCase(comision_repo),
+        ActivarComisionUseCase(comision_repo, SQLAlchemyConflictoDeAperturaRepository(session)),
     )
 
 
@@ -192,7 +195,12 @@ def get_comision_cierre_controller(session: SessionDep) -> ComisionCierreControl
             nombres,
             RelojDelSistema(),
         ),
-        ReabrirComisionUseCase(comision_repo, nombres, RelojDelSistema()),
+        ReabrirComisionUseCase(
+            comision_repo,
+            nombres,
+            RelojDelSistema(),
+            SQLAlchemyConflictoDeAperturaRepository(session),
+        ),
     )
 
 
