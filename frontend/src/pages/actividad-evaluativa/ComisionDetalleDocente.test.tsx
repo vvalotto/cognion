@@ -13,13 +13,6 @@ function jsonResponse(status: number, body: unknown): Response {
   })
 }
 
-function errorResponse(status: number, detail: string): Response {
-  return new Response(JSON.stringify({ detail }), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  })
-}
-
 /** Arma un JWT con el payload dado — sin firma real, alcanza para testear el decode del cliente. */
 function jwtFalso(payload: Record<string, unknown>): string {
   const base64url = (obj: unknown) =>
@@ -57,14 +50,6 @@ const comision = {
   docentes_asignados: ["d1"],
 }
 
-function stubClipboard(): ReturnType<typeof vi.fn> {
-  // Se define después de `userEvent.setup()`, que instala su propio stub del Clipboard API y
-  // pisaría uno definido antes.
-  const writeText = vi.fn().mockResolvedValue(undefined)
-  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
-  return writeText
-}
-
 describe("ComisionDetalleDocente", () => {
   beforeEach(() => {
     setSession({ token: jwtFalso({ sub: "d1", rol: "docente" }), rol: "docente" })
@@ -76,164 +61,23 @@ describe("ComisionDetalleDocente", () => {
     cleanup()
   })
 
-  /** Las tres cargas iniciales (comisión, estudiantes, sesiones) y la última invitación grupal. */
-  function cargasIniciales(ultima: unknown = null) {
+  /** Las tres cargas iniciales: comisión, estudiantes y sesiones en vivo. */
+  function cargasIniciales() {
     vi.mocked(fetch)
       .mockResolvedValueOnce(jsonResponse(200, comision))
       .mockResolvedValueOnce(jsonResponse(200, []))
       .mockResolvedValueOnce(jsonResponse(200, []))
-      .mockResolvedValueOnce(jsonResponse(200, ultima))
   }
 
-  const enUnaHora = () => new Date(Date.now() + 60 * 60 * 1000).toISOString()
-  const ayer = () => new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-
-  function ultimaInvitacion(parcial: Record<string, unknown> = {}) {
-    return {
-      id: "i1",
-      estado: "vigente",
-      token: "tok-123",
-      generada_en: new Date().toISOString(),
-      expira_en: enUnaHora(),
-      usos: 0,
-      ...parcial,
-    }
-  }
-
-  it("genera el link grupal con la duración por defecto y lo muestra con botón Copiar", async () => {
-    cargasIniciales(null)
-    vi.mocked(fetch).mockResolvedValueOnce(
-      jsonResponse(201, {
-        id: "i1",
-        comision_id: "c1",
-        expira_en: enUnaHora(),
-        token: "tok-123",
-      }),
-    )
+  it("no ofrece link de invitación: el estudiante se anota desde «Mis materias» (US-13.3.4)", async () => {
+    cargasIniciales()
 
     renderDetalle()
     await screen.findByRole("heading", { name: "Lunes 18-20hs" })
 
-    expect(screen.getByLabelText("Duración del link")).toHaveValue("60")
-    const user = userEvent.setup()
-    await user.click(screen.getByRole("button", { name: "Generar link grupal" }))
-
-    expect(await screen.findByText(/tok-123/)).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Generar un link nuevo" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Copiar" })).toBeInTheDocument()
-    expect(screen.getByText(/Todavía nadie se registró con este link/)).toBeInTheDocument()
-    expect(screen.getByText("Si generás un link nuevo, el anterior se desactiva.")).toBeInTheDocument()
-
-    const [url, init] = vi.mocked(fetch).mock.calls[4]
-    expect(String(url)).toContain("/comisiones/c1/invitaciones-grupales")
-    expect(JSON.parse(init?.body as string)).toEqual({ duracion_minutos: 60 })
-  })
-
-  it("ofrece las tres duraciones y envía la elegida", async () => {
-    cargasIniciales(null)
-    vi.mocked(fetch).mockResolvedValueOnce(
-      jsonResponse(201, { id: "i1", comision_id: "c1", expira_en: enUnaHora(), token: "tok-9" }),
-    )
-
-    renderDetalle()
-    await screen.findByRole("heading", { name: "Lunes 18-20hs" })
-
-    const selector = screen.getByLabelText("Duración del link")
-    expect(Array.from((selector as HTMLSelectElement).options).map((o) => o.text)).toEqual([
-      "15 minutos",
-      "1 hora",
-      "1 día",
-    ])
-    const user = userEvent.setup()
-    await user.selectOptions(selector, "1440")
-    await user.click(screen.getByRole("button", { name: "Generar link grupal" }))
-    await screen.findByText(/tok-9/)
-
-    const [, init] = vi.mocked(fetch).mock.calls[4]
-    expect(JSON.parse(init?.body as string)).toEqual({ duracion_minutos: 1440 })
-  })
-
-  it("copia el link generado al portapapeles", async () => {
-    cargasIniciales(ultimaInvitacion())
-
-    renderDetalle()
-    await screen.findByText(/tok-123/)
-
-    const user = userEvent.setup()
-    const clipboardWriteText = stubClipboard()
-    await user.click(screen.getByRole("button", { name: "Copiar" }))
-
-    expect(await screen.findByText("Copiado ✓")).toBeInTheDocument()
-    expect(clipboardWriteText).toHaveBeenCalledWith(expect.stringContaining("token=tok-123"))
-  })
-
-  it("al volver a la pantalla muestra el link vigente con su vencimiento y los registrados", async () => {
-    cargasIniciales(ultimaInvitacion({ usos: 12 }))
-
-    renderDetalle()
-
-    expect(await screen.findByText(/tok-123/)).toBeInTheDocument()
-    expect(screen.getByText("Vigente")).toBeInTheDocument()
-    expect(screen.getByText(/12 estudiantes se registraron con este link/)).toBeInTheDocument()
-    expect(screen.getByText(/Vence en/)).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Desactivar link" })).toBeInTheDocument()
-  })
-
-  it("desactivar el link avisa y ya no muestra el link ni el botón Copiar", async () => {
-    cargasIniciales(ultimaInvitacion({ usos: 2 }))
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }))
-
-    renderDetalle()
-    await screen.findByText(/tok-123/)
-
-    const user = userEvent.setup()
-    await user.click(screen.getByRole("button", { name: "Desactivar link" }))
-
-    expect(await screen.findByText("Desactivado")).toBeInTheDocument()
-    expect(screen.queryByText(/tok-123/)).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Copiar" })).not.toBeInTheDocument()
-    expect(screen.getByText(/2 estudiantes se registraron con este link/)).toBeInTheDocument()
-
-    const [url, init] = vi.mocked(fetch).mock.calls[4]
-    expect(String(url)).toContain("/comisiones/c1/invitaciones-grupales/i1/revocar")
-    expect(init?.method).toBe("POST")
-  })
-
-  it("un link que ya venció se muestra como vencido, sin link ni botón Copiar", async () => {
-    cargasIniciales(ultimaInvitacion({ estado: "vencida", token: null, expira_en: ayer(), usos: 1 }))
-
-    renderDetalle()
-
-    expect(await screen.findByText("Venció")).toBeInTheDocument()
-    expect(screen.getByText(/1 estudiante se registró con este link/)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Copiar" })).not.toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Generar un link nuevo" })).toBeInTheDocument()
-  })
-
-  it("si el servidor todavía lo da por vigente pero ya pasó el vencimiento, lo muestra vencido", async () => {
-    cargasIniciales(ultimaInvitacion({ expira_en: ayer() }))
-
-    renderDetalle()
-
-    expect(await screen.findByText("Venció")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Copiar" })).not.toBeInTheDocument()
-  })
-
-  it("muestra un mensaje de error si el docente no está asignado (403)", async () => {
-    cargasIniciales(null)
-    vi.mocked(fetch).mockResolvedValueOnce(
-      errorResponse(403, "No estás asignado a esta comisión"),
-    )
-
-    renderDetalle()
-    await screen.findByRole("heading", { name: "Lunes 18-20hs" })
-
-    const user = userEvent.setup()
-    await user.click(screen.getByRole("button", { name: "Generar link grupal" }))
-
-    expect(
-      await screen.findByText(/No estás asignado a esta comisión, no podés generar/),
-    ).toBeInTheDocument()
+    expect(screen.queryByText(/invitación/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /link/i })).not.toBeInTheDocument()
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(3)
   })
 
   it("lista los estudiantes inscriptos", async () => {
@@ -411,7 +255,6 @@ describe("ComisionDetalleDocente", () => {
         .mockResolvedValueOnce(jsonResponse(200, detalle))
         .mockResolvedValueOnce(jsonResponse(200, []))
         .mockResolvedValueOnce(jsonResponse(200, []))
-        .mockResolvedValueOnce(jsonResponse(200, null))
       // Con la comisión cerrada se pide también el resultado final (`US-MF-04b`).
       const { activa, cerrada } = detalle as { activa?: boolean; cerrada?: boolean }
       if (cerrada) vi.mocked(fetch).mockResolvedValueOnce(sinResultado())
@@ -433,7 +276,7 @@ describe("ComisionDetalleDocente", () => {
       expect(await screen.findByText(/Cerrada por Víctor/)).toBeInTheDocument()
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
       expect(screen.getByRole("button", { name: "Reabrir comisión" })).toBeInTheDocument()
-      const [url] = vi.mocked(fetch).mock.calls[5]
+      const [url] = vi.mocked(fetch).mock.calls[4]
       expect(String(url)).toContain("/comisiones/c1/cerrar")
     })
 
@@ -447,7 +290,7 @@ describe("ComisionDetalleDocente", () => {
       await user.click(await screen.findByRole("button", { name: "Cancelar" }))
 
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(5)
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4)
     })
 
     it("informa cuántas evaluaciones, sesiones y actividades impiden el cierre", async () => {
@@ -558,7 +401,7 @@ describe("ComisionDetalleDocente", () => {
       await screen.findByRole("heading", { name: "Lunes 18-20hs" })
 
       expect(await screen.findByRole("heading", { name: "Resultado final" })).toBeInTheDocument()
-      expect(String(vi.mocked(fetch).mock.calls[4][0])).toContain("/resultado-final")
+      expect(String(vi.mocked(fetch).mock.calls[3][0])).toContain("/resultado-final")
     })
 
     it("una comisión deshabilitada no ofrece cerrar ni reabrir", async () => {
@@ -568,14 +411,6 @@ describe("ComisionDetalleDocente", () => {
 
       expect(screen.queryByRole("button", { name: "Cerrar comisión" })).not.toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Reabrir comisión" })).not.toBeInTheDocument()
-    })
-
-    it("con la comisión cerrada el link de invitación queda deshabilitado", async () => {
-      cargar(cerrada)
-      renderDetalle()
-      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
-
-      expect(screen.getByRole("button", { name: "Generar link grupal" })).toBeDisabled()
     })
   })
 })

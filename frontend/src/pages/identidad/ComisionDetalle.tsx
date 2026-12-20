@@ -82,16 +82,6 @@ export function ComisionDetalle() {
         </Button>
       </div>
 
-      {comision !== null && comision.docentesAsignados.length === 0 && (
-        <div
-          role="alert"
-          className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800"
-        >
-          Hasta que se asigne un Docente, esta Comisión no puede generar link de invitación
-          para estudiantes.
-        </div>
-      )}
-
       <Card className="mt-4 p-4">
         <h2 className="text-sm font-semibold">Docentes asignados</h2>
         <div className="mt-2 flex flex-wrap gap-1">

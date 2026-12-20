@@ -32,7 +32,7 @@ function aplicaAComision(actividad: ActividadResumenResponse, comisionId: string
 
 /**
  * Comisiones de una materia — vista Docente (`US-ADJ-26`), entry point hacia el detalle donde
- * genera el link de invitación. Reutiliza `listarComisionesPorMateria` (`US-4.2.2`), ya
+ * mira sus estudiantes. Reutiliza `listarComisionesPorMateria` (`US-4.2.2`), ya
  * accesible con rol `docente`. Tabla con cantidad de estudiantes inscriptos y de Actividades
  * (en curso/planificadas) que aplican a cada comisión, mismo patrón que el resto del portal
  * Docente.
@@ -106,7 +106,7 @@ export function ComisionesDeMateria() {
       />
       <h1 className="text-lg font-semibold">Comisiones</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Elegí una comisión para ver sus estudiantes y generar el link de invitación.
+        Elegí una comisión para ver sus estudiantes.
       </p>
 
       <Card className="mt-4 overflow-x-auto py-0">

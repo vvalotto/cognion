@@ -53,7 +53,7 @@ describe("ComisionDetalle", () => {
     cleanup()
   })
 
-  it("muestra la alerta de 'sin docente asignado' cuando la comisión no tiene ninguno", async () => {
+  it("sin docente asignado muestra 'Sin docente asignado' y ningún aviso de invitaciones", async () => {
     fetchConMaterias([
       jsonResponse(200, comisionSinDocente),
       jsonResponse(200, docentes),
@@ -62,23 +62,8 @@ describe("ComisionDetalle", () => {
 
     renderComisionDetalle()
 
-    expect(
-      await screen.findByText(/no puede generar link de invitación/),
-    ).toBeInTheDocument()
-    expect(screen.getByText("Sin docente asignado")).toBeInTheDocument()
-  })
-
-  it("no muestra la alerta cuando ya hay un docente asignado", async () => {
-    fetchConMaterias([
-      jsonResponse(200, comisionConDocente),
-      jsonResponse(200, docentes),
-      jsonResponse(200, []),
-    ])
-
-    renderComisionDetalle()
-
-    expect(await screen.findByText("Juan Pérez")).toBeInTheDocument()
-    expect(screen.queryByText(/no puede generar link de invitación/)).not.toBeInTheDocument()
+    expect(await screen.findByText("Sin docente asignado")).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
   })
 
   it("asigna un docente y actualiza la vista sin recargar", async () => {
