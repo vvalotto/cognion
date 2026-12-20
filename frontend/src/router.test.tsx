@@ -55,11 +55,16 @@ describe("router (integración)", () => {
     expect(await screen.findByText("Iniciar sesión")).toBeInTheDocument()
   })
 
-  it("la ruta /registro renderiza dentro del layout de auth", async () => {
-    await router.navigate("/registro")
-    render(<RouterProvider router={router} />)
+  it("las rutas viejas de invitación muestran el aviso dentro del layout de auth (US-13.3.4)", async () => {
+    for (const ruta of ["/registro", "/registro?token=abc", "/registro/error", "/registro/exito"]) {
+      await router.navigate(ruta)
+      const { unmount } = render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole("heading", { name: "Crear tu cuenta" })).toBeInTheDocument()
+      expect(
+        await screen.findByRole("heading", { name: "Los links de invitación ya no se usan" }),
+      ).toBeInTheDocument()
+      unmount()
+    }
   })
 
   it("la ruta /docentes/nuevo redirige a login sin sesión", async () => {

@@ -140,15 +140,10 @@ class TestTrabajoEnCurso:
 
 
 class TestBloqueos:
-    async def test_no_se_genera_link_grupal_ni_se_crea_sesion_en_una_comision_cerrada(self):
+    async def test_no_se_crea_sesion_en_una_comision_cerrada(self):
         comision_id, docente = await _comision_con_docente()
         async with _cliente() as client:
             await _cerrar(client, comision_id, docente)
-            link = await client.post(
-                f"/comisiones/{comision_id}/invitaciones-grupales",
-                json={"duracion_minutos": 60},
-                headers=docente,
-            )
             sesion = await client.post(
                 "/sesiones-en-vivo",
                 json={
@@ -159,8 +154,6 @@ class TestBloqueos:
                 headers=docente,
             )
 
-        assert link.status_code == 422
-        assert link.json()["detail"]["codigo"] == "comision_cerrada"
         assert sesion.status_code == 422
 
     async def test_un_estudiante_no_se_une_a_una_sesion_de_una_comision_cerrada(self):

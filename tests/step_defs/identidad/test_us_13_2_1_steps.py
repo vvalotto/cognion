@@ -16,10 +16,8 @@ from tests.integration.identidad.api._apoyo_de_alta_y_baja import (
     admin_suelto,
     contar,
     crear_aula,
-    invitar,
     limpiar_todo,
     pedir,
-    registrar,
 )
 from tests.integration.inc6._helpers import headers_de
 from tests.step_defs.actividad_evaluativa._eliminacion_api import crear_actividad, preparar_aula
@@ -337,24 +335,3 @@ def aviso_solo_al_inscripto(ctx, correos):
     )
     assert inscriptos > 0 and len(correos) == inscriptos
     assert ctx["email"] not in correos
-
-
-# --- D. Lo que no cambia ---
-
-
-@given("un link de invitación vigente de una comisión abierta")
-def link_vigente(ctx):
-    ctx["aula"] = run(crear_aula())
-    ctx["invitacion"] = run(invitar(ctx["aula"]))
-
-
-@when("una persona se registra con ese link")
-def se_registra_con_link(ctx):
-    ctx["respuesta"] = run(registrar(ctx["invitacion"]["token"]))
-
-
-@then("queda inscripta en esa comisión")
-def queda_inscripta(ctx):
-    assert ctx["respuesta"].status_code == 201, ctx["respuesta"].text
-    comision = ctx["aula"].comision_id
-    assert run(contar("inscripcion", "comision_id = CAST(:c AS uuid)", c=comision)) == 1

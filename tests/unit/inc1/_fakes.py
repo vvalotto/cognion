@@ -7,7 +7,6 @@ from src.identidad.entities.bloqueo_cuenta import es_administrador_operativo
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.conflicto_de_apertura import EstudianteEnOtraComision
 from src.identidad.entities.inscripcion import Inscripcion
-from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperacionPort
 from src.identidad.entities.ports.comision_query_port import (
     ComisionQueryPort,
@@ -22,11 +21,9 @@ from src.identidad.entities.ports.evaluacion_consulta_port import (
     TrabajoEnCurso,
 )
 from src.identidad.entities.ports.inscripcion_repository_port import InscripcionRepositoryPort
-from src.identidad.entities.ports.invitacion_repository_port import InvitacionRepositoryPort
 from src.identidad.entities.ports.limite_de_recuperacion_port import LimiteDeRecuperacionPort
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
 from src.identidad.entities.ports.nombre_usuario_query_port import NombreUsuarioQueryPort
-from src.identidad.entities.ports.notificador_port import NotificadorPort
 from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.token_recuperacion_password_repository_port import (
     TokenRecuperacionPasswordRepositoryPort,
@@ -298,65 +295,6 @@ class FakePasswordHasher(PasswordHasherPort):
 
     async def verificar_async(self, password: str, password_hash: str) -> bool:
         return self.verificar(password, password_hash)
-
-
-class FakeInvitacionRepository(InvitacionRepositoryPort):
-    def __init__(self) -> None:
-        self.invitaciones: dict[UUID, Invitacion] = {}
-
-    async def guardar(self, invitacion: Invitacion) -> None:
-        self.invitaciones[invitacion.id] = invitacion
-
-    async def obtener_por_token(self, token: str) -> Invitacion | None:
-        return next((i for i in self.invitaciones.values() if i.token == token), None)
-
-    async def actualizar(self, invitacion: Invitacion) -> None:
-        self.invitaciones[invitacion.id] = invitacion
-
-    async def obtener_por_id(self, invitacion_id: UUID) -> Invitacion | None:
-        return self.invitaciones.get(invitacion_id)
-
-    async def obtener_grupal_vigente(self, comision_id: UUID, ahora: datetime) -> Invitacion | None:
-        return next(
-            (
-                i
-                for i in self.invitaciones.values()
-                if i.comision_id == comision_id and i.grupal and i.es_vigente(ahora)
-            ),
-            None,
-        )
-
-    async def obtener_ultima_grupal(self, comision_id: UUID) -> Invitacion | None:
-        grupales = [
-            i for i in self.invitaciones.values() if i.comision_id == comision_id and i.grupal
-        ]
-        return max(grupales, key=lambda i: i.generada_en, default=None)
-
-    async def reemplazar(self, anterior: Invitacion | None, nueva: Invitacion) -> None:
-        if anterior is not None:
-            self.invitaciones[anterior.id] = anterior
-        self.invitaciones[nueva.id] = nueva
-
-    async def incrementar_usos(self, invitacion_id: UUID) -> None:
-        self.invitaciones[invitacion_id].usos += 1
-
-    async def obtener_individual_bloqueada(self, invitacion_id: UUID) -> Invitacion | None:
-        return self.invitaciones.get(invitacion_id)
-
-    async def existe_de_comision(self, comision_id: UUID) -> bool:
-        return any(i.comision_id == comision_id for i in self.invitaciones.values())
-
-
-class FakeNotificador(NotificadorPort):
-    def __init__(self) -> None:
-        self.enviados: list[tuple[str, str]] = []
-        self.materias: list[UUID | None] = []
-
-    async def enviar_invitacion(
-        self, email_destinatario: str, token: str, materia_id: UUID | None = None
-    ) -> None:
-        self.enviados.append((email_destinatario, token))
-        self.materias.append(materia_id)
 
 
 class FakeJWTIssuer(JWTIssuerPort):

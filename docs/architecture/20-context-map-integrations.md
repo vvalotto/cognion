@@ -100,7 +100,7 @@ Cada contexto publica una interfaz (`publico.py`, `ADR-033`) y los demás solo u
 
 **Transversal (`shared/`, `ADR-019`):** la validación del JWT y los roles, el acceso a base y el envío SMTP viven en `src/shared/` y no son una relación entre BC. Identidad emite el token; el resto solo lo verifica con `shared`.
 
-Sin servicio externo aparte del SMTP: el correo de invitación de Identidad usa su propio adaptador (`src/identidad/frameworks/smtp/`), independiente de Notificaciones.
+Sin servicio externo aparte del SMTP, que usa Notificaciones a través de `shared/frameworks/smtp.py`.
 
 **Referencias entre contextos.** No hay claves foráneas entre contextos: una actividad guarda los identificadores de materia, comisiones y preguntas. Que no queden apuntando a algo borrado depende de que el proveedor pregunte antes de borrar, y hoy no siempre pregunta (`APP-DI-01` y `02`, `ACT-DI-03`).
 
@@ -113,7 +113,7 @@ Sin servicio externo aparte del SMTP: el correo de invitación de Identidad usa 
 5. **`ADR-033`:** el orden entre contextos (sin excepciones), ningún contexto importa `src/composicion/` y la composición solo importa interfaces públicas y los puertos que conecta.
 
 ## Decisiones reflejadas
-`ADR-002`, `ADR-006` (llamada directa a Notificaciones), `ADR-012` y `ADR-027` (invitación), `ADR-019` (JWT y RBAC en `shared`), `ADR-026` (acoplamiento por datos).
+`ADR-002`, `ADR-006` (llamada directa a Notificaciones), `ADR-019` (JWT y RBAC en `shared`), `ADR-026` (acoplamiento por datos).
 
 ## Restricciones y calidad
 - Los BC comparten una sola base (`02-container-view.md`): el aislamiento es de código, no de infraestructura.

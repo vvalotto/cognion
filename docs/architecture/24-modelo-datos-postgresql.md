@@ -50,7 +50,7 @@ en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se
 |---|---|---|---|
 | `usuario`, `administrador`, `docente`, `estudiante` | Identidad | Identidad | Los demás BC, por los gateways de Identidad |
 | `comision`, `comision_docentes` | Identidad | Identidad | Banco, Actividad Evaluativa, Analytics y Notificaciones, por gateways |
-| `invitacion`, `token_recuperacion_password` | Identidad | Identidad | — |
+| `token_recuperacion_password` | Identidad | Identidad | — |
 | `materia`, `banco`, `pregunta_plantilla` | Banco de Preguntas | Banco | Identidad y Actividad Evaluativa (casos de uso y gateways); Analytics lee `pregunta_plantilla` por su modelo ORM (`ADR-026`) |
 | `events` | Actividad Evaluativa | Solo `SQLAlchemyEventStore` (se agrega, nunca se modifica ni se borra) | Analytics (modelo ORM, `ADR-026`) |
 | `ranking_por_sesion`, `distribucion_por_pregunta` | Actividad Evaluativa | Los casos de uso del modo en vivo, en la misma transacción que el evento | Analytics (`ranking_por_sesion`) |

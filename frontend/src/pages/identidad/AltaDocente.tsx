@@ -70,7 +70,7 @@ export function AltaDocente() {
       <p className="text-sm text-muted-foreground">Cuentas › Nuevo Docente</p>
       <h1 className="text-lg font-semibold">Crear cuenta de Docente</h1>
       <p className="mb-4 text-sm text-muted-foreground">
-        La contraseña es temporal — el Docente la usa para generar invitaciones.
+        La contraseña es temporal.
       </p>
 
       {error && (

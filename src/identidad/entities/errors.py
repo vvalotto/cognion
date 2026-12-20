@@ -204,66 +204,6 @@ class ComisionConEstudiantesEnOtra(ReglaViolada):
         }
 
 
-class DocenteNoAsignadoAComision(ReglaViolada):
-    """Se intentó generar una invitación con un docente que no está asignado a la comisión."""
-
-    def __init__(self, docente_id: UUID, comision_id: UUID) -> None:
-        """Guarda los ids en conflicto y arma el mensaje de la excepción."""
-        self.docente_id = docente_id
-        self.comision_id = comision_id
-        super().__init__(
-            f"El docente '{docente_id}' no está asignado a la comisión '{comision_id}'."
-        )
-
-
-class InvitacionInvalida(NoEncontrado):
-    """Se intentó aceptar una invitación cuyo token no corresponde a ninguna existente."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' no existe.")
-
-
-class InvitacionVencida(ReglaViolada):
-    """Se intentó aceptar una invitación cuyo `expira_en` ya pasó (INV-ID-03)."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' ya venció.")
-
-
-class InvitacionYaUsada(ReglaViolada):
-    """Se intentó aceptar una invitación con `usada_en` no null (INV-ID-01)."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' ya fue utilizada.")
-
-
-class InvitacionRevocada(ReglaViolada):
-    """Se intentó aceptar un link grupal que el Docente desactivó o reemplazó (`US-ADJ-67`)."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' fue desactivada.")
-
-
-class DuracionInvitacionInvalida(ReglaViolada):
-    """La duración pedida para un link grupal no es una de las elegibles (`US-ADJ-67`)."""
-
-    def __init__(self, minutos: int, permitidas: tuple[int, ...]) -> None:
-        """Guarda la duración rechazada y arma el mensaje con las permitidas."""
-        self.minutos = minutos
-        opciones = ", ".join(str(m) for m in permitidas)
-        super().__init__(
-            f"La duración de {minutos} minutos no es válida; elegí una de: {opciones}."
-        )
-
-
 class MateriaNoExiste(NoEncontrado):
     """Se referenció una materia que no existe en BC Banco de Preguntas."""
 
@@ -460,8 +400,7 @@ class TokenRecuperacionYaUsado(ReglaViolada):
 class ComisionNoAutorizada(NoAutorizado):
     """El Docente autenticado no está asignado a esta comisión puntual (`US-ADJ-57`).
 
-    Autorización (403), distinto de `DocenteNoAsignadoAComision` (422, valida el docente
-    *destino* de una invitación, no a quien hace el pedido).
+    Autorización (403): el docente no está asignado a esa comisión.
     """
 
     def __init__(self, comision_id: UUID) -> None:

@@ -1,4 +1,4 @@
-"""Controller de la API para el autoregistro de cuentas sin invitación (`US-13.2.1`)."""
+"""Controller de la API para el autoregistro de cuentas (`US-13.2.1`)."""
 
 from __future__ import annotations
 

@@ -38,7 +38,7 @@ class TestAutorizacionRBACIntegration:
     """Escenarios de `tests/features/inc1/US-1.1.5-autorizacion-rbac.feature` (RF-02).
 
     Validados contra los endpoints de Identidad disponibles en este incremento
-    (`usuarios`, `comisiones/{id}/invitaciones`) — no contra banco de preguntas ni
+    (`usuarios`, `comisiones/{id}/cerrar`) — no contra banco de preguntas ni
     analytics, todavía fuera de alcance (ver notas de implementación de la spec).
     """
 
@@ -60,12 +60,12 @@ class TestAutorizacionRBACIntegration:
 
         assert response.status_code == 403
 
-    async def test_estudiante_rechazado_en_generacion_de_invitaciones(self):
+    async def test_estudiante_rechazado_en_cierre_de_comision(self):
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             response = await client.post(
-                f"/comisiones/{uuid.uuid4()}/invitaciones",
-                json={"docente_id": str(uuid.uuid4()), "email_destinatario": "x@fiuner.edu.ar"},
+                f"/comisiones/{uuid.uuid4()}/cerrar",
+                json={},
                 headers=_headers(TipoPerfil.ESTUDIANTE),
             )
 

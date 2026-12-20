@@ -27,14 +27,6 @@ Feature: Cada operación se guarda entera o no se guarda (US-12.2.1)
     And el token sigue sin usar
 
   @backend @error
-  Scenario: Si falla consumir la invitación no queda el estudiante
-    Given una invitación vigente y un fallo al consumir la invitación
-    When un estudiante se registra con esa invitación
-    Then la respuesta es un error de servidor
-    And no existe el estudiante
-    And la invitación sigue vigente
-
-  @backend @error
   Scenario: Si falla el nuevo token, los tokens anteriores siguen vigentes
     Given un usuario con un token de recuperación vigente y un fallo al guardar el token nuevo
     When solicita recuperar su contraseña

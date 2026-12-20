@@ -23,7 +23,6 @@ async def _vaciar_usuarios() -> None:
     async with SessionLocal() as session:
         for tabla in (
             "token_recuperacion_password",
-            "invitacion",
             "comision_docentes",
             "estudiante",
             "comision",

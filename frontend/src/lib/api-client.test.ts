@@ -32,7 +32,7 @@ describe("apiFetch", () => {
     setSession({ token: "token-valido", rol: "docente" })
     vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, { ok: true }))
 
-    await apiFetch("/comisiones/123/invitaciones", { method: "POST", body: {} })
+    await apiFetch("/comisiones/123/estudiantes", { method: "POST", body: {} })
 
     const [, init] = vi.mocked(fetch).mock.calls[0]
     const headers = new Headers(init?.headers)

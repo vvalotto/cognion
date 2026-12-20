@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/button"
  * `wireframes-identidad-autoservicio.md`).
  *
  * No distingue entre `TokenRecuperacionVencido`, `TokenRecuperacionInvalido` y
- * `TokenRecuperacionYaUsado` — mismo mensaje para los tres, mismo criterio que
- * `RegistroError.tsx` (link de invitación vencido/inválido/usado, `wireframes-identidad.md`
- * §2.4). Sin formulario de contraseña — no sugiere que la acción se puede completar igual.
+ * `TokenRecuperacionYaUsado` — mismo mensaje para los tres, mismo mensaje para los tres.
+ * Sin formulario de contraseña — no sugiere que la acción se puede completar igual.
  */
 export function RecuperarPasswordTokenInvalido() {
   return (

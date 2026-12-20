@@ -1,4 +1,4 @@
-"""Caso de uso: autoregistro de un Estudiante sin invitación y sin comisión (`US-13.2.1`)."""
+"""Caso de uso: autoregistro de un Estudiante, sin comisión (`US-13.2.1`)."""
 
 from __future__ import annotations
 

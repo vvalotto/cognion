@@ -87,12 +87,6 @@ Feature: El docente cierra y reabre una comisión (US-MF-04a)
     Then los estudiantes de la comisión cerrada no figuran entre los destinatarios del aviso
 
   @backend @edge-case
-  Scenario: Link de invitación grupal
-    Given la comisión está cerrada
-    When el docente intenta generar un link de invitación grupal
-    Then se rechaza con 422
-
-  @backend @edge-case
   Scenario: Comisión deshabilitada
     Given la comisión está cerrada y deshabilitada
     When un docente intenta reabrirla
@@ -118,9 +112,3 @@ Feature: El docente cierra y reabre una comisión (US-MF-04a)
     Then ve el aviso «Tu comisión está cerrada»
     And «Iniciar» y «Unirme» están deshabilitados
     And conserva «Ver revisión» y la descarga del PDF
-
-  @backend @edge-case
-  Scenario: Invitación individual
-    Given la comisión está cerrada
-    When el docente genera una invitación individual
-    Then se rechaza con 422

@@ -37,7 +37,7 @@ Plataforma web de evaluación universitaria basada en cuestionarios que permite 
 |-------|-------------------|
 | Administrador | Gestiona problemas de cuentas de usuarios |
 | Docente | Arma y mantiene el banco de preguntas, crea y conduce sesiones, accede a analytics y KPIs |
-| Estudiante | Se registra vía invitación, participa en sesiones, consulta su propio desempeño |
+| Estudiante | Crea su cuenta y se anota en sus materias, participa en sesiones, consulta su propio desempeño |
 
 ## Requerimientos por área de dominio
 
@@ -47,6 +47,11 @@ Plataforma web de evaluación universitaria basada en cuestionarios que permite 
 El docente genera un link de invitación por comisión. El estudiante se registra usando ese link y queda automáticamente asignado a la comisión correspondiente, sin requerir aprobación del docente.  
 - **Criterios de aceptación:** Al completar el registro con un link válido, el estudiante aparece asignado a la comisión en el sistema.  
 - **Casos límite:** Comportamiento ante link vencido o inválido — a definir.
+
+> **Retirado 2026-12-20 (RF-01, `US-13.3.4`, `ADR-043`, Incremento 13):** el link de invitación, individual o grupal, **se
+> retiró**. El estudiante crea su cuenta por el autoregistro (RF-25) y se anota solo en las comisiones que cursa desde
+> «Mis materias» (RF-26). Los links ya emitidos dejan de servir y quien abre uno ve un aviso con «Crear cuenta» e
+> «Ingresar». El texto de arriba se conserva como historia.
 
 **RF-02 — Roles de usuario**  
 El sistema distingue tres roles: administrador, docente y estudiante. Cada rol accede únicamente a las funcionalidades que le corresponden.  
@@ -178,7 +183,7 @@ Cualquier usuario que no recuerde su contraseña puede solicitar restablecerla i
 
 **RF-25 — Autoregistro de Docente y Estudiante**  
 Cualquier persona puede crear su propia cuenta como Docente o Estudiante sin invitación previa ni aprobación del administrador, eligiendo su perfil. Un Estudiante que se autoregistra debe elegir su Materia y Comisión de una lista pública. Una cuenta autoregistrada queda activa de inmediato.  
-- **Criterios de aceptación:** El autoregistro convive con el registro por invitación existente (RF-01) y con el alta directa por el administrador (RF-03) — no los reemplaza, son tres vías de alta independientes. El autoregistro no admite el perfil Administrador. La contraseña elegida cumple la misma regla de complejidad que RF-19/RF-24.  
+- **Criterios de aceptación:** El autoregistro convive con el alta directa por el administrador (RF-03) — son dos vías de alta independientes (el registro por invitación, RF-01, se retiró en `US-13.3.4`). El autoregistro no admite el perfil Administrador. La contraseña elegida cumple la misma regla de complejidad que RF-19/RF-24.  
 - **Casos límite:** Email ya registrado — el sistema rechaza el autoregistro con un mensaje explicando el motivo. Comisión inexistente en el autoregistro de Estudiante — mismo rechazo.
 
 > **Revisión 2026-12-17 (RF-25, `US-13.2.1`, Incremento 13):** el Estudiante **ya no elige Materia ni Comisión al
@@ -235,7 +240,7 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 - Dos modalidades de sesión: en vivo (Kahoot!-style) y período abierto
 - Banco de preguntas con metadatos de clasificación temática y dificultad
 - Tipos de pregunta: opción múltiple (una correcta) y verdadero/falso
-- Registro de estudiantes por invitación por comisión
+- ~~Registro de estudiantes por invitación por comisión~~ (retirado en `US-13.3.4`, RF-01)
 - Portal del estudiante con historial y desempeño propio
 - Analytics del docente: por alumno, por curso, por tema
 - Notificaciones por email en apertura y cierre de sesiones abiertas
@@ -249,7 +254,7 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 - Recuperación de contraseña por autoservicio, sin depender del administrador — RF-24
   (agregado 2026-09-16)
 - Autoregistro de Docente y Estudiante sin invitación ni aprobación, conviviendo con el
-  registro por invitación (RF-01) y el alta directa por administrador (RF-03) — RF-25
+  alta directa por administrador (RF-03) — RF-25
   (agregado 2026-09-16)
 
 ### Fuera de alcance
@@ -271,5 +276,5 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 
 - **Algoritmo de puntaje en modo en vivo**: debe combinar tiempo de respuesta, corrección, dificultad e importancia conceptual. Requiere una sesión de diseño con opciones concretas y ejemplos numéricos antes de implementar.
 - **Mecanismo de importación desde PDF**: definir si el parseo es automático, asistido, o manual con plantilla estructurada.
-- **Comportamiento ante link de invitación vencido o inválido**: ¿se muestra error, se redirige, se permite solicitar uno nuevo?
+- ~~**Comportamiento ante link de invitación vencido o inválido**~~ — sin objeto desde que se retiró la invitación (`US-13.3.4`).
 - **Puntaje negativo en modo en vivo**: definir si una respuesta incorrecta resta puntos, da cero, o tiene otro tratamiento.

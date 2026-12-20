@@ -12,14 +12,10 @@ from uuid import UUID
 
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.comision_con_nombres import ComisionConNombres
-from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
 from src.identidad.entities.resultado_paginado_cuentas import ResultadoPaginadoCuentas
 from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.listar_materias_del_estudiante import MateriaEstudianteResumen
-from src.identidad.use_cases.obtener_invitacion import InvitacionPreview
-from src.identidad.use_cases.obtener_ultima_invitacion_grupal import InvitacionGrupalEstado
-from src.identidad.use_cases.registrar_estudiante_con_materia import EstudianteRegistrado
 from src.shared.entities.jwt import JWT
 from src.shared.entities.tipo_perfil import TipoPerfil
 
@@ -104,58 +100,6 @@ class EstudianteResumenSalida:
 
     id: UUID
     nombre: str
-
-
-@dataclass(frozen=True)
-class InvitacionSalida:
-    """Una invitación individual recién generada."""
-
-    id: UUID
-    comision_id: UUID
-    docente_id: UUID
-    expira_en: datetime
-    token: str
-
-
-@dataclass(frozen=True)
-class InvitacionGrupalSalida:
-    """Un link de invitación grupal recién generado."""
-
-    id: UUID
-    comision_id: UUID
-    expira_en: datetime
-    token: str
-
-
-@dataclass(frozen=True)
-class InvitacionGrupalEstadoSalida:
-    """El estado del último link grupal de una comisión."""
-
-    id: UUID
-    estado: str
-    token: str | None
-    generada_en: datetime
-    expira_en: datetime
-    usos: int
-
-
-@dataclass(frozen=True)
-class InvitacionPreviewSalida:
-    """La vista previa pública de una invitación vigente."""
-
-    materia: str
-    horario: str
-
-
-@dataclass(frozen=True)
-class RegistroSalida:
-    """Un Estudiante recién registrado por invitación."""
-
-    id: UUID
-    nombre: str
-    email: str
-    comision_id: UUID
-    materia: str
 
 
 @dataclass(frozen=True)
@@ -267,58 +211,6 @@ def presentar_comisiones_resumen(comisiones: list[Comision]) -> list[ComisionRes
 def presentar_estudiantes(estudiantes: list[EstudianteResumen]) -> list[EstudianteResumenSalida]:
     """Arma el roster de una comisión."""
     return [EstudianteResumenSalida(id=e.id, nombre=e.nombre) for e in estudiantes]
-
-
-def presentar_invitacion(invitacion: Invitacion) -> InvitacionSalida:
-    """Arma la salida de una invitación individual."""
-    return InvitacionSalida(
-        id=invitacion.id,
-        comision_id=invitacion.comision_id,
-        docente_id=invitacion.docente_id,
-        expira_en=invitacion.expira_en,
-        token=invitacion.token,
-    )
-
-
-def presentar_invitacion_grupal(invitacion: Invitacion) -> InvitacionGrupalSalida:
-    """Arma la salida de un link de invitación grupal."""
-    return InvitacionGrupalSalida(
-        id=invitacion.id,
-        comision_id=invitacion.comision_id,
-        expira_en=invitacion.expira_en,
-        token=invitacion.token,
-    )
-
-
-def presentar_invitacion_grupal_estado(
-    estado: InvitacionGrupalEstado,
-) -> InvitacionGrupalEstadoSalida:
-    """Arma el estado del último link grupal."""
-    return InvitacionGrupalEstadoSalida(
-        id=estado.id,
-        estado=estado.estado.value,
-        token=estado.token,
-        generada_en=estado.generada_en,
-        expira_en=estado.expira_en,
-        usos=estado.usos,
-    )
-
-
-def presentar_invitacion_preview(preview: InvitacionPreview) -> InvitacionPreviewSalida:
-    """Arma la vista previa pública de una invitación."""
-    return InvitacionPreviewSalida(materia=preview.materia, horario=preview.horario)
-
-
-def presentar_registro(registrado: EstudianteRegistrado) -> RegistroSalida:
-    """Arma la salida del registro de un Estudiante."""
-    usuario = registrado.usuario
-    return RegistroSalida(
-        id=usuario.id,
-        nombre=usuario.nombre,
-        email=usuario.email,
-        comision_id=registrado.comision_id,
-        materia=registrado.materia_nombre,
-    )
 
 
 def presentar_autoregistro(usuario: Usuario) -> AutoregistroSalida:

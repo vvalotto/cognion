@@ -1,140 +1,18 @@
-"""Las cuatro altas de estudiante y las dos bajas, con lo nuevo de `US-RT-05`."""
+"""Las dos bajas (comisión y estudiante), con lo nuevo de `US-RT-05` (sin invitaciones desde `US-13.3.4`)."""
 
 from uuid import uuid4
 
-import pytest
-
 from src.identidad.entities.comision import Comision
-from src.identidad.entities.errors import (
-    ComisionCerrada,
-    ComisionDeshabilitada,
-    InvitacionYaUsada,
-)
-from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
-from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
 from src.identidad.use_cases.eliminar_cuenta import EliminarCuentaUseCase
-from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
-from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
-from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseCase
 from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
     FakeEvaluacionConsultaPort,
-    FakeInscripcionRepository,
-    FakeInvitacionRepository,
-    FakeNotificador,
-    FakePasswordHasher,
     FakeUsuarioRepository,
 )
-
-CLAVE = "Segura-Clave-2026!"
-
-
-class _Aula:
-    """Una comisión con su docente, en memoria."""
-
-    def __init__(self) -> None:
-        self.docente_id = uuid4()
-        self.comision = Comision.crear(uuid4(), "lu 10-12", uuid4())
-        self.comision.asignar_docente(self.docente_id)
-        self.comisiones = FakeComisionRepository()
-        self.comisiones.comisiones[self.comision.id] = self.comision
-        self.invitaciones = FakeInvitacionRepository()
-        self.usuarios = FakeUsuarioRepository()
-
-    def registrar(self) -> RegistrarEstudianteUseCase:
-        return RegistrarEstudianteUseCase(
-            self.invitaciones,
-            self.usuarios,
-            FakePasswordHasher(),
-            self.comisiones,
-            AltaDeEstudiante(self.usuarios, FakeInscripcionRepository()),
-        )
-
-    async def invitacion(self) -> Invitacion:
-        invitacion = Invitacion.crear(self.comision.id, self.docente_id)
-        await self.invitaciones.guardar(invitacion)
-        return invitacion
-
-
-@pytest.mark.parametrize(
-    ("cerrada", "activa", "error"),
-    [(True, True, ComisionCerrada), (False, False, ComisionDeshabilitada)],
-)
-class TestLasAltasEnUnaComisionUsanLaMismaRegla:
-    async def test_registro_con_una_invitacion_anterior(self, cerrada, activa, error):
-        aula = _Aula()
-        invitacion = await aula.invitacion()
-        aula.comision.cerrada, aula.comision.activa = cerrada, activa
-
-        with pytest.raises(error):
-            await aula.registrar().execute(invitacion.token, "Ana", "ana@fiuner.edu.ar", CLAVE)
-
-        assert aula.usuarios.usuarios == {}
-        assert invitacion.usada_en is None
-
-    async def test_invitacion_individual(self, cerrada, activa, error):
-        aula = _Aula()
-        aula.comision.cerrada, aula.comision.activa = cerrada, activa
-        caso = GenerarInvitacionUseCase(aula.comisiones, aula.invitaciones, FakeNotificador())
-
-        with pytest.raises(error):
-            await caso.execute(aula.comision.id, aula.docente_id, None, aula.docente_id)
-
-        assert aula.invitaciones.invitaciones == {}
-
-    async def test_link_grupal(self, cerrada, activa, error):
-        aula = _Aula()
-        aula.comision.cerrada, aula.comision.activa = cerrada, activa
-        caso = GenerarInvitacionGrupalUseCase(aula.comisiones, aula.invitaciones)
-
-        with pytest.raises(error):
-            await caso.execute(aula.comision.id, aula.docente_id)
-
-        assert aula.invitaciones.invitaciones == {}
-
-
-class TestInvitacionIndividualDeUnSoloUso:
-    async def test_el_segundo_registro_con_el_mismo_link_se_rechaza(self):
-        aula = _Aula()
-        invitacion = await aula.invitacion()
-        await aula.registrar().execute(invitacion.token, "Ana", "ana@fiuner.edu.ar", CLAVE)
-
-        with pytest.raises(InvitacionYaUsada):
-            await aula.registrar().execute(invitacion.token, "Bruno", "bruno@fiuner.edu.ar", CLAVE)
-
-        assert len(aula.usuarios.usuarios) == 1
-
-    async def test_la_individual_se_relee_bloqueada_antes_de_decidir(self):
-        """El segundo registro la relee ya usada, no la lectura vieja que vio libre."""
-        aula = _Aula()
-        invitacion = await aula.invitacion()
-        leidas: list[object] = []
-        original = aula.invitaciones.obtener_individual_bloqueada
-
-        async def _espiar(invitacion_id):
-            leidas.append(invitacion_id)
-            return await original(invitacion_id)
-
-        aula.invitaciones.obtener_individual_bloqueada = _espiar  # type: ignore[method-assign]
-
-        await aula.registrar().execute(invitacion.token, "Ana", "ana@fiuner.edu.ar", CLAVE)
-
-        assert leidas == [invitacion.id]
-
-    async def test_la_grupal_sigue_admitiendo_varios(self):
-        aula = _Aula()
-        grupal, _ = await GenerarInvitacionGrupalUseCase(
-            aula.comisiones, aula.invitaciones
-        ).execute(aula.comision.id, aula.docente_id)
-
-        for nombre in ("ana", "bruno"):
-            await aula.registrar().execute(grupal.token, nombre, f"{nombre}@fiuner.edu.ar", CLAVE)
-
-        assert grupal.usos == 2
 
 
 class _Baja:
@@ -145,13 +23,12 @@ class _Baja:
         self.comisiones = FakeComisionRepository()
         self.comisiones.comisiones[self.comision.id] = self.comision
         self.query = FakeComisionQueryRepository()
-        self.invitaciones = FakeInvitacionRepository()
         self.actividad = FakeEvaluacionConsultaPort()
 
     async def eliminar(self) -> Comision | None:
-        return await EliminarComisionUseCase(
-            self.comisiones, self.query, self.invitaciones, self.actividad
-        ).execute(self.comision.id)
+        return await EliminarComisionUseCase(self.comisiones, self.query, self.actividad).execute(
+            self.comision.id
+        )
 
 
 class TestEliminarComision:
@@ -168,16 +45,6 @@ class TestEliminarComision:
         resultado = await baja.eliminar()
 
         assert resultado is baja.comision and baja.comision.activa is False
-
-    async def test_con_una_invitacion_la_baja_es_logica_y_la_invitacion_se_conserva(self):
-        baja = _Baja()
-        invitacion = Invitacion.crear(baja.comision.id, uuid4())
-        await baja.invitaciones.guardar(invitacion)
-
-        resultado = await baja.eliminar()
-
-        assert resultado is baja.comision and baja.comision.activa is False
-        assert invitacion.id in baja.invitaciones.invitaciones
 
     async def test_con_actividad_o_sesiones_la_baja_es_logica(self):
         baja = _Baja()

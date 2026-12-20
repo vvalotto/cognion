@@ -104,7 +104,7 @@ class Comision:
         """Una sola regla de alta: la comisión debe estar activa y abierta (`US-RT-05`).
 
         Levanta `ComisionDeshabilitada` si está dada de baja y `ComisionCerrada` si está cerrada.
-        La usan el autoregistro, el registro por invitación y la generación de invitaciones.
+        La usan «Mis materias» y la inscripción del administrador.
         """
         if not self.activa:
             raise ComisionDeshabilitada(self.id)

@@ -646,91 +646,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/comisiones/{comision_id}/invitaciones": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generar Invitacion
-         * @description Genera una invitación para la comisión; responde 422/404/403 según el error de dominio.
-         *
-         *     403 si el Docente que llama no está asignado a `comision_id` (`US-ADJ-57`).
-         */
-        post: operations["generar_invitacion_comisiones__comision_id__invitaciones_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/comisiones/{comision_id}/invitaciones-grupales": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generar Invitacion Grupal
-         * @description Genera el link grupal de la comisión y desactiva el grupal vigente anterior.
-         *
-         *     Responde 403 si el Docente no está asignado, 404 si la comisión no existe y 422 si
-         *     `duracion_minutos` no es 15, 60 ni 1440.
-         */
-        post: operations["generar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/comisiones/{comision_id}/invitaciones-grupales/ultima": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener Ultima Invitacion Grupal
-         * @description Devuelve el estado del último link grupal, o `null` si la comisión nunca generó uno.
-         */
-        get: operations["obtener_ultima_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_ultima_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/comisiones/{comision_id}/invitaciones-grupales/{invitacion_id}/revocar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Revocar Invitacion Grupal
-         * @description Desactiva el link grupal; idempotente. 403 si el Docente no está asignado, 404 si no hay.
-         */
-        post: operations["revocar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales__invitacion_id__revocar_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/comisiones/{comision_id}/reabrir": {
         parameters: {
             query?: never;
@@ -1161,31 +1076,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/identidad/invitaciones/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener Invitacion
-         * @description Vista previa de una invitación por token, sin consumirla; endpoint público, sin JWT.
-         *
-         *     Responde 404 si el token no corresponde a ninguna invitación, o 422 si ya venció, la
-         *     desactivaron o ya fue usada; `detail.codigo` informa el motivo (`invitacion_invalida`,
-         *     `invitacion_vencida`, `invitacion_revocada` o `invitacion_usada`, `US-ADJ-67`) porque es una
-         *     consulta anónima por token, sin riesgo de enumerar invitaciones ajenas (`US-ADJ-08`).
-         */
-        get: operations["obtener_invitacion_identidad_invitaciones__token__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/identidad/login": {
         parameters: {
             query?: never;
@@ -1230,11 +1120,9 @@ export interface paths {
          * Confirmar Recuperacion Password
          * @description Canjea un token de recuperación por una contraseña nueva; endpoint público, sin JWT.
          *
-         *     Responde 422 si el token no es válido (inexistente, vencido o ya usado — mismo status y
-         *     criterio que `InvitacionInvalida`/`InvitacionVencida`/`InvitacionYaUsada` en
-         *     `registro_router.py`) o si `password_nueva` no cumple INV-ID-11 ampliada. Desbloquea la
-         *     cuenta y resetea sus contadores de intentos fallidos (`US-ADJ-62`); no reactiva una cuenta
-         *     deshabilitada.
+         *     Responde 422 si el token no es válido (inexistente, vencido o ya usado) o si `password_nueva`
+         *     no cumple INV-ID-11 ampliada. Desbloquea la cuenta y resetea sus contadores de intentos
+         *     fallidos (`US-ADJ-62`); no reactiva una cuenta deshabilitada.
          */
         post: operations["confirmar_recuperacion_password_identidad_recuperar_password_confirmar_post"];
         delete?: never;
@@ -1261,31 +1149,6 @@ export interface paths {
          *     pedidos de más por correo o por origen (`US-RT-09`) responden igual y no mandan nada.
          */
         post: operations["solicitar_recuperacion_password_identidad_recuperar_password_solicitar_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/identidad/registro": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Registrar Estudiante
-         * @description Registra un Estudiante vía invitación; endpoint público, sin JWT (aún no autenticado).
-         *
-         *     Responde 409 si el email ya está registrado, 422 si la invitación no es válida (inexistente,
-         *     vencida, desactivada o ya usada) o si `password` no cumple INV-ID-11 (`US-ADJ-36`). El
-         *     `detail.codigo` distingue el motivo, y `password_invalida` no se confunde con un link inválido
-         *     (`US-ADJ-67`).
-         */
-        post: operations["registrar_estudiante_identidad_registro_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2872,33 +2735,6 @@ export interface components {
             /** Nombre */
             nombre: string;
         };
-        /**
-         * GenerarInvitacionGrupalRequest
-         * @description Body de la generación de un link grupal; el dominio valida la duración (`US-ADJ-67`).
-         */
-        GenerarInvitacionGrupalRequest: {
-            /**
-             * Duracion Minutos
-             * @default 60
-             */
-            duracion_minutos: number;
-        };
-        /**
-         * GenerarInvitacionRequest
-         * @description Body de la request de generación de una invitación.
-         *
-         *     `email_destinatario` es opcional desde `US-ADJ-26`: si no se envía, el use case omite el
-         *     envío de email y la invitación solo sirve para compartir el link manualmente.
-         */
-        GenerarInvitacionRequest: {
-            /**
-             * Docente Id
-             * Format: uuid
-             */
-            docente_id: string;
-            /** Email Destinatario */
-            email_destinatario?: string | null;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2961,94 +2797,6 @@ export interface components {
              * Format: uuid
              */
             comision_id: string;
-        };
-        /**
-         * InvitacionGrupalEstadoResponse
-         * @description Estado del último link grupal; el `token` solo viaja si está vigente (`US-ADJ-67`).
-         */
-        InvitacionGrupalEstadoResponse: {
-            /** Estado */
-            estado: string;
-            /**
-             * Expira En
-             * Format: date-time
-             */
-            expira_en: string;
-            /**
-             * Generada En
-             * Format: date-time
-             */
-            generada_en: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Token */
-            token: string | null;
-            /** Usos */
-            usos: number;
-        };
-        /**
-         * InvitacionGrupalResponse
-         * @description Link grupal recién generado (`US-ADJ-67`).
-         */
-        InvitacionGrupalResponse: {
-            /**
-             * Comision Id
-             * Format: uuid
-             */
-            comision_id: string;
-            /**
-             * Expira En
-             * Format: date-time
-             */
-            expira_en: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Token */
-            token: string;
-        };
-        /**
-         * InvitacionPreviewResponse
-         * @description Vista previa de una invitación vigente, sin datos sensibles (`US-ADJ-08`).
-         */
-        InvitacionPreviewResponse: {
-            /** Horario */
-            horario: string;
-            /** Materia */
-            materia: string;
-        };
-        /**
-         * InvitacionResponse
-         * @description Representación de una invitación devuelta por la API.
-         */
-        InvitacionResponse: {
-            /**
-             * Comision Id
-             * Format: uuid
-             */
-            comision_id: string;
-            /**
-             * Docente Id
-             * Format: uuid
-             */
-            docente_id: string;
-            /**
-             * Expira En
-             * Format: date-time
-             */
-            expira_en: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Token */
-            token: string;
         };
         /**
          * LoginRequest
@@ -3431,20 +3179,6 @@ export interface components {
             motivo: string;
         };
         /**
-         * RegistrarEstudianteRequest
-         * @description Body de la request de registro de un Estudiante vía invitación.
-         */
-        RegistrarEstudianteRequest: {
-            /** Email */
-            email: string;
-            /** Nombre */
-            nombre: string;
-            /** Password */
-            password: string;
-            /** Token */
-            token: string;
-        };
-        /**
          * RegistrarRespuestaRequest
          * @description Body de la request de confirmación de una respuesta.
          */
@@ -3458,28 +3192,6 @@ export interface components {
              * Format: uuid
              */
             pregunta_id: string;
-        };
-        /**
-         * RegistroResponse
-         * @description Representación del Estudiante registrado devuelta por la API.
-         */
-        RegistroResponse: {
-            /**
-             * Comision Id
-             * Format: uuid
-             */
-            comision_id: string;
-            /** Email */
-            email: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Materia */
-            materia: string;
-            /** Nombre */
-            nombre: string;
         };
         /**
          * ResetearPasswordRequest
@@ -4888,137 +4600,6 @@ export interface operations {
             };
         };
     };
-    generar_invitacion_comisiones__comision_id__invitaciones_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comision_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerarInvitacionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    generar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comision_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerarInvitacionGrupalRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionGrupalResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    obtener_ultima_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_ultima_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comision_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionGrupalEstadoResponse"] | null;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    revocar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales__invitacion_id__revocar_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comision_id: string;
-                invitacion_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     reabrir_comision_comisiones__comision_id__reabrir_post: {
         parameters: {
             query?: never;
@@ -5617,37 +5198,6 @@ export interface operations {
             };
         };
     };
-    obtener_invitacion_identidad_invitaciones__token__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionPreviewResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     login_identidad_login_post: {
         parameters: {
             query?: never;
@@ -5734,39 +5284,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SolicitarRecuperacionPasswordResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    registrar_estudiante_identidad_registro_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegistrarEstudianteRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RegistroResponse"];
                 };
             };
             /** @description Validation Error */

@@ -1,6 +1,6 @@
 # ADR-027 — Link de invitación grupal con vencimiento corto (matiza el uso único y los 7 días de ADR-012)
 
-**Estado:** Aceptado
+**Estado:** Reemplazado por `ADR-043` (2026-12-20): el link grupal se retiró
 **Fecha:** 2026-11-08
 **Origen:** `US-ADJ-67` (Issue [#590](https://github.com/vvalotto/cognion/issues/590)), Incremento 9, Iteración 2; decisiones de Víctor en #593. Relacionado con `ADR-012` (política de invitación) y `RF-25` (autoregistro).
 

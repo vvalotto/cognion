@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import uuid
 from dataclasses import dataclass
 
@@ -36,7 +35,7 @@ class Aula:
 
 
 async def limpiar_todo() -> None:
-    """Vacía Identidad (con sus invitaciones) y lo que cuelga de las comisiones."""
+    """Vacía Identidad y lo que cuelga de las comisiones."""
     await _limpiar_tablas_identidad()
     await limpiar()
 
@@ -85,38 +84,6 @@ async def dar_de_baja(comision_id: str) -> None:
         assert comision is not None
         comision.deshabilitar()
         await repo.actualizar(comision)
-
-
-async def invitar(aula: Aula) -> dict:
-    """Una invitación individual del docente de la comisión."""
-    respuesta = await pedir(
-        "POST",
-        f"/comisiones/{aula.comision_id}/invitaciones",
-        aula.docente,
-        json={"docente_id": str(aula.docente_id)},
-    )
-    assert respuesta.status_code == 201, respuesta.text
-    return respuesta.json()
-
-
-def registro(token: str, email: str | None = None) -> dict:
-    """Cuerpo de un registro por invitación."""
-    return {
-        "token": token,
-        "nombre": "Estudiante",
-        "email": email or f"e.{uuid.uuid4()}@fiuner.edu.ar",
-        "password": CLAVE,
-    }
-
-
-async def registrar(token: str, email: str | None = None) -> Response:
-    """Registra un estudiante con la invitación."""
-    return await pedir("POST", "/identidad/registro", json=registro(token, email))
-
-
-async def registrar_juntos(token: str, cantidad: int) -> list[Response]:
-    """`cantidad` registros con correos distintos y el mismo link, a la vez."""
-    return await asyncio.gather(*(registrar(token) for _ in range(cantidad)))
 
 
 async def contar(tabla: str, donde: str = "TRUE", **params) -> int:

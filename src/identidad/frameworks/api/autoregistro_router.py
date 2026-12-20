@@ -1,4 +1,4 @@
-"""Router FastAPI de autoregistro de cuentas sin invitación (`US-ADJ-41`, `US-13.2.1`)."""
+"""Router FastAPI de autoregistro de cuentas (`US-ADJ-41`, `US-13.2.1`)."""
 
 from __future__ import annotations
 

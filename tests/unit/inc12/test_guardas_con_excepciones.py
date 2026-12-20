@@ -116,8 +116,6 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
     "ADR-029: los routers no importan los errores de dominio para traducirlos": [
         "src.identidad.frameworks.api.comisiones_router -> src.identidad.entities.errors",
         "src.identidad.frameworks.api.perfil_router -> src.identidad.entities.errors",
-        "src.identidad.frameworks.api.registro_router -> src.identidad.entities.errors",
-        "src.identidad.frameworks.api.errores_invitacion -> src.identidad.entities.errors",
         "src.actividad_evaluativa.frameworks.api.sesiones_en_vivo_router -> src.shared.entities.errors",
     ],
     "ADR-031: los routers no importan entidades ni puertos del dominio": [

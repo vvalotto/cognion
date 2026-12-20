@@ -38,7 +38,6 @@ async def _vaciar() -> None:
     async with unidad_de_trabajo() as session:
         for tabla in (
             "token_recuperacion_password",
-            "invitacion",
             "comision_docentes",
             "estudiante",
             "comision",

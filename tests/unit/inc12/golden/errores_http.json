@@ -431,9 +431,7 @@
   "origen": "derivado del router",
   "status": 403,
   "traducciones_actuales": [
-   "comisiones_router.py:403:str(exc)",
-   "invitaciones_grupales_router.py:403:str(exc)",
-   "invitaciones_router.py:403:str(exc)"
+   "comisiones_router.py:403:str(exc)"
   ]
  },
  "identidad.ComisionNoExiste": {
@@ -442,9 +440,7 @@
   "status": 404,
   "traducciones_actuales": [
    "autoregistro_router.py:422:str(exc)",
-   "comisiones_router.py:404:str(exc)",
-   "invitaciones_grupales_router.py:404:str(exc)",
-   "invitaciones_router.py:404:str(exc)"
+   "comisiones_router.py:404:str(exc)"
   ]
  },
  "identidad.CredencialesInvalidas": {
@@ -478,22 +474,6 @@
    "auth_router.py:403:dict:'codigo','mensaje'"
   ]
  },
- "identidad.DocenteNoAsignadoAComision": {
-  "categoria": "ReglaViolada",
-  "origen": "derivado del router",
-  "status": 422,
-  "traducciones_actuales": [
-   "invitaciones_router.py:422:str(exc)"
-  ]
- },
- "identidad.DuracionInvitacionInvalida": {
-  "categoria": "ReglaViolada",
-  "origen": "derivado del router",
-  "status": 422,
-  "traducciones_actuales": [
-   "invitaciones_grupales_router.py:422:str(exc)"
-  ]
- },
  "identidad.EmailYaRegistrado": {
   "categoria": "Conflicto",
   "origen": "derivado del router",
@@ -501,35 +481,8 @@
   "traducciones_actuales": [
    "autoregistro_router.py:409:str(exc)",
    "cuentas_router.py:409:str(exc)",
-   "registro_router.py:409:str(exc)",
    "usuarios_router.py:409:str(exc)"
   ]
- },
- "identidad.InvitacionInvalida": {
-  "categoria": "NoEncontrado",
-  "origen": "derivado del router",
-  "status": 404,
-  "traducciones_actuales": [
-   "invitaciones_grupales_router.py:404:str(exc)"
-  ]
- },
- "identidad.InvitacionRevocada": {
-  "categoria": "ReglaViolada",
-  "origen": "decidido en la Fase 0 (sin traducción en un router)",
-  "status": 422,
-  "traducciones_actuales": []
- },
- "identidad.InvitacionVencida": {
-  "categoria": "ReglaViolada",
-  "origen": "decidido en la Fase 0 (sin traducción en un router)",
-  "status": 422,
-  "traducciones_actuales": []
- },
- "identidad.InvitacionYaUsada": {
-  "categoria": "ReglaViolada",
-  "origen": "decidido en la Fase 0 (sin traducción en un router)",
-  "status": 422,
-  "traducciones_actuales": []
  },
  "identidad.MateriaNoAutorizada": {
   "categoria": "NoAutorizado",

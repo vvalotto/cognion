@@ -50,7 +50,7 @@ def test_el_estado_actual_cumple_todos_los_contratos():
     [
         (
             f"src/identidad/entities/{MODULO_SEMBRADO}",
-            "from src.identidad.use_cases import obtener_invitacion\n",
+            "from src.identidad.use_cases import crear_comision\n",
             "Capas dentro de cada BC",
         ),
         (

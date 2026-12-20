@@ -31,14 +31,15 @@ matriz ya resuelve para los RF.
 | **Especificado** | Tiene US-IEDD con precondición/postcondición/invariantes | `docs/specs/` |
 | **Implementado** | Código integrado en `develop` | Tests unitarios pasando + revisión de código |
 | **Validado** | Tests + UAT + baseline de cierre | `.cm/baselines/` |
+| **Retirado** | Se quitó del alcance por una decisión posterior; la fila conserva su historia | `ADR` que lo retira |
 
-No usar "definido" sin calificar a cuál de estos cuatro corresponde.
+No usar "definido" sin calificar a cuál de estos estados corresponde.
 
 ## 3. Matriz
 
 | RF | BC | Incremento | US-IEDD | Estado |
 |---|---|---|---|---|
-| RF-01 | Identidad | 1 | US-1.1.1, US-1.1.2, US-1.1.3 (backend); US-1.1.6, US-1.1.8 (frontend); US-RT-05 (`Correctiva v1.2.2`: la invitación individual sirve una sola vez y no sirve si la comisión está cerrada o de baja; validada en `BL-022`) | Validado |
+| RF-01 | Identidad | 1 | US-1.1.1, US-1.1.2, US-1.1.3 (backend); US-1.1.6, US-1.1.8 (frontend); US-RT-05 (`Correctiva v1.2.2`); **US-13.3.4** (Inc. 13: el link de invitación se retira; `ADR-043`). Validado en `BL-022` y retirado en el Incremento 13 | Retirado |
 | RF-02 | Identidad | 1 | US-1.1.4, US-1.1.5 (backend); US-1.1.6, US-1.1.7 (frontend); US-RT-08 (`Correctiva v1.2.3`: dar de baja una cuenta le corta la sesión en el siguiente pedido y en el canal en vivo; validada en `BL-023`) | Validado |
 | RF-03 | Identidad | 2 | US-2.2.1, US-2.2.2, US-2.2.3, US-2.2.4 (backend); US-2.2.6, US-2.2.7, US-2.2.9 (frontend); US-RT-05 (`Correctiva v1.2.2`: tests de editar, activar y eliminar cuentas y comisiones; la baja de comisión y de estudiante mira lo que las usa; validada en `BL-022`); US-RT-10 (`Correctiva v1.2.3`: una materia dada de baja no admite crear comisiones y un solo control de docente asignado; validada en `BL-023`) | Validado |
 | RF-04 | Banco de preguntas | 2 | US-2.1.1, US-2.1.3, US-2.1.4 (backend); US-2.1.8, US-2.1.9, US-2.1.11 (frontend); US-RT-10 (`Correctiva v1.2.3`: una materia dada de baja se consulta pero no admite cargar preguntas; validada en `BL-023`) | Validado |
@@ -63,7 +64,7 @@ No usar "definido" sin calificar a cuál de estos cuatro corresponde.
 | RF-22 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-46 (backend); US-ADJ-50 (frontend); US-RT-10 (`Correctiva v1.2.3`: los informes cuentan lo no respondido como incorrecto, igual que la nota final; validada en `BL-023`) | Validado |
 | RF-23 | Analytics | 5-ADJ | US-ADJ-32, US-ADJ-33, US-ADJ-34 (modelado); US-ADJ-47 (backend); US-ADJ-51 (frontend) | Validado |
 | RF-24 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-38, US-ADJ-39 (backend); US-ADJ-40 (frontend); US-RT-09 (`Correctiva`: límite de pedidos y envío fuera del request) | Validado |
-| RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend); US-13.2.1 (registro sin materia, Inc. 13, pendiente de UAT de cierre) | Validado |
+| RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend); US-13.2.1 (registro sin materia, Inc. 13, pendiente de UAT de cierre); US-13.3.4 (Inc. 13: ya no convive con el registro por invitación, que se retiró) | Validado |
 | RF-26 | Identidad | 13 | US-13.1.1 (la inscripción como registro propio, `ADR-042`), US-13.2.2 (anotarse desde «Mis materias»), US-13.2.3 (dejar la materia, cambiar de comisión, cursadas anteriores), US-13.2.4 (Mis actividades y Mi desempeño con varias comisiones), US-13.3.1 (baja de un inscripto por el docente o el administrador), US-13.3.2 (el administrador inscribe, cambia de comisión y da de baja desde la cuenta), US-13.3.3 (no se reabre ni reactiva una comisión que dejaría a alguien en dos abiertas); pendiente de UAT de cierre | Implementado |
 
 > **Sin RF asignado.** `US-MF-04a` (`Mejoras v1.2.0`: el docente cierra y reabre una comisión; Identidad, Actividad Evaluativa y Notificaciones; spec `docs/specs/mejoras-v1.2.0/US-MF-04a.md`; validada en `BL-020`) nace de un pedido del 2026-11-11 y no corresponde a ningún `RF` de `RF_v1`. Lo mismo `US-MF-04b` (resultado final por estudiante de una comisión cerrada y reporte en PDF; Analytics; [`ADR-038`](../adr/ADR-038-resultado-final-de-comision-y-politica-de-calculo.md); spec `docs/specs/mejoras-v1.2.0/US-MF-04b.md`; validada en `BL-020`) y `US-MF-04c` (el docente configura por comisión los parámetros de ese cálculo, con vista previa; Analytics; spec `docs/specs/mejoras-v1.2.0/US-MF-04c.md`; validada en `BL-020`).

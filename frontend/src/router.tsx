@@ -65,9 +65,7 @@ import { AutoregistroDocente } from "@/pages/identidad/AutoregistroDocente"
 import { AutoregistroEstudiante } from "@/pages/identidad/AutoregistroEstudiante"
 import { AutoregistroEstudianteExito, AutoregistroExito } from "@/pages/identidad/AutoregistroExito"
 import { AutoregistroPerfil } from "@/pages/identidad/AutoregistroPerfil"
-import { Registro } from "@/pages/identidad/Registro"
-import { RegistroError } from "@/pages/identidad/RegistroError"
-import { RegistroExito } from "@/pages/identidad/RegistroExito"
+import { LinkDeInvitacionViejo } from "@/pages/identidad/LinkDeInvitacionViejo"
 import { RendirEvaluacion } from "@/pages/actividad-evaluativa/RendirEvaluacion"
 import { ResetearPassword } from "@/pages/cuentas/ResetearPassword"
 import { RevisionEvaluacion } from "@/pages/actividad-evaluativa/RevisionEvaluacion"
@@ -94,9 +92,9 @@ export const router = createBrowserRouter([
       { path: "/autoregistro/estudiante", element: <AutoregistroEstudiante /> },
       { path: "/autoregistro/exito", element: <AutoregistroExito /> },
       { path: "/autoregistro/estudiante/exito", element: <AutoregistroEstudianteExito /> },
-      { path: "/registro", element: <Registro /> },
-      { path: "/registro/error", element: <RegistroError /> },
-      { path: "/registro/exito", element: <RegistroExito /> },
+      { path: "/registro", element: <LinkDeInvitacionViejo /> },
+      { path: "/registro/error", element: <LinkDeInvitacionViejo /> },
+      { path: "/registro/exito", element: <LinkDeInvitacionViejo /> },
       { path: "/recuperar-password", element: <RecuperarPasswordSolicitar /> },
       { path: "/recuperar-password/solicitado", element: <RecuperarPasswordSolicitado /> },
       { path: "/recuperar-password/invalido", element: <RecuperarPasswordTokenInvalido /> },

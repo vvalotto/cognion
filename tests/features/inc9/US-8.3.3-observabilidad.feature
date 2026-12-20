@@ -51,7 +51,7 @@ Feature: Observabilidad mínima: logs estructurados y healthcheck de readiness (
   @logs @seguridad
   Scenario: Los tokens siguen enmascarados en json
     Given la aplicación arrancada con LOG_FORMAT=json
-    When llega un pedido con un token en la query y otro a la ruta de una invitación
+    When llega un pedido con un token en la query y otro a la ruta de recuperación de contraseña
     Then ninguna línea del log contiene el token y aparece ***
 
   @logs @error

@@ -15,7 +15,6 @@ from tests.integration.identidad.api._apoyo_de_alta_y_baja import (
     contar,
     crear_aula,
     dar_de_baja,
-    invitar,
     limpiar_todo,
     pedir,
 )
@@ -140,31 +139,10 @@ class TestEditarYActivarComision:
 
         assert (editar.status_code, activar.status_code, borrar.status_code) == (404, 404, 404)
 
-    async def test_una_comision_de_baja_se_reactiva_y_vuelve_a_admitir(self):
+    async def test_una_comision_de_baja_se_reactiva(self):
         aula = await crear_aula()
         await dar_de_baja(aula.comision_id)
 
         activar = await pedir("POST", f"/comisiones/{aula.comision_id}/activar", aula.admin)
-        invitacion = await invitar(aula)
 
         assert activar.status_code == 200 and activar.json()["activa"] is True
-        assert invitacion["token"]
-
-    async def test_la_invitacion_emitida_antes_de_la_baja_sirve_al_reactivar(self):
-        aula = await crear_aula()
-        invitacion = await invitar(aula)
-        await dar_de_baja(aula.comision_id)
-        await pedir("POST", f"/comisiones/{aula.comision_id}/activar", aula.admin)
-
-        registro = await pedir(
-            "POST",
-            "/identidad/registro",
-            json={
-                "token": invitacion["token"],
-                "nombre": "Ana",
-                "email": f"a.{uuid.uuid4()}@fiuner.edu.ar",
-                "password": CLAVE,
-            },
-        )
-
-        assert registro.status_code == 201, registro.text

@@ -106,11 +106,3 @@ Feature: Registro sin materia (US-13.2.1)
     And otro estudiante inscripto en una comisión abierta
     When el docente crea una actividad para esa comisión
     Then el aviso le llega solo al estudiante inscripto
-
-  # --- D. Lo que no cambia ---
-
-  @backend
-  Scenario: El link de invitación sigue inscribiendo
-    Given un link de invitación vigente de una comisión abierta
-    When una persona se registra con ese link
-    Then queda inscripta en esa comisión

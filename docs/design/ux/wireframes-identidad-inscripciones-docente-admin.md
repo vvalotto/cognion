@@ -83,6 +83,9 @@ inscriptos es la de §2, con «Dar de baja» y los mismos diálogos.
 - Textos a corregir: en «Comisiones de la materia», «Elegí una comisión para ver sus estudiantes.»; en
   «Alta de Docente», la nota sobre la contraseña temporal deja de mencionar invitaciones.
 
+Decisiones aprobadas el 2026-12-20 (`US-13.3.4`): `/registro/exito` también muestra el aviso de link viejo; la
+nota de «Alta de Docente» pasa a «La contraseña es temporal.»
+
 ## 7. Responsive y accesibilidad
 
 Las confirmaciones son diálogos modales (`role="dialog"`, `aria-modal`), se cierran con `Esc` y devuelven el
