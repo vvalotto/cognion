@@ -241,6 +241,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
+     "src.actividad_evaluativa.entities.inscripciones_del_estudiante",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
      "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process",
      "implementa"
     ],
@@ -342,6 +347,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process",
      "externo:identidad:codigo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.frameworks.adapters.estudiante_consulta_port_in_process",
+     "src.actividad_evaluativa.entities.inscripciones_del_estudiante",
      "usa"
     ],
     [
@@ -500,6 +510,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.frameworks.repositories.estudiante_evaluaciones_query_repository",
+     "tabla:ranking_por_sesion",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.frameworks.repositories.evaluacion_activa_query_repository",
      "src.actividad_evaluativa.entities.evaluacion",
      "usa"
@@ -532,6 +547,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.frameworks.repositories.sesiones_en_vivo_query_repository",
      "src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.frameworks.repositories.sesiones_en_vivo_query_repository",
+     "src.actividad_evaluativa.entities.eventos_en_vivo",
      "usa"
     ],
     [
@@ -726,6 +746,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.interface_adapters.controllers.revision_controller",
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.interface_adapters.controllers.revision_controller",
      "src.actividad_evaluativa.use_cases.obtener_revision_evaluacion",
      "usa"
     ],
@@ -860,6 +885,16 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
      "src.actividad_evaluativa.use_cases._comision_abierta",
      "src.actividad_evaluativa.entities.errors",
      "usa"
@@ -867,6 +902,16 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases._comision_abierta",
      "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases._materia_activa",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases._materia_activa",
+     "src.actividad_evaluativa.entities.ports.materia_consulta_port",
      "usa"
     ],
     [
@@ -946,6 +991,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.avanzar_siguiente_pregunta",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.avanzar_siguiente_pregunta",
      "src.actividad_evaluativa.use_cases.pregunta_presentada",
      "usa"
     ],
@@ -977,6 +1027,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.cancelar_sesion_en_vivo",
      "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.cancelar_sesion_en_vivo",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
      "usa"
     ],
     [
@@ -1146,6 +1201,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.crear_actividad_periodo_abierto",
+     "src.actividad_evaluativa.use_cases._materia_activa",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.crear_actividad_periodo_abierto",
      "src.actividad_evaluativa.use_cases.verificar_autorizacion_comision",
      "usa"
     ],
@@ -1176,12 +1236,27 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
+     "src.actividad_evaluativa.entities.ports.materia_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
      "src.actividad_evaluativa.entities.ports.pregunta_consulta_port",
      "usa"
     ],
     [
      "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
      "src.actividad_evaluativa.use_cases._comision_abierta",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.crear_sesion_en_vivo",
+     "src.actividad_evaluativa.use_cases._materia_activa",
      "usa"
     ],
     [
@@ -1262,6 +1337,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
      "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.eliminar_sesion_en_vivo",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
      "usa"
     ],
     [
@@ -1441,17 +1521,17 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.listar_actividades",
-     "src.actividad_evaluativa.entities.errors",
-     "usa"
-    ],
-    [
-     "src.actividad_evaluativa.use_cases.listar_actividades",
      "src.actividad_evaluativa.entities.ports.actividad_query_port",
      "usa"
     ],
     [
      "src.actividad_evaluativa.use_cases.listar_actividades",
      "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.listar_actividades",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
      "usa"
     ],
     [
@@ -1511,6 +1591,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.listar_participantes",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.listar_participantes",
      "src.actividad_evaluativa.use_cases._resolucion_nombres",
      "usa"
     ],
@@ -1526,6 +1611,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.listar_sesiones_en_vivo",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.listar_sesiones_en_vivo",
      "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
      "usa"
     ],
@@ -1537,6 +1627,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.listar_sesiones_en_vivo",
      "src.actividad_evaluativa.entities.ports.sesiones_en_vivo_query_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.listar_sesiones_en_vivo",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
      "usa"
     ],
     [
@@ -1571,6 +1666,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.modificar_periodo_disponibilidad",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.modificar_periodo_disponibilidad",
      "src.shared.entities.ports.reloj",
      "usa"
     ],
@@ -1597,6 +1697,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.modificar_titulo_actividad",
      "src.actividad_evaluativa.entities.ports.event_store_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.modificar_titulo_actividad",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
      "usa"
     ],
     [
@@ -1641,6 +1746,11 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.mostrar_opciones_en_vivo",
      "src.actividad_evaluativa.use_cases.sesiones_en_vivo",
      "usa"
     ],
@@ -1662,6 +1772,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.obtener_actividad",
      "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_actividad",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
      "usa"
     ],
     [
@@ -1812,6 +1927,51 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.obtener_ranking",
      "src.actividad_evaluativa.use_cases._resolucion_nombres",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.errors",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.evaluacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.eventos_registro",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.ports.estudiante_consulta_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.ports.event_store_port",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.entities.revision_evaluacion",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "src.actividad_evaluativa.use_cases.obtener_revision_evaluacion",
      "usa"
     ],
     [
@@ -2081,12 +2241,12 @@ window.BCDATA = {
     ],
     [
      "src.actividad_evaluativa.use_cases.verificar_autorizacion_comision",
-     "src.actividad_evaluativa.entities.errors",
+     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
      "usa"
     ],
     [
      "src.actividad_evaluativa.use_cases.verificar_autorizacion_comision",
-     "src.actividad_evaluativa.entities.ports.comision_consulta_port",
+     "src.actividad_evaluativa.use_cases._autorizacion_docente",
      "usa"
     ],
     [
@@ -2097,6 +2257,11 @@ window.BCDATA = {
     [
      "src.actividad_evaluativa.use_cases.verificar_vencimientos",
      "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto",
+     "usa"
+    ],
+    [
+     "src.actividad_evaluativa.use_cases.verificar_vencimientos",
+     "src.actividad_evaluativa.entities.errors",
      "usa"
     ],
     [
@@ -2312,6 +2477,18 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Las inscripciones de un Estudiante, vistas desde Actividad Evaluativa (`US-13.1.2`).",
+     "file": "src/actividad_evaluativa/entities/inscripciones_del_estudiante.py",
+     "grupo": "Reglas y valores",
+     "id": "src.actividad_evaluativa.entities.inscripciones_del_estudiante",
+     "items": [
+      "InscripcionEnComision",
+      "InscripcionesDelEstudiante"
+     ],
+     "t": "InscripcionesDelEstudiante"
+    },
+    {
+     "col": "dominio",
      "d": "Aggregate `ParticipacionEnVivo` (`BC-actividad-evaluativa-modelo.md` §14).",
      "file": "src/actividad_evaluativa/entities/participacion_en_vivo.py",
      "grupo": "Agregados",
@@ -2379,6 +2556,7 @@ window.BCDATA = {
       "MateriaNoExiste",
       "MateriaNoAutorizada",
       "RespuestaConFormaInvalida",
+      "ActividadSinPreguntasSuficientes",
       "PreguntasInsuficientes",
       "PeriodoInvalido",
       "CantidadIntentosInvalida",
@@ -2397,6 +2575,8 @@ window.BCDATA = {
       "EvaluacionNoFinalizada",
       "ComisionNoExiste",
       "ComisionCerrada",
+      "ComisionesRequeridas",
+      "EstudianteFueraDeLaActividad",
       "TiempoLimiteInvalido",
       "SesionNoExiste",
       "SesionYaFinalizada",
@@ -2414,9 +2594,11 @@ window.BCDATA = {
       "RankingNoDisponible",
       "ComisionRequerida",
       "ComisionNoAutorizada",
+      "EvaluacionNoAutorizada",
       "SesionYaCancelada",
       "SinParticipantes",
-      "ActividadConEvaluaciones"
+      "ActividadConEvaluaciones",
+      "MateriaDeshabilitada"
      ],
      "t": "errors"
     },
@@ -2428,6 +2610,7 @@ window.BCDATA = {
      "id": "src.actividad_evaluativa.entities.eventos",
      "items": [
       "ActividadEvaluativaCreada",
+      "ComisionesAsignadas",
       "PeriodoDisponibilidadModificado",
       "TituloActividadModificado",
       "ActividadEvaluativaCerrada",
@@ -2851,7 +3034,7 @@ window.BCDATA = {
     },
     {
      "col": "ia",
-     "d": "Presenters de actividades de período abierto (`ADR-031`): entidades y resúmenes -> salidas de la API.",
+     "d": "Presenters de actividades de período abierto (`ADR-031`): entidades y resúmenes -> API.",
      "file": "src/actividad_evaluativa/interface_adapters/presenters/actividad_presenter.py",
      "grupo": "Presenters",
      "id": "src.actividad_evaluativa.interface_adapters.presenters.actividad_presenter",
@@ -3279,12 +3462,30 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "La regla de acceso del docente, en un solo lugar (`US-RT-08`, `ACT-PR-05`).",
+     "file": "src/actividad_evaluativa/use_cases/_autorizacion_docente.py",
+     "grupo": "Soporte compartido",
+     "id": "src.actividad_evaluativa.use_cases._autorizacion_docente",
+     "items": [],
+     "t": "_autorizacion_docente"
+    },
+    {
+     "col": "uc",
      "d": "Verificación común: la comisión no está cerrada (`US-MF-04a`).",
      "file": "src/actividad_evaluativa/use_cases/_comision_abierta.py",
      "grupo": "Soporte compartido",
      "id": "src.actividad_evaluativa.use_cases._comision_abierta",
      "items": [],
      "t": "_comision_abierta"
+    },
+    {
+     "col": "uc",
+     "d": "Verificación común: la materia no está dada de baja (`US-RT-10`, `BAN-PR-03`).",
+     "file": "src/actividad_evaluativa/use_cases/_materia_activa.py",
+     "grupo": "Soporte compartido",
+     "id": "src.actividad_evaluativa.use_cases._materia_activa",
+     "items": [],
+     "t": "_materia_activa"
     },
     {
      "col": "uc",
@@ -3584,6 +3785,17 @@ window.BCDATA = {
       "ObtenerRankingUseCase"
      ],
      "t": "obtener_ranking"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: un Docente pide la revisión de una evaluación de su comisión (`US-RT-08`).",
+     "file": "src/actividad_evaluativa/use_cases/obtener_revision_como_docente.py",
+     "grupo": "Consultas",
+     "id": "src.actividad_evaluativa.use_cases.obtener_revision_como_docente",
+     "items": [
+      "ObtenerRevisionComoDocenteUseCase"
+     ],
+     "t": "obtener_revision_como_docente"
     },
     {
      "col": "uc",
@@ -3892,6 +4104,11 @@ window.BCDATA = {
     [
      "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process",
      "externo:actividad_evaluativa:orm",
+     "usa"
+    ],
+    [
+     "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process",
+     "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process",
      "usa"
     ],
     [
@@ -4217,6 +4434,11 @@ window.BCDATA = {
     [
      "src.analytics.use_cases._periodo_abierto_de_cierre",
      "src.analytics.entities.resultado_de_cierre",
+     "usa"
+    ],
+    [
+     "src.analytics.use_cases._periodo_abierto_de_cierre",
+     "src.shared.entities.ports.reloj",
      "usa"
     ],
     [
@@ -4624,6 +4846,8 @@ window.BCDATA = {
       "Evaluacion",
       "EventoAlmacenado",
       "ParticipacionEnVivo",
+      "es_de_comision",
+      "esta_terminada",
       "historia"
      ],
      "s": "código interno",
@@ -4831,6 +5055,7 @@ window.BCDATA = {
      "grupo": "Lectura",
      "id": "src.analytics.entities.ports.evaluacion_desempeno_consulta_port",
      "items": [
+      "NombreDeActividad",
       "EvaluacionDesempenoResumen",
       "ActividadResumen",
       "RespuestaVigente",
@@ -5453,11 +5678,6 @@ window.BCDATA = {
     ],
     [
      "src.banco_preguntas.frameworks.cli.cargar_datos_iniciales",
-     "src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.frameworks.cli.cargar_datos_iniciales",
      "src.banco_preguntas.frameworks.repositories.banco_repository",
      "usa"
     ],
@@ -5488,16 +5708,6 @@ window.BCDATA = {
     ],
     [
      "src.banco_preguntas.frameworks.cli.cargar_datos_iniciales",
-     "src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.frameworks.cli.cargar_datos_iniciales",
-     "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.frameworks.cli.cargar_datos_iniciales",
      "src.banco_preguntas.use_cases.crear_materia",
      "usa"
     ],
@@ -5524,6 +5734,11 @@ window.BCDATA = {
     [
      "src.banco_preguntas.frameworks.repositories.materia_repository",
      "tabla:materia",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.frameworks.repositories.pregunta_repository",
+     "src.banco_preguntas.entities.errors",
      "usa"
     ],
     [
@@ -5873,22 +6088,7 @@ window.BCDATA = {
     ],
     [
      "src.banco_preguntas.use_cases.cargar_datos_iniciales",
-     "src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.cargar_datos_iniciales",
-     "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.cargar_datos_iniciales",
      "src.banco_preguntas.use_cases.crear_materia",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple",
-     "src.banco_preguntas.entities.errors",
      "usa"
     ],
     [
@@ -5908,16 +6108,6 @@ window.BCDATA = {
     ],
     [
      "src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple",
-     "src.banco_preguntas.entities.ports.banco_repository_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple",
-     "src.banco_preguntas.entities.ports.comision_consulta_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple",
      "src.banco_preguntas.entities.ports.pregunta_repository_port",
      "usa"
     ],
@@ -5927,8 +6117,8 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
-     "src.banco_preguntas.entities.errors",
+     "src.banco_preguntas.use_cases.cargar_pregunta_opcion_multiple",
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
      "usa"
     ],
     [
@@ -5943,22 +6133,17 @@ window.BCDATA = {
     ],
     [
      "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
-     "src.banco_preguntas.entities.ports.banco_repository_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
-     "src.banco_preguntas.entities.ports.comision_consulta_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
      "src.banco_preguntas.entities.ports.pregunta_repository_port",
      "usa"
     ],
     [
      "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
      "src.banco_preguntas.entities.pregunta_plantilla",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.cargar_pregunta_verdadero_falso",
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
      "usa"
     ],
     [
@@ -6042,6 +6227,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.banco_preguntas.use_cases.editar_pregunta",
+     "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
+     "usa"
+    ],
+    [
      "src.banco_preguntas.use_cases.eliminar_materia",
      "src.banco_preguntas.entities.errors",
      "usa"
@@ -6083,16 +6273,6 @@ window.BCDATA = {
     ],
     [
      "src.banco_preguntas.use_cases.eliminar_pregunta",
-     "src.banco_preguntas.entities.ports.banco_repository_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.eliminar_pregunta",
-     "src.banco_preguntas.entities.ports.comision_consulta_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.eliminar_pregunta",
      "src.banco_preguntas.entities.ports.pregunta_repository_port",
      "usa"
     ],
@@ -6102,18 +6282,13 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.banco_preguntas.use_cases.filtrar_banco",
-     "src.banco_preguntas.entities.errors",
+     "src.banco_preguntas.use_cases.eliminar_pregunta",
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
      "usa"
     ],
     [
-     "src.banco_preguntas.use_cases.filtrar_banco",
-     "src.banco_preguntas.entities.ports.banco_repository_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.filtrar_banco",
-     "src.banco_preguntas.entities.ports.comision_consulta_port",
+     "src.banco_preguntas.use_cases.eliminar_pregunta",
+     "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
      "usa"
     ],
     [
@@ -6127,6 +6302,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.banco_preguntas.use_cases.filtrar_banco",
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
+     "usa"
+    ],
+    [
      "src.banco_preguntas.use_cases.importar_preguntas",
      "src.banco_preguntas.entities.errors",
      "usa"
@@ -6144,6 +6324,11 @@ window.BCDATA = {
     [
      "src.banco_preguntas.use_cases.importar_preguntas",
      "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.importar_preguntas",
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
      "usa"
     ],
     [
@@ -6177,33 +6362,8 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.banco_preguntas.use_cases.obtener_materia",
-     "src.banco_preguntas.entities.materia",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.obtener_materia",
-     "src.banco_preguntas.entities.ports.materia_repository_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.previsualizar_importacion",
-     "src.banco_preguntas.entities.errors",
-     "usa"
-    ],
-    [
      "src.banco_preguntas.use_cases.previsualizar_importacion",
      "src.banco_preguntas.entities.importacion_preguntas",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.previsualizar_importacion",
-     "src.banco_preguntas.entities.ports.banco_repository_port",
-     "usa"
-    ],
-    [
-     "src.banco_preguntas.use_cases.previsualizar_importacion",
-     "src.banco_preguntas.entities.ports.comision_consulta_port",
      "usa"
     ],
     [
@@ -6212,6 +6372,16 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.banco_preguntas.use_cases.previsualizar_importacion",
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
+     "src.banco_preguntas.entities.banco",
+     "usa"
+    ],
+    [
      "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
      "src.banco_preguntas.entities.errors",
      "usa"
@@ -6224,6 +6394,36 @@ window.BCDATA = {
     [
      "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
      "src.banco_preguntas.entities.ports.comision_consulta_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
+     "src.banco_preguntas.entities.ports.materia_repository_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
+     "src.banco_preguntas.entities.errors",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
+     "src.banco_preguntas.entities.ports.banco_repository_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
+     "src.banco_preguntas.entities.ports.pregunta_repository_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
+     "src.banco_preguntas.entities.ports.uso_de_preguntas_port",
+     "usa"
+    ],
+    [
+     "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
+     "src.banco_preguntas.entities.pregunta_plantilla",
      "usa"
     ]
    ],
@@ -6418,11 +6618,14 @@ window.BCDATA = {
       "BancoNoExiste",
       "MateriaNoAutorizada",
       "OpcionesInvalidas",
+      "RespuestaCorrectaFaltante",
       "PreguntaNoExiste",
       "PreguntaInactiva",
+      "PreguntaEnUso",
       "PreguntaYaEliminada",
       "FormaDeRespuestaInvalida",
-      "ImportacionInvalida"
+      "ImportacionInvalida",
+      "MateriaDeshabilitada"
      ],
      "t": "errors"
     },
@@ -6614,7 +6817,7 @@ window.BCDATA = {
     },
     {
      "col": "ia",
-     "d": "Controller de la API para la carga de preguntas (la edición y la baja están en `PreguntasEdicionController`).",
+     "d": "Controller de la API para cargar preguntas (editar y dar de baja: otro controller).",
      "file": "src/banco_preguntas/interface_adapters/controllers/preguntas_controller.py",
      "grupo": "Controllers",
      "id": "src.banco_preguntas.interface_adapters.controllers.preguntas_controller",
@@ -6753,6 +6956,19 @@ window.BCDATA = {
       "PreguntaRepositoryPort"
      ],
      "t": "PreguntaRepositoryPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto con el que Banco de Preguntas averigua qué usa sus preguntas (`US-RT-01`).",
+     "file": "src/banco_preguntas/entities/ports/uso_de_preguntas_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.banco_preguntas.entities.ports.uso_de_preguntas_port",
+     "items": [
+      "ActividadQueSortea",
+      "SesionEnVivoSinTerminar",
+      "UsoDePreguntasPort"
+     ],
+     "t": "UsoDePreguntasPort"
     },
     {
      "col": "salida",
@@ -6937,17 +7153,6 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: consulta de solo lectura de una materia por id.",
-     "file": "src/banco_preguntas/use_cases/obtener_materia.py",
-     "grupo": "Consultas",
-     "id": "src.banco_preguntas.use_cases.obtener_materia",
-     "items": [
-      "ObtenerMateriaUseCase"
-     ],
-     "t": "obtener_materia"
-    },
-    {
-     "col": "uc",
      "d": "Caso de uso: vista previa de una importación de preguntas (`US-MF-01`).",
      "file": "src/banco_preguntas/use_cases/previsualizar_importacion.py",
      "grupo": "Comandos",
@@ -6959,7 +7164,7 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Servicio compartido de autorización por materia (`US-ADJ-57`).",
+     "d": "Servicio compartido de autorización por materia (`US-ADJ-57`, `US-RT-10`).",
      "file": "src/banco_preguntas/use_cases/verificar_autorizacion_materia.py",
      "grupo": "Autorización",
      "id": "src.banco_preguntas.use_cases.verificar_autorizacion_materia",
@@ -6967,6 +7172,17 @@ window.BCDATA = {
       "VerificarAutorizacionMateriaService"
      ],
      "t": "verificar_autorizacion_materia"
+    },
+    {
+     "col": "uc",
+     "d": "Servicio: una pregunta que una actividad o sesión necesita no sale de su conjunto (`US-RT-01`).",
+     "file": "src/banco_preguntas/use_cases/verificar_pregunta_en_uso.py",
+     "grupo": "Autorización",
+     "id": "src.banco_preguntas.use_cases.verificar_pregunta_en_uso",
+     "items": [
+      "VerificarPreguntaEnUsoService"
+     ],
+     "t": "verificar_pregunta_en_uso"
     }
    ],
    "nombre": "Banco de Preguntas",
@@ -7009,6 +7225,16 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.identidad.frameworks.api.baja_de_estudiante_router",
+     "usa"
+    ],
+    [
+     "actor:web",
+     "src.identidad.frameworks.api.cambio_de_inscripcion_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.identidad.frameworks.api.comision_cierre_router",
      "usa"
     ],
@@ -7029,12 +7255,12 @@ window.BCDATA = {
     ],
     [
      "actor:web",
-     "src.identidad.frameworks.api.invitaciones_grupales_router",
+     "src.identidad.frameworks.api.inscripcion_router",
      "usa"
     ],
     [
      "actor:web",
-     "src.identidad.frameworks.api.invitaciones_router",
+     "src.identidad.frameworks.api.inscripciones_de_cuenta_router",
      "usa"
     ],
     [
@@ -7050,11 +7276,6 @@ window.BCDATA = {
     [
      "actor:web",
      "src.identidad.frameworks.api.recuperacion_password_router",
-     "usa"
-    ],
-    [
-     "actor:web",
-     "src.identidad.frameworks.api.registro_router",
      "usa"
     ],
     [
@@ -7078,12 +7299,22 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.entities.email",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.entities.errors",
+     "src.identidad.entities.conflicto_de_apertura",
+     "usa"
+    ],
+    [
      "src.identidad.entities.errors",
      "src.identidad.entities.eventos",
      "usa"
     ],
     [
-     "src.identidad.entities.invitacion",
+     "src.identidad.entities.inscripcion",
      "src.identidad.entities.errors",
      "usa"
     ],
@@ -7113,6 +7344,21 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.identidad.entities.ports.comisiones_abiertas_port",
+     "src.identidad.frameworks.repositories.comisiones_abiertas_repository",
+     "implementa"
+    ],
+    [
+     "src.identidad.entities.ports.conflicto_de_apertura_port",
+     "src.identidad.entities.conflicto_de_apertura",
+     "usa"
+    ],
+    [
+     "src.identidad.entities.ports.conflicto_de_apertura_port",
+     "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "implementa"
+    ],
+    [
      "src.identidad.entities.ports.cuenta_query_port",
      "src.identidad.entities.resultado_paginado_cuentas",
      "usa"
@@ -7123,23 +7369,23 @@ window.BCDATA = {
      "implementa"
     ],
     [
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "src.identidad.entities.invitacion",
+     "src.identidad.entities.ports.cursadas_anteriores_port",
+     "src.identidad.frameworks.repositories.cursadas_anteriores_repository",
+     "implementa"
+    ],
+    [
+     "src.identidad.entities.ports.inscripcion_repository_port",
+     "src.identidad.entities.inscripcion",
      "usa"
     ],
     [
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "src.identidad.frameworks.repositories.invitacion_repository",
+     "src.identidad.entities.ports.inscripcion_repository_port",
+     "src.identidad.frameworks.repositories.inscripcion_repository",
      "implementa"
     ],
     [
      "src.identidad.entities.ports.nombre_usuario_query_port",
      "src.identidad.frameworks.repositories.nombre_usuario_query_repository",
-     "implementa"
-    ],
-    [
-     "src.identidad.entities.ports.notificador_port",
-     "src.identidad.frameworks.smtp.notificador_smtp",
      "implementa"
     ],
     [
@@ -7179,6 +7425,11 @@ window.BCDATA = {
     ],
     [
      "src.identidad.entities.usuario",
+     "src.identidad.entities.email",
+     "usa"
+    ],
+    [
+     "src.identidad.entities.usuario",
      "src.identidad.entities.errors",
      "usa"
     ],
@@ -7199,17 +7450,27 @@ window.BCDATA = {
     ],
     [
      "src.identidad.frameworks.api.autoregistro_router",
-     "src.identidad.entities.errors",
-     "usa"
-    ],
-    [
-     "src.identidad.frameworks.api.autoregistro_router",
      "src.identidad.interface_adapters.controllers.autoregistro_controller",
      "usa"
     ],
     [
      "src.identidad.frameworks.api.autoregistro_router",
      "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.api.baja_de_estudiante_router",
+     "src.identidad.interface_adapters.controllers.baja_de_estudiante_controller",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.api.cambio_de_inscripcion_router",
+     "src.identidad.interface_adapters.controllers.cambio_de_inscripcion_controller",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.api.cambio_de_inscripcion_router",
+     "src.identidad.interface_adapters.presenters.inscripcion_presenter",
      "usa"
     ],
     [
@@ -7263,23 +7524,23 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.identidad.frameworks.api.invitaciones_grupales_router",
-     "src.identidad.interface_adapters.controllers.invitaciones_grupales_controller",
+     "src.identidad.frameworks.api.inscripcion_router",
+     "src.identidad.interface_adapters.controllers.inscripcion_controller",
      "usa"
     ],
     [
-     "src.identidad.frameworks.api.invitaciones_grupales_router",
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "src.identidad.frameworks.api.inscripcion_router",
+     "src.identidad.interface_adapters.presenters.inscripcion_presenter",
      "usa"
     ],
     [
-     "src.identidad.frameworks.api.invitaciones_router",
-     "src.identidad.interface_adapters.controllers.invitaciones_controller",
+     "src.identidad.frameworks.api.inscripciones_de_cuenta_router",
+     "src.identidad.interface_adapters.controllers.inscripciones_de_cuenta_controller",
      "usa"
     ],
     [
-     "src.identidad.frameworks.api.invitaciones_router",
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "src.identidad.frameworks.api.inscripciones_de_cuenta_router",
+     "src.identidad.interface_adapters.presenters.inscripcion_presenter",
      "usa"
     ],
     [
@@ -7305,26 +7566,6 @@ window.BCDATA = {
     [
      "src.identidad.frameworks.api.recuperacion_password_router",
      "src.identidad.interface_adapters.controllers.recuperacion_password_controller",
-     "usa"
-    ],
-    [
-     "src.identidad.frameworks.api.registro_router",
-     "src.identidad.entities.errors",
-     "usa"
-    ],
-    [
-     "src.identidad.frameworks.api.registro_router",
-     "src.identidad.interface_adapters.controllers.invitaciones_controller",
-     "usa"
-    ],
-    [
-     "src.identidad.frameworks.api.registro_router",
-     "src.identidad.interface_adapters.controllers.registro_controller",
-     "usa"
-    ],
-    [
-     "src.identidad.frameworks.api.registro_router",
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
      "usa"
     ],
     [
@@ -7374,12 +7615,17 @@ window.BCDATA = {
     ],
     [
      "src.identidad.frameworks.repositories.comision_query_repository",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.comision_query_repository",
      "tabla:comision",
      "usa"
     ],
     [
      "src.identidad.frameworks.repositories.comision_query_repository",
-     "tabla:estudiante",
+     "tabla:inscripcion",
      "usa"
     ],
     [
@@ -7400,6 +7646,61 @@ window.BCDATA = {
     [
      "src.identidad.frameworks.repositories.comision_repository",
      "tabla:docente",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.comisiones_abiertas_repository",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.comisiones_abiertas_repository",
+     "tabla:comision",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.comisiones_abiertas_repository",
+     "tabla:inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.comisiones_abiertas_repository",
+     "tabla:usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "src.identidad.entities.conflicto_de_apertura",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "tabla:comision",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "tabla:estudiante",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "tabla:inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "tabla:usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.cuenta_activa_query_repository",
+     "tabla:usuario",
      "usa"
     ],
     [
@@ -7438,18 +7739,68 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.frameworks.repositories.cursadas_anteriores_repository",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.cursadas_anteriores_repository",
+     "tabla:comision",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.cursadas_anteriores_repository",
+     "tabla:inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.cursadas_anteriores_repository",
+     "tabla:usuario",
+     "usa"
+    ],
+    [
      "src.identidad.frameworks.repositories.email_unico",
      "src.identidad.entities.errors",
      "usa"
     ],
     [
-     "src.identidad.frameworks.repositories.invitacion_repository",
-     "src.identidad.entities.invitacion",
+     "src.identidad.frameworks.repositories.inscripcion_repository",
+     "src.identidad.entities.inscripcion",
      "usa"
     ],
     [
-     "src.identidad.frameworks.repositories.invitacion_repository",
-     "tabla:invitacion",
+     "src.identidad.frameworks.repositories.inscripcion_repository",
+     "src.identidad.frameworks.repositories.inscripciones_query",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.inscripcion_repository",
+     "tabla:comision",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.inscripcion_repository",
+     "tabla:estudiante",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.inscripcion_repository",
+     "tabla:inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.inscripciones_query",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.inscripciones_query",
+     "tabla:comision",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.inscripciones_query",
+     "tabla:inscripcion",
      "usa"
     ],
     [
@@ -7479,6 +7830,11 @@ window.BCDATA = {
     ],
     [
      "src.identidad.frameworks.repositories.usuario_repository",
+     "src.identidad.frameworks.repositories.inscripcion_repository",
+     "usa"
+    ],
+    [
+     "src.identidad.frameworks.repositories.usuario_repository",
      "tabla:administrador",
      "usa"
     ],
@@ -7498,11 +7854,6 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.identidad.frameworks.smtp.notificador_smtp",
-     "externo:smtp",
-     "usa"
-    ],
-    [
      "src.identidad.interface_adapters.controllers.auth_controller",
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "usa"
@@ -7510,16 +7861,6 @@ window.BCDATA = {
     [
      "src.identidad.interface_adapters.controllers.auth_controller",
      "src.identidad.use_cases.iniciar_sesion",
-     "usa"
-    ],
-    [
-     "src.identidad.interface_adapters.controllers.autoregistro_controller",
-     "src.identidad.entities.ports.comision_query_port",
-     "usa"
-    ],
-    [
-     "src.identidad.interface_adapters.controllers.autoregistro_controller",
-     "src.identidad.entities.ports.materia_port",
      "usa"
     ],
     [
@@ -7535,6 +7876,26 @@ window.BCDATA = {
     [
      "src.identidad.interface_adapters.controllers.autoregistro_controller",
      "src.identidad.use_cases.autoregistrar_estudiante",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.baja_de_estudiante_controller",
+     "src.identidad.use_cases.dar_de_baja_estudiante",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.cambio_de_inscripcion_controller",
+     "src.identidad.interface_adapters.presenters.inscripcion_presenter",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.cambio_de_inscripcion_controller",
+     "src.identidad.use_cases.cambiar_de_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.interface_adapters.controllers.cambio_de_inscripcion_controller",
+     "src.identidad.use_cases.dejar_la_materia",
      "usa"
     ],
     [
@@ -7648,38 +8009,38 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.invitaciones_controller",
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "src.identidad.interface_adapters.controllers.inscripcion_controller",
+     "src.identidad.interface_adapters.presenters.inscripcion_presenter",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.invitaciones_controller",
-     "src.identidad.use_cases.generar_invitacion",
+     "src.identidad.interface_adapters.controllers.inscripcion_controller",
+     "src.identidad.use_cases.anotarse_en_comision",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.invitaciones_controller",
-     "src.identidad.use_cases.obtener_invitacion",
+     "src.identidad.interface_adapters.controllers.inscripcion_controller",
+     "src.identidad.use_cases.listar_comisiones_para_estudiante",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.invitaciones_grupales_controller",
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
+     "src.identidad.interface_adapters.controllers.inscripciones_de_cuenta_controller",
+     "src.identidad.interface_adapters.presenters.inscripcion_presenter",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.invitaciones_grupales_controller",
-     "src.identidad.use_cases.generar_invitacion_grupal",
+     "src.identidad.interface_adapters.controllers.inscripciones_de_cuenta_controller",
+     "src.identidad.use_cases.cambiar_por_administrador",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.invitaciones_grupales_controller",
-     "src.identidad.use_cases.obtener_ultima_invitacion_grupal",
+     "src.identidad.interface_adapters.controllers.inscripciones_de_cuenta_controller",
+     "src.identidad.use_cases.inscribir_por_administrador",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.invitaciones_grupales_controller",
-     "src.identidad.use_cases.revocar_invitacion_grupal",
+     "src.identidad.interface_adapters.controllers.inscripciones_de_cuenta_controller",
+     "src.identidad.use_cases.listar_comisiones_de_cuenta",
      "usa"
     ],
     [
@@ -7698,16 +8059,6 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.controllers.registro_controller",
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
-     "usa"
-    ],
-    [
-     "src.identidad.interface_adapters.controllers.registro_controller",
-     "src.identidad.use_cases.registrar_estudiante_con_materia",
-     "usa"
-    ],
-    [
      "src.identidad.interface_adapters.controllers.usuarios_controller",
      "src.identidad.interface_adapters.presenters.identidad_presenter",
      "usa"
@@ -7729,17 +8080,7 @@ window.BCDATA = {
     ],
     [
      "src.identidad.interface_adapters.presenters.identidad_presenter",
-     "src.identidad.entities.invitacion",
-     "usa"
-    ],
-    [
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
      "src.identidad.entities.ports.comision_query_port",
-     "usa"
-    ],
-    [
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
-     "src.identidad.entities.ports.materia_port",
      "usa"
     ],
     [
@@ -7758,18 +8099,58 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
-     "src.identidad.use_cases.obtener_invitacion",
+     "src.identidad.interface_adapters.presenters.inscripcion_presenter",
+     "src.identidad.use_cases.listar_comisiones_para_estudiante",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
-     "src.identidad.use_cases.obtener_ultima_invitacion_grupal",
+     "src.identidad.use_cases._comision_ofrecida",
+     "src.identidad.entities.comision",
      "usa"
     ],
     [
-     "src.identidad.interface_adapters.presenters.identidad_presenter",
-     "src.identidad.use_cases.registrar_estudiante_con_materia",
+     "src.identidad.use_cases._comision_ofrecida",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._comision_ofrecida",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._comision_ofrecida",
+     "src.identidad.entities.ports.materia_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._conflicto_de_apertura",
+     "src.identidad.entities.comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._conflicto_de_apertura",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._conflicto_de_apertura",
+     "src.identidad.entities.ports.conflicto_de_apertura_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._cuenta_de_estudiante",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._cuenta_de_estudiante",
+     "src.identidad.entities.ports.usuario_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._cuenta_de_estudiante",
+     "src.identidad.entities.usuario",
      "usa"
     ],
     [
@@ -7788,6 +8169,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.use_cases._reglas_de_baja",
+     "src.identidad.entities.comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._reglas_de_baja",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases._reglas_de_baja",
+     "src.identidad.entities.ports.evaluacion_consulta_port",
+     "usa"
+    ],
+    [
      "src.identidad.use_cases.activar_comision",
      "src.identidad.entities.comision",
      "usa"
@@ -7803,6 +8199,16 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.use_cases.activar_comision",
+     "src.identidad.entities.ports.conflicto_de_apertura_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.activar_comision",
+     "src.identidad.use_cases._conflicto_de_apertura",
+     "usa"
+    ],
+    [
      "src.identidad.use_cases.activar_cuenta",
      "src.identidad.entities.errors",
      "usa"
@@ -7815,6 +8221,26 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.activar_cuenta",
      "src.identidad.entities.usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.anotarse_en_comision",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.anotarse_en_comision",
+     "src.identidad.entities.ports.materia_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.anotarse_en_comision",
+     "src.identidad.use_cases._comision_ofrecida",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.anotarse_en_comision",
+     "src.identidad.use_cases.inscribir",
      "usa"
     ],
     [
@@ -7880,11 +8306,6 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.autoregistrar_estudiante",
      "src.identidad.entities.eventos",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.autoregistrar_estudiante",
-     "src.identidad.entities.ports.comision_repository_port",
      "usa"
     ],
     [
@@ -7940,6 +8361,46 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.bootstrap_administrador",
      "src.identidad.use_cases.crear_usuario",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.identidad.entities.ports.evaluacion_consulta_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.identidad.entities.ports.inscripcion_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.identidad.entities.ports.materia_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.identidad.use_cases._comision_ofrecida",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_de_comision",
+     "src.shared.entities.ports.reloj",
      "usa"
     ],
     [
@@ -7975,6 +8436,21 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.cambiar_password",
      "src.identidad.use_cases.politica_bloqueo",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_por_administrador",
+     "src.identidad.entities.ports.usuario_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_por_administrador",
+     "src.identidad.use_cases._cuenta_de_estudiante",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.cambiar_por_administrador",
+     "src.identidad.use_cases.cambiar_de_comision",
      "usa"
     ],
     [
@@ -8108,6 +8584,76 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.use_cases.dar_de_baja_estudiante",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_estudiante",
+     "src.identidad.entities.ports.evaluacion_consulta_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_estudiante",
+     "src.identidad.use_cases._reglas_de_baja",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_estudiante",
+     "src.identidad.use_cases.autorizacion_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_estudiante",
+     "src.identidad.use_cases.dar_de_baja_inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_inscripcion",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_inscripcion",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_inscripcion",
+     "src.identidad.entities.ports.inscripcion_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dar_de_baja_inscripcion",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dejar_la_materia",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dejar_la_materia",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dejar_la_materia",
+     "src.identidad.entities.ports.evaluacion_consulta_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dejar_la_materia",
+     "src.identidad.use_cases._reglas_de_baja",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.dejar_la_materia",
+     "src.identidad.use_cases.dar_de_baja_inscripcion",
+     "usa"
+    ],
+    [
      "src.identidad.use_cases.editar_comision",
      "src.identidad.entities.comision",
      "usa"
@@ -8155,6 +8701,11 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.eliminar_comision",
      "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.eliminar_comision",
+     "src.identidad.entities.ports.evaluacion_consulta_port",
      "usa"
     ],
     [
@@ -8190,66 +8741,6 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.eliminar_cuenta",
      "src.identidad.entities.usuario",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion",
-     "src.identidad.entities.comision",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion",
-     "src.identidad.entities.errors",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion",
-     "src.identidad.entities.eventos",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion",
-     "src.identidad.entities.invitacion",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion",
-     "src.identidad.entities.ports.comision_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion",
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion",
-     "src.identidad.entities.ports.notificador_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion_grupal",
-     "src.identidad.entities.eventos",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion_grupal",
-     "src.identidad.entities.invitacion",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion_grupal",
-     "src.identidad.entities.ports.comision_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion_grupal",
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.generar_invitacion_grupal",
-     "src.identidad.use_cases.autorizacion_comision",
      "usa"
     ],
     [
@@ -8288,6 +8779,66 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.use_cases.inscribir",
+     "src.identidad.entities.comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir",
+     "src.identidad.entities.errors",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir",
+     "src.identidad.entities.inscripcion",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir",
+     "src.identidad.entities.ports.comision_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir",
+     "src.identidad.entities.ports.inscripcion_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir_por_administrador",
+     "src.identidad.entities.ports.usuario_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir_por_administrador",
+     "src.identidad.use_cases._cuenta_de_estudiante",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.inscribir_por_administrador",
+     "src.identidad.use_cases.anotarse_en_comision",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.listar_comisiones_de_cuenta",
+     "src.identidad.entities.ports.usuario_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.listar_comisiones_de_cuenta",
+     "src.identidad.use_cases._cuenta_de_estudiante",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.listar_comisiones_de_cuenta",
+     "src.identidad.use_cases.listar_comisiones_para_estudiante",
+     "usa"
+    ],
+    [
      "src.identidad.use_cases.listar_comisiones_de_materia",
      "src.identidad.entities.comision",
      "usa"
@@ -8308,6 +8859,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.use_cases.listar_comisiones_para_estudiante",
+     "src.identidad.entities.ports.comisiones_abiertas_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.listar_comisiones_para_estudiante",
+     "src.identidad.entities.ports.cursadas_anteriores_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.listar_comisiones_para_estudiante",
+     "src.identidad.entities.ports.materia_port",
+     "usa"
+    ],
+    [
      "src.identidad.use_cases.listar_cuentas",
      "src.identidad.entities.ports.cuenta_query_port",
      "usa"
@@ -8315,11 +8881,6 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.listar_cuentas",
      "src.identidad.entities.resultado_paginado_cuentas",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.listar_estudiantes_de_comision",
-     "src.identidad.entities.errors",
      "usa"
     ],
     [
@@ -8333,13 +8894,18 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.use_cases.listar_estudiantes_de_comision",
+     "src.identidad.use_cases.autorizacion_comision",
+     "usa"
+    ],
+    [
      "src.identidad.use_cases.listar_materias_del_estudiante",
      "src.identidad.entities.errors",
      "usa"
     ],
     [
      "src.identidad.use_cases.listar_materias_del_estudiante",
-     "src.identidad.entities.ports.comision_repository_port",
+     "src.identidad.entities.ports.inscripcion_repository_port",
      "usa"
     ],
     [
@@ -8364,11 +8930,6 @@ window.BCDATA = {
     ],
     [
      "src.identidad.use_cases.obtener_comision",
-     "src.identidad.entities.errors",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_comision",
      "src.identidad.entities.ports.comision_repository_port",
      "usa"
     ],
@@ -8380,6 +8941,11 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.obtener_comision",
      "src.identidad.use_cases._nombres_de_cierre",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.obtener_comision",
+     "src.identidad.use_cases.autorizacion_comision",
      "usa"
     ],
     [
@@ -8395,46 +8961,6 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.obtener_cuenta",
      "src.identidad.entities.usuario",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_invitacion",
-     "src.identidad.entities.errors",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_invitacion",
-     "src.identidad.entities.ports.comision_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_invitacion",
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_invitacion",
-     "src.identidad.entities.ports.materia_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_ultima_invitacion_grupal",
-     "src.identidad.entities.invitacion",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_ultima_invitacion_grupal",
-     "src.identidad.entities.ports.comision_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_ultima_invitacion_grupal",
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.obtener_ultima_invitacion_grupal",
-     "src.identidad.use_cases.autorizacion_comision",
      "usa"
     ],
     [
@@ -8469,7 +8995,17 @@ window.BCDATA = {
     ],
     [
      "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.entities.ports.conflicto_de_apertura_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
      "src.identidad.entities.ports.nombre_usuario_query_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.reabrir_comision",
+     "src.identidad.use_cases._conflicto_de_apertura",
      "usa"
     ],
     [
@@ -8488,61 +9024,6 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.identidad.use_cases.registrar_estudiante",
-     "src.identidad.entities.errors",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante",
-     "src.identidad.entities.eventos",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante",
-     "src.identidad.entities.invitacion",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante",
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante",
-     "src.identidad.entities.ports.password_hasher_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante",
-     "src.identidad.entities.ports.usuario_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante",
-     "src.identidad.entities.usuario",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante_con_materia",
-     "src.identidad.entities.ports.comision_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante_con_materia",
-     "src.identidad.entities.ports.materia_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante_con_materia",
-     "src.identidad.entities.usuario",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.registrar_estudiante_con_materia",
-     "src.identidad.use_cases.registrar_estudiante",
-     "usa"
-    ],
-    [
      "src.identidad.use_cases.resetear_password",
      "src.identidad.entities.errors",
      "usa"
@@ -8565,36 +9046,16 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.resetear_password",
      "src.identidad.entities.usuario",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.revocar_invitacion_grupal",
-     "src.identidad.entities.errors",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.revocar_invitacion_grupal",
-     "src.identidad.entities.eventos",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.revocar_invitacion_grupal",
-     "src.identidad.entities.ports.comision_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.revocar_invitacion_grupal",
-     "src.identidad.entities.ports.invitacion_repository_port",
-     "usa"
-    ],
-    [
-     "src.identidad.use_cases.revocar_invitacion_grupal",
-     "src.identidad.use_cases.autorizacion_comision",
      "usa"
     ],
     [
      "src.identidad.use_cases.solicitar_recuperacion_password",
      "src.identidad.entities.ports.canal_recuperacion_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.solicitar_recuperacion_password",
+     "src.identidad.entities.ports.limite_de_recuperacion_port",
      "usa"
     ],
     [
@@ -8721,15 +9182,15 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
-     "d": "Invitación de un Docente para que Estudiantes se registren en su comisión.",
-     "file": "src/identidad/entities/invitacion.py",
+     "d": "Inscripción de un estudiante en una comisión (`US-13.1.1`, `ADR-042`).",
+     "file": "src/identidad/entities/inscripcion.py",
      "grupo": "Entidades",
-     "id": "src.identidad.entities.invitacion",
+     "id": "src.identidad.entities.inscripcion",
      "items": [
-      "EstadoInvitacion",
-      "Invitacion"
+      "EstadoInscripcion",
+      "Inscripcion"
      ],
-     "t": "Invitacion"
+     "t": "Inscripcion"
     },
     {
      "col": "dominio",
@@ -8778,11 +9239,32 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Estudiante que impide que una comisión vuelva a estar abierta (`US-13.3.3`).",
+     "file": "src/identidad/entities/conflicto_de_apertura.py",
+     "grupo": "Entidades",
+     "id": "src.identidad.entities.conflicto_de_apertura",
+     "items": [
+      "EstudianteEnOtraComision"
+     ],
+     "t": "conflicto_de_apertura"
+    },
+    {
+     "col": "dominio",
+     "d": "Correo de una cuenta: recortado, en minúsculas y con formato válido (`US-RT-04`, INV-ID-04).",
+     "file": "src/identidad/entities/email.py",
+     "grupo": "Entidades",
+     "id": "src.identidad.entities.email",
+     "items": [],
+     "t": "email"
+    },
+    {
+     "col": "dominio",
      "d": "Errores de dominio del BC Identidad.",
      "file": "src/identidad/entities/errors.py",
      "grupo": "Errores y eventos",
      "id": "src.identidad.entities.errors",
      "items": [
+      "EmailInvalido",
       "EmailYaRegistrado",
       "UsuarioNoEsDocente",
       "ComisionNoExiste",
@@ -8790,13 +9272,13 @@ window.BCDATA = {
       "ComisionNoCerrada",
       "ComisionDeshabilitada",
       "ComisionCerrada",
+      "ComisionSinDocente",
+      "YaCursaLaMateria",
+      "NoCursaLaMateria",
+      "TieneEvaluacionSinTerminar",
+      "InscripcionNoActiva",
       "ComisionConTrabajoEnCurso",
-      "DocenteNoAsignadoAComision",
-      "InvitacionInvalida",
-      "InvitacionVencida",
-      "InvitacionYaUsada",
-      "InvitacionRevocada",
-      "DuracionInvitacionInvalida",
+      "ComisionConEstudiantesEnOtra",
       "MateriaNoExiste",
       "CredencialesInvalidas",
       "CuentaBloqueadaError",
@@ -8805,6 +9287,7 @@ window.BCDATA = {
       "UltimoAdministradorOperativoError",
       "UsuarioNoExiste",
       "PasswordDemasiadoCorta",
+      "PasswordDemasiadoLarga",
       "PasswordSinComplejidadSuficiente",
       "PasswordActualIncorrecta",
       "TokenRecuperacionInvalido",
@@ -8812,7 +9295,9 @@ window.BCDATA = {
       "TokenRecuperacionYaUsado",
       "ComisionNoAutorizada",
       "MateriaNoAutorizada",
-      "AdministradorYaExiste"
+      "AdministradorYaExiste",
+      "CuentaInactiva",
+      "MateriaDeshabilitada"
      ],
      "t": "errors"
     },
@@ -8826,11 +9311,6 @@ window.BCDATA = {
       "UsuarioCreado",
       "ComisionCreada",
       "DocenteAsignado",
-      "InvitacionGenerada",
-      "InvitacionGrupalGenerada",
-      "InvitacionGrupalRevocada",
-      "InvitacionAceptada",
-      "UsuarioRegistrado",
       "UsuarioAutoregistrado",
       "SesionIniciada",
       "CuentaBloqueada",
@@ -8854,17 +9334,26 @@ window.BCDATA = {
     },
     {
      "col": "entrada",
-     "d": "Router FastAPI de autoregistro de cuentas sin invitación (`US-ADJ-41`/`42`/`43`).",
+     "d": "Router FastAPI de autoregistro de cuentas (`US-ADJ-41`, `US-13.2.1`).",
      "file": "src/identidad/frameworks/api/autoregistro_router.py",
      "grupo": "Routers",
      "id": "src.identidad.frameworks.api.autoregistro_router",
      "items": [
       "POST /identidad/autoregistro/docente",
-      "GET /identidad/autoregistro/materias",
-      "GET /identidad/autoregistro/materias/{materia_id}/comisiones",
       "POST /identidad/autoregistro/estudiante"
      ],
      "t": "autoregistro_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router de la baja de un inscripto por el docente o el administrador (`US-13.3.1`).",
+     "file": "src/identidad/frameworks/api/baja_de_estudiante_router.py",
+     "grupo": "Routers",
+     "id": "src.identidad.frameworks.api.baja_de_estudiante_router",
+     "items": [
+      "DELETE /comisiones/{comision_id}/estudiantes/{estudiante_id}"
+     ],
+     "t": "baja_de_estudiante_router"
     },
     {
      "col": "entrada",
@@ -8876,6 +9365,18 @@ window.BCDATA = {
       "ContrasenasNoCoinciden"
      ],
      "t": "bootstrap_administrador"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI para dejar la materia y cambiar de comisión (`US-13.2.3`).",
+     "file": "src/identidad/frameworks/api/cambio_de_inscripcion_router.py",
+     "grupo": "Routers",
+     "id": "src.identidad.frameworks.api.cambio_de_inscripcion_router",
+     "items": [
+      "POST /identidad/estudiante/inscripciones/cambio",
+      "DELETE /identidad/estudiante/inscripciones/{comision_id}"
+     ],
+     "t": "cambio_de_inscripcion_router"
     },
     {
      "col": "entrada",
@@ -8935,27 +9436,28 @@ window.BCDATA = {
     },
     {
      "col": "entrada",
-     "d": "Router FastAPI del link de invitación grupal de una comisión (`US-ADJ-67`).",
-     "file": "src/identidad/frameworks/api/invitaciones_grupales_router.py",
+     "d": "Router FastAPI de la inscripción por autoservicio del Estudiante (`US-13.2.2`).",
+     "file": "src/identidad/frameworks/api/inscripcion_router.py",
      "grupo": "Routers",
-     "id": "src.identidad.frameworks.api.invitaciones_grupales_router",
+     "id": "src.identidad.frameworks.api.inscripcion_router",
      "items": [
-      "POST /comisiones/{comision_id}/invitaciones-grupales",
-      "GET /comisiones/{comision_id}/invitaciones-grupales/ultima",
-      "POST /comisiones/{comision_id}/invitaciones-grupales/{invitacion_id}/revocar"
+      "GET /identidad/estudiante/comisiones",
+      "POST /identidad/estudiante/inscripciones"
      ],
-     "t": "invitaciones_grupales_router"
+     "t": "inscripcion_router"
     },
     {
      "col": "entrada",
-     "d": "Router FastAPI de operaciones sobre invitaciones.",
-     "file": "src/identidad/frameworks/api/invitaciones_router.py",
+     "d": "Router FastAPI de las inscripciones de una cuenta, para el administrador (`US-13.3.2`).",
+     "file": "src/identidad/frameworks/api/inscripciones_de_cuenta_router.py",
      "grupo": "Routers",
-     "id": "src.identidad.frameworks.api.invitaciones_router",
+     "id": "src.identidad.frameworks.api.inscripciones_de_cuenta_router",
      "items": [
-      "POST /comisiones/{comision_id}/invitaciones"
+      "GET /cuentas/{usuario_id}/comisiones",
+      "POST /cuentas/{usuario_id}/inscripciones",
+      "POST /cuentas/{usuario_id}/inscripciones/cambio"
      ],
-     "t": "invitaciones_router"
+     "t": "inscripciones_de_cuenta_router"
     },
     {
      "col": "entrada",
@@ -8993,18 +9495,6 @@ window.BCDATA = {
     },
     {
      "col": "entrada",
-     "d": "Router FastAPI de registro de Estudiantes vía invitación.",
-     "file": "src/identidad/frameworks/api/registro_router.py",
-     "grupo": "Routers",
-     "id": "src.identidad.frameworks.api.registro_router",
-     "items": [
-      "GET /identidad/invitaciones/{token}",
-      "POST /identidad/registro"
-     ],
-     "t": "registro_router"
-    },
-    {
-     "col": "entrada",
      "d": "Router FastAPI de operaciones sobre usuarios.",
      "file": "src/identidad/frameworks/api/usuarios_router.py",
      "grupo": "Routers",
@@ -9024,15 +9514,6 @@ window.BCDATA = {
      ],
      "s": "código interno",
      "t": "BC Notificaciones"
-    },
-    {
-     "col": "externos",
-     "d": "Envío de correo con smtplib.",
-     "grupo": "Servicios",
-     "id": "externo:smtp",
-     "items": [],
-     "s": "vía shared/frameworks/smtp.py",
-     "t": "Servidor SMTP"
     },
     {
      "col": "externos",
@@ -9074,10 +9555,10 @@ window.BCDATA = {
      "col": "externos",
      "d": "Tabla propia del BC, definida en src/identidad/frameworks/db/models.py.",
      "grupo": "Tablas PostgreSQL",
-     "id": "tabla:invitacion",
+     "id": "tabla:inscripcion",
      "items": [],
-     "s": "InvitacionModel",
-     "t": "invitacion"
+     "s": "InscripcionModel",
+     "t": "inscripcion"
     },
     {
      "col": "externos",
@@ -9110,7 +9591,7 @@ window.BCDATA = {
     },
     {
      "col": "ia",
-     "d": "Controller de la API para el autoregistro de cuentas sin invitación (`US-ADJ-41`/`42`).",
+     "d": "Controller de la API para el autoregistro de cuentas (`US-13.2.1`).",
      "file": "src/identidad/interface_adapters/controllers/autoregistro_controller.py",
      "grupo": "Controllers",
      "id": "src.identidad.interface_adapters.controllers.autoregistro_controller",
@@ -9118,6 +9599,28 @@ window.BCDATA = {
       "AutoregistroController"
      ],
      "t": "AutoregistroController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de la baja de un inscripto por el docente o el administrador (`US-13.3.1`).",
+     "file": "src/identidad/interface_adapters/controllers/baja_de_estudiante_controller.py",
+     "grupo": "Controllers",
+     "id": "src.identidad.interface_adapters.controllers.baja_de_estudiante_controller",
+     "items": [
+      "BajaDeEstudianteController"
+     ],
+     "t": "BajaDeEstudianteController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de dejar la materia y cambiar de comisión (`US-13.2.3`).",
+     "file": "src/identidad/interface_adapters/controllers/cambio_de_inscripcion_controller.py",
+     "grupo": "Controllers",
+     "id": "src.identidad.interface_adapters.controllers.cambio_de_inscripcion_controller",
+     "items": [
+      "CambioDeInscripcionController"
+     ],
+     "t": "CambioDeInscripcionController"
     },
     {
      "col": "ia",
@@ -9176,25 +9679,25 @@ window.BCDATA = {
     },
     {
      "col": "ia",
-     "d": "Controller de la API para operaciones sobre invitaciones.",
-     "file": "src/identidad/interface_adapters/controllers/invitaciones_controller.py",
+     "d": "Controller de la inscripción por autoservicio del Estudiante (`US-13.2.2`).",
+     "file": "src/identidad/interface_adapters/controllers/inscripcion_controller.py",
      "grupo": "Controllers",
-     "id": "src.identidad.interface_adapters.controllers.invitaciones_controller",
+     "id": "src.identidad.interface_adapters.controllers.inscripcion_controller",
      "items": [
-      "InvitacionesController"
+      "InscripcionController"
      ],
-     "t": "InvitacionesController"
+     "t": "InscripcionController"
     },
     {
      "col": "ia",
-     "d": "Controller de la API para los links de invitación grupales (`US-ADJ-67`).",
-     "file": "src/identidad/interface_adapters/controllers/invitaciones_grupales_controller.py",
+     "d": "Controller de las inscripciones gestionadas por el administrador (`US-13.3.2`).",
+     "file": "src/identidad/interface_adapters/controllers/inscripciones_de_cuenta_controller.py",
      "grupo": "Controllers",
-     "id": "src.identidad.interface_adapters.controllers.invitaciones_grupales_controller",
+     "id": "src.identidad.interface_adapters.controllers.inscripciones_de_cuenta_controller",
      "items": [
-      "InvitacionesGrupalesController"
+      "InscripcionesDeCuentaController"
      ],
-     "t": "InvitacionesGrupalesController"
+     "t": "InscripcionesDeCuentaController"
     },
     {
      "col": "ia",
@@ -9217,17 +9720,6 @@ window.BCDATA = {
       "RecuperacionPasswordController"
      ],
      "t": "RecuperacionPasswordController"
-    },
-    {
-     "col": "ia",
-     "d": "Controller de la API para el registro de Estudiantes vía invitación.",
-     "file": "src/identidad/interface_adapters/controllers/registro_controller.py",
-     "grupo": "Controllers",
-     "id": "src.identidad.interface_adapters.controllers.registro_controller",
-     "items": [
-      "RegistroController"
-     ],
-     "t": "RegistroController"
     },
     {
      "col": "ia",
@@ -9254,18 +9746,25 @@ window.BCDATA = {
       "ComisionSalida",
       "ComisionResumenSalida",
       "EstudianteResumenSalida",
-      "InvitacionSalida",
-      "InvitacionGrupalSalida",
-      "InvitacionGrupalEstadoSalida",
-      "InvitacionPreviewSalida",
-      "RegistroSalida",
       "AutoregistroSalida",
-      "MateriaAutoregistroSalida",
-      "ComisionAutoregistroSalida",
       "LoginSalida",
       "MateriaEstudianteSalida"
      ],
      "t": "identidad_presenter"
+    },
+    {
+     "col": "ia",
+     "d": "Salidas de la inscripción por autoservicio (`US-13.2.2`).",
+     "file": "src/identidad/interface_adapters/presenters/inscripcion_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.identidad.interface_adapters.presenters.inscripcion_presenter",
+     "items": [
+      "ComisionParaEstudianteSalida",
+      "CursadaAnteriorSalida",
+      "ComisionesParaEstudianteSalida",
+      "InscripcionSalida"
+     ],
+     "t": "inscripcion_presenter"
     },
     {
      "col": "puertos",
@@ -9304,6 +9803,29 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto de lectura de las comisiones abiertas, vistas por un estudiante (`US-13.2.2`).",
+     "file": "src/identidad/entities/ports/comisiones_abiertas_port.py",
+     "grupo": "Servicios técnicos",
+     "id": "src.identidad.entities.ports.comisiones_abiertas_port",
+     "items": [
+      "ComisionAbierta",
+      "ComisionesAbiertasPort"
+     ],
+     "t": "ComisionesAbiertasPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto para saber si abrir una comisión dejaría a alguien en dos (`US-13.3.3`).",
+     "file": "src/identidad/entities/ports/conflicto_de_apertura_port.py",
+     "grupo": "Servicios técnicos",
+     "id": "src.identidad.entities.ports.conflicto_de_apertura_port",
+     "items": [
+      "ConflictoDeAperturaPort"
+     ],
+     "t": "ConflictoDeAperturaPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de consultas administrativas sobre cuentas.",
      "file": "src/identidad/entities/ports/cuenta_query_port.py",
      "grupo": "Consultas",
@@ -9312,6 +9834,19 @@ window.BCDATA = {
       "CuentaQueryPort"
      ],
      "t": "CuentaQueryPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto de lectura de las cursadas anteriores de un estudiante (`US-13.2.3`).",
+     "file": "src/identidad/entities/ports/cursadas_anteriores_port.py",
+     "grupo": "Servicios técnicos",
+     "id": "src.identidad.entities.ports.cursadas_anteriores_port",
+     "items": [
+      "MotivoDeCursadaAnterior",
+      "CursadaAnterior",
+      "CursadasAnterioresPort"
+     ],
+     "t": "CursadasAnterioresPort"
     },
     {
      "col": "puertos",
@@ -9327,14 +9862,14 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
-     "d": "Puerto de persistencia de `Invitacion`, implementado en interface_adapters/frameworks.",
-     "file": "src/identidad/entities/ports/invitacion_repository_port.py",
+     "d": "Puerto de persistencia de las inscripciones de estudiantes en comisiones.",
+     "file": "src/identidad/entities/ports/inscripcion_repository_port.py",
      "grupo": "Repositorios",
-     "id": "src.identidad.entities.ports.invitacion_repository_port",
+     "id": "src.identidad.entities.ports.inscripcion_repository_port",
      "items": [
-      "InvitacionRepositoryPort"
+      "InscripcionRepositoryPort"
      ],
-     "t": "InvitacionRepositoryPort"
+     "t": "InscripcionRepositoryPort"
     },
     {
      "col": "puertos",
@@ -9346,6 +9881,17 @@ window.BCDATA = {
       "JWTIssuerPort"
      ],
      "t": "JWTIssuerPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto del límite de pedidos de recuperación de contraseña, dueño de Identidad (`US-RT-09`).",
+     "file": "src/identidad/entities/ports/limite_de_recuperacion_port.py",
+     "grupo": "Servicios técnicos",
+     "id": "src.identidad.entities.ports.limite_de_recuperacion_port",
+     "items": [
+      "LimiteDeRecuperacionPort"
+     ],
+     "t": "LimiteDeRecuperacionPort"
     },
     {
      "col": "puertos",
@@ -9369,17 +9915,6 @@ window.BCDATA = {
       "NombreUsuarioQueryPort"
      ],
      "t": "NombreUsuarioQueryPort"
-    },
-    {
-     "col": "puertos",
-     "d": "Puerto de envío de notificaciones por email del BC Identidad (`ADR-012`).",
-     "file": "src/identidad/entities/ports/notificador_port.py",
-     "grupo": "Servicios técnicos",
-     "id": "src.identidad.entities.ports.notificador_port",
-     "items": [
-      "NotificadorPort"
-     ],
-     "t": "NotificadorPort"
     },
     {
      "col": "puertos",
@@ -9493,6 +10028,39 @@ window.BCDATA = {
     },
     {
      "col": "salida",
+     "d": "Lectura SQL de las comisiones abiertas, vistas por un estudiante (`US-13.2.2`).",
+     "file": "src/identidad/frameworks/repositories/comisiones_abiertas_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.identidad.frameworks.repositories.comisiones_abiertas_repository",
+     "items": [
+      "SQLAlchemyComisionesAbiertasRepository"
+     ],
+     "t": "SQLAlchemyComisionesAbiertasRepository"
+    },
+    {
+     "col": "salida",
+     "d": "Repositorio SQLAlchemy del control antes de abrir una comisión (`US-13.3.3`).",
+     "file": "src/identidad/frameworks/repositories/conflicto_de_apertura_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.identidad.frameworks.repositories.conflicto_de_apertura_repository",
+     "items": [
+      "SQLAlchemyConflictoDeAperturaRepository"
+     ],
+     "t": "SQLAlchemyConflictoDeAperturaRepository"
+    },
+    {
+     "col": "salida",
+     "d": "Consulta mínima de si una cuenta sigue activa, para cada pedido autenticado (`US-RT-08`).",
+     "file": "src/identidad/frameworks/repositories/cuenta_activa_query_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.identidad.frameworks.repositories.cuenta_activa_query_repository",
+     "items": [
+      "SQLAlchemyCuentaActivaQueryRepository"
+     ],
+     "t": "SQLAlchemyCuentaActivaQueryRepository"
+    },
+    {
+     "col": "salida",
      "d": "Gateway SQLAlchemy que implementa `CuentaQueryPort` (RF-03).",
      "file": "src/identidad/frameworks/repositories/cuenta_query_repository.py",
      "grupo": "Repositorios",
@@ -9504,14 +10072,25 @@ window.BCDATA = {
     },
     {
      "col": "salida",
-     "d": "Gateway SQLAlchemy que implementa `InvitacionRepositoryPort`.",
-     "file": "src/identidad/frameworks/repositories/invitacion_repository.py",
+     "d": "Lectura SQL de las cursadas anteriores de un estudiante (`US-13.2.3`).",
+     "file": "src/identidad/frameworks/repositories/cursadas_anteriores_repository.py",
      "grupo": "Repositorios",
-     "id": "src.identidad.frameworks.repositories.invitacion_repository",
+     "id": "src.identidad.frameworks.repositories.cursadas_anteriores_repository",
      "items": [
-      "SQLAlchemyInvitacionRepository"
+      "SQLAlchemyCursadasAnterioresRepository"
      ],
-     "t": "SQLAlchemyInvitacionRepository"
+     "t": "SQLAlchemyCursadasAnterioresRepository"
+    },
+    {
+     "col": "salida",
+     "d": "Repositorio SQLAlchemy de inscripciones (`US-13.1.1`).",
+     "file": "src/identidad/frameworks/repositories/inscripcion_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.identidad.frameworks.repositories.inscripcion_repository",
+     "items": [
+      "SQLAlchemyInscripcionRepository"
+     ],
+     "t": "SQLAlchemyInscripcionRepository"
     },
     {
      "col": "salida",
@@ -9548,23 +10127,48 @@ window.BCDATA = {
     },
     {
      "col": "salida",
-     "d": "Adaptador SMTP propio del BC Identidad para envío de invitaciones (`ADR-012`).",
-     "file": "src/identidad/frameworks/smtp/notificador_smtp.py",
-     "grupo": "Correo",
-     "id": "src.identidad.frameworks.smtp.notificador_smtp",
-     "items": [
-      "SmtpNotificador"
-     ],
-     "t": "SmtpNotificador"
-    },
-    {
-     "col": "salida",
-     "d": "Traducción de la violación de la restricción única del email a `EmailYaRegistrado` (`US-ADJ-67`).",
+     "d": "Traduce la violación de la restricción única del email a `EmailYaRegistrado` (`US-ADJ-67`).",
      "file": "src/identidad/frameworks/repositories/email_unico.py",
      "grupo": "Repositorios",
      "id": "src.identidad.frameworks.repositories.email_unico",
      "items": [],
      "t": "email_unico"
+    },
+    {
+     "col": "salida",
+     "d": "Lecturas de inscripciones para la interfaz pública de Identidad (`US-13.1.2`).",
+     "file": "src/identidad/frameworks/repositories/inscripciones_query.py",
+     "grupo": "Repositorios",
+     "id": "src.identidad.frameworks.repositories.inscripciones_query",
+     "items": [],
+     "t": "inscripciones_query"
+    },
+    {
+     "col": "uc",
+     "d": "Qué comisión se le puede ofrecer a un estudiante por autoservicio (`US-13.2.2`, `US-13.2.3`).",
+     "file": "src/identidad/use_cases/_comision_ofrecida.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases._comision_ofrecida",
+     "items": [],
+     "t": "_comision_ofrecida"
+    },
+    {
+     "col": "uc",
+     "d": "Control previo a abrir una comisión, que comparten reabrir y reactivar (`US-13.3.3`).",
+     "file": "src/identidad/use_cases/_conflicto_de_apertura.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases._conflicto_de_apertura",
+     "items": [],
+     "t": "_conflicto_de_apertura"
+    },
+    {
+     "col": "uc",
+     "d": "La cuenta sobre la que el administrador gestiona inscripciones (`US-13.3.2`).",
+     "file": "src/identidad/use_cases/_cuenta_de_estudiante.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases._cuenta_de_estudiante",
+     "items": [],
+     "t": "_cuenta_de_estudiante"
     },
     {
      "col": "uc",
@@ -9574,6 +10178,15 @@ window.BCDATA = {
      "id": "src.identidad.use_cases._nombres_de_cierre",
      "items": [],
      "t": "_nombres_de_cierre"
+    },
+    {
+     "col": "uc",
+     "d": "Reglas comunes a toda baja de una inscripción (`US-13.2.3`, `US-13.3.1`).",
+     "file": "src/identidad/use_cases/_reglas_de_baja.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases._reglas_de_baja",
+     "items": [],
+     "t": "_reglas_de_baja"
     },
     {
      "col": "uc",
@@ -9599,6 +10212,17 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Caso de uso: un estudiante se anota por su cuenta en una comisión (`US-13.2.2`).",
+     "file": "src/identidad/use_cases/anotarse_en_comision.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.anotarse_en_comision",
+     "items": [
+      "AnotarseEnComisionUseCase"
+     ],
+     "t": "anotarse_en_comision"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: asignación de un docente a una comisión.",
      "file": "src/identidad/use_cases/asignar_docente_a_comision.py",
      "grupo": "Comandos",
@@ -9610,7 +10234,7 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: autoregistro de un Docente sin invitación ni Administrador.",
+     "d": "Caso de uso: autoregistro de un Docente, sin intervención del Administrador.",
      "file": "src/identidad/use_cases/autoregistrar_docente.py",
      "grupo": "Comandos",
      "id": "src.identidad.use_cases.autoregistrar_docente",
@@ -9621,7 +10245,7 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: autoregistro de un Estudiante sin invitación, eligiendo su Comisión.",
+     "d": "Caso de uso: autoregistro de un Estudiante, sin comisión (`US-13.2.1`).",
      "file": "src/identidad/use_cases/autoregistrar_estudiante.py",
      "grupo": "Comandos",
      "id": "src.identidad.use_cases.autoregistrar_estudiante",
@@ -9652,6 +10276,17 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Caso de uso: un estudiante se pasa a otra comisión de una materia que cursa (`US-13.2.3`).",
+     "file": "src/identidad/use_cases/cambiar_de_comision.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.cambiar_de_comision",
+     "items": [
+      "CambiarDeComisionUseCase"
+     ],
+     "t": "cambiar_de_comision"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: un Usuario autenticado cambia su propia contraseña.",
      "file": "src/identidad/use_cases/cambiar_password.py",
      "grupo": "Comandos",
@@ -9663,7 +10298,18 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: el docente cierra una comisión cuyos estudiantes terminaron de cursar (`US-MF-04a`).",
+     "d": "Caso de uso: el administrador cambia de comisión a un estudiante (`US-13.3.2`).",
+     "file": "src/identidad/use_cases/cambiar_por_administrador.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.cambiar_por_administrador",
+     "items": [
+      "CambiarPorAdministradorUseCase"
+     ],
+     "t": "cambiar_por_administrador"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el docente cierra una comisión cuyos estudiantes terminaron (`US-MF-04a`).",
      "file": "src/identidad/use_cases/cerrar_comision.py",
      "grupo": "Comandos",
      "id": "src.identidad.use_cases.cerrar_comision",
@@ -9707,6 +10353,39 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Caso de uso: el docente o el administrador dan de baja a un inscripto (`US-13.3.1`).",
+     "file": "src/identidad/use_cases/dar_de_baja_estudiante.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.dar_de_baja_estudiante",
+     "items": [
+      "DarDeBajaEstudianteUseCase"
+     ],
+     "t": "dar_de_baja_estudiante"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: dar de baja la inscripción de un estudiante en una comisión (`US-13.1.1`).",
+     "file": "src/identidad/use_cases/dar_de_baja_inscripcion.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.dar_de_baja_inscripcion",
+     "items": [
+      "DarDeBajaInscripcionUseCase"
+     ],
+     "t": "dar_de_baja_inscripcion"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: un estudiante deja por su cuenta una comisión que cursa (`US-13.2.3`).",
+     "file": "src/identidad/use_cases/dejar_la_materia.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.dejar_la_materia",
+     "items": [
+      "DejarLaMateriaUseCase"
+     ],
+     "t": "dejar_la_materia"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: corrección del horario de una comisión existente.",
      "file": "src/identidad/use_cases/editar_comision.py",
      "grupo": "Comandos",
@@ -9729,7 +10408,7 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: baja de una comisión — física si no tiene estudiantes, lógica si tiene.",
+     "d": "Caso de uso: baja de una comisión — física si nada la usa, lógica si algo la usa.",
      "file": "src/identidad/use_cases/eliminar_comision.py",
      "grupo": "Comandos",
      "id": "src.identidad.use_cases.eliminar_comision",
@@ -9751,28 +10430,6 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: generación de una invitación para una comisión.",
-     "file": "src/identidad/use_cases/generar_invitacion.py",
-     "grupo": "Comandos",
-     "id": "src.identidad.use_cases.generar_invitacion",
-     "items": [
-      "GenerarInvitacionUseCase"
-     ],
-     "t": "generar_invitacion"
-    },
-    {
-     "col": "uc",
-     "d": "Caso de uso: generación de un link de invitación grupal para una comisión (`US-ADJ-67`).",
-     "file": "src/identidad/use_cases/generar_invitacion_grupal.py",
-     "grupo": "Comandos",
-     "id": "src.identidad.use_cases.generar_invitacion_grupal",
-     "items": [
-      "GenerarInvitacionGrupalUseCase"
-     ],
-     "t": "generar_invitacion_grupal"
-    },
-    {
-     "col": "uc",
      "d": "Caso de uso: autenticación de un Usuario y emisión de su JWT.",
      "file": "src/identidad/use_cases/iniciar_sesion.py",
      "grupo": "Comandos",
@@ -9784,6 +10441,39 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Caso de uso: inscribir a un estudiante en una comisión (`US-13.1.1`).",
+     "file": "src/identidad/use_cases/inscribir.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.inscribir",
+     "items": [
+      "InscribirUseCase"
+     ],
+     "t": "inscribir"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el administrador inscribe a un estudiante en una comisión (`US-13.3.2`).",
+     "file": "src/identidad/use_cases/inscribir_por_administrador.py",
+     "grupo": "Comandos",
+     "id": "src.identidad.use_cases.inscribir_por_administrador",
+     "items": [
+      "InscribirPorAdministradorUseCase"
+     ],
+     "t": "inscribir_por_administrador"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: el administrador ve las comisiones de un estudiante (`US-13.3.2`).",
+     "file": "src/identidad/use_cases/listar_comisiones_de_cuenta.py",
+     "grupo": "Consultas",
+     "id": "src.identidad.use_cases.listar_comisiones_de_cuenta",
+     "items": [
+      "ListarComisionesDeCuentaUseCase"
+     ],
+     "t": "listar_comisiones_de_cuenta"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso: comisiones de una materia, acotadas a las del Docente que consulta.",
      "file": "src/identidad/use_cases/listar_comisiones_de_materia.py",
      "grupo": "Consultas",
@@ -9792,6 +10482,20 @@ window.BCDATA = {
       "ListarComisionesDeMateriaUseCase"
      ],
      "t": "listar_comisiones_de_materia"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: qué cursa un estudiante y en qué comisiones se puede anotar (`US-13.2.2`).",
+     "file": "src/identidad/use_cases/listar_comisiones_para_estudiante.py",
+     "grupo": "Consultas",
+     "id": "src.identidad.use_cases.listar_comisiones_para_estudiante",
+     "items": [
+      "ComisionParaEstudiante",
+      "CursadaAnteriorParaEstudiante",
+      "ComisionesParaEstudiante",
+      "ListarComisionesParaEstudianteUseCase"
+     ],
+     "t": "listar_comisiones_para_estudiante"
     },
     {
      "col": "uc",
@@ -9851,30 +10555,6 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: consulta de solo lectura de una invitación por su token.",
-     "file": "src/identidad/use_cases/obtener_invitacion.py",
-     "grupo": "Consultas",
-     "id": "src.identidad.use_cases.obtener_invitacion",
-     "items": [
-      "InvitacionPreview",
-      "ObtenerInvitacionUseCase"
-     ],
-     "t": "obtener_invitacion"
-    },
-    {
-     "col": "uc",
-     "d": "Caso de uso: consulta del último link de invitación grupal de una comisión (`US-ADJ-67`).",
-     "file": "src/identidad/use_cases/obtener_ultima_invitacion_grupal.py",
-     "grupo": "Consultas",
-     "id": "src.identidad.use_cases.obtener_ultima_invitacion_grupal",
-     "items": [
-      "InvitacionGrupalEstado",
-      "ObtenerUltimaInvitacionGrupalUseCase"
-     ],
-     "t": "obtener_ultima_invitacion_grupal"
-    },
-    {
-     "col": "uc",
      "d": "Piezas compartidas de la política de bloqueo de cuentas (INV-ID-10, INV-ID-21).",
      "file": "src/identidad/use_cases/politica_bloqueo.py",
      "grupo": "Políticas",
@@ -9895,29 +10575,6 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: registro de un Estudiante vía invitación.",
-     "file": "src/identidad/use_cases/registrar_estudiante.py",
-     "grupo": "Comandos",
-     "id": "src.identidad.use_cases.registrar_estudiante",
-     "items": [
-      "RegistrarEstudianteUseCase"
-     ],
-     "t": "registrar_estudiante"
-    },
-    {
-     "col": "uc",
-     "d": "Caso de uso: registro de un Estudiante que además devuelve el nombre de su materia.",
-     "file": "src/identidad/use_cases/registrar_estudiante_con_materia.py",
-     "grupo": "Comandos",
-     "id": "src.identidad.use_cases.registrar_estudiante_con_materia",
-     "items": [
-      "EstudianteRegistrado",
-      "RegistrarEstudianteConMateriaUseCase"
-     ],
-     "t": "registrar_estudiante_con_materia"
-    },
-    {
-     "col": "uc",
      "d": "Caso de uso: reseteo de contraseña de una cuenta, con desbloqueo si corresponde.",
      "file": "src/identidad/use_cases/resetear_password.py",
      "grupo": "Comandos",
@@ -9926,17 +10583,6 @@ window.BCDATA = {
       "ResetearPasswordUseCase"
      ],
      "t": "resetear_password"
-    },
-    {
-     "col": "uc",
-     "d": "Caso de uso: desactivación de un link de invitación grupal (`US-ADJ-67`).",
-     "file": "src/identidad/use_cases/revocar_invitacion_grupal.py",
-     "grupo": "Comandos",
-     "id": "src.identidad.use_cases.revocar_invitacion_grupal",
-     "items": [
-      "RevocarInvitacionGrupalUseCase"
-     ],
-     "t": "revocar_invitacion_grupal"
     },
     {
      "col": "uc",
@@ -9952,7 +10598,7 @@ window.BCDATA = {
    ],
    "nombre": "Identidad",
    "patron": "Estado + repositorios",
-   "resumen": "Usuarios, roles, comisiones, invitaciones, autenticación y recuperación de contraseña.",
+   "resumen": "Usuarios, roles, comisiones, inscripciones, autenticación y recuperación de contraseña.",
    "tipo": "Generic",
    "veredictos": [
     [
@@ -9974,6 +10620,11 @@ window.BCDATA = {
    "adr": "ADR-001 (Clean Architecture por BC) · ADR-006 · ADR-023",
    "aristas": [
     [
+     "src.notificaciones.entities.mensaje_de_aviso",
+     "src.notificaciones.entities.aviso_de_actividad",
+     "usa"
+    ],
+    [
      "src.notificaciones.entities.ports.canal_envio_port",
      "src.notificaciones.frameworks.adapters.smtp_canal_envio",
      "implementa"
@@ -9984,32 +10635,22 @@ window.BCDATA = {
      "usa"
     ],
     [
-     "src.notificaciones.use_cases.notificar_apertura",
+     "src.notificaciones.use_cases.avisar_actividad",
+     "src.notificaciones.entities.aviso_de_actividad",
+     "usa"
+    ],
+    [
+     "src.notificaciones.use_cases.avisar_actividad",
+     "src.notificaciones.entities.mensaje_de_aviso",
+     "usa"
+    ],
+    [
+     "src.notificaciones.use_cases.avisar_actividad",
      "src.notificaciones.entities.ports.canal_envio_port",
      "usa"
     ],
     [
-     "src.notificaciones.use_cases.notificar_apertura",
-     "src.notificaciones.entities.ports.comision_consulta_port",
-     "usa"
-    ],
-    [
-     "src.notificaciones.use_cases.notificar_cierre",
-     "src.notificaciones.entities.ports.canal_envio_port",
-     "usa"
-    ],
-    [
-     "src.notificaciones.use_cases.notificar_cierre",
-     "src.notificaciones.entities.ports.comision_consulta_port",
-     "usa"
-    ],
-    [
-     "src.notificaciones.use_cases.notificar_eliminacion",
-     "src.notificaciones.entities.ports.canal_envio_port",
-     "usa"
-    ],
-    [
-     "src.notificaciones.use_cases.notificar_eliminacion",
+     "src.notificaciones.use_cases.avisar_actividad",
      "src.notificaciones.entities.ports.comision_consulta_port",
      "usa"
     ]
@@ -10063,6 +10704,27 @@ window.BCDATA = {
    "identificada": "Puertos y adaptadores (hexagonal), sin dominio",
    "nodos": [
     {
+     "col": "dominio",
+     "d": "Aviso de una actividad evaluativa a sus estudiantes (`US-RT-06`).",
+     "file": "src/notificaciones/entities/aviso_de_actividad.py",
+     "grupo": "Entidades",
+     "id": "src.notificaciones.entities.aviso_de_actividad",
+     "items": [
+      "TipoDeAviso",
+      "AvisoDeActividad"
+     ],
+     "t": "AvisoDeActividad"
+    },
+    {
+     "col": "dominio",
+     "d": "Redacción del correo de un aviso de actividad (`US-RT-06`).",
+     "file": "src/notificaciones/entities/mensaje_de_aviso.py",
+     "grupo": "Entidades",
+     "id": "src.notificaciones.entities.mensaje_de_aviso",
+     "items": [],
+     "t": "mensaje_de_aviso"
+    },
+    {
      "col": "externos",
      "d": "Envío de correo con smtplib.",
      "grupo": "Servicios",
@@ -10107,36 +10769,14 @@ window.BCDATA = {
     },
     {
      "col": "uc",
-     "d": "Caso de uso: notificación de apertura de una Actividad Evaluativa (US-5.1.2, RF-14).",
-     "file": "src/notificaciones/use_cases/notificar_apertura.py",
+     "d": "Caso de uso: aviso por email de una actividad (apertura, cierre o eliminación), `US-RT-06`.",
+     "file": "src/notificaciones/use_cases/avisar_actividad.py",
      "grupo": "Reacciones",
-     "id": "src.notificaciones.use_cases.notificar_apertura",
+     "id": "src.notificaciones.use_cases.avisar_actividad",
      "items": [
-      "NotificarAperturaUseCase"
+      "AvisarActividadUseCase"
      ],
-     "t": "notificar_apertura"
-    },
-    {
-     "col": "uc",
-     "d": "Caso de uso: notificación de cierre manual de una Actividad Evaluativa (US-5.1.3, RF-14).",
-     "file": "src/notificaciones/use_cases/notificar_cierre.py",
-     "grupo": "Reacciones",
-     "id": "src.notificaciones.use_cases.notificar_cierre",
-     "items": [
-      "NotificarCierreUseCase"
-     ],
-     "t": "notificar_cierre"
-    },
-    {
-     "col": "uc",
-     "d": "Caso de uso: aviso de una actividad eliminada antes de que nadie la iniciara (`US-MF-02`).",
-     "file": "src/notificaciones/use_cases/notificar_eliminacion.py",
-     "grupo": "Reacciones",
-     "id": "src.notificaciones.use_cases.notificar_eliminacion",
-     "items": [
-      "NotificarEliminacionUseCase"
-     ],
-     "t": "notificar_eliminacion"
+     "t": "avisar_actividad"
     }
    ],
    "nombre": "Notificaciones",
@@ -10169,17 +10809,18 @@ window.BCDATA = {
   "bc": {
    "actividad_evaluativa": {
     "capas": {
-     "entities": 32,
-     "frameworks": 25,
+     "entities": 33,
+     "frameworks": 26,
      "interface_adapters": 19,
-     "use_cases": 38
+     "use_cases": 41
     },
     "persistencia": "Event Sourcing",
-    "shared": 49,
+    "shared": 50,
     "shared_usa": [
      "ALTO_LINEA",
      "AZUL",
      "Base",
+     "CUENTA_ACTIVA",
      "Conflicto",
      "DocumentoPdf",
      "FAMILIA",
@@ -10204,6 +10845,7 @@ window.BCDATA = {
      "VERDE",
      "alto_de",
      "build_get_current_user",
+     "get_cuenta_activa_port",
      "hora_argentina",
      "require_rol"
     ],
@@ -10217,7 +10859,7 @@ window.BCDATA = {
      "use_cases": 16
     },
     "persistencia": "Solo lectura",
-    "shared": 16,
+    "shared": 18,
     "shared_usa": [
      "ALTO_LINEA",
      "AZUL",
@@ -10241,6 +10883,7 @@ window.BCDATA = {
      "TEXTO",
      "TipoPerfil",
      "build_get_current_user",
+     "get_cuenta_activa_port",
      "hora_argentina",
      "require_rol"
     ],
@@ -10248,15 +10891,16 @@ window.BCDATA = {
    },
    "banco_preguntas": {
     "capas": {
-     "entities": 16,
-     "frameworks": 13,
+     "entities": 17,
+     "frameworks": 14,
      "interface_adapters": 11,
      "use_cases": 15
     },
     "persistencia": "Estado en tablas",
-    "shared": 15,
+    "shared": 17,
     "shared_usa": [
      "Base",
+     "Conexion",
      "Conflicto",
      "JWTIssuerPort",
      "JWTPayload",
@@ -10267,6 +10911,7 @@ window.BCDATA = {
      "SessionDep",
      "TipoPerfil",
      "build_get_current_user",
+     "get_cuenta_activa_port",
      "require_rol",
      "unidad_de_trabajo"
     ],
@@ -10274,13 +10919,13 @@ window.BCDATA = {
    },
    "identidad": {
     "capas": {
-     "entities": 21,
-     "frameworks": 30,
-     "interface_adapters": 14,
-     "use_cases": 35
+     "entities": 26,
+     "frameworks": 37,
+     "interface_adapters": 16,
+     "use_cases": 42
     },
     "persistencia": "Estado en tablas",
-    "shared": 42,
+    "shared": 49,
     "shared_usa": [
      "Base",
      "Conexion",
@@ -10298,7 +10943,7 @@ window.BCDATA = {
      "SessionDep",
      "TipoPerfil",
      "build_get_current_user",
-     "enviar_email",
+     "get_cuenta_activa_port",
      "require_rol",
      "unidad_de_trabajo"
     ],
@@ -10306,24 +10951,25 @@ window.BCDATA = {
    },
    "notificaciones": {
     "capas": {
-     "entities": 2,
-     "frameworks": 3,
+     "entities": 4,
+     "frameworks": 2,
      "interface_adapters": 0,
-     "use_cases": 3
+     "use_cases": 1
     },
     "persistencia": "Sin persistencia",
-    "shared": 3,
+    "shared": 4,
     "shared_usa": [
      "Conexion",
-     "SessionDep",
-     "enviar_email"
+     "enviar_email",
+     "hora_argentina",
+     "obtener_despachador"
     ],
     "sigla": "—"
    }
   },
   "shared": {
-   "entities": 6,
-   "frameworks": 10,
+   "entities": 7,
+   "frameworks": 12,
    "interface_adapters": 2,
    "use_cases": 0
   }
@@ -10473,6 +11119,8 @@ window.BCDATA = {
     "EventoModel (modelo ORM)",
     "ParticipacionEnVivo (entidad)",
     "RankingPorSesionModel (modelo ORM)",
+    "es_de_comision (entidad)",
+    "esta_terminada (entidad)",
     "historia (entidad)"
    ]
   },

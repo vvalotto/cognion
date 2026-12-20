@@ -43,9 +43,9 @@ esta tabla resume el estado del BC como módulo, no reemplaza la matriz).
 ### Identidad
 
 **Responsabilidad:** gestión de usuarios, roles y autenticación. Registro de estudiantes por
-invitación individual o grupal con vencimiento y revocación (RF-01, `ADR-012`, `ADR-027`), distinción de tres roles fijos — administrador, docente, estudiante (RF-02), comisiones y asignación de docentes, bloqueo de cuenta y recuperación de contraseña, y emisión del JWT.
+autoregistro y alta directa de cuentas (RF-25, RF-03), inscripciones del estudiante en comisiones (RF-26, `ADR-042`), distinción de tres roles fijos — administrador, docente, estudiante (RF-02), comisiones y asignación de docentes, bloqueo de cuenta y recuperación de contraseña, y emisión del JWT.
 
-**Lenguaje ubicuo:** Usuario, Rol, Credencial, Token, Invitación.
+**Lenguaje ubicuo:** Usuario, Rol, Credencial, Token, Inscripción.
 
 **Frontera:** es el único BC que autentica y emite el JWT. La verificación del token y los roles (RBAC) viven en `shared/` (`ADR-019`) y cada router de los demás BC la aplica con sus dependencias; ningún otro BC implementa su propia autenticación. Los demás BC consultan a Identidad por datos (comisiones, usuarios) a través de puertos propios (ver `20-context-map-integrations.md`).
 
@@ -97,8 +97,8 @@ evaluativa de período abierto (RF-14); extensible a otros canales.
 dispara cada notificación. Recibe la orden de notificar por su interfaz pública, desde Actividad
 Evaluativa (`ADR-006`) y desde Identidad (recuperación de contraseña), no consume el event store completo.
 
-**Nota:** Identidad envía sus invitaciones con un adaptador propio (`ADR-012`); los dos usan el
-mismo envío de `shared/frameworks/smtp.py` (`ADR-023`).
+**Nota:** Identidad envía el correo de recuperación por `notificaciones.publico`; el envío es el de
+`shared/frameworks/smtp.py` (`ADR-023`).
 
 ## Regla de comunicación entre BCs
 

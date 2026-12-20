@@ -26,9 +26,9 @@ class _Baja:
         self.actividad = FakeEvaluacionConsultaPort()
 
     async def eliminar(self) -> Comision | None:
-        return await EliminarComisionUseCase(
-            self.comisiones, self.query, self.actividad
-        ).execute(self.comision.id)
+        return await EliminarComisionUseCase(self.comisiones, self.query, self.actividad).execute(
+            self.comision.id
+        )
 
 
 class TestEliminarComision:

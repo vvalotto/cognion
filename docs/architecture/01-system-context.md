@@ -37,7 +37,7 @@ El sistema es solo online y se usa desde el navegador. La actividad en vivo exig
 | Actor | Qué hace | Dónde se define |
 |---|---|---|
 | **Docente** | Se registra solo (`ADR-020`) o lo da de alta el administrador. Arma el banco de preguntas (a mano o importando un JSON, `ADR-036`), crea y conduce actividades en ambas modalidades, consulta analytics. Un docente puede estar asignado a varias comisiones y una comisión puede tener varios docentes (tabla `comision_docentes`). | `src/identidad/frameworks/db/models.py` |
-| **Estudiante** | Se registra por link de invitación (individual o grupal), pertenece a una comisión, participa en las actividades y consulta su propio desempeño. | `docs/adr/ADR-012`, `ADR-027` |
+| **Estudiante** | Crea su cuenta, se anota en las comisiones que cursa, participa en las actividades y consulta su propio desempeño. | `docs/adr/ADR-020`, `ADR-042`, `ADR-043` |
 | **Administrador** | Gestiona cuentas (bloqueos, recuperación, alta de docentes), materias y comisiones, y asigna docentes. El primero se crea al instalar. | `docs/adr/ADR-016` |
 | **Operador** | Instala, actualiza, respalda y restaura. Suele ser la misma persona que el docente. No usa la aplicación: usa `scripts/local/` o `deploy/servidor/`. | `docs/INSTALACION.md` |
 
@@ -45,7 +45,7 @@ El sistema es solo online y se usa desde el navegador. La actividad en vivo exig
 
 | Sistema | Para qué | Cómo |
 |---|---|---|
-| **Servidor de correo (SMTP)** | Invitaciones, recuperación de contraseña y avisos de apertura, cierre y eliminación de actividades. Con `EMAIL_MODO=consola` no se envía nada: el contenido queda en el log. | `smtplib` contra `SMTP_HOST`, con cuenta global o por materia (`ADR-023`) |
+| **Servidor de correo (SMTP)** | Recuperación de contraseña y avisos de apertura, cierre y eliminación de actividades. Con `EMAIL_MODO=consola` no se envía nada: el contenido queda en el log. | `smtplib` contra `SMTP_HOST`, con cuenta global o por materia (`ADR-023`) |
 | **GitHub (Releases y GHCR)** | Entrega de cada versión: imagen `ghcr.io/vvalotto/cognion:vX.Y.Z` y paquete de instalación. Solo lo usa el operador al instalar o actualizar; el sistema en marcha no lo consulta. | `.github/workflows/cd.yml` |
 
 ## Diagrama
@@ -76,8 +76,8 @@ flowchart TB
     operador -->|"Instala, actualiza,
     respalda y restaura"| cognion
 
-    cognion -->|"Invitaciones, recuperación
-    de contraseña, avisos"| smtp
+    cognion -->|"Recuperación de contraseña,
+    avisos"| smtp
     github -.->|"Imagen y paquete de
     instalación por versión"| operador
 ```
@@ -87,7 +87,7 @@ flowchart TB
 | Relación | Descripción |
 |---|---|
 | Docente → Cognión | Banco de preguntas, creación y conducción de actividades, analytics. |
-| Estudiante → Cognión | Registro por invitación, rendir actividades, consultar el propio desempeño. |
+| Estudiante → Cognión | Crear la cuenta, anotarse en sus materias, rendir actividades, consultar el propio desempeño. |
 | Administrador → Cognión | Cuentas, materias y comisiones. |
 | Operador → Cognión | Instalación y operación fuera de la aplicación (scripts). |
 | Cognión → SMTP | Correo transaccional. |

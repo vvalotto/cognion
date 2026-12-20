@@ -75,7 +75,7 @@ Toda la configuración sale de variables de entorno (`.env`) leídas por `src/se
 ## 3. Logging
 
 - Formato `texto` (por defecto) o `json` (`LOG_FORMAT`); nivel `LOG_LEVEL`. Los registros de la aplicación (`src.*`) salen por la salida de errores, junto con los de `uvicorn`.
-- **Enmascarado de credenciales** (`US-ADJ-64`, `US-ADJ-68`): el log de acceso reemplaza por `***` el `token=` de una query (JWT del canal, invitación de `/registro`), el token de `/recuperar-password/<token>` y el de `/invitaciones/<token>`. También se enmascara en los tracebacks.
+- **Enmascarado de credenciales** (`US-ADJ-64`): el log de acceso reemplaza por `***` el `token=` de una query (JWT del canal) y el token de `/recuperar-password/<token>`. También se enmascara en los tracebacks.
 - Con `EMAIL_MODO=consola` los links de recuperación de contraseña quedan en el log; por eso no se permite en `staging` ni `produccion`. Con `LOG_FORMAT=json` salen enmascarados y no se pueden usar (`TRA-DI-03`).
 - Los envíos de correo fallidos se registran con nivel `warning`, sin interrumpir la operación.
 
@@ -91,7 +91,7 @@ La composición del servidor usa `/api/health/ready` como `healthcheck` (la de G
 ## 5. Errores
 
 - `401` credenciales ausentes o inválidas; `403` rol insuficiente o no asignado a la comisión o materia; `404` no existe; `409` conflicto (por ejemplo, email repetido); `422` datos inválidos.
-- Los errores con motivo de negocio llevan `detail.codigo` (por ejemplo `invitacion_revocada`, `password_invalida`, `cuenta_bloqueada_temporal`) para que el frontend muestre un mensaje preciso.
+- Los errores con motivo de negocio llevan `detail.codigo` (por ejemplo `comision_cerrada`, `password_invalida`, `cuenta_bloqueada_temporal`) para que el frontend muestre un mensaje preciso.
 - Los errores de dominio son excepciones de `entities/errors.py` de cada BC y heredan de una de cinco categorías de `shared/entities/errors.py` (`NoEncontrado` 404, `NoAutorizado` 403, `NoAutenticado` 401, `ReglaViolada` 422, `Conflicto` 409; `ADR-029`, `US-12.2.2`). Un único manejador (`shared/frameworks/api/errores.py`, registrado en `app.py`) los traduce a HTTP; los routers no traducen. Cuando el cuerpo es estructurado, la clase lo declara en `detalle()`. Quedan 4 traducciones locales (`raise HTTPException` en routers) donde la respuesta depende del endpoint; las fija una guarda y el contrato de `import-linter` «ADR-029» impide importar errores en los routers fuera de esas excepciones.
 
 - **Presentación (`ADR-031`, `US-12.2.4`).** Los controllers reciben el resultado del caso de uso y devuelven un `dataclass` de salida, armado por funciones `presentar_*` de `interface_adapters/presenters/` (sin Pydantic ni FastAPI). El router declara el mismo `response_model` de siempre y devuelve lo que entrega el controller: FastAPI valida el `dataclass` contra el esquema. Un contrato de `import-linter` impide que `frameworks/api` importe entidades o puertos (permite los errores, la plomería de autenticación y tres enums de entrada), y una prueba compara los campos de cada salida con los de su esquema.

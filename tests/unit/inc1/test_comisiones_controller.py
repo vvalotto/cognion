@@ -30,9 +30,7 @@ def _controller(
         CrearComisionUseCase(comision_repo, materia_port),
         AsignarDocenteAComisionUseCase(comision_repo, usuario_repo),
         EditarComisionUseCase(comision_repo),
-        EliminarComisionUseCase(
-            comision_repo, comision_query, FakeEvaluacionConsultaPort()
-        ),
+        EliminarComisionUseCase(comision_repo, comision_query, FakeEvaluacionConsultaPort()),
         ActivarComisionUseCase(comision_repo, FakeConflictoDeApertura()),
     )
 

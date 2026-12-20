@@ -11,7 +11,7 @@ Cognión es una aplicación web de evaluación de conocimiento inspirada en la d
 - **Banco de preguntas** por materia (verdadero/falso y opción múltiple), con importación desde un archivo JSON.
 - **Cierre de comisión** con el resultado final de cada estudiante, criterio configurable y reporte en PDF.
 - **Constancia en PDF** de la evaluación finalizada, para el estudiante.
-- **Cuentas y roles:** administrador, docente y estudiante, con alta por invitación a la comisión.
+- **Cuentas y roles:** administrador, docente y estudiante, con alta por autoregistro y alta directa del administrador; el estudiante se anota en sus materias desde «Mis materias».
 - **Notificaciones** por email y **analytics** del docente sobre el desempeño de sus comisiones.
 
 ## Estado

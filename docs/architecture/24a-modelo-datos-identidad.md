@@ -12,7 +12,6 @@ Ver principios generales y aislamiento cross-BC en `24-modelo-datos-postgresql.m
 | `estudiante` | Marca de perfil sobre `usuario`, con su comisión asignada |
 | `comision` | Comisión de una materia, con horario, docentes asignados y estado de cierre (`cerrada`, quién y cuándo cerró y reabrió; `US-MF-04a`) |
 | `comision_docentes` | Tabla puente N:M entre `comision` y `docente` |
-| `invitacion` | Link de registro emitido por un Docente para una Comisión: individual (un uso) o **grupal** (varios usos hasta que vence o se revoca, `ADR-027`) |
 | `token_recuperacion_password` | Token de un solo uso para recuperación de contraseña |
 
 ## Patrón "marca de perfil" (table-per-subclass manual)
@@ -41,8 +40,6 @@ erDiagram
     USUARIO ||--o{ TOKEN_RECUPERACION_PASSWORD : emite
     COMISION ||--o{ ESTUDIANTE : inscribe
     COMISION }o--o{ DOCENTE : "comision_docentes"
-    COMISION ||--o{ INVITACION : origina
-    DOCENTE ||--o{ INVITACION : genera
     ADMINISTRADOR ||--o{ COMISION : crea
 
     USUARIO {
@@ -79,18 +76,6 @@ erDiagram
         uuid reabierta_por
         datetime reabierta_en
     }
-    INVITACION {
-        uuid id PK
-        uuid comision_id FK
-        uuid docente_id FK
-        string token UK
-        datetime generada_en
-        datetime expira_en
-        datetime usada_en
-        bool grupal
-        int usos "contador de registros del link grupal"
-        datetime revocada_en
-    }
     TOKEN_RECUPERACION_PASSWORD {
         uuid id PK
         uuid usuario_id FK
@@ -108,7 +93,7 @@ erDiagram
   cross-BC de este BC.
 - `usuario.email` es único — es el identificador de login.
 - `token_recuperacion_password.token` es único y de un solo uso (`usado_en` marca el consumo).
-- `invitacion.token` es único. La **individual** es de un solo uso (`usada_en`); la **grupal** (`grupal = true`) admite varios: `usos` se incrementa con un `UPDATE` atómico en la base porque varios estudiantes se registran a la vez, y `revocada_en` la desactiva. Hay a lo sumo un link grupal vigente por comisión (migración `f7a3c9d15e82`).
+- La tabla `invitacion` se borró con `US-13.3.4` (`ADR-043`, migración `e6f8a0b2c4d7`).
 - `usuario.bloqueada_hasta`: `NULL` con `bloqueada = true` es un bloqueo permanente; con valor es un bloqueo temporal, que hoy solo se aplica al último administrador operativo (migración `c4d1f9a27b60`).
 - Contraseña segura (`INV-ID-11` ampliada, `US-ADJ-36`): mínimo 12 caracteres + mezcla de
   tipos, validada en dominio (`Usuario.validar_password_nueva()`), no en el esquema de BD.

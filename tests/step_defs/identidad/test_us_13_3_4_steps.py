@@ -95,7 +95,7 @@ def sin_tabla():
 # --- Estudiante sin link ---
 
 
-@when("un estudiante crea su cuenta y se anota en la comisión desde \"Mis materias\"")
+@when('un estudiante crea su cuenta y se anota en la comisión desde "Mis materias"')
 def estudiante_se_anota(ctx):
     cuerpo = {"nombre": "Est", "email": f"e.{uuid.uuid4()}@fiuner.edu.ar", "password": CLAVE}
     creado = run(pedir("POST", "/identidad/autoregistro/estudiante", json=cuerpo))
@@ -179,7 +179,9 @@ def se_retiran(ctx):
 def sigue_cursando(ctx):
     base = ctx["base"]
     assert base.consulta("SELECT to_regclass('public.invitacion')") == ""
-    filas = base.consulta("SELECT estudiante_id || ' ' || comision_id || ' ' || estado FROM inscripcion")
+    filas = base.consulta(
+        "SELECT estudiante_id || ' ' || comision_id || ' ' || estado FROM inscripcion"
+    )
     assert filas == f"{ctx['estudiante']} {ctx['comision']} activa"
 
 
@@ -193,7 +195,9 @@ def comision_sin_nada(ctx):
 
 @when("el administrador la elimina")
 def elimina(ctx):
-    ctx["respuesta"] = run(pedir("DELETE", f"/comisiones/{ctx['aula'].comision_id}", admin_suelto()))
+    ctx["respuesta"] = run(
+        pedir("DELETE", f"/comisiones/{ctx['aula'].comision_id}", admin_suelto())
+    )
 
 
 @then("la comisión se borra")

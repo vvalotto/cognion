@@ -141,9 +141,8 @@ Esto lo hacen los scripts actualizados: **no restaures los scripts viejos** al v
 
 ## 8. Abrir la aplicación por la dirección correcta
 
-El link de invitación que el docente copia se arma con la dirección con la que **él** abrió la aplicación. Si entra por `localhost`, el link dirá
-`localhost` y **no funcionará en los celulares de los alumnos**. El docente debe abrir Cognión por la dirección pública (el dominio, o la IP o el
-nombre `.local` en el camino B) antes de generar el link.
+Los alumnos y los docentes deben abrir Cognión por la dirección pública (el dominio, o la IP o el nombre `.local` en el camino B). `localhost` solo
+funciona en la computadora donde corre el servidor y **no sirve en los celulares de los alumnos**: compartí en clase la dirección pública.
 
 ## 9. Limitaciones conocidas de la versión 1.2
 
@@ -151,8 +150,8 @@ nombre `.local` en el camino B) antes de generar el link.
   arranque, respaldo y ensayo de restauración contra PostgreSQL real, `desplegar` y `rollback`. Quedan por probar el certificado de Let's Encrypt con
   un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.2.x`.
 - **Actualizar desde la `1.2.0` o anteriores pasa los correos de las cuentas a minúsculas.** Si dos cuentas quedarían con el mismo correo (por ejemplo `Ana@x.com` y `ana@x.com`), la migración se detiene sin cambiar nada y lista las cuentas: cambiá o dá de baja una de cada par y volvé a migrar (`cognion.sh migrar`).
+- **Actualizar a la `1.3.0` retira las invitaciones:** la migración borra la tabla `invitacion` y los links ya emitidos dejan de servir (quien abre uno ve un aviso para crear su cuenta). El respaldo anterior a `desplegar` la conserva; la vuelta atrás la recrea vacía (`ADR-043`).
 - **Los KPIs históricos (`RF-18`)** no están implementados. Las preguntas se importan desde JSON, no desde PDF (`ADR-036`).
-- **Un link de invitación grupal emitido antes de cerrar una comisión sigue sirviendo** hasta que vence (24 horas como máximo).
 - **No hay respaldo automático a la nube** ni un runbook operativo completo. La copia externa del camino A va al destino que configures y no se probó contra una máquina remota real; los caminos B y C no tienen copia externa automática.
 - **Los registros ocupan hasta 30 MB por servicio** (3 archivos de 10 MB, rotados). Con el uso previsto (una comisión de 60 alumnos) los de la aplicación alcanzan para unas 4 a 5 semanas; antes de ese plazo se pisan los más viejos. Si necesitás conservar más, copiá los de `docker compose logs` antes.
 - **No hay despliegue automático:** el CD publica la imagen, pero el despliegue en el servidor lo ejecutás vos (`./cognion.sh desplegar`).
@@ -170,4 +169,3 @@ nombre `.local` en el camino B) antes de generar el link.
 | El puerto 80 o el 443 ya está en uso | Cambiá `COGNION_HTTP_PORT`/`COGNION_HTTPS_PORT` en `.env` o liberá el puerto. |
 | `/api/health/ready` responde 503 | La aplicación vive pero la base no responde: `./cognion.sh logs db`. |
 | La aplicación no arranca con `ENTORNO=produccion` | Falta configurar el correo (`./cognion.sh email`), o hay valores de `localhost` en el `.env`. |
-| El link de invitación dice `localhost` | Ver la sección 8. |
