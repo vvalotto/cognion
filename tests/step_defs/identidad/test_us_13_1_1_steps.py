@@ -19,7 +19,6 @@ from src.identidad.entities.errors import (
     YaCursaLaMateria,
 )
 from src.identidad.entities.inscripcion import EstadoInscripcion, Inscripcion
-from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.repositories.comision_query_repository import (
     SQLAlchemyComisionQueryRepository,
@@ -28,19 +27,13 @@ from src.identidad.frameworks.repositories.comision_repository import SQLAlchemy
 from src.identidad.frameworks.repositories.inscripcion_repository import (
     SQLAlchemyInscripcionRepository,
 )
-from src.identidad.frameworks.repositories.invitacion_repository import (
-    SQLAlchemyInvitacionRepository,
-)
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
-from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
-from src.identidad.use_cases.alta_de_estudiante import AltaDeEstudiante
 from src.identidad.use_cases.dar_de_baja_inscripcion import DarDeBajaInscripcionUseCase
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
 from src.identidad.use_cases.inscribir import InscribirUseCase
 from src.identidad.use_cases.listar_materias_del_estudiante import (
     ListarMateriasDelEstudianteUseCase,
 )
-from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseCase
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.reloj import RelojDelSistema
@@ -70,9 +63,7 @@ def context() -> Iterator[dict[str, Any]]:
 
 
 async def _vaciar() -> None:
-    """Las invitaciones van primero: referencian comisiones y `limpiar` no las borra."""
-    async with unidad_de_trabajo() as session:
-        await session.execute(text("DELETE FROM invitacion"))
+    """Vacía Identidad y lo que cuelga de las comisiones."""
     await limpiar()
 
 
@@ -377,7 +368,6 @@ def eliminar(context):
         lambda s: EliminarComisionUseCase(
             SQLAlchemyComisionRepository(s),
             SQLAlchemyComisionQueryRepository(s),
-            SQLAlchemyInvitacionRepository(s),
             FakeEvaluacionConsultaPort(),
         ).execute(context["a"])
     )
@@ -410,34 +400,6 @@ def ve_su_materia(context):
         ).execute(context["estudiante"])
     )
     assert [m.id for m in vistas] == [ISW]
-
-
-@given("una invitación vigente de una comisión abierta")
-def invitacion_vigente(context):
-    context["a"] = _nueva_comision(ISW)
-
-    async def _crear(session):
-        docente = Usuario.crear("Doc", "doc.inv@fiuner.edu.ar", "hash", TipoPerfil.DOCENTE)
-        await SQLAlchemyUsuarioRepository(session).guardar(docente)
-        invitacion = Invitacion.crear(context["a"], docente.id)
-        await SQLAlchemyInvitacionRepository(session).guardar(invitacion)
-        return invitacion.token
-
-    context["token"] = _en_base(_crear)
-
-
-@when("un estudiante se registra con esa invitación")
-def registro_por_invitacion(context):
-    usuario, *_ = _en_base(
-        lambda s: RegistrarEstudianteUseCase(
-            SQLAlchemyInvitacionRepository(s),
-            SQLAlchemyUsuarioRepository(s),
-            BcryptPasswordHasher(),
-            SQLAlchemyComisionRepository(s),
-            AltaDeEstudiante(SQLAlchemyUsuarioRepository(s), SQLAlchemyInscripcionRepository(s)),
-        ).execute(context["token"], "Ana", "ana.inv@fiuner.edu.ar", "ClaveSegura#1")
-    )
-    context["estudiante"] = usuario.id
 
 
 # --- D. Migración ---

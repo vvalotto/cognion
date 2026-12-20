@@ -43,59 +43,8 @@ class DocenteAsignado:
 
 
 @dataclass(frozen=True)
-class InvitacionGenerada:
-    """Un Docente generó una invitación para su Comisión."""
-
-    invitacion_id: UUID
-    comision_id: UUID
-    docente_id: UUID
-    token: str
-    ocurrido_en: datetime = field(default_factory=_ahora)
-
-
-@dataclass(frozen=True)
-class InvitacionGrupalGenerada:
-    """Un Docente generó un link de invitación grupal para su Comisión (`US-ADJ-67`)."""
-
-    invitacion_id: UUID
-    comision_id: UUID
-    docente_id: UUID
-    expira_en: datetime
-    ocurrido_en: datetime = field(default_factory=_ahora)
-
-
-@dataclass(frozen=True)
-class InvitacionGrupalRevocada:
-    """Un link de invitación grupal dejó de servir porque el Docente lo desactivó o lo reemplazó."""
-
-    invitacion_id: UUID
-    comision_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
-
-
-@dataclass(frozen=True)
-class InvitacionAceptada:
-    """Un Estudiante aceptó una invitación y quedó asignado a la comisión."""
-
-    invitacion_id: UUID
-    comision_id: UUID
-    usuario_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
-
-
-@dataclass(frozen=True)
-class UsuarioRegistrado:
-    """Un Estudiante completó su registro vía invitación (RF-01)."""
-
-    usuario_id: UUID
-    email: str
-    comision_id: UUID
-    ocurrido_en: datetime = field(default_factory=_ahora)
-
-
-@dataclass(frozen=True)
 class UsuarioAutoregistrado:
-    """Un Docente o Estudiante creó su propia cuenta sin invitación ni Administrador (`US-ADJ-41`).
+    """Un Docente o Estudiante creó su propia cuenta sin Administrador (`US-ADJ-41`).
 
     Distinto de `UsuarioCreado` (alta por Administrador, autenticada) — mismo shape, actor
     distinto (`BC-identidad-modelo.md` §13.2).

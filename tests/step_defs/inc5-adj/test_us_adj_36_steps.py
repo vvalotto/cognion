@@ -14,7 +14,6 @@ from sqlalchemy import text
 from src.app import app
 from src.identidad.entities.errors import PasswordDemasiadoCorta, PasswordSinComplejidadSuficiente
 from src.identidad.entities.usuario import Usuario
-from src.identidad.frameworks.db.models import InvitacionModel
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import SessionLocal
@@ -43,7 +42,6 @@ def run_async(coro):
 
 async def _limpiar_tablas_identidad() -> None:
     async with SessionLocal() as session:
-        await session.execute(text("DELETE FROM invitacion"))
         await session.execute(text("DELETE FROM comision_docentes"))
         await session.execute(text("DELETE FROM estudiante"))
         await session.execute(text("DELETE FROM comision"))
@@ -90,8 +88,7 @@ async def _handle_fake_smtp(reader: asyncio.StreamReader, writer: asyncio.Stream
 
 @pytest.fixture(autouse=True)
 def fake_smtp_server():
-    """Levanta un stub SMTP en un thread con loop propio — `GenerarInvitacion` envía email
-    real (`ADR-012`); mismo patrón que `tests/step_defs/inc4-adj/test_us_adj_26_steps.py`."""
+    """Levanta un stub SMTP en un thread con loop propio, por si un alta envía correo."""
     host_original, port_original = settings.smtp_host, settings.smtp_port
     loop = asyncio.new_event_loop()
     port_listo = threading.Event()
@@ -164,33 +161,6 @@ async def _crear_materia(sufijo: str) -> str:
     return respuesta.json()["id"]
 
 
-async def _crear_invitacion_vigente() -> str:
-    sufijo = uuid.uuid4()
-    admin = await _crear_usuario_api(f"admin.bddadj36.{sufijo}@fiuner.edu.ar", "administrador")
-    docente = await _crear_usuario_api(f"docente.bddadj36.{sufijo}@fiuner.edu.ar", "docente")
-    materia_id = await _crear_materia(str(sufijo))
-    comision_resp = await _post(
-        "/comisiones",
-        {"materia_id": materia_id, "horario": "lu 10-12", "administrador_id": admin["id"]},
-        headers=admin_headers(),
-    )
-    comision_id = comision_resp.json()["id"]
-    await _post(
-        f"/comisiones/{comision_id}/docentes",
-        {"docente_id": docente["id"]},
-        headers=admin_headers(),
-    )
-    invitacion_resp = await _post(
-        f"/comisiones/{comision_id}/invitaciones",
-        {"docente_id": docente["id"], "email_destinatario": "estudiante.bddadj36@fiuner.edu.ar"},
-        headers=_headers_docente(docente["id"]),
-    )
-    invitacion_id = invitacion_resp.json()["id"]
-    async with SessionLocal() as session:
-        modelo = await session.get(InvitacionModel, invitacion_id)
-        return modelo.token, modelo.usada_en
-
-
 # --- Escenarios de dominio puro (Usuario.validar_password_nueva) ---------------
 
 
@@ -255,46 +225,3 @@ def valida_usuario_creado(context):
 @then("ningún Usuario se crea")
 def valida_ningun_usuario_creado(context):
     assert context["response"].status_code == 422
-
-
-# --- Escenarios de registro de Estudiante (gap cerrado — RegistrarEstudianteUseCase) --
-
-
-@given("una Invitación vigente para una Comisión")
-def dada_una_invitacion_vigente(context):
-    token, _usada_en = run_async(_crear_invitacion_vigente())
-    context["token"] = token
-
-
-@when(parsers.parse('ejecuta RegistrarEstudiante con password "{password}"'))
-def ejecuta_registrar_estudiante(context, password):
-    context["response"] = run_async(
-        _post(
-            "/identidad/registro",
-            {
-                "token": context["token"],
-                "nombre": "Nuevo Estudiante",
-                "email": "nuevo.estudiante.bddadj36@fiuner.edu.ar",
-                "password": password,
-            },
-        )
-    )
-
-
-@then("el Usuario se crea exitosamente con perfil Estudiante")
-def valida_estudiante_creado(context):
-    assert context["response"].status_code == 201
-    assert context["response"].json()["comision_id"] is not None
-
-
-@then("la Invitación sigue sin usarse")
-def valida_invitacion_sin_usar(context):
-    async def _obtener_usada_en():
-        async with SessionLocal() as session:
-            resultado = await session.execute(
-                text("SELECT usada_en FROM invitacion WHERE token = :token"),
-                {"token": context["token"]},
-            )
-            return resultado.scalar_one()
-
-    assert run_async(_obtener_usada_en()) is None

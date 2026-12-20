@@ -21,7 +21,7 @@ from src.shared.frameworks.logging_config import (
 )
 
 JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c3VhcmlvIn0.firma-del-token-de-prueba"
-TOKEN_INVITACION = "swBlTw_WNuuqTQICj1eE-6XB--Vr-94FOwel2qfXeUQ"
+TOKEN_RECUPERACION = "swBlTw_WNuuqTQICj1eE-6XB--Vr-94FOwel2qfXeUQ"
 CLAVE = "Secreta-2026-Muy-Larga"
 
 
@@ -85,13 +85,13 @@ class TestFormateadorJson:
         """Enmascara los tokens del mensaje."""
         linea = FormateadorJson().format(
             _registro(
-                "GET /canal?token=%s y /identidad/invitaciones/%s",
+                "GET /canal?token=%s y /recuperar-password/%s",
                 JWT,
-                TOKEN_INVITACION,
+                TOKEN_RECUPERACION,
             )
         )
 
-        assert JWT not in linea and TOKEN_INVITACION not in linea
+        assert JWT not in linea and TOKEN_RECUPERACION not in linea
         assert json.loads(linea)["mensaje"].count("***") == 2
 
     def test_enmascara_los_tokens_del_traceback(self):

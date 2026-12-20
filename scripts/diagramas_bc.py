@@ -63,7 +63,7 @@ PATRONES: dict[str, dict[str, object]] = {
         "patron": "Estado + repositorios",
         "adr": f"{_ADR_BASE} · ADR-019 · ADR-028 · ADR-030",
         "vista_doc": "10-componentes-identidad.md",
-        "resumen": "Usuarios, roles, comisiones, invitaciones, autenticación y recuperación "
+        "resumen": "Usuarios, roles, comisiones, inscripciones, autenticación y recuperación "
         "de contraseña.",
         "uc": [
             ("Consultas", r"^(listar|obtener)"),

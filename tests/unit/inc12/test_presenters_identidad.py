@@ -6,7 +6,6 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from src.identidad.entities.comision import Comision
-from src.identidad.entities.invitacion import EstadoInvitacion, Invitacion
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
 from src.identidad.entities.resultado_paginado_cuentas import ResultadoPaginadoCuentas
 from src.identidad.entities.usuario import Usuario
@@ -15,8 +14,6 @@ from src.identidad.interface_adapters.presenters.identidad_presenter import (
     ComisionResumenSalida,
     ComisionSalida,
     EstudianteResumenSalida,
-    InvitacionGrupalEstadoSalida,
-    InvitacionPreviewSalida,
     LoginSalida,
     MateriaEstudianteSalida,
     UsuarioSalida,
@@ -26,19 +23,11 @@ from src.identidad.interface_adapters.presenters.identidad_presenter import (
     presentar_cuenta_detalle,
     presentar_cuentas_paginadas,
     presentar_estudiantes,
-    presentar_invitacion,
-    presentar_invitacion_grupal,
-    presentar_invitacion_grupal_estado,
-    presentar_invitacion_preview,
     presentar_login,
     presentar_materias_estudiante,
-    presentar_registro,
     presentar_usuario,
 )
 from src.identidad.use_cases.listar_materias_del_estudiante import MateriaEstudianteResumen
-from src.identidad.use_cases.obtener_invitacion import InvitacionPreview
-from src.identidad.use_cases.obtener_ultima_invitacion_grupal import InvitacionGrupalEstado
-from src.identidad.use_cases.registrar_estudiante_con_materia import EstudianteRegistrado
 from src.shared.entities.jwt import JWT
 from src.shared.entities.tipo_perfil import TipoPerfil
 from tests._estudiantes import estudiante_en
@@ -108,31 +97,8 @@ def test_presenta_las_materias() -> None:
     ]
 
 
-def test_presenta_las_invitaciones() -> None:
-    invitacion = Invitacion.crear(uuid4(), uuid4())
-    estado = InvitacionGrupalEstado(uuid4(), EstadoInvitacion.VIGENTE, "tok", AHORA, AHORA, 3)
-
-    individual = presentar_invitacion(invitacion)
-    grupal = presentar_invitacion_grupal(invitacion)
-
-    assert individual.docente_id == invitacion.docente_id
-    assert individual.token == invitacion.token
-    assert grupal.comision_id == invitacion.comision_id
-    assert presentar_invitacion_grupal_estado(estado) == InvitacionGrupalEstadoSalida(
-        estado.id, "vigente", "tok", AHORA, AHORA, 3
-    )
-    assert presentar_invitacion_preview(InvitacionPreview("ISW", "lu 10-12")) == (
-        InvitacionPreviewSalida("ISW", "lu 10-12")
-    )
-
-
-def test_presenta_el_registro_y_el_login() -> None:
-    comision_id = uuid4()
-    usuario = estudiante_en("Vale", "vale@fiuner.edu.ar", "hash", comision_id)
-
-    registro = presentar_registro(EstudianteRegistrado(usuario, comision_id, "ISW"))
+def test_presenta_el_login() -> None:
     login = presentar_login(JWT("tok", TipoPerfil.ESTUDIANTE, AHORA))
 
-    assert (registro.comision_id, registro.materia) == (comision_id, "ISW")
     assert login == LoginSalida(access_token="tok", rol=TipoPerfil.ESTUDIANTE, expira_en=AHORA)
     assert login.token_type == "bearer"

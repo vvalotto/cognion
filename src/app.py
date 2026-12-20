@@ -46,10 +46,6 @@ from src.identidad.frameworks.api.inscripcion_router import router as inscripcio
 from src.identidad.frameworks.api.inscripciones_de_cuenta_router import (
     router as inscripciones_de_cuenta_router,
 )
-from src.identidad.frameworks.api.invitaciones_grupales_router import (
-    router as invitaciones_grupales_router,
-)
-from src.identidad.frameworks.api.invitaciones_router import router as invitaciones_router
 from src.identidad.frameworks.api.materias_comisiones_router import (
     router as identidad_materias_comisiones_router,
 )
@@ -57,7 +53,6 @@ from src.identidad.frameworks.api.perfil_router import router as perfil_router
 from src.identidad.frameworks.api.recuperacion_password_router import (
     router as recuperacion_password_router,
 )
-from src.identidad.frameworks.api.registro_router import router as registro_router
 from src.identidad.frameworks.api.usuarios_router import router as usuarios_router
 from src.settings import settings
 from src.shared.frameworks.api.errores import registrar_manejador
@@ -152,9 +147,6 @@ app.include_router(inscripcion_router)
 app.include_router(cambio_de_inscripcion_router)
 app.include_router(baja_de_estudiante_router)
 app.include_router(inscripciones_de_cuenta_router)
-app.include_router(invitaciones_router)
-app.include_router(invitaciones_grupales_router)
-app.include_router(registro_router)
 app.include_router(autoregistro_router)
 app.include_router(recuperacion_password_router)
 app.include_router(auth_router)

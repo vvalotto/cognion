@@ -67,7 +67,6 @@ def _sql(sentencia: str, **parametros: Any) -> list[Any]:
 
 
 def _vaciar() -> None:
-    _sql("DELETE FROM invitacion")
     _sql("DELETE FROM resultado_de_cierre")
     run(limpiar())
 

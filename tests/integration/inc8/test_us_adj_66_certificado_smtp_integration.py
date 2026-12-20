@@ -7,7 +7,6 @@ from collections.abc import Iterator
 
 import pytest
 
-from src.identidad.frameworks.smtp.notificador_smtp import SmtpNotificador
 from src.notificaciones.frameworks.adapters.smtp_canal_envio import SmtpCanalEnvio
 from src.settings import settings
 from src.shared.frameworks import smtp
@@ -64,13 +63,3 @@ async def test_canal_de_notificaciones_rechaza_certificado_de_otro_nombre(
         await SmtpCanalEnvio().enviar("alumno@uner.edu.ar", "Apertura", "Cuerpo")
     assert "AUTH" not in servidor.comandos
     assert servidor.mensajes == []
-
-
-@pytest.mark.parametrize("servidor", ["autofirmado"], indirect=True)
-async def test_notificador_de_identidad_rechaza_certificado_autofirmado(
-    servidor: ServidorSmtpTls,
-) -> None:
-    """El adaptador de Identidad (invitación) comparte la misma validación."""
-    with pytest.raises(ssl.SSLCertVerificationError):
-        await SmtpNotificador().enviar_invitacion("alumno@uner.edu.ar", "token-secreto")
-    assert "AUTH" not in servidor.comandos

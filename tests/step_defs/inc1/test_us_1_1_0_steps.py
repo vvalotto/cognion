@@ -113,7 +113,7 @@ def usuario_con_perfil_docente(context):
 
 async def _crear_estudiante_fixture() -> str:
     """Crea un Estudiante directo por repositorio — `Usuario.crear()` genérico ya no admite
-    `TipoPerfil.ESTUDIANTE` desde `US-1.1.2` (solo se crea vía invitación, con `comision_id`).
+    `TipoPerfil.ESTUDIANTE` desde `US-1.1.2` (solo se crea por autoregistro o por alta directa del administrador).
     Este fixture solo necesita "un usuario que no es Docente" para el escenario de rechazo.
     """
     admin = await _crear_usuario("admin.bdd-est@fiuner.edu.ar", "administrador")

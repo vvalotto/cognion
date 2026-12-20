@@ -12,12 +12,6 @@ Feature: Logging local — emails de consola visibles y tokens enmascarados (US-
     Then la salida del servidor contiene "Email (modo consola)", el destinatario y el link de recuperación
 
   @consola
-  Scenario: Invitación por email en modo consola
-    Given un servidor real con EMAIL_MODO=consola y una comisión con docente
-    When el docente genera una invitación indicando un email destinatario
-    Then la salida del servidor contiene el token de esa invitación en el cuerpo del email
-
-  @consola
   Scenario: Aviso de apertura de actividad
     Given un servidor real con EMAIL_MODO=consola, una comisión con un estudiante y un docente
     When el docente crea una actividad para esa comisión
@@ -29,13 +23,6 @@ Feature: Logging local — emails de consola visibles y tokens enmascarados (US-
     When ese usuario abre una conexión WebSocket con su token
     Then la línea de acceso contiene "token=***"
     And el JWT no aparece en ninguna parte de la salida
-
-  @tokens
-  Scenario: La invitación no queda en el log de acceso
-    Given un servidor real y una invitación generada
-    When se pide la página de registro con el token de la invitación
-    Then la línea de acceso contiene "token=***"
-    And el token de la invitación no aparece en la salida
 
   @tokens @error
   Scenario: Un token inválido tampoco queda escrito

@@ -50,11 +50,9 @@ async def confirmar_recuperacion_password(
 ) -> ConfirmarRecuperacionPasswordResponse:
     """Canjea un token de recuperación por una contraseña nueva; endpoint público, sin JWT.
 
-    Responde 422 si el token no es válido (inexistente, vencido o ya usado — mismo status y
-    criterio que `InvitacionInvalida`/`InvitacionVencida`/`InvitacionYaUsada` en
-    `registro_router.py`) o si `password_nueva` no cumple INV-ID-11 ampliada. Desbloquea la
-    cuenta y resetea sus contadores de intentos fallidos (`US-ADJ-62`); no reactiva una cuenta
-    deshabilitada.
+    Responde 422 si el token no es válido (inexistente, vencido o ya usado) o si `password_nueva`
+    no cumple INV-ID-11 ampliada. Desbloquea la cuenta y resetea sus contadores de intentos
+    fallidos (`US-ADJ-62`); no reactiva una cuenta deshabilitada.
     """
     await controller.confirmar(body.token, body.password_nueva)
     return ConfirmarRecuperacionPasswordResponse()

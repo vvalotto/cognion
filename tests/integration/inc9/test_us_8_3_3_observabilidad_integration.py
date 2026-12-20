@@ -22,7 +22,7 @@ from src.shared.frameworks.salud import comprobar_base
 from tests.integration.inc8._servidor_real import ServidorReal
 
 JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c3VhcmlvIn0.firma-del-token-de-prueba"
-TOKEN_INVITACION = "swBlTw_WNuuqTQICj1eE-6XB--Vr-94FOwel2qfXeUQ"
+TOKEN_RECUPERACION = "swBlTw_WNuuqTQICj1eE-6XB--Vr-94FOwel2qfXeUQ"
 ENTORNO_BASE = {"EMAIL_MODO": "consola", "ENTORNO": "desarrollo"}
 
 
@@ -169,17 +169,17 @@ class TestFormatoDeLogsConServidorReal:
         servidor.iniciar()
         try:
             httpx.get(f"{servidor.url}/health?token={JWT}", timeout=5)
-            httpx.get(f"{servidor.url}/identidad/invitaciones/{TOKEN_INVITACION}", timeout=5)
-            servidor.esperar_en_salida("invitaciones")
+            httpx.get(f"{servidor.url}/recuperar-password/{TOKEN_RECUPERACION}", timeout=5)
+            servidor.esperar_en_salida("recuperar-password")
             time.sleep(0.3)
             salida = servidor.salida()
         finally:
             servidor.detener()
 
-        assert JWT not in salida and TOKEN_INVITACION not in salida
+        assert JWT not in salida and TOKEN_RECUPERACION not in salida
         mensajes = [d["mensaje"] for d in _lineas_json(salida) if d["logger"] == "uvicorn.access"]
         assert any("token=***" in m for m in mensajes)
-        assert any("/invitaciones/***" in m for m in mensajes)
+        assert any("/recuperar-password/***" in m for m in mensajes)
 
     def test_un_formato_invalido_impide_arrancar_y_nombra_la_variable(self):
         """Un formato invalido impide arrancar y nombra la variable."""

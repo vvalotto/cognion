@@ -42,8 +42,8 @@ def _clase(clave: str) -> type[Exception]:
     return getattr(importlib.import_module(f"src.{contexto}.entities.errors"), nombre)
 
 
-def test_la_tabla_dorada_tiene_las_79_clases() -> None:
-    assert len(TABLA) == 79
+def test_la_tabla_dorada_tiene_las_73_clases() -> None:
+    assert len(TABLA) == 73
 
 
 @pytest.mark.parametrize("clave", sorted(TABLA))

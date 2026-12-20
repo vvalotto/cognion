@@ -21,9 +21,6 @@ from src.banco_preguntas.frameworks.repositories.banco_repository import (
 )
 from src.identidad.entities.token_recuperacion_password import TokenRecuperacionPassword
 from src.identidad.entities.usuario import Usuario
-from src.identidad.frameworks.repositories.invitacion_repository import (
-    SQLAlchemyInvitacionRepository,
-)
 from src.identidad.frameworks.repositories.token_recuperacion_password_repository import (
     SQLAlchemyTokenRecuperacionPasswordRepository,
 )
@@ -33,8 +30,6 @@ from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from tests.integration.inc6._helpers import (
     headers_de,
-    headers_docente_de_comision,
-    preparar_sesion,
 )
 
 scenarios("../../features/inc12/US-12.2.1-unidad-de-trabajo.feature")
@@ -53,7 +48,6 @@ async def _limpiar_tablas() -> None:
     async with unidad_de_trabajo() as session:
         for tabla in (
             "token_recuperacion_password",
-            "invitacion",
             "events",
             "pregunta_plantilla",
             "comision_docentes",
@@ -161,28 +155,6 @@ def usuario_token_y_fallo_al_guardar_token(context, monkeypatch):
     _falla_tecnica(monkeypatch, SQLAlchemyTokenRecuperacionPasswordRepository, "guardar")
 
 
-@given("una invitación vigente y un fallo al consumir la invitación")
-def invitacion_y_fallo_al_consumir(context, monkeypatch):
-    _, comision_id = run_async(preparar_sesion())
-    headers_docente = run_async(headers_docente_de_comision(comision_id))
-    docente_id = run_async(
-        _escalar("SELECT docente_id FROM comision_docentes WHERE comision_id = :c", c=comision_id)
-    )
-    respuesta = _llamar(
-        "POST",
-        f"/comisiones/{comision_id}/invitaciones",
-        {"docente_id": str(docente_id)},
-        headers_docente,
-    )
-    assert respuesta.status_code == 201, respuesta.text
-    invitacion_id = respuesta.json()["id"]
-    context["invitacion_id"] = invitacion_id
-    context["token_invitacion"] = run_async(
-        _escalar("SELECT token FROM invitacion WHERE id = :i", i=invitacion_id)
-    )
-    _falla_tecnica(monkeypatch, SQLAlchemyInvitacionRepository, "actualizar")
-
-
 @given("un administrador, un usuario con un token de recuperación y un fallo al borrar al usuario")
 def administrador_usuario_token_y_fallo_al_borrar(context, monkeypatch):
     context["headers"] = headers_de(uuid.uuid4(), TipoPerfil.ADMINISTRADOR)
@@ -232,21 +204,6 @@ def confirma_la_nueva_contrasena(context):
         "POST",
         "/identidad/recuperar-password/confirmar",
         {"token": context["token"].token, "password_nueva": PASSWORD_NUEVA},
-    )
-
-
-@when("un estudiante se registra con esa invitación")
-def estudiante_se_registra(context):
-    context["email"] = _email()
-    context["respuesta"] = _llamar(
-        "POST",
-        "/identidad/registro",
-        {
-            "token": context["token_invitacion"],
-            "nombre": "Estudiante",
-            "email": context["email"],
-            "password": PASSWORD_REGISTRO,
-        },
     )
 
 
@@ -336,22 +293,6 @@ def el_token_anterior_sigue_vigente(context):
         )
     )
     assert usado is None and expira > ahora
-
-
-@then("no existe el estudiante")
-def no_existe_el_estudiante(context):
-    assert (
-        run_async(_escalar("SELECT count(*) FROM usuario WHERE email = :e", e=context["email"]))
-        == 0
-    )
-
-
-@then("la invitación sigue vigente")
-def la_invitacion_sigue_vigente(context):
-    usada = run_async(
-        _escalar("SELECT usada_en FROM invitacion WHERE id = :i", i=context["invitacion_id"])
-    )
-    assert usada is None
 
 
 @then("el usuario existe")

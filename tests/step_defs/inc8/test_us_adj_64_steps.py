@@ -48,7 +48,6 @@ async def _limpiar_tablas() -> None:
             "banco",
             "materia",
             "token_recuperacion_password",
-            "invitacion",
             "comision_docentes",
             "estudiante",
             "comision",
@@ -114,22 +113,6 @@ def servidor_consola_con_cuenta(ctx: dict[str, Any]) -> None:
     _arrancar(ctx, EMAIL_MODO="consola")
 
 
-@given("un servidor real con EMAIL_MODO=consola y una comisión con docente")
-def servidor_consola_con_comision(ctx: dict[str, Any]) -> None:
-    servidor = _arrancar(ctx, EMAIL_MODO="consola")
-    headers, _ = _jwt_docente()
-
-    async def preparar() -> None:
-        async with unidad_de_trabajo() as session:
-            _, comision_id, _ = await materia_y_comision(
-                servidor, session, _admin_headers(), headers
-            )
-            ctx["comision_id"] = comision_id
-
-    run_async(preparar())
-    ctx["headers"] = headers
-
-
 @given("un servidor real con EMAIL_MODO=consola, una comisión con un estudiante y un docente")
 def servidor_consola_con_estudiante(ctx: dict[str, Any]) -> None:
     servidor = _arrancar(ctx, EMAIL_MODO="consola")
@@ -150,29 +133,6 @@ def servidor_consola_con_estudiante(ctx: dict[str, Any]) -> None:
 def servidor_con_jwt(ctx: dict[str, Any]) -> None:
     _arrancar(ctx, EMAIL_MODO="consola")
     _, ctx["jwt"] = _jwt_docente()
-
-
-@given("un servidor real y una invitación generada")
-def servidor_con_invitacion(ctx: dict[str, Any]) -> None:
-    servidor = _arrancar(ctx, EMAIL_MODO="consola")
-    headers, _ = _jwt_docente()
-
-    async def preparar() -> None:
-        async with unidad_de_trabajo() as session:
-            _, comision_id, _ = await materia_y_comision(
-                servidor, session, _admin_headers(), headers
-            )
-        async with httpx.AsyncClient(base_url=servidor.url) as client:
-            from tests.integration.conftest import _id_desde_headers
-
-            resp = await client.post(
-                f"/comisiones/{comision_id}/invitaciones",
-                json={"docente_id": str(_id_desde_headers(headers))},
-                headers=headers,
-            )
-            ctx["token_invitacion"] = resp.json()["token"]
-
-    run_async(preparar())
 
 
 @given("un servidor real")
@@ -199,27 +159,6 @@ def solicitar_recuperacion(ctx: dict[str, Any]) -> None:
 
     run_async(pedir())
     ctx["salida"] = ctx["servidor"].esperar_en_salida("/recuperar-password/")
-
-
-@when("el docente genera una invitación indicando un email destinatario")
-def generar_invitacion_con_email(ctx: dict[str, Any]) -> None:
-    from tests.integration.conftest import _id_desde_headers
-
-    async def generar() -> None:
-        async with httpx.AsyncClient(base_url=ctx["servidor"].url) as client:
-            resp = await client.post(
-                f"/comisiones/{ctx['comision_id']}/invitaciones",
-                json={
-                    "docente_id": str(_id_desde_headers(ctx["headers"])),
-                    "email_destinatario": "alumno@fiuner.edu.ar",
-                },
-                headers=ctx["headers"],
-            )
-            assert resp.status_code == 201
-            ctx["token_invitacion"] = resp.json()["token"]
-
-    run_async(generar())
-    ctx["salida"] = ctx["servidor"].esperar_en_salida("alumno@fiuner.edu.ar")
 
 
 @when("el docente crea una actividad para esa comisión")
@@ -268,16 +207,6 @@ def abrir_websocket_con_jwt(ctx: dict[str, Any]) -> None:
     ctx["salida"] = ctx["servidor"].esperar_en_salida("token=***")
 
 
-@when("se pide la página de registro con el token de la invitación")
-def pedir_registro(ctx: dict[str, Any]) -> None:
-    async def pedir() -> None:
-        async with httpx.AsyncClient(base_url=ctx["servidor"].url) as client:
-            await client.get(f"/registro?token={ctx['token_invitacion']}")
-
-    run_async(pedir())
-    ctx["salida"] = ctx["servidor"].esperar_en_salida("GET /registro?token=***")
-
-
 @when("se abre una conexión WebSocket con un token inválido")
 def abrir_websocket_invalido(ctx: dict[str, Any]) -> None:
     ctx["token_invalido"] = "token-invalido-secreto-123"
@@ -315,12 +244,6 @@ def salida_con_email_y_link(ctx: dict[str, Any]) -> None:
     assert "/recuperar-password/" in ctx["salida"]
 
 
-@then("la salida del servidor contiene el token de esa invitación en el cuerpo del email")
-def salida_con_token_de_invitacion(ctx: dict[str, Any]) -> None:
-    assert "Email (modo consola)" in ctx["salida"]
-    assert f"Token de invitación: {ctx['token_invitacion']}" in ctx["salida"]
-
-
 @then("la salida del servidor contiene el aviso de apertura dirigido al estudiante")
 def salida_con_aviso(ctx: dict[str, Any]) -> None:
     assert "Email (modo consola)" in ctx["salida"]
@@ -335,11 +258,6 @@ def linea_con_token_enmascarado(ctx: dict[str, Any]) -> None:
 @then("el JWT no aparece en ninguna parte de la salida")
 def jwt_ausente(ctx: dict[str, Any]) -> None:
     assert ctx["jwt"] not in ctx["servidor"].salida()
-
-
-@then("el token de la invitación no aparece en la salida")
-def invitacion_ausente(ctx: dict[str, Any]) -> None:
-    assert ctx["token_invitacion"] not in ctx["servidor"].salida()
 
 
 @then("la línea de rechazo no contiene el valor del token")

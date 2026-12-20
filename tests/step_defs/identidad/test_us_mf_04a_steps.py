@@ -46,9 +46,7 @@ ESCENARIOS_DE_BACKEND = [
     "Sesión en vivo en una comisión cerrada",
     "El estudiante conserva sus resultados",
     "Avisos",
-    "Link de invitación grupal",
     "Comisión deshabilitada",
-    "Invitación individual",
 ]
 
 for _nombre in ESCENARIOS_DE_BACKEND:
@@ -346,35 +344,6 @@ def revision_y_constancia(context):
     context["respuestas"] = [
         run(pedir("GET", f"/evaluaciones/{evaluacion_id}/revision", aula.estudiante)),
         run(pedir("GET", f"/evaluaciones/{evaluacion_id}/constancia", aula.estudiante)),
-    ]
-
-
-@when("el docente intenta generar un link de invitación grupal")
-def intenta_link_grupal(context):
-    aula = _aula(context)
-    context["response"] = run(
-        pedir(
-            "POST",
-            f"/comisiones/{aula.comision_id}/invitaciones-grupales",
-            aula.docente,
-            json={"duracion_minutos": 60},
-        )
-    )
-
-
-@when("el docente genera una invitación individual")
-def invitacion_individual(context):
-    aula = _aula(context)
-    docente_id = run(_leer(aula))["docentes_asignados"][0]
-    context["respuestas"] = [
-        run(
-            pedir(
-                "POST",
-                f"/comisiones/{aula.comision_id}/invitaciones",
-                aula.docente,
-                json={"docente_id": docente_id, "email_destinatario": "ana@fiuner.edu.ar"},
-            )
-        )
     ]
 
 

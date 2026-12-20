@@ -119,31 +119,6 @@ class ComisionModel(Base):
     docentes: Mapped[list[DocenteModel]] = relationship(secondary=comision_docentes)
 
 
-class InvitacionModel(Base):
-    """Fila de la tabla `invitacion`, emitida por un Docente para una Comisión."""
-
-    __tablename__ = "invitacion"
-
-    id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
-    comision_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("comision.id"), nullable=False
-    )
-    docente_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("docente.id"), nullable=False
-    )
-    token: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
-    generada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    usada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    grupal: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, server_default="false"
-    )
-    usos: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
-    revocada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-
-
 class TokenRecuperacionPasswordModel(Base):
     """Fila de la tabla `token_recuperacion_password` (`US-ADJ-38`)."""
 
