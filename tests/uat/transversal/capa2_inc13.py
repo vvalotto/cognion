@@ -5,7 +5,7 @@ Corre sobre una copia migrada de una base de `v1.2.3` (con datos de una UAT ante
 tiene que ser la del servidor (base descartable).
 
 Uso:  DATABASE_URL=<copia migrada> SECRET_KEY=... UAT_URL=http://localhost:8013 \
-      UAT_ANTES=<ruta a antes_por_comision.txt> .venv/bin/python tests/uat/inc13/capa2_inc13.py
+      UAT_ANTES=<ruta a antes_por_comision.txt> .venv/bin/python tests/uat/transversal/capa2_inc13.py
 """
 
 from __future__ import annotations

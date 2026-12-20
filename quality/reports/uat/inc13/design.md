@@ -19,7 +19,7 @@ Local, servidor de despliegue (`src.servidor:servidor`, puerto 8013), correo en 
 | C1 | CI de `develop` (PR #830): `pytest`, lint, `import-linter`, DesignReviewer, Vitest, Playwright | Todo en verde; cobertura no menor que la de `BL-023` (98,13 %) |
 | C2 | Migración sobre la copia con datos de `v1.2.3` | Una inscripción activa por estudiante, igual distribución por comisión, sin tabla `invitacion` ni `estudiante.comision_id`, eventos intactos |
 
-## Capa 2 — HTTP (`tests/uat/inc13/capa2_inc13.py`)
+## Capa 2 — HTTP (`tests/uat/transversal/capa2_inc13.py`)
 
 | ID | Qué |
 |---|---|
