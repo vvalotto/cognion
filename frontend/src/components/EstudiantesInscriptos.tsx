@@ -4,7 +4,7 @@ import { ConfirmarModal } from "@/components/ConfirmarModal"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ApiError } from "@/lib/api-client"
-import { darDeBajaEstudiante } from "@/lib/identidad-comisiones-api"
+import { darDeBajaEstudiante, tieneEvaluacionSinTerminar } from "@/lib/identidad-comisiones-api"
 import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
 
 interface Estudiante {
@@ -19,11 +19,6 @@ interface Props {
   /** Solo en una comisión abierta: en una cerrada nadie la está cursando. */
   admiteBajas: boolean
   onCambio: () => void
-}
-
-function tieneEvaluacionSinTerminar(error: unknown): boolean {
-  if (!(error instanceof ApiError) || typeof error.detail !== "object") return false
-  return (error.detail as { codigo?: string } | null)?.codigo === "tiene_evaluacion_sin_terminar"
 }
 
 /** Tabla de inscriptos con la baja, para Docente y Administrador (`US-13.3.1`). */
