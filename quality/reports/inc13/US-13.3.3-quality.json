@@ -1,0 +1,11 @@
+{
+  "us_id": "US-13.3.3",
+  "fecha": "2026-12-20",
+  "componente": "src/identidad (reapertura y reactivación de comisiones) y frontend (aviso de conflicto)",
+  "metricas": {"pylint": 9.93, "cc_maximo": "≤ 10", "mi_minimo": 44.21, "coverage": null},
+  "umbrales": {"pylint_min": 8.0, "cc_max": 10, "mi_min": 20, "coverage_min": 95.0},
+  "codeguard": {"archivos_analizados": 10, "reporte": "quality/reports/inc13/US-13.3.3-codeguard.json", "nota": "Los errores son del entorno de la herramienta (vulture y codespell sin instalar, mypy sin terminar en 10 s); mypy directo sobre src pasa."},
+  "designreviewer": {"advertencias": 159, "tope": 159, "bloqueantes": 0},
+  "frontend": {"vitest": "1059 tests", "tsc": "limpio", "oxlint": "sin errores nuevos"},
+  "import_linter": "12 contratos, 0 rotos"
+}
