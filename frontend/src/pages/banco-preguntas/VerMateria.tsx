@@ -2,6 +2,7 @@ import { Eye, Pencil, RotateCcw, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 
+import { AvisoEstudiantesEnOtra } from "@/components/AvisoEstudiantesEnOtra"
 import { Breadcrumb } from "@/components/Breadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -20,6 +21,8 @@ import { listarMaterias, type MateriaListItemResponse } from "@/lib/banco-pregun
 import { listarCuentas, type CuentaResponse } from "@/lib/cuentas-api"
 import {
   activarComision,
+  EstudiantesEnOtraComisionError,
+  type EstudianteEnOtraComision,
   listarComisionesPorMateria,
   listarEstudiantesDeComision,
   type ComisionResumenResponse,
@@ -46,6 +49,7 @@ export function VerMateria() {
   const navigate = useNavigate()
   const [materia, setMateria] = useState<MateriaListItemResponse | null>(null)
   const [comisiones, setComisiones] = useState<ComisionResumenResponse[] | null>(null)
+  const [enOtra, setEnOtra] = useState<EstudianteEnOtraComision[] | null>(null)
   const [docentes, setDocentes] = useState<CuentaResponse[]>([])
   const [estudiantes, setEstudiantes] = useState<Record<string, number>>({})
 
@@ -79,7 +83,14 @@ export function VerMateria() {
   }
 
   async function handleActivar(comisionId: string) {
-    await activarComision(comisionId)
+    setEnOtra(null)
+    try {
+      await activarComision(comisionId)
+    } catch (err) {
+      if (!(err instanceof EstudiantesEnOtraComisionError)) throw err
+      setEnOtra(err.estudiantes)
+      return
+    }
     setComisiones(
       (actual) => actual?.map((c) => (c.id === comisionId ? { ...c, activa: true } : c)) ?? actual,
     )
@@ -118,6 +129,11 @@ export function VerMateria() {
       </div>
 
       <h2 className="mt-6 mb-2 text-sm font-semibold">Comisiones</h2>
+      {enOtra && (
+        <div className="mb-2">
+          <AvisoEstudiantesEnOtra titulo="No se puede activar la comisión." estudiantes={enOtra} />
+        </div>
+      )}
       <Card className="overflow-x-auto py-0">
         <Table>
           <TableHeader>

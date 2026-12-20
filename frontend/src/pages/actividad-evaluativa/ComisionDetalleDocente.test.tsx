@@ -502,6 +502,35 @@ describe("ComisionDetalleDocente", () => {
       expect(screen.getByRole("button", { name: "Cerrar comisión" })).toBeInTheDocument()
     })
 
+    it("si alguien cursa en otra comisión, no reabre y dice quiénes (US-13.3.3)", async () => {
+      cargar(cerrada)
+      vi.mocked(fetch).mockResolvedValueOnce(
+        jsonResponse(422, {
+          detail: {
+            codigo: "comision_con_estudiantes_en_otra",
+            mensaje: "Hay estudiantes que ya cursan la materia en otra comisión abierta.",
+            estudiantes: [
+              { nombre: "Lucía Acosta", horario: "Lunes 18:00" },
+              { nombre: "Martín Gómez", horario: "Miércoles 10:00" },
+            ],
+          },
+        }),
+      )
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole("button", { name: "Reabrir comisión" }))
+      const dialogo = await screen.findByRole("dialog")
+      await user.click(within(dialogo).getByRole("button", { name: "Reabrir comisión" }))
+
+      const titulo = await screen.findByText("No se puede reabrir la comisión.")
+      const aviso = titulo.closest("[role=alert]")
+      expect(aviso).toHaveTextContent("Lucía Acosta — Lunes 18:00")
+      expect(aviso).toHaveTextContent("Martín Gómez — Miércoles 10:00")
+      expect(screen.getByRole("button", { name: "Reabrir comisión" })).toBeInTheDocument()
+    })
+
     it("con la comisión abierta no se ofrece el resultado final", async () => {
       cargar(abierta)
       renderDetalle()
