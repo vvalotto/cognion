@@ -1,6 +1,6 @@
 # Incremento 13 — Un estudiante en varias materias
 
-> Estado documental: **vigente — incremento abierto** (plan escrito el 2026-12-16).
+> Estado documental: **histórico — incremento cerrado** en `BL-024` (2026-12-21; plan escrito el 2026-12-16).
 > Versión objetivo: `v1.3.0`, baseline `BL-024`.
 > Milestone: [Incremento 13](https://github.com/vvalotto/cognion/milestone/25).
 
@@ -164,3 +164,10 @@ suite completa y pasa sola.
 **Revisión funcional de Víctor:** al cierre del incremento. De esta iteración: dar de baja a un inscripto
 y que vuelva a anotarse, inscribir desde la cuenta del administrador, reabrir una comisión con conflicto,
 y abrir un link de invitación viejo.
+
+### Cierre del incremento (2026-12-21)
+
+UAT sin hallazgos 🔴, DesignReviewer con 0 críticos, ArchitectAnalyst sin hallazgos reales, Milestone 25
+cerrado y [`BL-024`](../../../.cm/baselines/BL-024-incremento-13-un-estudiante-en-varias-materias.md).
+**Cambio respecto de lo planificado (decisión de Víctor):** la revisión funcional no precede a la baseline;
+se hace en el período de pruebas con la versión empaquetada. `v1.3.0` todavía no se publicó.
