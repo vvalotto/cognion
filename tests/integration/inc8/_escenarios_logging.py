@@ -15,6 +15,7 @@ from src.identidad.frameworks.repositories.comision_repository import (
 )
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import (
     _id_desde_headers,
     asegurar_administrador,
@@ -56,8 +57,8 @@ async def materia_y_comision(
     emails = []
     for i in range(estudiantes):
         email = f"estudiante{i}.{uuid.uuid4()}@fiuner.edu.ar"
-        await usuarios.guardar(
-            Usuario.crear_estudiante(f"Estudiante {i}", email, "hash", comision.id)
+        await guardar_usuario(
+            usuarios, estudiante_en(f"Estudiante {i}", email, "hash", comision.id)
         )
         await session.commit()
         emails.append(email)

@@ -1,0 +1,78 @@
+{
+  "us_id": "US-13.2.1",
+  "fecha": "2026-12-17",
+  "componente": "src/identidad y src/composicion (10 archivos modificados), frontend (registro, cuenta creada e Inicio del estudiante)",
+  "metricas": {
+    "pylint": 9.69,
+    "cc_promedio": 1.25,
+    "mi_minimo": 42.57,
+    "coverage": null
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 10,
+    "errors": 22,
+    "warnings": 2,
+    "infos": 66,
+    "reporte": "quality/reports/inc13/US-13.2.1-codeguard.json",
+    "checks": {
+      "Security": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "PEP8": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "Complexity": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "DeadCode": {
+        "errors": 10,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Maintainability": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      },
+      "Pylint": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 8
+      },
+      "Spelling": {
+        "errors": 10,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Types": {
+        "errors": 2,
+        "warnings": 0,
+        "infos": 8
+      },
+      "UnusedImports": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 10
+      }
+    }
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "Cobertura del backend: la mide el CI del PR (la fase 7 no repite la suite completa desde el 2026-12-17).",
+    "Tests corridos en local: 2222 unitarios, 1014 de Vitest, 142 de integración (Identidad, inc1, inc5-adj) y 112 escenarios BDD (Identidad, inc1, inc5-adj).",
+    "Los 22 errores de CodeGuard son del entorno de la herramienta (vulture y codespell no instalados, timeout de su invocación de mypy); mypy sobre src/ corre en scripts/calidad.sh, en verde.",
+    "DesignReviewer: 0 bloqueantes, 159 advertencias (tope 159)."
+  ]
+}

@@ -38,6 +38,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
     SQLAlchemyUsuarioRepository,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 @dataclass
@@ -74,8 +75,8 @@ async def _escenario(session: Any, sufijo: str) -> _Escenario:
     comision.asignar_docente(docente.id)
     await comisiones.actualizar(comision)
     await session.commit()
-    estudiante = Usuario.crear_estudiante("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
-    await SQLAlchemyUsuarioRepository(session).guardar(estudiante)
+    estudiante = estudiante_en("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
+    await guardar_usuario(SQLAlchemyUsuarioRepository(session), estudiante)
     await session.commit()
     return _Escenario(materia, comision, otra_comision, docente, otro, estudiante, otra_materia)
 
@@ -190,6 +191,7 @@ class TestComisionesYEstudiantes:
         e = await _escenario(session, "b5")
         adaptador = EstudiantesDeActividad(session)
 
-        assert await adaptador.obtener_comision_id(e.estudiante.id) == e.comision.id
-        assert await adaptador.obtener_comision_id(e.docente.id) is None
-        assert await adaptador.obtener_comision_id(uuid.uuid4()) is None
+        inscripciones = await adaptador.inscripciones(e.estudiante.id)
+        assert inscripciones.comisiones_activas() == [e.comision.id]
+        assert (await adaptador.inscripciones(e.docente.id)).comisiones_activas() == []
+        assert (await adaptador.inscripciones(uuid.uuid4())).comisiones_activas() == []

@@ -13,8 +13,8 @@ from src.shared.entities.tipo_perfil import TipoPerfil
 from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
+    FakeConflictoDeApertura,
     FakeEvaluacionConsultaPort,
-    FakeInvitacionRepository,
     FakeMateriaPort,
     FakeUsuarioRepository,
 )
@@ -30,10 +30,8 @@ def _controller(
         CrearComisionUseCase(comision_repo, materia_port),
         AsignarDocenteAComisionUseCase(comision_repo, usuario_repo),
         EditarComisionUseCase(comision_repo),
-        EliminarComisionUseCase(
-            comision_repo, comision_query, FakeInvitacionRepository(), FakeEvaluacionConsultaPort()
-        ),
-        ActivarComisionUseCase(comision_repo),
+        EliminarComisionUseCase(comision_repo, comision_query, FakeEvaluacionConsultaPort()),
+        ActivarComisionUseCase(comision_repo, FakeConflictoDeApertura()),
     )
 
 

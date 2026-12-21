@@ -1,0 +1,31 @@
+{
+  "us_id": "US-13.1.2",
+  "fecha": "2026-12-16",
+  "componente": "src/identidad, src/actividad_evaluativa y src/analytics (29 archivos modificados o nuevos)",
+  "metricas": {
+    "pylint": 9.75,
+    "cc_promedio": 2.22,
+    "mi_minimo": 44.21,
+    "coverage": 97.93
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 29,
+    "errors": 60,
+    "warnings": 0,
+    "infos": 201,
+    "reporte": "quality/reports/inc13/US-13.1.2-codeguard.json"
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "Suite completa con cobertura: 3881 en verde y 1 falla por tiempo (test_sesenta_respuestas_simultaneas_no_pierden_ninguna, TimeoutError con la cobertura activada); el archivo completo, corrido aparte sin cobertura, pasa (16 tests).",
+    "Después de la suite se movió a la entidad la regla de retomar una evaluación (complejidad 11 -> 10 o menos); se volvieron a correr los 24 escenarios de la US y los tests BDD y de integración del Incremento 3 sobre el código final: 204 en verde.",
+    "Los 60 errores de CodeGuard son del entorno de la herramienta: vulture y codespell no instalados (58) y dos timeouts de su invocación de pylint; pylint corrido aparte sobre los mismos archivos da 9.75.",
+    "DesignReviewer: 0 bloqueantes, 159 advertencias (tope 159)."
+  ]
+}

@@ -99,7 +99,7 @@ flowchart LR
 
 ## Configuración que cambia entre instalaciones
 - `FRONTEND_URL` y `CORS_ALLOWED_ORIGINS` deben coincidir con la dirección con la que se abre la aplicación (con puerto, si no es el estándar).
-- **El link de invitación se arma con la dirección con la que el docente abrió la aplicación** (`window.location.origin`). Si entra por `localhost`, el link dirá `localhost` y no funcionará en los celulares de los alumnos: hay que abrir Cognión por el dominio, la IP o el nombre `.local` que ven los alumnos antes de generar el link.
+- **Los alumnos abren Cognión por la dirección pública** (dominio, IP o nombre `.local`): `localhost` no funciona en sus celulares.
 - Con `ENTORNO=produccion` la aplicación exige SMTP real y no arranca en modo consola (`40-cross-cutting-concerns.md`). Todas las variantes se probaron con `ENTORNO=local`.
 
 ## Decisiones reflejadas

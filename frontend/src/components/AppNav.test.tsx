@@ -29,13 +29,14 @@ describe("AppNav", () => {
     expect(screen.getAllByRole("link")).toHaveLength(4)
   })
 
-  it("Estudiante ve sus 3 ítems", () => {
+  it("Estudiante ve sus 4 ítems", () => {
     renderAppNav("estudiante")
 
     expect(screen.getByText("Inicio")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Mis materias" })).toHaveAttribute("href", "/mis-materias")
     expect(screen.getByText("Mis Actividades")).toBeInTheDocument()
     expect(screen.getByText("Mi Desempeño")).toBeInTheDocument()
-    expect(screen.getAllByRole("link")).toHaveLength(3)
+    expect(screen.getAllByRole("link")).toHaveLength(4)
   })
 
   it("Administrador ve sus 3 ítems — las Comisiones se gestionan desde Materias", () => {

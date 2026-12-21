@@ -29,6 +29,27 @@ describe("analytics-api", () => {
   })
 
   describe("obtenerMiDesempeno", () => {
+    it("con una comisión la pide por comision_id (US-13.2.4)", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        jsonResponse(200, {
+          evaluaciones: [],
+          resumen: {
+            total_correctas: 0,
+            total_incorrectas: 0,
+            porcentaje_acierto: 0,
+            cantidad_evaluaciones: 0,
+          },
+          sesiones_en_vivo: [],
+        }),
+      )
+
+      await obtenerMiDesempeno("m1", undefined, "c1")
+
+      expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain(
+        "/analytics/materias/m1/mi-desempeno?comision_id=c1",
+      )
+    })
+
     it("hace GET /analytics/materias/{materiaId}/mi-desempeno y mapea a camelCase", async () => {
       vi.mocked(fetch).mockResolvedValueOnce(
         jsonResponse(200, {
@@ -39,6 +60,8 @@ describe("analytics-api", () => {
               finalizada_en: "2026-08-30T10:00:00Z",
               cantidad_correctas: 8,
               cantidad_incorrectas: 2,
+              actividad_titulo: "Parcial 1",
+              actividad_apertura: "2026-08-01T00:00:00Z",
             },
           ],
           resumen: {
@@ -76,6 +99,8 @@ describe("analytics-api", () => {
             finalizadaEn: "2026-08-30T10:00:00Z",
             cantidadCorrectas: 8,
             cantidadIncorrectas: 2,
+            actividadTitulo: "Parcial 1",
+            actividadApertura: "2026-08-01T00:00:00Z",
           },
         ],
         resumen: {

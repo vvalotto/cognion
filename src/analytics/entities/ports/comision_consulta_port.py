@@ -85,6 +85,16 @@ class ComisionConsultaPort(ABC):
         ...
 
     @abstractmethod
+    async def comisiones_del_docente(self, docente_id: UUID, materia_id: UUID) -> frozenset[UUID]:
+        """Comisiones de la materia asignadas al docente, cerradas incluidas (`US-13.1.2`)."""
+        ...
+
+    @abstractmethod
+    async def estudiante_estuvo_en(self, estudiante_id: UUID, comision_id: UUID) -> bool:
+        """Indica si el estudiante tiene o tuvo una inscripción en esa comisión (`US-13.1.2`)."""
+        ...
+
+    @abstractmethod
     async def obtener_cierre(self, comision_id: UUID) -> CierreDeComision | None:
         """Estado de cierre de la comisión, o `None` si no existe (`US-MF-04b`)."""
         ...

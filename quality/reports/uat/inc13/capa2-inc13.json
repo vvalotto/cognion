@@ -1,0 +1,206 @@
+[
+ {
+  "id": "H2",
+  "descripcion": "POST comisiones/… retirada",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "id": "H2",
+  "descripcion": "POST comisiones/… retirada",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "id": "H2",
+  "descripcion": "GET comisiones/… retirada",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "id": "H2",
+  "descripcion": "POST comisiones/… retirada",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "id": "H2",
+  "descripcion": "GET identidad/… retirada",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "id": "H2",
+  "descripcion": "POST identidad/… retirada",
+  "ok": true,
+  "detalle": "404"
+ },
+ {
+  "id": "H2",
+  "descripcion": "OpenAPI sin rutas de invitación ni de registro con link",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "cada una de las 23 comisiones lista a los mismos estudiantes que antes",
+  "ok": true,
+  "detalle": "[]"
+ },
+ {
+  "id": "H3",
+  "descripcion": "el listado de estudiantes sale ordenado por nombre",
+  "ok": true,
+  "detalle": "['Est 0', 'Est 1', 'Est 10']"
+ },
+ {
+  "id": "H3",
+  "descripcion": "un estudiante migrado ve su comisión como «cursando»",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "id": "H3",
+  "descripcion": "un estudiante migrado abre «Mis actividades»",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "id": "H3",
+  "descripcion": "un estudiante migrado ve sus materias",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "id": "H4",
+  "descripcion": "el estudiante se autoregistra sin elegir materia",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "id": "H4",
+  "descripcion": "al entrar no cursa nada y se le ofrecen comisiones abiertas",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "se anota en la materia A",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "id": "H4",
+  "descripcion": "se anota también en la materia B (dos materias, una cuenta)",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "id": "H4",
+  "descripcion": "no puede anotarse en otra comisión abierta de la misma materia",
+  "ok": true,
+  "detalle": "409 {\"detail\":{\"codigo\":\"ya_cursa_la_materia\",\"mensaje\":\"El estudiante ya cursa esta"
+ },
+ {
+  "id": "H4",
+  "descripcion": "«Mis materias» lista las dos",
+  "ok": true,
+  "detalle": "[{'id': '89a7f6a6-bb76-4a2b-85df-9491296779cc', 'nombre': 'UAT Materia A 6064'},"
+ },
+ {
+  "id": "H4",
+  "descripcion": "cambia de comisión dentro de la materia A",
+  "ok": true,
+  "detalle": "200 {\"comision_id\":\"ee78733f-0ad1-4e1d-97ba-cf594855f611\"}"
+ },
+ {
+  "id": "H4",
+  "descripcion": "deja la materia B",
+  "ok": true,
+  "detalle": "204"
+ },
+ {
+  "id": "H4",
+  "descripcion": "después de dejarla ya no la cursa y la ve entre las anteriores",
+  "ok": true,
+  "detalle": "{'cursando': [{'id': 'ee78733f-0ad1-4e1d-97ba-cf594855f611', 'materia_id': '89a7f6a6-bb76-4a2b-85df-9491296779cc', 'mate"
+ },
+ {
+  "id": "H4",
+  "descripcion": "vuelve a anotarse en la B (recursa)",
+  "ok": true,
+  "detalle": "201"
+ },
+ {
+  "id": "H5",
+  "descripcion": "el docente ve al estudiante en su comisión",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "id": "H5",
+  "descripcion": "el docente da de baja al inscripto",
+  "ok": true,
+  "detalle": "204 "
+ },
+ {
+  "id": "H5",
+  "descripcion": "ya no figura en el listado",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "el administrador lo inscribe desde su cuenta",
+  "ok": true,
+  "detalle": "201 {\"comision_id\":\"d8d392a8-4f11-4516-bba1-637ecf497cbf\"}"
+ },
+ {
+  "id": "H5",
+  "descripcion": "el administrador ve lo que cursa y sus cursadas anteriores",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "id": "H5",
+  "descripcion": "un docente ajeno a la comisión no puede dar de baja (403/401)",
+  "ok": true,
+  "detalle": "401"
+ },
+ {
+  "id": "H6",
+  "descripcion": "el docente cierra la comisión A1",
+  "ok": true,
+  "detalle": "200 {\"id\":\"d8d392a8-4f11-4516-bba1-637ecf497cbf\",\"materia_id\":\"89a7f6a6-bb76-4a2b-85"
+ },
+ {
+  "id": "H6",
+  "descripcion": "con A1 cerrada, el estudiante puede anotarse en A2",
+  "ok": true,
+  "detalle": "201 {\"comision_id\":\"ee78733f-0ad1-4e1d-97ba-cf594855f611\"}"
+ },
+ {
+  "id": "H6",
+  "descripcion": "no se reabre una comisión que dejaría al estudiante en dos de la misma materia",
+  "ok": true,
+  "detalle": "422 {\"detail\":{\"codigo\":\"comision_con_estudiantes_en_otra\",\"mensaje\":\"Hay estudiantes que ya cursan la materia en otra comis"
+ },
+ {
+  "id": "H7",
+  "descripcion": "una comisión sin inscriptos ni actividades se elimina",
+  "ok": true,
+  "detalle": "204"
+ },
+ {
+  "id": "H7",
+  "descripcion": "una comisión con inscriptos no se borra: se da de baja o se rechaza (no 500)",
+  "ok": true,
+  "detalle": "200"
+ },
+ {
+  "id": "H7",
+  "descripcion": "el correo repetido se rechaza en el autoregistro",
+  "ok": true,
+  "detalle": "409"
+ }
+]

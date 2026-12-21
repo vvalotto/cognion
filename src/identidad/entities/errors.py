@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import math
+from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any, ClassVar
 from uuid import UUID
 
+from src.identidad.entities.conflicto_de_apertura import EstudianteEnOtraComision
 from src.identidad.entities.eventos import CuentaBloqueada
 from src.shared.entities.errors import (
     Conflicto,
@@ -92,6 +94,67 @@ class ComisionCerrada(ReglaViolada):
         super().__init__("La comisión está cerrada.")
 
 
+class ComisionSinDocente(ReglaViolada):
+    """La comisión no tiene ningún docente asignado: no se ofrece para anotarse (`US-13.2.2`)."""
+
+    codigo = "comision_sin_docente"
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__("La comisión todavía no tiene un docente asignado.")
+
+
+class YaCursaLaMateria(Conflicto):
+    """El estudiante ya tiene una inscripción activa en otra comisión abierta de la materia."""
+
+    codigo = "ya_cursa_la_materia"
+
+    def __init__(self, materia_id: UUID) -> None:
+        """Guarda el id de la materia y arma el mensaje de la excepción."""
+        self.materia_id = materia_id
+        super().__init__("El estudiante ya cursa esta materia en otra comisión.")
+
+
+class NoCursaLaMateria(ReglaViolada):
+    """Se quiso cambiar de comisión en una materia que el estudiante no cursa (`US-13.2.3`)."""
+
+    codigo = "no_cursa_la_materia"
+
+    def __init__(self, materia_id: UUID) -> None:
+        """Guarda el id de la materia y arma el mensaje de la excepción."""
+        self.materia_id = materia_id
+        super().__init__("No cursás esta materia: anotate en la comisión.")
+
+
+class TieneEvaluacionSinTerminar(Conflicto):
+    """El estudiante no puede irse de una comisión con una evaluación a medias (`US-13.2.3`)."""
+
+    codigo = "tiene_evaluacion_sin_terminar"
+
+    def __init__(self, comision_id: UUID, actividades: list[str], *, propia: bool = True) -> None:
+        """Guarda la comisión y los títulos; `propia` elige a quién le habla el mensaje."""
+        self.comision_id = comision_id
+        self.actividades = actividades
+        sujeto = "Tenés" if propia else "Tiene"
+        super().__init__(f"{sujeto} sin terminar {', '.join(actividades)}.")
+
+    def detalle(self) -> dict[str, Any]:
+        """Suma los títulos, para que la pantalla arme su mensaje."""
+        return {"codigo": self.codigo, "mensaje": str(self), "actividades": self.actividades}
+
+
+class InscripcionNoActiva(Conflicto):
+    """Se quiso dar de baja una inscripción que no existe o ya estaba dada de baja."""
+
+    codigo = "inscripcion_no_activa"
+
+    def __init__(self, comision_id: UUID) -> None:
+        """Guarda el id de la comisión y arma el mensaje de la excepción."""
+        self.comision_id = comision_id
+        super().__init__("El estudiante no tiene una inscripción activa en la comisión.")
+
+
 class ComisionConTrabajoEnCurso(ReglaViolada):
     """No se cierra una comisión con evaluaciones, sesiones en vivo o actividades sin terminar."""
 
@@ -121,64 +184,24 @@ class ComisionConTrabajoEnCurso(ReglaViolada):
         }
 
 
-class DocenteNoAsignadoAComision(ReglaViolada):
-    """Se intentó generar una invitación con un docente que no está asignado a la comisión."""
+class ComisionConEstudiantesEnOtra(ReglaViolada):
+    """Abrir la comisión dejaría a alguien en dos abiertas de la misma materia (`US-13.3.3`)."""
 
-    def __init__(self, docente_id: UUID, comision_id: UUID) -> None:
-        """Guarda los ids en conflicto y arma el mensaje de la excepción."""
-        self.docente_id = docente_id
+    codigo = "comision_con_estudiantes_en_otra"
+
+    def __init__(self, comision_id: UUID, estudiantes: list[EstudianteEnOtraComision]) -> None:
+        """Guarda la comisión y quiénes chocan, y arma el mensaje de la excepción."""
         self.comision_id = comision_id
-        super().__init__(
-            f"El docente '{docente_id}' no está asignado a la comisión '{comision_id}'."
-        )
+        self.estudiantes = estudiantes
+        super().__init__("Hay estudiantes que ya cursan la materia en otra comisión abierta.")
 
-
-class InvitacionInvalida(NoEncontrado):
-    """Se intentó aceptar una invitación cuyo token no corresponde a ninguna existente."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' no existe.")
-
-
-class InvitacionVencida(ReglaViolada):
-    """Se intentó aceptar una invitación cuyo `expira_en` ya pasó (INV-ID-03)."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' ya venció.")
-
-
-class InvitacionYaUsada(ReglaViolada):
-    """Se intentó aceptar una invitación con `usada_en` no null (INV-ID-01)."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' ya fue utilizada.")
-
-
-class InvitacionRevocada(ReglaViolada):
-    """Se intentó aceptar un link grupal que el Docente desactivó o reemplazó (`US-ADJ-67`)."""
-
-    def __init__(self, token: str) -> None:
-        """Guarda el token en conflicto y arma el mensaje de la excepción."""
-        self.token = token
-        super().__init__(f"La invitación con token '{token}' fue desactivada.")
-
-
-class DuracionInvitacionInvalida(ReglaViolada):
-    """La duración pedida para un link grupal no es una de las elegibles (`US-ADJ-67`)."""
-
-    def __init__(self, minutos: int, permitidas: tuple[int, ...]) -> None:
-        """Guarda la duración rechazada y arma el mensaje con las permitidas."""
-        self.minutos = minutos
-        opciones = ", ".join(str(m) for m in permitidas)
-        super().__init__(
-            f"La duración de {minutos} minutos no es válida; elegí una de: {opciones}."
-        )
+    def detalle(self) -> dict[str, Any]:
+        """Suma quiénes chocan y en qué horario, para que la pantalla los liste."""
+        return {
+            "codigo": self.codigo,
+            "mensaje": str(self),
+            "estudiantes": [asdict(estudiante) for estudiante in self.estudiantes],
+        }
 
 
 class MateriaNoExiste(NoEncontrado):
@@ -377,8 +400,7 @@ class TokenRecuperacionYaUsado(ReglaViolada):
 class ComisionNoAutorizada(NoAutorizado):
     """El Docente autenticado no está asignado a esta comisión puntual (`US-ADJ-57`).
 
-    Autorización (403), distinto de `DocenteNoAsignadoAComision` (422, valida el docente
-    *destino* de una invitación, no a quien hace el pedido).
+    Autorización (403): el docente no está asignado a esa comisión.
     """
 
     def __init__(self, comision_id: UUID) -> None:
@@ -402,6 +424,15 @@ class AdministradorYaExiste(Conflicto):
     def __init__(self) -> None:
         """Arma el mensaje de la excepción."""
         super().__init__("Ya existe un Administrador operativo; no se crea otro.")
+
+
+class CuentaInactiva(ReglaViolada):
+    """No se inscribe ni se cambia de comisión a una cuenta dada de baja (`US-13.3.2`)."""
+
+    def __init__(self, usuario_id: UUID) -> None:
+        """Guarda el id de la cuenta y arma el mensaje de la excepción."""
+        self.usuario_id = usuario_id
+        super().__init__("La cuenta está inactiva: activala antes de inscribirla.")
 
 
 class MateriaDeshabilitada(ReglaViolada):

@@ -20,6 +20,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/inc2/US-2.2.3-detalle-cuenta.feature")
@@ -32,7 +33,6 @@ def run_async(coro):
 
 async def _limpiar_tablas_identidad() -> None:
     async with unidad_de_trabajo() as session:
-        await session.execute(text("DELETE FROM invitacion"))
         await session.execute(text("DELETE FROM comision_docentes"))
         await session.execute(text("DELETE FROM estudiante"))
         await session.execute(text("DELETE FROM comision"))
@@ -84,13 +84,13 @@ async def _crear_estudiante() -> tuple[uuid.UUID, uuid.UUID]:
         await usuario_repo.guardar(admin)
         comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
         await comision_repo.guardar(comision)
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante BDD",
             f"estudiante.bdd223.{uuid.uuid4()}@fiuner.edu.ar",
             hasher.hash("x"),
             comision.id,
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         return estudiante.id, comision.id
 
 

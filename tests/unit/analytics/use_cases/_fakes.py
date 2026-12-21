@@ -75,6 +75,15 @@ class FakeComisiones(ComisionConsultaPort):
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
         return list(self.estudiantes)
 
+    async def comisiones_del_docente(self, docente_id, materia_id):
+        if not await self.esta_asignado_a_materia(docente_id, materia_id):
+            return frozenset()
+        comisiones = await self.listar_comisiones_por_materia(materia_id)
+        return frozenset(c.id for c in comisiones) or frozenset({materia_id})
+
+    async def estudiante_estuvo_en(self, estudiante_id, comision_id):
+        return True
+
     async def esta_asignado_a_materia(self, docente_id: UUID, materia_id: UUID) -> bool:
         return docente_id in self.asignados
 
@@ -106,14 +115,20 @@ class FakeEvaluaciones(EvaluacionDesempenoConsultaPort, ActividadesDeComisionCon
         self.finalizadas = finalizadas
         self.pedidos = 0
 
+    def acotado_a(self, comisiones):
+        return self
+
+    async def obtener_nombres_de_actividades(self, actividad_ids):
+        return {}
+
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_ids: list[UUID], materia_id: UUID | None
+        self, estudiante_ids: list[UUID], materia_id: UUID | None, comisiones=None
     ) -> list[EvaluacionDesempenoResumen]:
         self.pedidos += 1
         return [f for f in self.finalizadas if f.estudiante_id in estudiante_ids]
 
     async def listar_respuestas_vigentes_de_materia(
-        self, materia_id: UUID, estudiante_ids: list[UUID] | None
+        self, materia_id: UUID, estudiante_ids: list[UUID] | None, comisiones=None
     ) -> list[RespuestaVigente]:
         return []
 

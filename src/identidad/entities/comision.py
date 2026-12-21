@@ -10,6 +10,7 @@ from src.identidad.entities.errors import (
     ComisionCerrada,
     ComisionDeshabilitada,
     ComisionNoCerrada,
+    ComisionSinDocente,
     ComisionYaCerrada,
 )
 
@@ -89,6 +90,11 @@ class Comision:
         self.reabierta_por = docente_id
         self.reabierta_en = ahora
 
+    def exigir_tiene_docente(self) -> None:
+        """Levanta `ComisionSinDocente` si nadie la tiene asignada (`US-13.2.2`)."""
+        if not self.docentes_asignados:
+            raise ComisionSinDocente(self.id)
+
     def exigir_abierta(self) -> None:
         """Levanta `ComisionCerrada` si la comisión está cerrada (`US-MF-04a`)."""
         if self.cerrada:
@@ -98,7 +104,7 @@ class Comision:
         """Una sola regla de alta: la comisión debe estar activa y abierta (`US-RT-05`).
 
         Levanta `ComisionDeshabilitada` si está dada de baja y `ComisionCerrada` si está cerrada.
-        La usan el autoregistro, el registro por invitación y la generación de invitaciones.
+        La usan «Mis materias» y la inscripción del administrador.
         """
         if not self.activa:
             raise ComisionDeshabilitada(self.id)

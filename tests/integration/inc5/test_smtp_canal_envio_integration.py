@@ -3,7 +3,7 @@
 Cubre el escenario "Envío real contra el SMTP local de prueba" de
 `tests/features/inc5/US-5.1.1-infraestructura-notificaciones.feature` sin depender de
 Mailhog/Mailtrap (no instalado en este entorno) — mismo patrón de servidor SMTP embebido que
-`tests/integration/inc1/test_invitaciones_api_integration.py::fake_smtp_server`, extendido
+un fake SMTP local, extendido
 para capturar el contenido del mensaje recibido y poder verificar asunto/destinatario/cuerpo.
 """
 

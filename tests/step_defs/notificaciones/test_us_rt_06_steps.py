@@ -100,7 +100,7 @@ def _comision_con_deshabilitada(ctx):
 def _avisar_apertura_real(ctx, monkeypatch):
     canal = _Canal()
     canal.enviados = []
-    monkeypatch.setattr(publico, "SmtpCanalEnvio", lambda: canal)
+    monkeypatch.setattr(publico, "SmtpCanalEnvio", lambda **_: canal)
     ctx["canal_real"] = canal
     comision = ctx["comision"]
 

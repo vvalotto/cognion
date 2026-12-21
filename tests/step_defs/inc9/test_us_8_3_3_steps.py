@@ -27,7 +27,7 @@ scenarios("../../features/inc9/US-8.3.3-observabilidad.feature")
 RAIZ = Path(__file__).resolve().parents[3]
 ENTORNO_BASE = {"EMAIL_MODO": "consola", "ENTORNO": "desarrollo"}
 JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c3VhcmlvIn0.firma-del-token-de-prueba"
-TOKEN_INVITACION = "swBlTw_WNuuqTQICj1eE-6XB--Vr-94FOwel2qfXeUQ"
+TOKEN_RECUPERACION = "swBlTw_WNuuqTQICj1eE-6XB--Vr-94FOwel2qfXeUQ"
 
 
 @pytest.fixture
@@ -161,13 +161,13 @@ def registra_excepcion(context):
     context["salida"] = flujo.getvalue()
 
 
-@when("llega un pedido con un token en la query y otro a la ruta de una invitación")
+@when("llega un pedido con un token en la query y otro a la ruta de recuperación de contraseña")
 def pedidos_con_tokens(context):
-    """Envía un pedido con un JWT en la query y otro a la ruta de una invitación."""
+    """Envía un pedido con un JWT en la query y otro a la ruta de recuperación de contraseña."""
     url = context["servidor"].url
     httpx.get(f"{url}/health?token={JWT}", timeout=5)
-    httpx.get(f"{url}/identidad/invitaciones/{TOKEN_INVITACION}", timeout=5)
-    context["servidor"].esperar_en_salida("invitaciones")
+    httpx.get(f"{url}/recuperar-password/{TOKEN_RECUPERACION}", timeout=5)
+    context["servidor"].esperar_en_salida("recuperar-password")
     time.sleep(0.3)
     context["salida"] = context["servidor"].salida()
 
@@ -280,10 +280,10 @@ def una_linea_con_excepcion(context):
 def tokens_enmascarados(context):
     """Los tokens no aparecen y el log tiene `***` en su lugar."""
     salida = context["salida"]
-    assert JWT not in salida and TOKEN_INVITACION not in salida
+    assert JWT not in salida and TOKEN_RECUPERACION not in salida
     mensajes = [d["mensaje"] for d in _lineas_json(salida) if d["logger"] == "uvicorn.access"]
     assert any("token=***" in m for m in mensajes)
-    assert any("/invitaciones/***" in m for m in mensajes)
+    assert any("/recuperar-password/***" in m for m in mensajes)
 
 
 @then("el arranque falla y el mensaje nombra LOG_FORMAT y los valores texto y json")

@@ -27,6 +27,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 scenarios("../../features/inc4/US-4.2.2-comision-query-port.feature")
 
@@ -144,13 +145,13 @@ async def _crear_comision_con_estudiantes(
         await comision_repo.actualizar(comision)
         estudiantes = []
         for i in range(cantidad):
-            estudiante = Usuario.crear_estudiante(
+            estudiante = estudiante_en(
                 f"Estudiante {i}",
                 f"est.{uuid.uuid4()}@fiuner.edu.ar",
                 hasher.hash("x"),
                 comision.id,
             )
-            await usuario_repo.guardar(estudiante)
+            await guardar_usuario(usuario_repo, estudiante)
             estudiantes.append(estudiante)
         return comision, estudiantes, docente.id
 

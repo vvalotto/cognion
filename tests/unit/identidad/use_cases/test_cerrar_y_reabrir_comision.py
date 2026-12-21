@@ -1,4 +1,4 @@
-"""`CerrarComisionUseCase`, `ReabrirComisionUseCase` y los bloqueos de invitación (`US-MF-04a`)."""
+"""`CerrarComisionUseCase`, `ReabrirComisionUseCase` (`US-MF-04a`)."""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -7,7 +7,6 @@ import pytest
 
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.errors import (
-    ComisionCerrada,
     ComisionConTrabajoEnCurso,
     ComisionDeshabilitada,
     ComisionNoAutorizada,
@@ -17,21 +16,15 @@ from src.identidad.entities.errors import (
 )
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
 from src.identidad.entities.ports.evaluacion_consulta_port import TrabajoEnCurso
-from src.identidad.use_cases.autoregistrar_estudiante import AutoregistrarEstudianteUseCase
 from src.identidad.use_cases.cerrar_comision import CerrarComisionUseCase
-from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
-from src.identidad.use_cases.generar_invitacion_grupal import GenerarInvitacionGrupalUseCase
 from src.identidad.use_cases.reabrir_comision import ReabrirComisionUseCase
 from tests._reloj import RelojDePrueba
 from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
+    FakeConflictoDeApertura,
     FakeEvaluacionConsultaPort,
-    FakeInvitacionRepository,
     FakeNombreUsuarioQuery,
-    FakeNotificador,
-    FakePasswordHasher,
-    FakeUsuarioRepository,
 )
 
 AHORA = datetime(2026, 12, 6, 10, 0, tzinfo=UTC)
@@ -48,6 +41,7 @@ class _Escenario:
         self.evaluaciones = FakeEvaluacionConsultaPort()
         self.nombres = FakeNombreUsuarioQuery({self.docente: "Víctor"})
         self.reloj = RelojDePrueba(AHORA)
+        self.conflictos = FakeConflictoDeApertura()
 
     def cerrar(self) -> CerrarComisionUseCase:
         return CerrarComisionUseCase(
@@ -55,7 +49,7 @@ class _Escenario:
         )
 
     def reabrir(self) -> ReabrirComisionUseCase:
-        return ReabrirComisionUseCase(self.repo, self.nombres, self.reloj)
+        return ReabrirComisionUseCase(self.repo, self.nombres, self.reloj, self.conflictos)
 
 
 class TestCerrarComision:
@@ -160,32 +154,3 @@ class TestReabrirComision:
 
         with pytest.raises(ComisionDeshabilitada):
             await e.reabrir().execute(e.comision.id, e.docente)
-
-
-class TestBloqueosDeUnaComisionCerrada:
-    async def _cerrada(self) -> _Escenario:
-        e = _Escenario()
-        await e.cerrar().execute(e.comision.id, e.docente)
-        return e
-
-    async def test_no_genera_link_grupal(self):
-        e = await self._cerrada()
-
-        with pytest.raises(ComisionCerrada):
-            await GenerarInvitacionGrupalUseCase(e.repo, FakeInvitacionRepository()).execute(
-                e.comision.id, e.docente
-            )
-
-    async def test_no_genera_invitacion_individual(self):
-        e = await self._cerrada()
-        caso = GenerarInvitacionUseCase(e.repo, FakeInvitacionRepository(), FakeNotificador())
-
-        with pytest.raises(ComisionCerrada):
-            await caso.execute(e.comision.id, e.docente, "a@b.com", e.docente)
-
-    async def test_no_admite_autoregistro(self):
-        e = await self._cerrada()
-        caso = AutoregistrarEstudianteUseCase(FakeUsuarioRepository(), FakePasswordHasher(), e.repo)
-
-        with pytest.raises(ComisionCerrada):
-            await caso.execute("Ana", "ana@b.com", "Clave-segura-123", e.comision.id)

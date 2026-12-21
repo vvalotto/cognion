@@ -16,6 +16,7 @@ from src.identidad.frameworks.repositories.comision_repository import (
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 def _headers_estudiante() -> dict[str, str]:
@@ -206,10 +207,10 @@ class TestListarEstudiantes:
         comision.asignar_docente(docente.id)
         await comision_repo.actualizar(comision)
         await session.commit()
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Ana Pérez", f"ana.{uuid.uuid4()}@fiuner.edu.ar", "hash", comision.id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
 
         transport = ASGITransport(app=app)

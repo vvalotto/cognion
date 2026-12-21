@@ -1,0 +1,35 @@
+{
+  "us_id": "US-13.2.4",
+  "fecha": "2026-12-17",
+  "componente": "src/analytics (nombre de la actividad en el desempeño), src/identidad (materia_id en cursadas anteriores) y frontend (Mis actividades, Mi desempeño, Mis materias)",
+  "metricas": {
+    "pylint": 9.29,
+    "pylint_sin_schemas": 9.86,
+    "cc_maximo": "≤ 10 (todas las funciones bajo el umbral)",
+    "mi_minimo": 41.6,
+    "coverage": null
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 8,
+    "reporte": "quality/reports/inc13/US-13.2.4-codeguard.json",
+    "nota": "Los dos avisos de pylint (7.69 y 7.49) son de los schemas.py de Pydantic, igual que en historias anteriores; los errores de DeadCode, Spelling y Types son herramientas no instaladas o con timeout (software_limpio#70), no hallazgos."
+  },
+  "designreviewer": {
+    "advertencias": 159,
+    "tope": 159,
+    "bloqueantes": 0,
+    "nota": "El adaptador de Analytics llegó a WMC 28/25; se resolvió con un método delgado y una función de módulo."
+  },
+  "frontend": {
+    "vitest": "1045 tests",
+    "tsc": "limpio",
+    "oxlint": "sin errores nuevos"
+  },
+  "import_linter": "12 contratos, 0 rotos"
+}

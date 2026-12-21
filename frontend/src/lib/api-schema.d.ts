@@ -399,7 +399,8 @@ export interface paths {
          *
          *     `estudiante_id` sale siempre del token — nunca de un parámetro de la request, evita que
          *     un estudiante consulte el desempeño de otro (esa consulta es exclusiva del Docente,
-         *     `US-4.2.1`, con su propio endpoint y su propia verificación de rol).
+         *     `US-4.2.1`, con su propio endpoint y su propia verificación de rol). Con `comision_id`
+         *     devuelve solo lo de esa cursada; 403 si nunca estuvo inscripto en ella (`US-13.1.2`).
          */
         get: operations["obtener_mi_desempeno_analytics_materias__materia_id__mi_desempeno_get"];
         put?: never;
@@ -546,7 +547,9 @@ export interface paths {
         put?: never;
         /**
          * Activar Comision
-         * @description Reactiva una comisión deshabilitada; 404 si no existe.
+         * @description Reactiva una comisión deshabilitada.
+         *
+         *     404 si no existe y 422 si algún inscripto ya cursa la materia en otra comisión abierta.
          */
         post: operations["activar_comision_comisiones__comision_id__activar_post"];
         delete?: never;
@@ -620,7 +623,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/comisiones/{comision_id}/invitaciones": {
+    "/comisiones/{comision_id}/estudiantes/{estudiante_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -628,78 +631,16 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        /**
-         * Generar Invitacion
-         * @description Genera una invitación para la comisión; responde 422/404/403 según el error de dominio.
-         *
-         *     403 si el Docente que llama no está asignado a `comision_id` (`US-ADJ-57`).
-         */
-        post: operations["generar_invitacion_comisiones__comision_id__invitaciones_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/comisiones/{comision_id}/invitaciones-grupales": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generar Invitacion Grupal
-         * @description Genera el link grupal de la comisión y desactiva el grupal vigente anterior.
-         *
-         *     Responde 403 si el Docente no está asignado, 404 si la comisión no existe y 422 si
-         *     `duracion_minutos` no es 15, 60 ni 1440.
-         */
-        post: operations["generar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/comisiones/{comision_id}/invitaciones-grupales/ultima": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener Ultima Invitacion Grupal
-         * @description Devuelve el estado del último link grupal, o `null` si la comisión nunca generó uno.
-         */
-        get: operations["obtener_ultima_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_ultima_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/comisiones/{comision_id}/invitaciones-grupales/{invitacion_id}/revocar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
         /**
-         * Revocar Invitacion Grupal
-         * @description Desactiva el link grupal; idempotente. 403 si el Docente no está asignado, 404 si no hay.
+         * Dar De Baja Estudiante
+         * @description Da de baja a un inscripto; lo que rindió se conserva.
+         *
+         *     403 si el Docente que llama no está asignado; 409 si no está anotado o tiene una evaluación
+         *     sin terminar; 422 si la comisión está cerrada.
          */
-        post: operations["revocar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales__invitacion_id__revocar_post"];
-        delete?: never;
+        delete: operations["dar_de_baja_estudiante_comisiones__comision_id__estudiantes__estudiante_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -719,9 +660,69 @@ export interface paths {
          * @description Reabre una comisión cerrada; solo un docente asignado.
          *
          *     403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está
-         *     deshabilitada.
+         *     deshabilitada o si algún inscripto ya cursa la materia en otra comisión abierta (con quiénes).
          */
         post: operations["reabrir_comision_comisiones__comision_id__reabrir_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cuentas/{usuario_id}/comisiones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Comisiones
+         * @description Lo que cursa el estudiante, dónde se lo puede inscribir y lo que cursó.
+         */
+        get: operations["listar_comisiones_cuentas__usuario_id__comisiones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cuentas/{usuario_id}/inscripciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inscribir
+         * @description Inscribe al estudiante en una comisión abierta.
+         */
+        post: operations["inscribir_cuentas__usuario_id__inscripciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cuentas/{usuario_id}/inscripciones/cambio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cambiar De Comision
+         * @description Pasa al estudiante a otra comisión de una materia que cursa.
+         */
+        post: operations["cambiar_de_comision_cuentas__usuario_id__inscripciones_cambio_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -963,10 +964,10 @@ export interface paths {
         put?: never;
         /**
          * Autoregistrar Estudiante
-         * @description Crea una cuenta de Estudiante activa de inmediato; endpoint público, sin JWT.
+         * @description Crea una cuenta de Estudiante activa de inmediato y sin inscripciones; público, sin JWT.
          *
-         *     Responde 409 si el email ya está registrado, 422 si `comision_id` no existe
-         *     (`ComisionNoExiste`, INV-ID-14) o si `password` no cumple INV-ID-11 (ampliada, `US-ADJ-36`).
+         *     Responde 409 si el email ya está registrado, o 422 si `password` no cumple INV-ID-11
+         *     (ampliada, `US-ADJ-36`).
          */
         post: operations["autoregistrar_estudiante_identidad_autoregistro_estudiante_post"];
         delete?: never;
@@ -975,7 +976,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/identidad/autoregistro/materias": {
+    "/identidad/estudiante/comisiones": {
         parameters: {
             query?: never;
             header?: never;
@@ -983,14 +984,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Listar Materias Autoregistro
-         * @description Lista las materias para el selector de la pantalla de autoregistro de Estudiante.
-         *
-         *     Endpoint público, sin JWT (`US-ADJ-43`) — quien se autoregistra todavía no tiene cuenta,
-         *     no puede llamar `GET /materias` (`US-2.1.9`, exige rol `docente`/`administrador`). Expone
-         *     solo `id`/`nombre`, sin los campos adicionales de ese endpoint protegido.
+         * Listar Comisiones
+         * @description Devuelve lo que cursa el Estudiante autenticado y las comisiones en que se puede anotar.
          */
-        get: operations["listar_materias_autoregistro_identidad_autoregistro_materias_get"];
+        get: operations["listar_comisiones_identidad_estudiante_comisiones_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -999,25 +996,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/identidad/autoregistro/materias/{materia_id}/comisiones": {
+    "/identidad/estudiante/inscripciones": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        put?: never;
         /**
-         * Listar Comisiones Autoregistro
-         * @description Lista las comisiones activas de una materia para el mismo selector.
-         *
-         *     Endpoint público, sin JWT (`US-ADJ-43`) — mismo motivo que `listar_materias_autoregistro`.
-         *     Materia inexistente o sin comisiones → lista vacía (no distingue, mismo criterio que
-         *     `ComisionQueryPort.listar_comisiones_por_materia`).
+         * Anotarse
+         * @description Anota al Estudiante autenticado en una comisión abierta.
          */
-        get: operations["listar_comisiones_autoregistro_identidad_autoregistro_materias__materia_id__comisiones_get"];
+        post: operations["anotarse_identidad_estudiante_inscripciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/identidad/estudiante/inscripciones/cambio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cambiar De Comision
+         * @description Pasa al Estudiante autenticado a otra comisión de una materia que cursa.
+         */
+        post: operations["cambiar_de_comision_identidad_estudiante_inscripciones_cambio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/identidad/estudiante/inscripciones/{comision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Dejar La Materia
+         * @description Da de baja la inscripción del Estudiante autenticado en una comisión abierta.
+         */
+        delete: operations["dejar_la_materia_identidad_estudiante_inscripciones__comision_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1035,31 +1068,6 @@ export interface paths {
          * @description Devuelve la materia de la comisión del Estudiante autenticado.
          */
         get: operations["listar_mis_materias_identidad_estudiante_materias_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/identidad/invitaciones/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener Invitacion
-         * @description Vista previa de una invitación por token, sin consumirla; endpoint público, sin JWT.
-         *
-         *     Responde 404 si el token no corresponde a ninguna invitación, o 422 si ya venció, la
-         *     desactivaron o ya fue usada; `detail.codigo` informa el motivo (`invitacion_invalida`,
-         *     `invitacion_vencida`, `invitacion_revocada` o `invitacion_usada`, `US-ADJ-67`) porque es una
-         *     consulta anónima por token, sin riesgo de enumerar invitaciones ajenas (`US-ADJ-08`).
-         */
-        get: operations["obtener_invitacion_identidad_invitaciones__token__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1112,11 +1120,9 @@ export interface paths {
          * Confirmar Recuperacion Password
          * @description Canjea un token de recuperación por una contraseña nueva; endpoint público, sin JWT.
          *
-         *     Responde 422 si el token no es válido (inexistente, vencido o ya usado — mismo status y
-         *     criterio que `InvitacionInvalida`/`InvitacionVencida`/`InvitacionYaUsada` en
-         *     `registro_router.py`) o si `password_nueva` no cumple INV-ID-11 ampliada. Desbloquea la
-         *     cuenta y resetea sus contadores de intentos fallidos (`US-ADJ-62`); no reactiva una cuenta
-         *     deshabilitada.
+         *     Responde 422 si el token no es válido (inexistente, vencido o ya usado) o si `password_nueva`
+         *     no cumple INV-ID-11 ampliada. Desbloquea la cuenta y resetea sus contadores de intentos
+         *     fallidos (`US-ADJ-62`); no reactiva una cuenta deshabilitada.
          */
         post: operations["confirmar_recuperacion_password_identidad_recuperar_password_confirmar_post"];
         delete?: never;
@@ -1139,34 +1145,10 @@ export interface paths {
          * @description Solicita la recuperación de contraseña; endpoint público, sin JWT.
          *
          *     Responde siempre 202 con el mismo mensaje genérico, exista o no una cuenta con ese email
-         *     (INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto.
+         *     (INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto. Los
+         *     pedidos de más por correo o por origen (`US-RT-09`) responden igual y no mandan nada.
          */
         post: operations["solicitar_recuperacion_password_identidad_recuperar_password_solicitar_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/identidad/registro": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Registrar Estudiante
-         * @description Registra un Estudiante vía invitación; endpoint público, sin JWT (aún no autenticado).
-         *
-         *     Responde 409 si el email ya está registrado, 422 si la invitación no es válida (inexistente,
-         *     vencida, desactivada o ya usada) o si `password` no cumple INV-ID-11 (`US-ADJ-36`). El
-         *     `detail.codigo` distingue el motivo, y `password_invalida` no se confunde con un link inválido
-         *     (`US-ADJ-67`).
-         */
-        post: operations["registrar_estudiante_identidad_registro_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1961,6 +1943,17 @@ export interface components {
             titulo: string;
         };
         /**
+         * AnotarseRequest
+         * @description Body para anotarse en una comisión; el Estudiante sale del token.
+         */
+        AnotarseRequest: {
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+        };
+        /**
          * AsignarDocenteRequest
          * @description Body de la request de asignación de un docente a una comisión.
          */
@@ -1985,14 +1978,9 @@ export interface components {
         };
         /**
          * AutoregistrarEstudianteRequest
-         * @description Body de la request de autoregistro de un Estudiante (`US-ADJ-42`).
+         * @description Body de la request de autoregistro de un Estudiante (`US-ADJ-42`, `US-13.2.1`).
          */
         AutoregistrarEstudianteRequest: {
-            /**
-             * Comision Id
-             * Format: uuid
-             */
-            comision_id: string;
             /** Email */
             email: string;
             /** Nombre */
@@ -2070,13 +2058,12 @@ export interface components {
             unidad_tematica: string;
         };
         /**
-         * ComisionAutoregistroResponse
-         * @description Comisión mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).
-         *
-         *     Endpoint público, sin JWT — expone solo `id`/`horario`, sin `docentes_asignados` ni
-         *     `activa` como sí hace `GET /materias/{id}/comisiones` (`US-4.2.2`, protegido por rol).
+         * ComisionParaEstudianteResponse
+         * @description Una comisión abierta tal como la ve el Estudiante (`US-13.2.2`).
          */
-        ComisionAutoregistroResponse: {
+        ComisionParaEstudianteResponse: {
+            /** Docentes */
+            docentes: string[];
             /** Horario */
             horario: string;
             /**
@@ -2084,6 +2071,15 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Materia */
+            materia: string;
+            /**
+             * Materia Id
+             * Format: uuid
+             */
+            materia_id: string;
+            /** Ya Cursa La Materia */
+            ya_cursa_la_materia: boolean;
         };
         /**
          * ComisionResponse
@@ -2147,6 +2143,18 @@ export interface components {
              * Format: uuid
              */
             id: string;
+        };
+        /**
+         * ComisionesParaEstudianteResponse
+         * @description Lo que cursa el Estudiante, en qué se puede anotar y sus cursadas anteriores.
+         */
+        ComisionesParaEstudianteResponse: {
+            /** Abiertas */
+            abiertas: components["schemas"]["ComisionParaEstudianteResponse"][];
+            /** Anteriores */
+            anteriores: components["schemas"]["CursadaAnteriorResponse"][];
+            /** Cursando */
+            cursando: components["schemas"]["ComisionParaEstudianteResponse"][];
         };
         /**
          * CompletitudFilaResponse
@@ -2360,6 +2368,35 @@ export interface components {
             cuentas: components["schemas"]["CuentaResponse"][];
             /** Total */
             total: number;
+        };
+        /**
+         * CursadaAnteriorResponse
+         * @description Una comisión que el Estudiante dejó o que ya no está abierta (`US-13.2.3`).
+         */
+        CursadaAnteriorResponse: {
+            /** Docentes */
+            docentes: string[];
+            /** Fecha */
+            fecha: string | null;
+            /** Horario */
+            horario: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Materia */
+            materia: string;
+            /**
+             * Materia Id
+             * Format: uuid
+             */
+            materia_id: string;
+            /**
+             * Motivo
+             * @enum {string}
+             */
+            motivo: "cerrada" | "la_dejaste" | "de_baja";
         };
         /**
          * DesempenoComisionFilaResponse
@@ -2578,11 +2615,18 @@ export interface components {
          * @description Fila de detalle de una `Evaluacion` finalizada del Estudiante.
          */
         EvaluacionDetalleResponse: {
+            /** Actividad Apertura */
+            actividad_apertura?: string | null;
             /**
              * Actividad Id
              * Format: uuid
              */
             actividad_id: string;
+            /**
+             * Actividad Titulo
+             * @default
+             */
+            actividad_titulo: string;
             /** Cantidad Correctas */
             cantidad_correctas: number;
             /** Cantidad Incorrectas */
@@ -2691,33 +2735,6 @@ export interface components {
             /** Nombre */
             nombre: string;
         };
-        /**
-         * GenerarInvitacionGrupalRequest
-         * @description Body de la generación de un link grupal; el dominio valida la duración (`US-ADJ-67`).
-         */
-        GenerarInvitacionGrupalRequest: {
-            /**
-             * Duracion Minutos
-             * @default 60
-             */
-            duracion_minutos: number;
-        };
-        /**
-         * GenerarInvitacionRequest
-         * @description Body de la request de generación de una invitación.
-         *
-         *     `email_destinatario` es opcional desde `US-ADJ-26`: si no se envía, el use case omite el
-         *     envío de email y la invitación solo sirve para compartir el link manualmente.
-         */
-        GenerarInvitacionRequest: {
-            /**
-             * Docente Id
-             * Format: uuid
-             */
-            docente_id: string;
-            /** Email Destinatario */
-            email_destinatario?: string | null;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2771,92 +2788,15 @@ export interface components {
             actividad_id: string;
         };
         /**
-         * InvitacionGrupalEstadoResponse
-         * @description Estado del último link grupal; el `token` solo viaja si está vigente (`US-ADJ-67`).
+         * InscripcionResponse
+         * @description Comisión en la que el Estudiante quedó anotado.
          */
-        InvitacionGrupalEstadoResponse: {
-            /** Estado */
-            estado: string;
-            /**
-             * Expira En
-             * Format: date-time
-             */
-            expira_en: string;
-            /**
-             * Generada En
-             * Format: date-time
-             */
-            generada_en: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Token */
-            token: string | null;
-            /** Usos */
-            usos: number;
-        };
-        /**
-         * InvitacionGrupalResponse
-         * @description Link grupal recién generado (`US-ADJ-67`).
-         */
-        InvitacionGrupalResponse: {
+        InscripcionResponse: {
             /**
              * Comision Id
              * Format: uuid
              */
             comision_id: string;
-            /**
-             * Expira En
-             * Format: date-time
-             */
-            expira_en: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Token */
-            token: string;
-        };
-        /**
-         * InvitacionPreviewResponse
-         * @description Vista previa de una invitación vigente, sin datos sensibles (`US-ADJ-08`).
-         */
-        InvitacionPreviewResponse: {
-            /** Horario */
-            horario: string;
-            /** Materia */
-            materia: string;
-        };
-        /**
-         * InvitacionResponse
-         * @description Representación de una invitación devuelta por la API.
-         */
-        InvitacionResponse: {
-            /**
-             * Comision Id
-             * Format: uuid
-             */
-            comision_id: string;
-            /**
-             * Docente Id
-             * Format: uuid
-             */
-            docente_id: string;
-            /**
-             * Expira En
-             * Format: date-time
-             */
-            expira_en: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Token */
-            token: string;
         };
         /**
          * LoginRequest
@@ -2886,22 +2826,6 @@ export interface components {
              * @default bearer
              */
             token_type: string;
-        };
-        /**
-         * MateriaAutoregistroResponse
-         * @description Materia mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).
-         *
-         *     Endpoint público, sin JWT — expone solo `id`/`nombre`, sin los campos adicionales de
-         *     `GET /materias` (`US-2.1.9`, protegido por rol).
-         */
-        MateriaAutoregistroResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Nombre */
-            nombre: string;
         };
         /**
          * MateriaBasicaResponse
@@ -3255,20 +3179,6 @@ export interface components {
             motivo: string;
         };
         /**
-         * RegistrarEstudianteRequest
-         * @description Body de la request de registro de un Estudiante vía invitación.
-         */
-        RegistrarEstudianteRequest: {
-            /** Email */
-            email: string;
-            /** Nombre */
-            nombre: string;
-            /** Password */
-            password: string;
-            /** Token */
-            token: string;
-        };
-        /**
          * RegistrarRespuestaRequest
          * @description Body de la request de confirmación de una respuesta.
          */
@@ -3282,28 +3192,6 @@ export interface components {
              * Format: uuid
              */
             pregunta_id: string;
-        };
-        /**
-         * RegistroResponse
-         * @description Representación del Estudiante registrado devuelta por la API.
-         */
-        RegistroResponse: {
-            /**
-             * Comision Id
-             * Format: uuid
-             */
-            comision_id: string;
-            /** Email */
-            email: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Materia */
-            materia: string;
-            /** Nombre */
-            nombre: string;
         };
         /**
          * ResetearPasswordRequest
@@ -4289,7 +4177,9 @@ export interface operations {
     };
     obtener_mi_desempeno_analytics_materias__materia_id__mi_desempeno_get: {
         parameters: {
-            query?: never;
+            query?: {
+                comision_id?: string | null;
+            };
             header?: never;
             path: {
                 materia_id: string;
@@ -4680,114 +4570,13 @@ export interface operations {
             };
         };
     };
-    generar_invitacion_comisiones__comision_id__invitaciones_post: {
+    dar_de_baja_estudiante_comisiones__comision_id__estudiantes__estudiante_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 comision_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerarInvitacionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    generar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comision_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerarInvitacionGrupalRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionGrupalResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    obtener_ultima_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_ultima_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comision_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionGrupalEstadoResponse"] | null;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    revocar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales__invitacion_id__revocar_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comision_id: string;
-                invitacion_id: string;
+                estudiante_id: string;
             };
             cookie?: never;
         };
@@ -4829,6 +4618,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_comisiones_cuentas__usuario_id__comisiones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                usuario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComisionesParaEstudianteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inscribir_cuentas__usuario_id__inscripciones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                usuario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotarseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InscripcionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_de_comision_cuentas__usuario_id__inscripciones_cambio_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                usuario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotarseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InscripcionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -5173,7 +5063,7 @@ export interface operations {
             };
         };
     };
-    listar_materias_autoregistro_identidad_autoregistro_materias_get: {
+    listar_comisiones_identidad_estudiante_comisiones_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5188,21 +5078,56 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MateriaAutoregistroResponse"][];
+                    "application/json": components["schemas"]["ComisionesParaEstudianteResponse"];
                 };
             };
         };
     };
-    listar_comisiones_autoregistro_identidad_autoregistro_materias__materia_id__comisiones_get: {
+    anotarse_identidad_estudiante_inscripciones_post: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                materia_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotarseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InscripcionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_de_comision_identidad_estudiante_inscripciones_cambio_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotarseRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -5210,8 +5135,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ComisionAutoregistroResponse"][];
+                    "application/json": components["schemas"]["InscripcionResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dejar_la_materia_identidad_estudiante_inscripciones__comision_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5240,37 +5194,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MateriaEstudianteResponse"][];
-                };
-            };
-        };
-    };
-    obtener_invitacion_identidad_invitaciones__token__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitacionPreviewResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5361,39 +5284,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SolicitarRecuperacionPasswordResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    registrar_estudiante_identidad_registro_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegistrarEstudianteRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RegistroResponse"];
                 };
             };
             /** @description Validation Error */

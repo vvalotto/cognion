@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router"
 
+import { obtenerNombre } from "@/lib/session"
 import { Card } from "@/components/ui/card"
 
 interface CardAcceso {
@@ -27,15 +28,14 @@ const CARDS: CardAcceso[] = [
 /**
  * Home del Administrador (`#home-admin`, `wireframes-portal-entrada.md` §2.3, `US-ADJ-30`).
  *
- * Saludo genérico ("Hola, Administrador") — misma decisión que `HomeDocente.tsx`/
- * `HomeEstudiante.tsx` (`US-ADJ-28`/`29`).
+ * Saludo con el nombre de la cuenta ("Hola, {nombre}"; "Hola, Administrador" si el token no lo trae); el nombre sale del token, como en `HomeDocente.tsx`.
  */
 export function HomeAdministrador() {
   const navigate = useNavigate()
 
   return (
     <div>
-      <h1 className="text-lg font-semibold">Hola, Administrador</h1>
+      <h1 className="text-lg font-semibold">Hola, {obtenerNombre() ?? "Administrador"}</h1>
       <p className="mt-1 text-sm text-muted-foreground">Accesos directos a tus áreas.</p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

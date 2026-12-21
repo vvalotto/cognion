@@ -7,6 +7,7 @@ from src.identidad.entities.errors import EmailInvalido, PasswordDemasiadoLarga
 from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en
 
 pytestmark = pytest.mark.historia("US-RT-04")
 
@@ -37,7 +38,7 @@ class TestUsuarioNormalizaElCorreo:
     def test_crear_estudiante_guarda_el_correo_en_minusculas(self):
         from uuid import uuid4
 
-        usuario = Usuario.crear_estudiante("Ana", "ANA@X.COM", "hash", uuid4())
+        usuario = estudiante_en("Ana", "ANA@X.COM", "hash", uuid4())
 
         assert usuario.email == "ana@x.com"
 

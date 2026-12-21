@@ -65,6 +65,26 @@ class EvaluacionesDeActividad:
         actividades = await self._actividades.listar_por_materia(materia_id)
         return any(comision_id in a.comisiones_ids for a in actividades)
 
+    async def titulos_sin_terminar(
+        self, estudiante_id: UUID, comision_id: UUID, materia_id: UUID
+    ) -> list[str]:
+        """Títulos de las actividades de la comisión que el estudiante dejó a medias (`US-13.2.3`).
+
+        Cuenta las evaluaciones en curso y las suspendidas.
+        """
+        empezadas = {
+            e.actividad_id
+            for e in await self._activas.listar_no_finalizadas()
+            if e.estudiante_id == estudiante_id
+        }
+        if not empezadas:
+            return []
+        return sorted(
+            a.titulo
+            for a in await self._actividades.listar_por_materia(materia_id)
+            if a.id in empezadas and comision_id in a.comisiones_ids
+        )
+
     async def trabajo_en_curso(
         self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCursoPublicado:

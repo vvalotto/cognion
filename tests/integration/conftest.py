@@ -22,7 +22,6 @@ from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
 async def _limpiar_tablas_identidad() -> None:
     async with unidad_de_trabajo() as session:
         await session.execute(text("DELETE FROM token_recuperacion_password"))
-        await session.execute(text("DELETE FROM invitacion"))
         await session.execute(text("DELETE FROM comision_docentes"))
         await session.execute(text("DELETE FROM estudiante"))
         await session.execute(text("DELETE FROM comision"))
@@ -91,6 +90,25 @@ async def asegurar_administrador(admin_headers: dict[str, str]) -> None:
             )
 
 
+async def dirigir_actividades_sin_comision(materia_id: str) -> None:
+    """Dirige a las comisiones de `materia_id` las actividades sembradas sin ninguna.
+
+    Los informes del docente cuentan lo rendido en actividades de sus comisiones (`US-13.1.2`), y
+    los tests anteriores siembran el evento de la actividad sin `comisiones_ids`.
+    """
+    async with unidad_de_trabajo() as session:
+        await session.execute(
+            text(
+                "UPDATE events SET payload = jsonb_set(payload, '{comisiones_ids}', "
+                "(SELECT coalesce(jsonb_agg(id::text), '[]') FROM comision "
+                "WHERE materia_id = CAST(:m AS uuid))) "
+                "WHERE event_type = 'ActividadEvaluativaCreada' AND payload->>'materia_id' = :m "
+                "AND coalesce(payload->'comisiones_ids', '[]') = '[]'::jsonb"
+            ),
+            {"m": materia_id},
+        )
+
+
 async def asignar_docente_a_materia(materia_id: str, docente_headers: dict[str, str]) -> None:
     """Crea la fila real del Docente de `docente_headers` y una Comisión de `materia_id` asignada.
 
@@ -125,6 +143,7 @@ async def asignar_docente_a_materia(materia_id: str, docente_headers: dict[str, 
         await comision_repo.guardar(comision)
         comision.asignar_docente(docente_id)
         await comision_repo.actualizar(comision)
+    await dirigir_actividades_sin_comision(materia_id)
 
 
 async def asignar_docente_a_comision_existente(

@@ -1,4 +1,4 @@
-"""Casos de uso de consulta de comisiones y de registro con materia (`US-12.2.4`, ex lógica de controllers)."""
+"""Casos de uso de consulta de comisiones (`US-12.2.4`, ex lógica de controllers)."""
 
 from uuid import UUID, uuid4
 
@@ -8,11 +8,9 @@ from src.identidad.entities.comision import Comision
 from src.identidad.entities.errors import (
     ComisionNoAutorizada,
     ComisionNoExiste,
-    InvitacionInvalida,
     MateriaNoAutorizada,
     MateriaNoExiste,
 )
-from src.identidad.entities.invitacion import Invitacion
 from src.identidad.entities.ports.comision_query_port import (
     ComisionQueryPort,
     EstudianteConEmail,
@@ -23,17 +21,10 @@ from src.identidad.use_cases.listar_estudiantes_de_comision import (
     ListarEstudiantesDeComisionUseCase,
 )
 from src.identidad.use_cases.obtener_comision import ObtenerComisionUseCase
-from src.identidad.use_cases.registrar_estudiante import RegistrarEstudianteUseCase
-from src.identidad.use_cases.registrar_estudiante_con_materia import (
-    RegistrarEstudianteConMateriaUseCase,
-)
 from tests.unit.inc1._fakes import (
     FakeComisionRepository,
-    FakeInvitacionRepository,
     FakeMateriaPort,
     FakeNombreUsuarioQuery,
-    FakePasswordHasher,
-    FakeUsuarioRepository,
 )
 
 
@@ -49,6 +40,9 @@ class _ComisionQueryPortFake(ComisionQueryPort):
 
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
         return self.estudiantes_por_comision.get(comision_id, [])
+
+    async def tiene_inscripciones(self, comision_id: UUID) -> bool:
+        return bool(self.estudiantes_por_comision.get(comision_id))
 
     async def listar_estudiantes_con_email(self, comision_id: UUID) -> list[EstudianteConEmail]:
         return []
@@ -243,38 +237,3 @@ class TestObtenerComision:
         )
 
         assert resultado.comision == comision
-
-
-class TestRegistrarEstudianteConMateria:
-    async def _armar(self):
-        invitacion_repo = FakeInvitacionRepository()
-        comision_repo = FakeComisionRepository()
-        materia_port = FakeMateriaPort()
-        materia_id = uuid4()
-        materia_port.agregar(materia_id, "Ingeniería de Software")
-        comision = Comision.crear(materia_id, "Lu-Mi 18-20", uuid4())
-        await comision_repo.guardar(comision)
-        invitacion = Invitacion.crear(comision.id, uuid4())
-        await invitacion_repo.guardar(invitacion)
-        registrar = RegistrarEstudianteUseCase(
-            invitacion_repo, FakeUsuarioRepository(), FakePasswordHasher(), comision_repo
-        )
-        caso = RegistrarEstudianteConMateriaUseCase(registrar, comision_repo, materia_port)
-        return caso, invitacion, comision
-
-    async def test_devuelve_usuario_comision_y_nombre_de_materia(self):
-        caso, invitacion, comision = await self._armar()
-
-        resultado = await caso.execute(
-            invitacion.token, "Nico", "nico@fiuner.edu.ar", "Password#123x"
-        )
-
-        assert resultado.usuario.email == "nico@fiuner.edu.ar"
-        assert resultado.comision_id == comision.id
-        assert resultado.materia_nombre == "Ingeniería de Software"
-
-    async def test_un_error_del_registro_se_propaga(self):
-        caso, _invitacion, _comision = await self._armar()
-
-        with pytest.raises(InvitacionInvalida):
-            await caso.execute("token-que-no-existe", "Nico", "nico@fiuner.edu.ar", "Password#123x")

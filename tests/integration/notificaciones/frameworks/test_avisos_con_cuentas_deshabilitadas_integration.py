@@ -16,6 +16,7 @@ from src.identidad.frameworks.repositories.comision_repository import SQLAlchemy
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.notificaciones import publico
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 pytestmark = pytest.mark.historia("US-RT-06")
 
@@ -34,10 +35,10 @@ async def _comision_con_dos_estudiantes(session):
     await usuarios.guardar(admin)
     comision = Comision.crear(uuid.uuid4(), "lu 10-12", admin.id)
     await SQLAlchemyComisionRepository(session).guardar(comision)
-    ana = Usuario.crear_estudiante("Ana", f"ana.{uuid.uuid4()}@x.com", "hash", comision.id)
-    bruno = Usuario.crear_estudiante("Bruno", f"bruno.{uuid.uuid4()}@x.com", "hash", comision.id)
-    await usuarios.guardar(ana)
-    await usuarios.guardar(bruno)
+    ana = estudiante_en("Ana", f"ana.{uuid.uuid4()}@x.com", "hash", comision.id)
+    bruno = estudiante_en("Bruno", f"bruno.{uuid.uuid4()}@x.com", "hash", comision.id)
+    await guardar_usuario(usuarios, ana)
+    await guardar_usuario(usuarios, bruno)
     bruno.deshabilitar()
     await usuarios.actualizar(bruno)
     await session.commit()
@@ -66,7 +67,7 @@ async def test_el_aviso_de_apertura_llega_solo_al_estudiante_habilitado(session,
     comision, ana, _ = await _comision_con_dos_estudiantes(session)
     canal = _Canal()
     canal.enviados = []
-    monkeypatch.setattr(publico, "SmtpCanalEnvio", lambda: canal)
+    monkeypatch.setattr(publico, "SmtpCanalEnvio", lambda **_: canal)
     ahora = datetime.now(UTC)
 
     await publico.AvisosDeNotificaciones(session).avisar_apertura(

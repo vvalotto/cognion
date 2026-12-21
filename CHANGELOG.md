@@ -9,6 +9,34 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-21
+
+Un estudiante, con una sola cuenta, cursa varias materias a la vez (Incremento 13, `RF-26`), más dos correcciones de la revisión técnica.
+
+**Antes de actualizar:** hacé un respaldo. Hay **dos migraciones**: los links de invitación dejan de servir y, una vez que algún estudiante tenga más de una inscripción, la primera no se puede deshacer (se vuelve con el respaldo).
+
+### Added
+- **Una comisión no se reabre si dejaría a alguien en dos** (`US-13.3.3`, RF-26, sin migraciones). Reabrir, o reactivar una comisión deshabilitada, se rechaza si algún inscripto ya cursa la materia en otra comisión abierta; la pantalla dice quiénes y en qué horario.
+- **El administrador gestiona las inscripciones desde la cuenta** (`US-13.3.2`, RF-26, sin migraciones). El detalle de cuenta de un estudiante muestra lo que cursa y sus cursadas anteriores, y permite inscribirlo, cambiarlo de comisión o darlo de baja. Reemplaza la fila «Comisión». Endpoints nuevos: `GET /cuentas/{id}/comisiones`, `POST /cuentas/{id}/inscripciones` y `POST /cuentas/{id}/inscripciones/cambio`.
+- **El docente y el administrador dan de baja a un inscripto** (`US-13.3.1`, RF-26, sin migraciones). «Dar de baja» en el detalle de la comisión; lo rendido se conserva y el estudiante puede volver a anotarse. Con una evaluación sin terminar o la comisión cerrada no se puede. Endpoint nuevo: `DELETE /comisiones/{comision_id}/estudiantes/{estudiante_id}`; las cursadas anteriores suman el motivo `de_baja`. El listado de inscriptos y el detalle de completitud salen ordenados por nombre.
+- **El portal del estudiante con varias comisiones** (`US-13.2.4`, RF-26, sin migraciones). «Mis actividades» muestra en una sola pantalla las actividades de todas las comisiones que cursa, agrupadas por materia (la pantalla de elegir materia desaparece y sus enlaces redirigen). «Mi desempeño» se elige por «Materia y comisión», con las cursadas anteriores incluidas y el aviso de solo consulta; «Mis materias» suma «Ver mi desempeño» en cada cursada anterior. La API agrega `materia_id` en `anteriores[]` del listado de comisiones y `actividad_titulo` y `actividad_apertura` en cada evaluación del desempeño del estudiante.
+- **Dejar la materia y cambiar de comisión** (`US-13.2.3`, RF-26, sin migraciones). Desde «Mis materias» el estudiante deja una materia que cursa o se pasa a otra comisión de la misma materia, sin perder lo que rindió y sin ganar otro intento; con una evaluación sin terminar no puede. Sección nueva «Cursadas anteriores», de consulta. Dos endpoints nuevos: `DELETE /identidad/estudiante/inscripciones/{comision_id}` y `POST /identidad/estudiante/inscripciones/cambio`; `GET /identidad/estudiante/comisiones` suma `anteriores`.
+- **Mis materias: el estudiante se anota en las comisiones que cursa** (`US-13.2.2`, RF-26, sin migraciones). Entrada nueva en el menú con lo que cursa y las comisiones abiertas, con materia, horario y docentes; se puede cursar varias materias, con una comisión por materia. Dos endpoints nuevos: `GET /identidad/estudiante/comisiones` y `POST /identidad/estudiante/inscripciones`. La pantalla donde se elegía materia para ver actividades pasa a llamarse «Mis actividades».
+- **La inscripción de un estudiante en una comisión es un registro propio** (`US-13.1.1`, `ADR-042`), base para cursar varias materias con una sola cuenta. **Con migración:** cada estudiante conserva su comisión; una vez que algún estudiante tenga más de una inscripción, la migración no se puede deshacer (se vuelve con el respaldo).
+- **Mi desempeño se puede pedir de una sola cursada** (`US-13.1.2`): `GET /analytics/materias/{id}/mi-desempeno` acepta `comision_id` opcional y devuelve solo lo rendido en esa comisión; `403` si el estudiante nunca estuvo inscripto en ella. Sin el parámetro responde como antes.
+- **Límite de pedidos de recuperación de contraseña** (`US-RT-09`): como máximo 3 pedidos por correo y 10 por origen cada 15 minutos (`RECUPERACION_MAX_POR_CORREO`, `RECUPERACION_MAX_POR_ORIGEN`, `RECUPERACION_VENTANA_MINUTOS`). Un pedido de más responde el mismo `202` y el mismo mensaje, sin crear token ni mandar correo, así que no revela si la cuenta existe. El conteo vive en memoria del proceso (se pierde al reiniciar). Detrás de un proxy, el origen es el de `X-Forwarded-For` de los proxies declarados en `FORWARDED_ALLOW_IPS`.
+
+### Changed
+- **Rendir, sesiones en vivo, informes y constancia funcionan con varias inscripciones** (`US-13.1.2`, sin migraciones). Un estudiante rinde según la comisión a la que está dirigida cada actividad, y una comisión cerrada no le bloquea las otras; si deja la materia puede terminar lo que había empezado. Los informes del docente cuentan lo rendido en actividades de sus comisiones: quien recursa no arrastra la cursada anterior al informe de la nueva, y un docente no ve lo que el estudiante hizo con otro. La completitud de una actividad muestra solo a los estudiantes de las comisiones del docente. Con una sola inscripción no cambia nada.
+- **El envío de correo sale del request** (`US-RT-09`, enmienda de `ADR-006`): los avisos de actividad (apertura, cierre y eliminación) y el correo de recuperación se mandan desde el mismo proceso, hasta 5 a la vez (`ENVIO_CONCURRENCIA`), y el docente o quien pide la recuperación ya no esperan al servidor de correo. Un fallo se registra y no se reintenta; al apagar la aplicación se esperan hasta 10 segundos a los envíos pendientes (`ENVIO_ESPERA_APAGADO_SEGUNDOS`). **Riesgo declarado:** si el proceso se cae justo después de responder, ese correo se pierde.
+
+### Fixed
+- **La pantalla de inicio saluda por el nombre** de la cuenta en lugar de «Docente», «Estudiante» o «Administrador».
+- **El detalle de comisión del docente rotula «Deshabilitada»** a una comisión deshabilitada; antes decía «Abierta».
+
+### Removed
+- **Se retiran las invitaciones** (`US-13.3.4`, `ADR-043`, **con migración**). Ya no hay link grupal ni invitación individual por correo: el estudiante crea su cuenta y se anota desde «Mis materias». Se quitan seis rutas (`/comisiones/{id}/invitaciones…`, `/identidad/invitaciones/{token}` y `/identidad/registro`), la tarjeta «Link de invitación para la clase» y las pantallas de registro con link, y la migración borra la tabla `invitacion`. **Los links ya emitidos dejan de servir**, aunque estén vigentes: quien abre uno ve «Los links de invitación ya no se usan» con «Crear cuenta» e «Ingresar». Antes de actualizar conviene un respaldo (`cognion.sh respaldar`); la vuelta atrás recrea la tabla vacía. Las inscripciones ya hechas no cambian.
+
 ## [1.2.3] - 2026-12-14
 
 Tercera tanda de la revisión técnica de diciembre de 2026 sobre la `1.2.2`: sin funcionalidad nueva y **sin migraciones**.

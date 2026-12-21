@@ -6,6 +6,7 @@ from src.identidad.use_cases.solicitar_recuperacion_password import (
 )
 from tests.unit.inc1._fakes import (
     FakeCanalRecuperacion,
+    FakeLimiteDeRecuperacion,
     FakeTokenRecuperacionPasswordRepository,
     FakeUsuarioRepository,
 )
@@ -30,8 +31,10 @@ class TestSolicitarRecuperacionPasswordUseCase:
         usuario = _usuario("docente@fiuner.edu.ar")
         await usuario_repo.guardar(usuario)
 
-        use_case = SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal)
-        await use_case.execute("docente@fiuner.edu.ar")
+        use_case = SolicitarRecuperacionPasswordUseCase(
+            usuario_repo, token_repo, canal, FakeLimiteDeRecuperacion()
+        )
+        await use_case.execute("docente@fiuner.edu.ar", "10.0.0.1")
 
         tokens_del_usuario = [t for t in token_repo.tokens.values() if t.usuario_id == usuario.id]
         assert len(tokens_del_usuario) == 1
@@ -44,8 +47,10 @@ class TestSolicitarRecuperacionPasswordUseCase:
         usuario = _usuario("docente@fiuner.edu.ar")
         await usuario_repo.guardar(usuario)
 
-        use_case = SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal)
-        await use_case.execute("docente@fiuner.edu.ar")
+        use_case = SolicitarRecuperacionPasswordUseCase(
+            usuario_repo, token_repo, canal, FakeLimiteDeRecuperacion()
+        )
+        await use_case.execute("docente@fiuner.edu.ar", "10.0.0.1")
 
         assert len(canal.enviados) == 1
         email_enviado, token_enviado = canal.enviados[0]
@@ -58,8 +63,10 @@ class TestSolicitarRecuperacionPasswordUseCase:
         token_repo = FakeTokenRecuperacionPasswordRepository()
         canal = FakeCanalRecuperacion()
 
-        use_case = SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal)
-        await use_case.execute("inexistente@fiuner.edu.ar")
+        use_case = SolicitarRecuperacionPasswordUseCase(
+            usuario_repo, token_repo, canal, FakeLimiteDeRecuperacion()
+        )
+        await use_case.execute("inexistente@fiuner.edu.ar", "10.0.0.1")
 
         assert token_repo.tokens == {}
         assert canal.enviados == []
@@ -70,12 +77,14 @@ class TestSolicitarRecuperacionPasswordUseCase:
         canal = FakeCanalRecuperacion()
         usuario = _usuario("docente@fiuner.edu.ar")
         await usuario_repo.guardar(usuario)
-        use_case = SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal)
+        use_case = SolicitarRecuperacionPasswordUseCase(
+            usuario_repo, token_repo, canal, FakeLimiteDeRecuperacion()
+        )
 
-        await use_case.execute("docente@fiuner.edu.ar")
+        await use_case.execute("docente@fiuner.edu.ar", "10.0.0.1")
         primer_token = next(iter(token_repo.tokens.values()))
 
-        await use_case.execute("docente@fiuner.edu.ar")
+        await use_case.execute("docente@fiuner.edu.ar", "10.0.0.1")
 
         assert primer_token.usado_en is not None
         tokens_sin_usar = [t for t in token_repo.tokens.values() if t.usado_en is None]
@@ -89,9 +98,31 @@ class TestSolicitarRecuperacionPasswordUseCase:
         usuario = _usuario("docente@fiuner.edu.ar")
         await usuario_repo.guardar(usuario)
 
-        use_case = SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal)
-        await use_case.execute("docente@fiuner.edu.ar")
+        use_case = SolicitarRecuperacionPasswordUseCase(
+            usuario_repo, token_repo, canal, FakeLimiteDeRecuperacion()
+        )
+        await use_case.execute("docente@fiuner.edu.ar", "10.0.0.1")
 
         tokens_del_usuario = [t for t in token_repo.tokens.values() if t.usuario_id == usuario.id]
         assert len(tokens_del_usuario) == 1
         assert canal.enviados == []
+
+
+class TestLimiteDePedidos:
+    """`US-RT-09`: un pedido que el límite no admite se descarta como si la cuenta no existiera."""
+
+    async def test_un_pedido_descartado_no_crea_token_ni_manda_correo(self, caplog):
+        usuario_repo = FakeUsuarioRepository()
+        token_repo = FakeTokenRecuperacionPasswordRepository()
+        canal = FakeCanalRecuperacion()
+        await usuario_repo.guardar(_usuario("docente@fiuner.edu.ar"))
+        limite = FakeLimiteDeRecuperacion(admite=False)
+
+        use_case = SolicitarRecuperacionPasswordUseCase(usuario_repo, token_repo, canal, limite)
+        await use_case.execute("docente@fiuner.edu.ar", "10.0.0.7")
+
+        assert token_repo.tokens == {}
+        assert canal.enviados == []
+        assert limite.consultas == [("docente@fiuner.edu.ar", "10.0.0.7")]
+        assert "10.0.0.7" in caplog.text
+        assert "docente@fiuner.edu.ar" not in caplog.text

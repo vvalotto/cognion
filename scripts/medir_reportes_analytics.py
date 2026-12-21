@@ -105,6 +105,16 @@ class Comision(ComisionConsultaPort):
         """La nómina."""
         return [EstudianteResumen(id=i, nombre="Estudiante") for i in self.estudiantes]
 
+    async def comisiones_del_docente(
+        self, docente_id: uuid.UUID, materia_id: uuid.UUID
+    ) -> frozenset[uuid.UUID]:
+        """La única comisión."""
+        return frozenset({self.comision_id})
+
+    async def estudiante_estuvo_en(self, estudiante_id: uuid.UUID, comision_id: uuid.UUID) -> bool:
+        """Siempre."""
+        return True
+
     async def esta_asignado_a_materia(self, docente_id: uuid.UUID, materia_id: uuid.UUID) -> bool:
         """Siempre."""
         return True
@@ -130,7 +140,10 @@ def _fila(
 
 
 def historial(
-    materia_id: uuid.UUID, estudiantes: list[uuid.UUID], actividades: list[uuid.UUID]
+    materia_id: uuid.UUID,
+    estudiantes: list[uuid.UUID],
+    actividades: list[uuid.UUID],
+    comision_id: uuid.UUID,
 ) -> Iterator[dict[str, Any]]:
     """Filas de `events`: cada estudiante inicia, responde y finaliza cada actividad."""
     ahora = datetime.now(UTC)
@@ -148,7 +161,7 @@ def historial(
                 "cantidad_preguntas": PREGUNTAS_POR_EVALUACION,
                 "cantidad_intentos_permitidos": 1,
                 "titulo": "Actividad",
-                "comisiones_ids": [],
+                "comisiones_ids": [str(comision_id)],
                 "unidad_tematica": None,
                 "tema": None,
                 "ocurrido_en": ahora.isoformat(),
@@ -328,7 +341,7 @@ async def medir(url: str, evaluaciones: int, limite: float, espera: float) -> in
         estudiantes = [uuid.uuid4() for _ in range(ALUMNOS_POR_COMISION)]
         actividades = [uuid.uuid4() for _ in range(actividades_por_comision)]
         comision_id = uuid.uuid4()
-        await sembrar(motor, historial(materia, estudiantes, actividades))
+        await sembrar(motor, historial(materia, estudiantes, actividades, comision_id))
         en_vivo, ranking = historial_en_vivo(materia, comision_id, estudiantes)
         await sembrar(motor, iter(en_vivo))
         async with motor.begin() as conexion:

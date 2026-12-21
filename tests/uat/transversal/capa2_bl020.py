@@ -358,20 +358,6 @@ def cierre_y_resultado(e: Escenario, actividad: str) -> None:
         422,
     )
     codigo(
-        "H5 cerrada: sin autoregistro",
-        e.c.post(
-            "/identidad/autoregistro/estudiante",
-            json={
-                "nombre": "Tarde",
-                "email": f"tarde.{SUF}@fiuner.edu.ar",
-                "password": clave(),
-                "comision_id": e.comision,
-            },
-        ),
-        409,
-        422,
-    )
-    codigo(
         "H5 cerrada: no se inicia una evaluación",
         e.c.post("/evaluaciones", json={"actividad_id": actividad}, headers=e.estudiantes[2]),
         409,

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cognión — Prototipo UX: Mis materias (Incremento 13)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mismos tokens que portal-entrada.html (paleta UNER, Roboto): continuidad visual. */
+  :root {
+    --background: #ffffff; --foreground: #2b2b2b; --card: #ffffff;
+    --muted: #f4f7f9; --muted-foreground: #707070; --border: #e2e6e9;
+    --primary: #1d75b5; --primary-dark: #145683; --primary-foreground: #ffffff;
+    --accent: #53aa74;
+    --destructive: #dc2626; --destructive-bg: #fef2f2; --destructive-border: #fecaca;
+    --success-bg: #eef7f1; --success-border: #bfe2cc;
+    --warning-bg: #fdf5e8; --warning-border: #f0ddb3;
+    --ring: #1d75b5; --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', system-ui, 'Segoe UI', sans-serif; background: var(--muted); color: var(--foreground); -webkit-font-smoothing: antialiased; }
+
+  .proto-nav { background: var(--primary-dark); color: #fff; padding: 8px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .proto-nav .fila { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .proto-nav strong { margin-right: 4px; }
+  .proto-nav button { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); color: #fff; border-radius: 6px; padding: 6px 9px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .proto-nav button.active { background: #fff; color: var(--primary-dark); font-weight: 600; }
+
+  .top-strip { background: var(--primary); color: #eaf3fa; font-size: 12px; letter-spacing: .02em; padding: 7px 16px; text-align: right; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .app-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--primary); font-size: 15px; }
+  .brand-mini .logo { width: 26px; height: 26px; }
+  .who { font-size: 13px; color: var(--muted-foreground); display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .app-nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 12px; display: flex; gap: 2px; flex-wrap: wrap; }
+  .app-nav a { padding: 12px 10px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); border-bottom: 2px solid transparent; cursor: pointer; }
+  .app-nav a.current { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+
+  .app-body { padding: 24px 16px 70px; max-width: 900px; margin: 0 auto; }
+  .breadcrumb { font-size: 12px; color: var(--muted-foreground); margin-bottom: 6px; }
+  .page-title { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  .page-subtitle { font-size: 14px; color: var(--muted-foreground); margin: 0 0 22px; }
+  .seccion { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); margin: 28px 0 10px; }
+
+  .btn { padding: 10px 16px; min-height: 40px; font-size: 14px; font-weight: 600; border-radius: 8px; border: 1px solid transparent; cursor: pointer; background: var(--primary); color: #fff; font-family: inherit; }
+  .btn:hover { opacity: .92; }
+  .btn.outline { background: #fff; color: var(--foreground); border-color: var(--border); }
+  .btn.peligro { background: #fff; color: var(--destructive); border-color: var(--destructive-border); }
+  .btn.peligro.lleno { background: var(--destructive); color: #fff; border-color: var(--destructive); }
+  .btn.block { width: 100%; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px; }
+  .card.link { cursor: pointer; }
+  .card.link:hover { border-color: var(--primary); }
+  .card-title { font-weight: 600; font-size: 15px; }
+  .card-desc { font-size: 13px; color: var(--muted-foreground); margin-top: 3px; }
+  .fila-comision { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+  .fila-comision .horario { font-size: 14px; font-weight: 500; }
+  .fila-comision .docente { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+  .badge.ok { background: var(--success-bg); color: #14532d; }
+  .badge.warn { background: var(--warning-bg); color: #7a5210; }
+  .badge.neutro { background: var(--muted); color: var(--muted-foreground); }
+
+  .empty { text-align: center; padding: 36px 20px; background: #fff; border: 1px dashed var(--border); border-radius: var(--radius); }
+  .empty .emoji { font-size: 34px; }
+  .empty h3 { margin: 10px 0 6px; font-size: 16px; }
+  .empty p { margin: 0 auto 18px; font-size: 14px; color: var(--muted-foreground); max-width: 380px; }
+
+  .auth { max-width: 420px; margin: 28px auto 60px; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 26px 22px; }
+  .auth .marca { text-align: center; color: var(--primary); font-weight: 700; font-size: 22px; margin-bottom: 18px; }
+  .auth h1 { font-size: 18px; margin: 0 0 4px; }
+  .auth p.sub { font-size: 14px; color: var(--muted-foreground); margin: 0 0 18px; }
+  .chip { display: inline-block; background: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 500; margin-bottom: 10px; }
+  .field { margin-bottom: 15px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .field input, .field select { width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: inherit; }
+  .info { background: var(--success-bg); border: 1px solid var(--success-border); border-radius: var(--radius); padding: 12px 14px; font-size: 13px; margin-bottom: 18px; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(20,30,40,.45); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 22px; width: 100%; max-width: 420px; }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; }
+  .modal .acciones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1f3a2b; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 120; width: max-content; max-width: calc(100vw - 32px); }
+  .toast.show { opacity: 1; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 8px; text-align: center; }
+  .kpi b { display: block; font-size: 22px; color: var(--primary); }
+  .kpi span { font-size: 11px; color: var(--muted-foreground); }
+
+  @media (max-width: 520px) {
+    .app-header { padding: 10px 14px; }
+    .fila-comision { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-nav">
+  <div class="fila">
+    <strong>Pantalla:</strong>
+    <button data-screen="registro">1. Registro</button>
+    <button data-screen="cuenta-creada">2. Cuenta creada</button>
+    <button data-screen="inicio">3. Inicio</button>
+    <button data-screen="materias">4. Mis materias</button>
+    <button data-screen="actividades">5. Mis actividades</button>
+    <button data-screen="desempeno">6. Mi desempeño</button>
+  </div>
+  <div class="fila">
+    <strong>Estudiante:</strong>
+    <button data-caso="nuevo">Recién registrado</button>
+    <button data-caso="cursando">Cursa dos materias</button>
+    <button data-caso="recursando">Recursa una materia</button>
+  </div>
+</div>
+
+<div class="top-strip">FACULTAD DE INGENIERÍA · UNER</div>
+
+<section class="screen" id="registro">
+  <div class="auth">
+    <div class="marca">Cognión</div>
+    <span class="chip">🎓 Perfil: Estudiante</span>
+    <h1>Creá tu cuenta de Estudiante</h1>
+    <p class="sub">Después de ingresar vas a elegir las materias que cursás.</p>
+    <div class="field"><label>Nombre completo</label><input value="María González"></div>
+    <div class="field"><label>Email</label><input type="email" value="maria.gonzalez@example.com"></div>
+    <div class="field"><label>Repetir email</label><input type="email" value="maria.gonzalez@example.com"></div>
+    <div class="field"><label>Contraseña</label><input type="password" value="ejemplo-ejemplo"></div>
+    <div class="field"><label>Confirmar contraseña</label><input type="password" value="ejemplo-ejemplo"></div>
+    <button class="btn block" onclick="go('cuenta-creada')">Crear cuenta</button>
+  </div>
+</section>
+
+<section class="screen" id="cuenta-creada">
+  <div class="auth">
+    <div class="marca">Cognión</div>
+    <div class="info">✓ Tu cuenta fue creada.</div>
+    <h1>Falta un paso</h1>
+    <p class="sub">Ingresá y andá a <strong>Mis materias</strong> para anotarte en las comisiones que cursás. Hasta entonces no vas a ver actividades.</p>
+    <button class="btn block" onclick="caso('nuevo'); go('inicio')">Iniciar sesión</button>
+  </div>
+</section>
+
+<section class="screen" id="inicio"></section>
+<section class="screen" id="materias"></section>
+<section class="screen" id="actividades"></section>
+<section class="screen" id="desempeno"></section>
+
+<div class="modal-bg" id="modal"><div class="modal" id="modal-cuerpo"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const OFERTA = [
+    { materia: 'Ingeniería de Software', comisiones: [
+      { id: 'is1', horario: 'Lunes y miércoles 18 a 20 h', docente: 'Víctor Valotto' },
+      { id: 'is2', horario: 'Martes y jueves 20 a 22 h', docente: 'Laura Benítez' } ] },
+    { materia: 'Gestión de Proyectos', comisiones: [
+      { id: 'gp1', horario: 'Viernes 14 a 18 h', docente: 'Víctor Valotto' } ] },
+    { materia: 'Calidad de Software', comisiones: [
+      { id: 'cs1', horario: 'Miércoles 8 a 12 h', docente: 'Martín Ríos' } ] },
+  ];
+  const CASOS = {
+    nuevo:      { activas: [], anteriores: [] },
+    cursando:   { activas: ['is1', 'gp1'], anteriores: [] },
+    recursando: { activas: ['is2'], anteriores: [
+      { materia: 'Ingeniería de Software', horario: 'Lunes y miércoles 18 a 20 h', docente: 'Víctor Valotto', estado: 'Cerrada en julio de 2026', nota: '4,20' },
+      { materia: 'Gestión de Proyectos', horario: 'Jueves 14 a 18 h', docente: 'Víctor Valotto', estado: 'La dejaste en mayo de 2026', nota: null } ] },
+  };
+  let estado, casoActual, seleccion = 0;
+
+  const buscar = id => {
+    for (const m of OFERTA) for (const c of m.comisiones) if (c.id === id) return { ...c, materia: m.materia };
+  };
+  const activas = () => estado.activas.map(buscar);
+
+  const logo = '<svg class="logo" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#1d75b5"/><path d="M8 19c3-3 6-3 9 0s6 3 9 0 6-3 9 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M8 26c3-3 6-3 9 0s6 3 9 0 6-3 9 0" stroke="#53aa74" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+  function marco(actual, cuerpo) {
+    const item = (id, t) => `<a class="${id === actual ? 'current' : ''}" onclick="go('${id}')">${t}</a>`;
+    return `<div class="app-header"><div class="brand-mini">${logo}Cognión</div>
+      <div class="who"><span class="avatar">MG</span>María González · Estudiante</div></div>
+      <div class="app-nav">${item('inicio','Inicio')}${item('materias','Mis materias')}${item('actividades','Mis actividades')}${item('desempeno','Mi desempeño')}</div>
+      <div class="app-body">${cuerpo}</div>`;
+  }
+  const vacio = (texto) => `<div class="empty"><div class="emoji">📚</div><h3>Todavía no cursás ninguna materia</h3>
+    <p>${texto}</p><button class="btn" onclick="go('materias')">Ir a Mis materias</button></div>`;
+
+  function pintarInicio() {
+    const n = estado.activas.length;
+    let cuerpo = '<h1 class="page-title">Hola, María</h1>';
+    if (!n) cuerpo += '<p class="page-subtitle">Tu cuenta está lista.</p>' + vacio('Anotate en tus comisiones para ver las actividades y rendirlas.');
+    else cuerpo += `<p class="page-subtitle">Estás cursando ${n === 1 ? '1 materia' : n + ' materias'}.</p>
+      <div class="card link" onclick="go('materias')"><div class="card-title">📚 Mis materias</div><div class="card-desc">Anotarme, cambiar de comisión o dejar una materia</div></div>
+      <div class="card link" onclick="go('actividades')"><div class="card-title">📝 Mis actividades</div><div class="card-desc">Ver y rendir las actividades disponibles</div></div>
+      <div class="card link" onclick="go('desempeno')"><div class="card-title">📊 Mi desempeño</div><div class="card-desc">Mis resultados, por materia</div></div>`;
+    document.getElementById('inicio').innerHTML = marco('inicio', cuerpo);
+  }
+
+  function pintarMaterias() {
+    let h = '<h1 class="page-title">Mis materias</h1><p class="page-subtitle">Anotate en la comisión que cursás. Podés cursar varias materias, con una comisión por materia.</p>';
+    h += '<div class="seccion">Cursando</div>';
+    if (!estado.activas.length) h += '<div class="card"><div class="card-desc" style="margin:0">Todavía no te anotaste en ninguna comisión.</div></div>';
+    activas().forEach(c => {
+      h += `<div class="card"><div class="card-title">${c.materia} <span class="badge ok">Cursando</span></div>
+        <div class="fila-comision"><div><div class="horario">${c.horario}</div><div class="docente">Docente: ${c.docente}</div></div>
+        <button class="btn peligro" onclick="pedirBaja('${c.id}')">Dejar la materia</button></div></div>`;
+    });
+    h += '<div class="seccion">Comisiones abiertas</div>';
+    let hay = false;
+    OFERTA.forEach(m => {
+      const miComision = activas().find(c => c.materia === m.materia);
+      const otras = m.comisiones.filter(c => !estado.activas.includes(c.id));
+      if (!otras.length) return;
+      hay = true;
+      h += `<div class="card"><div class="card-title">${m.materia}</div>`;
+      if (miComision) h += '<div class="card-desc">Ya cursás esta materia. Podés pasarte a otra comisión.</div>';
+      otras.forEach(c => {
+        h += `<div class="fila-comision"><div><div class="horario">${c.horario}</div><div class="docente">Docente: ${c.docente}</div></div>
+          ${miComision
+            ? `<button class="btn outline" onclick="pedirCambio('${miComision.id}','${c.id}')">Cambiarme a esta</button>`
+            : `<button class="btn" onclick="pedirAlta('${c.id}')">Anotarme</button>`}</div>`;
+      });
+      h += '</div>';
+    });
+    if (!hay) h += '<div class="card"><div class="card-desc" style="margin:0">No hay otras comisiones abiertas por ahora.</div></div>';
+    if (estado.anteriores.length) {
+      h += '<div class="seccion">Cursadas anteriores</div>';
+      estado.anteriores.forEach((a, i) => {
+        h += `<div class="card"><div class="card-title">${a.materia} <span class="badge ${a.nota ? 'neutro' : 'warn'}">${a.nota ? 'Cerrada' : 'La dejaste'}</span></div>
+          <div class="card-desc">${a.horario} · ${a.docente}<br>${a.estado}</div>
+          <div class="fila-comision"><div class="docente">Solo consulta: no se puede rendir.</div>
+          <button class="btn outline" onclick="verAnterior(${i})">Ver mi desempeño</button></div></div>`;
+      });
+    }
+    document.getElementById('materias').innerHTML = marco('materias', h);
+  }
+
+  function pintarActividades() {
+    let h = '<h1 class="page-title">Mis actividades</h1>';
+    if (!estado.activas.length) h += '<p class="page-subtitle">Acá vas a ver lo que tenés para rendir.</p>' + vacio('Las actividades aparecen cuando te anotás en una comisión.');
+    else {
+      h += '<p class="page-subtitle">Las de todas las materias que estás cursando.</p>';
+      activas().forEach((c, i) => {
+        h += `<div class="seccion">${c.materia}</div>
+          <div class="card"><div class="card-title">${i === 0 ? 'Parcial 1' : 'Trabajo práctico 2'} <span class="badge warn">Pendiente</span></div>
+          <div class="card-desc">Cierra el ${i === 0 ? '22' : '29'} de diciembre, 23:59 · 20 preguntas</div>
+          <div class="fila-comision"><div class="docente">${c.horario}</div><button class="btn" onclick="toast('En la app, acá empieza la evaluación.')">Rendir</button></div></div>`;
+      });
+    }
+    document.getElementById('actividades').innerHTML = marco('actividades', h);
+  }
+
+  function pintarDesempeno() {
+    const opciones = activas().map(c => ({ materia: c.materia, horario: c.horario, etiqueta: 'cursando', nota: null }))
+      .concat(estado.anteriores.map(a => ({ materia: a.materia, horario: a.horario, etiqueta: a.nota ? 'cerrada' : 'la dejaste', nota: a.nota, cerrada: true })));
+    let h = '<h1 class="page-title">Mi desempeño</h1>';
+    if (!opciones.length) h += '<p class="page-subtitle">Acá vas a ver tus resultados.</p>' + vacio('Todavía no hay resultados para mostrar.');
+    else {
+      if (seleccion >= opciones.length) seleccion = 0;
+      const o = opciones[seleccion];
+      h += `<p class="page-subtitle">Cada comisión se ve por separado.</p>
+        <div class="field"><label>Materia y comisión</label><select onchange="seleccion = +this.value; pintarDesempeno()">
+        ${opciones.map((x, i) => `<option value="${i}" ${i === seleccion ? 'selected' : ''}>${x.materia} · ${x.horario} (${x.etiqueta})</option>`).join('')}
+        </select></div>`;
+      if (o.cerrada) h += `<div class="info" style="background:var(--muted);border-color:var(--border)">Estás viendo una cursada anterior. Es solo de consulta.</div>`;
+      h += `<div class="kpis"><div class="kpi"><b>${o.cerrada && !o.nota ? 2 : o.cerrada ? 6 : 3}</b><span>Actividades rendidas</span></div>
+        <div class="kpi"><b>${o.nota ? '48 %' : '76 %'}</b><span>Respuestas correctas</span></div>
+        <div class="kpi"><b>${o.nota || '—'}</b><span>Nota final</span></div></div>`;
+    }
+    document.getElementById('desempeno').innerHTML = marco('desempeno', h);
+  }
+
+  function modal(html) { document.getElementById('modal-cuerpo').innerHTML = html; document.getElementById('modal').classList.add('open'); }
+  function cerrar() { document.getElementById('modal').classList.remove('open'); }
+  function toast(t) {
+    const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show');
+    clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2600);
+  }
+  function pedirAlta(id) {
+    const c = buscar(id);
+    modal(`<h3>Anotarme en ${c.materia}</h3><p><strong>${c.horario}</strong><br>Docente: ${c.docente}</p>
+      <p>Vas a ver las actividades de esta comisión, y su docente va a ver tu nombre y tus resultados en ella.</p>
+      <div class="acciones"><button class="btn outline" onclick="cerrar()">Cancelar</button><button class="btn" onclick="alta('${id}')">Anotarme</button></div>`);
+  }
+  function alta(id) { estado.activas.push(id); cerrar(); refrescar(); toast('Listo, ya estás cursando ' + buscar(id).materia + '.'); }
+  function pedirBaja(id) {
+    const c = buscar(id);
+    modal(`<h3>Dejar ${c.materia}</h3><p><strong>${c.horario}</strong><br>Docente: ${c.docente}</p>
+      <p>Dejás de ver sus actividades y de recibir sus avisos. <strong>Lo que ya rendiste no se borra</strong>: lo vas a encontrar en Cursadas anteriores.</p>
+      <div class="acciones"><button class="btn outline" onclick="cerrar()">Cancelar</button><button class="btn peligro lleno" onclick="baja('${id}')">Dejar la materia</button></div>`);
+  }
+  function archivar(id) {
+    const c = buscar(id);
+    estado.activas = estado.activas.filter(x => x !== id);
+    estado.anteriores.unshift({ materia: c.materia, horario: c.horario, docente: c.docente, estado: 'La dejaste hoy', nota: null });
+  }
+  function baja(id) { const m = buscar(id).materia; archivar(id); cerrar(); refrescar(); toast('Dejaste ' + m + '.'); }
+  function pedirCambio(de, a) {
+    const x = buscar(de), y = buscar(a);
+    modal(`<h3>Cambiar de comisión en ${y.materia}</h3>
+      <p>Dejás:<br><strong>${x.horario}</strong> · ${x.docente}</p><p>Pasás a:<br><strong>${y.horario}</strong> · ${y.docente}</p>
+      <p>Se hace en un solo paso. Lo que ya rendiste en la comisión anterior no se borra y queda en Cursadas anteriores.</p>
+      <div class="acciones"><button class="btn outline" onclick="cerrar()">Cancelar</button><button class="btn" onclick="cambiar('${de}','${a}')">Cambiarme</button></div>`);
+  }
+  function cambiar(de, a) { archivar(de); estado.activas.push(a); cerrar(); refrescar(); toast('Listo, cambiaste de comisión.'); }
+  function verAnterior(i) { seleccion = estado.activas.length + i; go('desempeno'); }
+
+  function refrescar() { pintarInicio(); pintarMaterias(); pintarActividades(); pintarDesempeno(); }
+  function caso(nombre) {
+    casoActual = nombre; estado = JSON.parse(JSON.stringify(CASOS[nombre])); seleccion = 0; refrescar();
+    document.querySelectorAll('[data-caso]').forEach(b => b.classList.toggle('active', b.dataset.caso === nombre));
+  }
+  function go(id) {
+    refrescar();
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    document.querySelectorAll('[data-screen]').forEach(b => b.classList.toggle('active', b.dataset.screen === id));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-screen]').forEach(b => b.onclick = () => go(b.dataset.screen));
+  document.querySelectorAll('[data-caso]').forEach(b => b.onclick = () => { caso(b.dataset.caso); go('materias'); });
+  caso('nuevo'); go('registro');
+</script>
+</body>
+</html>

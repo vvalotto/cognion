@@ -55,11 +55,16 @@ describe("router (integración)", () => {
     expect(await screen.findByText("Iniciar sesión")).toBeInTheDocument()
   })
 
-  it("la ruta /registro renderiza dentro del layout de auth", async () => {
-    await router.navigate("/registro")
-    render(<RouterProvider router={router} />)
+  it("las rutas viejas de invitación muestran el aviso dentro del layout de auth (US-13.3.4)", async () => {
+    for (const ruta of ["/registro", "/registro?token=abc", "/registro/error", "/registro/exito"]) {
+      await router.navigate(ruta)
+      const { unmount } = render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole("heading", { name: "Crear tu cuenta" })).toBeInTheDocument()
+      expect(
+        await screen.findByRole("heading", { name: "Los links de invitación ya no se usan" }),
+      ).toBeInTheDocument()
+      unmount()
+    }
   })
 
   it("la ruta /docentes/nuevo redirige a login sin sesión", async () => {
@@ -430,20 +435,29 @@ describe("router (integración)", () => {
     expect(await screen.findByText(/^Actividad del /)).toBeInTheDocument()
   })
 
-  it("la ruta /mis-actividades/materias muestra acceso denegado con sesión de rol distinto de estudiante", async () => {
+  it("la ruta /mis-actividades muestra acceso denegado con sesión de rol distinto de estudiante", async () => {
     setSession({ token: "t", rol: "docente" })
-    await router.navigate("/mis-actividades/materias")
+    await router.navigate("/mis-actividades")
     render(<RouterProvider router={router} />)
 
     expect(await screen.findByText("Acceso denegado")).toBeInTheDocument()
   })
 
-  it("la ruta /mis-actividades/materias renderiza Mis materias con sesión de estudiante", async () => {
+  it("la ruta /mis-actividades renderiza Mis actividades con sesión de estudiante", async () => {
     setSession({ token: "t", rol: "estudiante" })
-    await router.navigate("/mis-actividades/materias")
+    await router.navigate("/mis-actividades")
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole("heading", { name: "Mis materias" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Mis actividades" })).toBeInTheDocument()
+  })
+
+  it("los enlaces viejos de Mis actividades por materia llevan a /mis-actividades", async () => {
+    setSession({ token: "t", rol: "estudiante" })
+    await router.navigate("/mis-actividades/materias/m1/actividades")
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole("heading", { name: "Mis actividades" })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe("/mis-actividades")
   })
 
   it("la ruta /analytics/mi-desempeno muestra acceso denegado con sesión de rol distinto de estudiante", async () => {
@@ -680,17 +694,22 @@ describe("router (integración)", () => {
     })
 
     it("Estudiante navega de la Home a Mis Actividades por clic en la card", async () => {
+      vi.mocked(fetch).mockImplementation(async (input) =>
+        String(input).endsWith("/identidad/estudiante/comisiones")
+          ? jsonResponse(200, { cursando: [], abiertas: [] })
+          : jsonResponse(200, [{ id: "mat-1", nombre: "Ingeniería de Software" }]),
+      )
       setSession({ token: "t", rol: "estudiante" })
       await router.navigate("/")
       render(<RouterProvider router={router} />)
-      await screen.findByRole("heading", { name: "Hola, Estudiante" })
+      await screen.findByText("Ver y rendir las actividades disponibles")
 
       const user = userEvent.setup()
       // "Mis Actividades" aparece dos veces: en el ítem del AppNav y en la card de la Home.
       const [, cardMisActividades] = screen.getAllByText("Mis Actividades")
       await user.click(cardMisActividades)
 
-      expect(await screen.findByRole("heading", { name: "Mis materias" })).toBeInTheDocument()
+      expect(await screen.findByRole("heading", { name: "Mis actividades" })).toBeInTheDocument()
     })
   })
 

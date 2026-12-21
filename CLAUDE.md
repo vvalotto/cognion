@@ -23,13 +23,13 @@ Documentos de definición (no se modifican retroactivamente):
 
 > La historia del proyecto está solo en las baselines (`.cm/baselines/BL-NNN-*.md`); evidencia por US en `docs/reports/incN/`. `docs/historial/ESTADO-HISTORICO.md` quedó congelado. Qué documentación es viva y cuál es evidencia: `docs/inventario/DOCUMENTATION-MAP.md` §5.
 
-**Última baseline: `BL-023` (2026-12-14, `v1.2.3`)** — tercera tanda de la revisión técnica de diciembre de 2026 sobre `v1.2.2` (`docs/plans/correctiva-rt-3/plan.md`), cerrada: la baja de una cuenta corta su sesión en el siguiente pedido y en el canal en vivo, un docente solo ve lo de sus comisiones, una materia dada de baja se consulta pero no admite crear, un solo servicio de autorización en Banco e Identidad, los informes cuentan lo no respondido como incorrecto (igual que la nota final) y se limpiaron los hallazgos menores de CodeGuard (`US-RT-08`, `US-RT-10`, `US-RT-11`; sin migraciones). Suite 3772 tests, cobertura 98.13 %, 1014 de Vitest, 12 contratos de `import-linter`; UAT sin hallazgos 🔴 (`quality/reports/uat/correctiva-v1.2.3/`). **No verificado:** servidor con dominio, certificado y firewall (Issue #624; destino previsto: un servidor de la Facultad), celular real, envío real de correo, uso en una clase. Antes: `BL-022` (`v1.2.2`), `BL-021` (`v1.2.1`), `BL-020` (`v1.2.0`, mejoras funcionales), `BL-019` (`v1.1.0`, Incremento 12, declarada estable).
+**Última baseline: `BL-024` (2026-12-21, sin tag todavía)** — Incremento 13, un estudiante en varias materias (`docs/plans/inc13/plan.md`), cerrado: inscripción como registro propio (`ADR-042`, `RF-26`), «Mis materias», baja e inscripción por docente y administrador, y retiro de las invitaciones (`ADR-043`, `RF-01` retirado; dos migraciones). Suite 3829 tests, cobertura 98.14 %, 1025 de Vitest, 12 contratos de `import-linter`; UAT sin hallazgos 🔴 (`quality/reports/uat/inc13/`). **No verificado:** revisión funcional de Víctor (período de pruebas con la versión empaquetada), servidor con dominio, certificado y firewall (Issue #624; destino previsto: un servidor de la Facultad), celular real, envío real de correo, uso en una clase. **`v1.3.0` sin publicar:** versión preparada; faltan `main`, tag y release. Antes: `BL-023` (`v1.2.3`, última publicada), `BL-022`, `BL-021`, `BL-020` (`v1.2.0`), `BL-019` (`v1.1.0`, Incremento 12, declarada estable).
 
-**Alcance funcional:** Incrementos 0 a 6, sus ajustes (3-ADJ a 7-ADJ) y las mejoras de `v1.2.0` y las correcciones de `v1.2.1`, `v1.2.2` y `v1.2.3`, cerrados y mergeados a `main`. RF-01 a RF-17 y RF-19 a RF-25 en **Validado** (matriz en `docs/traceability/matrix.md`; `RF-07` importa desde JSON y no desde PDF, `ADR-036`). Queda en alcance v1 sin implementar **RF-18** (KPIs históricos, diferido sin incremento).
+**Alcance funcional:** Incrementos 0 a 6, sus ajustes (3-ADJ a 7-ADJ) y las mejoras de `v1.2.0` y las correcciones de `v1.2.1`, `v1.2.2` y `v1.2.3`, cerrados y mergeados a `main`. RF-02 a RF-17 y RF-19 a RF-26 en **Validado** (`RF-01` retirado; `RF-26` y el Incremento 13 están en `develop`, sin mergear a `main`) (matriz en `docs/traceability/matrix.md`; `RF-07` importa desde JSON y no desde PDF, `ADR-036`). Queda en alcance v1 sin implementar **RF-18** (KPIs históricos, diferido sin incremento).
 
 **Despliegue:** (Incremento 10, cerrado en `BL-016`) paquete de instalación por versión con `deploy/servidor/` para Linux con Docker y guía única `docs/INSTALACION.md`. Antes: primera versión instalable y operable local en la Mac de Víctor (`docs/plans/DESPLIEGUE-LOCAL.md`, `ENTORNO=local`). Despliegue de prueba en una VM `e2-micro` de GCP con la cuenta personal de Víctor (`ADR-025`, `docs/plans/DESPLIEGUE-GCP.md`, scripts en `deploy/gcp/`): verificado una vez y destruido el 2026-10-24 por costo; se retoma con `v0.9.1`. Las Iteraciones 2 y 3 del Incremento 8 (CD, staging, backup, observabilidad) siguen en standby a la espera del convenio institucional con Google; 17 Issues en el [Milestone diferido](https://github.com/vvalotto/cognion/milestone/17). Pendientes de operación: costo real de la IP pública, backup a Cloud Storage, runbook.
 
-**Sin trabajo en curso.** No hay plan ni incremento abierto después de `v1.2.3`.
+**En curso:** publicar `v1.3.0` (con OK de Víctor) y su período de pruebas funcionales.
 
 **Reglas operativas vigentes:**
 - Los tests de integración y BDD vacían la base a la que apunte `DATABASE_URL`: usar siempre una base descartable inline (`DATABASE_URL=... pytest ...`), nunca la de desarrollo. `tests/conftest.py` corta la corrida (exit 4) si el nombre de la base no termina en `_test`. `tests/unit/` no toca la base.
@@ -160,7 +160,8 @@ el merge es a la rama default.
 | Push backend | DesignReviewer + trinquete de advertencias (`scripts/trinquete_designreviewer.py`) | Pre-push automático | Sí, si CRITICAL o si suben las advertencias |
 | Push/PR a develop | lint + import-linter + tests + DesignReviewer | GitHub Actions CI | Sí |
 | Merge/tag a main | build Docker; con tag, publicación en GHCR y GitHub Release (no despliega) | GitHub Actions CD | Sí |
-| Cierre de Incremento | DesignReviewer manual + verificación UX | Manual | 0 CRITICAL requerido |
+| Cierre de Iteración | DesignReviewer manual | Manual | 0 CRITICAL requerido |
+| Cierre de Incremento | DesignReviewer + ArchitectAnalyst manuales + verificación UX | Manual | 0 CRITICAL de DesignReviewer |
 | UAT | Tests funcionales (Capa 1 + Capa 2) | Manual | Debe aprobar antes de merge a main |
 
 **Notas operativas críticas:**
@@ -173,7 +174,14 @@ el merge es a la rama default.
   reportado: `vvalotto/software_limpio#70`. Mientras se corrige ahí, el hook `mypy` dedicado
   (arriba, sobre `src/` completo, mismo comando que CI) es la fuente de verdad local para
   tipos — bloquea el commit si hay errores reales.
-- **`ArchitectAnalyst` está fuera del cierre de baseline** (`IQ-03`, 2026-12-02): hoy solo informa ruido (9 críticas «Zone of Pain», 8 avisos de cohesión relacional y 5 de God Package que son el mismo bug upstream [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77): `Ca=Ce=0`), y lo útil —cobertura y capas— ya lo hacen el CI y `import-linter`. La configuración queda en `pyproject.toml` por si se corrige upstream; si se reincorpora, siempre con `--config pyproject.toml` y generando `coverage.json` antes (`pytest --cov=src --cov-report=json`). Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` tampoco detecta nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
+- **`ArchitectAnalyst` se corre al cierre de cada Incremento** (decisión de Víctor, 2026-12-16; reemplaza la
+  exclusión de `IQ-03`), siempre con `--config pyproject.toml` y generando `coverage.json` antes
+  (`pytest --cov=src --cov-report=json`, sobre base descartable). Parte de lo que informa es ruido conocido
+  («Zone of Pain», cohesión relacional y God Package por el bug upstream
+  [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77)): el reporte lo separa de los
+  hallazgos reales. Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` no detecta
+  nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en
+  `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
 
 ---
 

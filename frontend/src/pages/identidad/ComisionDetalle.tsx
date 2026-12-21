@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router"
 
 import { rutaMateria, useNombreMateria } from "@/pages/identidad/useNombreMateria"
 import { Breadcrumb } from "@/components/Breadcrumb"
+import { EstudiantesInscriptos } from "@/components/EstudiantesInscriptos"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -35,7 +36,7 @@ export function ComisionDetalle() {
   const nombreMateria = useNombreMateria(comision?.materiaId)
   const docentes = useConsulta(listarDocentes).datos?.cuentas ?? []
   const [docenteSeleccionado, setDocenteSeleccionado] = useState("")
-  const { datos: estudiantes } = useConsulta(
+  const { datos: estudiantes, recargar: recargarEstudiantes } = useConsulta(
     useCallback(
       (signal: AbortSignal) =>
         comisionId ? listarEstudiantesDeComision(comisionId, signal) : null,
@@ -81,16 +82,6 @@ export function ComisionDetalle() {
         </Button>
       </div>
 
-      {comision !== null && comision.docentesAsignados.length === 0 && (
-        <div
-          role="alert"
-          className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800"
-        >
-          Hasta que se asigne un Docente, esta Comisión no puede generar link de invitación
-          para estudiantes.
-        </div>
-      )}
-
       <Card className="mt-4 p-4">
         <h2 className="text-sm font-semibold">Docentes asignados</h2>
         <div className="mt-2 flex flex-wrap gap-1">
@@ -135,34 +126,15 @@ export function ComisionDetalle() {
         </div>
       </Card>
 
-      <Card className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-              <th className="py-2 pr-4 pl-4">Estudiantes inscriptos</th>
-            </tr>
-          </thead>
-          <tbody>
-            {estudiantes === null ? (
-              <tr>
-                <td className="py-4 pl-4 text-muted-foreground">Cargando…</td>
-              </tr>
-            ) : estudiantes.length === 0 ? (
-              <tr>
-                <td className="py-6 pl-4 text-center text-muted-foreground">
-                  Esta comisión todavía no tiene estudiantes inscriptos.
-                </td>
-              </tr>
-            ) : (
-              estudiantes.map((estudiante) => (
-                <tr key={estudiante.id} className="border-b border-border last:border-0">
-                  <td className="py-3 pl-4">{estudiante.nombre}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </Card>
+      {comisionId && (
+        <EstudiantesInscriptos
+          key={comisionId}
+          comisionId={comisionId}
+          estudiantes={estudiantes}
+          admiteBajas={comision !== null && comision.activa && !comision.cerrada}
+          onCambio={recargarEstudiantes}
+        />
+      )}
     </div>
   )
 }

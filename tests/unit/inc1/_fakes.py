@@ -5,7 +5,8 @@ from uuid import UUID, uuid4
 
 from src.identidad.entities.bloqueo_cuenta import es_administrador_operativo
 from src.identidad.entities.comision import Comision
-from src.identidad.entities.invitacion import Invitacion
+from src.identidad.entities.conflicto_de_apertura import EstudianteEnOtraComision
+from src.identidad.entities.inscripcion import Inscripcion
 from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperacionPort
 from src.identidad.entities.ports.comision_query_port import (
     ComisionQueryPort,
@@ -13,15 +14,16 @@ from src.identidad.entities.ports.comision_query_port import (
     EstudianteResumen,
 )
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
+from src.identidad.entities.ports.conflicto_de_apertura_port import ConflictoDeAperturaPort
 from src.identidad.entities.ports.cuenta_query_port import CuentaQueryPort
 from src.identidad.entities.ports.evaluacion_consulta_port import (
     EvaluacionConsultaPort,
     TrabajoEnCurso,
 )
-from src.identidad.entities.ports.invitacion_repository_port import InvitacionRepositoryPort
+from src.identidad.entities.ports.inscripcion_repository_port import InscripcionRepositoryPort
+from src.identidad.entities.ports.limite_de_recuperacion_port import LimiteDeRecuperacionPort
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
 from src.identidad.entities.ports.nombre_usuario_query_port import NombreUsuarioQueryPort
-from src.identidad.entities.ports.notificador_port import NotificadorPort
 from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.token_recuperacion_password_repository_port import (
     TokenRecuperacionPasswordRepositoryPort,
@@ -139,6 +141,48 @@ def comision_repo_para(*comision_ids: UUID) -> FakeComisionRepository:
     return repo
 
 
+class FakeInscripcionRepository(InscripcionRepositoryPort):
+    """Inscripciones en memoria (`US-13.1.1`)."""
+
+    def __init__(self, comisiones: FakeComisionRepository | None = None) -> None:
+        """Con `comisiones` puede resolver si un estudiante cursa una materia."""
+        self.inscripciones: dict[tuple[UUID, UUID], Inscripcion] = {}
+        self.estudiantes_inexistentes: set[UUID] = set()
+        self._comisiones = comisiones or FakeComisionRepository()
+
+    async def bloquear_estudiante(self, estudiante_id: UUID) -> bool:
+        return estudiante_id not in self.estudiantes_inexistentes
+
+    async def obtener(self, estudiante_id: UUID, comision_id: UUID) -> Inscripcion | None:
+        return self.inscripciones.get((estudiante_id, comision_id))
+
+    async def materias_activas(self, estudiante_id: UUID) -> list[UUID]:
+        materias = [
+            self._comisiones.comisiones[comision_id].materia_id
+            for (estudiante, comision_id), inscripcion in self.inscripciones.items()
+            if estudiante == estudiante_id and inscripcion.esta_activa
+        ]
+        return list(dict.fromkeys(materias))
+
+    async def comision_que_cursa(self, estudiante_id: UUID, materia_id: UUID) -> UUID | None:
+        for (estudiante, comision_id), inscripcion in self.inscripciones.items():
+            comision = self._comisiones.comisiones.get(comision_id)
+            if (
+                estudiante == estudiante_id
+                and inscripcion.esta_activa
+                and comision is not None
+                and comision.materia_id == materia_id
+                and comision.activa
+                and not comision.cerrada
+            ):
+                return comision_id
+        return None
+
+    async def guardar(self, inscripcion: Inscripcion) -> None:
+        clave = (inscripcion.estudiante_id, inscripcion.comision_id)
+        self.inscripciones[clave] = inscripcion
+
+
 class FakeComisionQueryRepository(ComisionQueryPort):
     def __init__(self) -> None:
         self.comisiones_por_materia: dict[UUID, list[Comision]] = {}
@@ -159,6 +203,9 @@ class FakeComisionQueryRepository(ComisionQueryPort):
 
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
         return self.estudiantes_por_comision.get(comision_id, [])
+
+    async def tiene_inscripciones(self, comision_id: UUID) -> bool:
+        return bool(self.estudiantes_por_comision.get(comision_id))
 
     async def listar_estudiantes_con_email(self, comision_id: UUID) -> list[EstudianteConEmail]:
         return self.estudiantes_con_email_por_comision.get(comision_id, [])
@@ -190,6 +237,12 @@ class FakeEvaluacionConsultaPort(EvaluacionConsultaPort):
         self.comisiones_con_actividad: set[UUID] = set()
         self.trabajo = TrabajoEnCurso(evaluaciones=0, sesiones=0, actividades=0)
         self.consultas_de_trabajo: list[tuple[UUID, UUID, list[UUID], datetime]] = []
+        self.sin_terminar: dict[tuple[UUID, UUID], list[str]] = {}
+
+    async def titulos_sin_terminar(
+        self, estudiante_id: UUID, comision_id: UUID, materia_id: UUID
+    ) -> list[str]:
+        return self.sin_terminar.get((estudiante_id, comision_id), [])
 
     async def tiene_evaluaciones(self, estudiante_id: UUID) -> bool:
         return estudiante_id in self.estudiantes_con_evaluaciones
@@ -229,9 +282,6 @@ class FakeMateriaPort(MateriaPort):
     async def obtener(self, materia_id: UUID) -> MateriaDTO | None:
         return self.materias.get(materia_id)
 
-    async def listar(self) -> list[MateriaDTO]:
-        return list(self.materias.values())
-
 
 class FakePasswordHasher(PasswordHasherPort):
     def hash(self, password: str) -> str:
@@ -245,65 +295,6 @@ class FakePasswordHasher(PasswordHasherPort):
 
     async def verificar_async(self, password: str, password_hash: str) -> bool:
         return self.verificar(password, password_hash)
-
-
-class FakeInvitacionRepository(InvitacionRepositoryPort):
-    def __init__(self) -> None:
-        self.invitaciones: dict[UUID, Invitacion] = {}
-
-    async def guardar(self, invitacion: Invitacion) -> None:
-        self.invitaciones[invitacion.id] = invitacion
-
-    async def obtener_por_token(self, token: str) -> Invitacion | None:
-        return next((i for i in self.invitaciones.values() if i.token == token), None)
-
-    async def actualizar(self, invitacion: Invitacion) -> None:
-        self.invitaciones[invitacion.id] = invitacion
-
-    async def obtener_por_id(self, invitacion_id: UUID) -> Invitacion | None:
-        return self.invitaciones.get(invitacion_id)
-
-    async def obtener_grupal_vigente(self, comision_id: UUID, ahora: datetime) -> Invitacion | None:
-        return next(
-            (
-                i
-                for i in self.invitaciones.values()
-                if i.comision_id == comision_id and i.grupal and i.es_vigente(ahora)
-            ),
-            None,
-        )
-
-    async def obtener_ultima_grupal(self, comision_id: UUID) -> Invitacion | None:
-        grupales = [
-            i for i in self.invitaciones.values() if i.comision_id == comision_id and i.grupal
-        ]
-        return max(grupales, key=lambda i: i.generada_en, default=None)
-
-    async def reemplazar(self, anterior: Invitacion | None, nueva: Invitacion) -> None:
-        if anterior is not None:
-            self.invitaciones[anterior.id] = anterior
-        self.invitaciones[nueva.id] = nueva
-
-    async def incrementar_usos(self, invitacion_id: UUID) -> None:
-        self.invitaciones[invitacion_id].usos += 1
-
-    async def obtener_individual_bloqueada(self, invitacion_id: UUID) -> Invitacion | None:
-        return self.invitaciones.get(invitacion_id)
-
-    async def existe_de_comision(self, comision_id: UUID) -> bool:
-        return any(i.comision_id == comision_id for i in self.invitaciones.values())
-
-
-class FakeNotificador(NotificadorPort):
-    def __init__(self) -> None:
-        self.enviados: list[tuple[str, str]] = []
-        self.materias: list[UUID | None] = []
-
-    async def enviar_invitacion(
-        self, email_destinatario: str, token: str, materia_id: UUID | None = None
-    ) -> None:
-        self.enviados.append((email_destinatario, token))
-        self.materias.append(materia_id)
 
 
 class FakeJWTIssuer(JWTIssuerPort):
@@ -352,6 +343,18 @@ class FakeTokenRecuperacionPasswordRepository(TokenRecuperacionPasswordRepositor
         }
 
 
+class FakeLimiteDeRecuperacion(LimiteDeRecuperacionPort):
+    """Admite todos los pedidos salvo que se le pida rechazar (`US-RT-09`)."""
+
+    def __init__(self, admite: bool = True) -> None:
+        self.admite = admite
+        self.consultas: list[tuple[str, str]] = []
+
+    def admitir(self, correo: str, origen: str) -> bool:
+        self.consultas.append((correo, origen))
+        return self.admite
+
+
 class FakeCanalRecuperacion(CanalRecuperacionPort):
     def __init__(self, falla: bool = False) -> None:
         self.enviados: list[tuple[str, str]] = []
@@ -361,3 +364,19 @@ class FakeCanalRecuperacion(CanalRecuperacionPort):
         if self._falla:
             raise RuntimeError("Fallo simulado de envío")
         self.enviados.append((email_destinatario, token))
+
+
+class FakeConflictoDeApertura(ConflictoDeAperturaPort):
+    """Devuelve los choques sembrados por comisión y anota a quiénes se bloqueó."""
+
+    def __init__(self) -> None:
+        self.choques: dict[UUID, list[EstudianteEnOtraComision]] = {}
+        self.bloqueadas: list[UUID] = []
+
+    async def bloquear_inscriptos(self, comision_id: UUID) -> None:
+        self.bloqueadas.append(comision_id)
+
+    async def en_otra_abierta(
+        self, comision_id: UUID, materia_id: UUID
+    ) -> list[EstudianteEnOtraComision]:
+        return self.choques.get(comision_id, [])

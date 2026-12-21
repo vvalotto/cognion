@@ -29,6 +29,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/sp-adj-01/US-ADJ-05-paginar-cuentas.feature")
@@ -43,7 +44,6 @@ def run_async(coro):
 
 async def _limpiar_tablas_identidad() -> None:
     async with unidad_de_trabajo() as session:
-        await session.execute(text("DELETE FROM invitacion"))
         await session.execute(text("DELETE FROM comision_docentes"))
         await session.execute(text("DELETE FROM estudiante"))
         await session.execute(text("DELETE FROM comision"))
@@ -75,7 +75,7 @@ async def _crear_cuenta_docente(indice: int) -> str:
             hasher.hash("Correcta#2026"),
             TipoPerfil.DOCENTE,
         )
-        await usuario_repo.guardar(usuario)
+        await guardar_usuario(usuario_repo, usuario)
         return str(usuario.id)
 
 
@@ -83,14 +83,14 @@ async def _crear_cuenta_estudiante_bloqueada(indice: int, comision_id: uuid.UUID
     hasher = BcryptPasswordHasher()
     async with unidad_de_trabajo() as session:
         usuario_repo = SQLAlchemyUsuarioRepository(session)
-        usuario = Usuario.crear_estudiante(
+        usuario = estudiante_en(
             f"Estudiante Bloqueado {indice}",
             f"estudiante{indice}.{uuid.uuid4()}@fiuner.edu.ar",
             hasher.hash("Correcta#2026"),
             comision_id,
         )
         usuario.bloqueada = True
-        await usuario_repo.guardar(usuario)
+        await guardar_usuario(usuario_repo, usuario)
         return str(usuario.id)
 
 

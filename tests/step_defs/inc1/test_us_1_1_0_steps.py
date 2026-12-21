@@ -9,9 +9,9 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import text
 
 from src.app import app
-from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.step_defs.inc1._auth_headers import admin_headers
 
 scenarios("../../features/inc1/US-1.1.0-alta-usuarios-comision-docentes.feature")
@@ -113,8 +113,9 @@ def usuario_con_perfil_docente(context):
 
 async def _crear_estudiante_fixture() -> str:
     """Crea un Estudiante directo por repositorio — `Usuario.crear()` genérico ya no admite
-    `TipoPerfil.ESTUDIANTE` desde `US-1.1.2` (solo se crea vía invitación, con `comision_id`).
-    Este fixture solo necesita "un usuario que no es Docente" para el escenario de rechazo."""
+    `TipoPerfil.ESTUDIANTE` desde `US-1.1.2` (solo se crea por autoregistro o por alta directa del administrador).
+    Este fixture solo necesita "un usuario que no es Docente" para el escenario de rechazo.
+    """
     admin = await _crear_usuario("admin.bdd-est@fiuner.edu.ar", "administrador")
     materia_id = await _crear_materia_id()
     comision_resp = await _post(
@@ -125,10 +126,10 @@ async def _crear_estudiante_fixture() -> str:
 
     async with unidad_de_trabajo() as session:
         repo = SQLAlchemyUsuarioRepository(session)
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante Test", "estudiante.bdd@fiuner.edu.ar", "hash", uuid.UUID(comision_id)
         )
-        await repo.guardar(estudiante)
+        await guardar_usuario(repo, estudiante)
         return str(estudiante.id)
 
 

@@ -17,6 +17,7 @@ from src.identidad.use_cases.solicitar_recuperacion_password import (
 from src.settings import Settings, settings
 from src.shared.frameworks.smtp import enviar_email
 from tests.unit.inc1._fakes import (
+    FakeLimiteDeRecuperacion,
     FakeTokenRecuperacionPasswordRepository,
     FakeUsuarioRepository,
 )
@@ -103,14 +104,14 @@ async def test_recuperacion_en_modo_consola_deja_el_link_en_el_log(
         )
     )
     use_case = SolicitarRecuperacionPasswordUseCase(
-        usuario_repo, token_repo, crear_canal_de_recuperacion()
+        usuario_repo, token_repo, crear_canal_de_recuperacion(), FakeLimiteDeRecuperacion()
     )
     with (
         patch("src.shared.frameworks.smtp.smtplib.SMTP") as smtp,
         caplog.at_level(logging.INFO, logger="src.shared.frameworks.smtp"),
     ):
-        resultado = await use_case.execute("docente@fiuner.edu.ar")
-        inexistente = await use_case.execute("nadie@fiuner.edu.ar")
+        resultado = await use_case.execute("docente@fiuner.edu.ar", "10.0.0.1")
+        inexistente = await use_case.execute("nadie@fiuner.edu.ar", "10.0.0.1")
     token = next(iter(token_repo.tokens.values())).token
     smtp.assert_not_called()
     assert f"/recuperar-password/{token}" in caplog.text

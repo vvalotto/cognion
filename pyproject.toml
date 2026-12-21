@@ -1,6 +1,6 @@
 [project]
 name = "cognion"
-version = "1.2.3"
+version = "1.3.0"
 description = "Plataforma de cuestionarios para facultades de ingeniería"
 requires-python = ">=3.12"
 dependencies = [
@@ -386,11 +386,8 @@ forbidden_modules = [
 ]
 allow_indirect_imports = true
 ignore_imports = [
-    "src.identidad.frameworks.api.autoregistro_router -> src.identidad.entities.errors",
     "src.identidad.frameworks.api.comisiones_router -> src.identidad.entities.errors",
     "src.identidad.frameworks.api.perfil_router -> src.identidad.entities.errors",
-    "src.identidad.frameworks.api.registro_router -> src.identidad.entities.errors",
-    "src.identidad.frameworks.api.errores_invitacion -> src.identidad.entities.errors",
     "src.actividad_evaluativa.frameworks.api.sesiones_en_vivo_router -> src.shared.entities.errors",
 ]
 

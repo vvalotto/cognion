@@ -94,6 +94,7 @@ class _Escenario:
                 texto=f"Detalle {i}", contenido_correcto={"opcion_indice": 2}, opciones=OPCIONES
             )
         self.estudiantes = FakeEstudianteConsultaPort()
+        self.estudiantes.comision_por_defecto = comision_id
         self.canal = FakeCanalTiempoReal()
         self.proyecciones = FakeProyeccionesEnVivo()
         self.participantes = FakeParticipantesSesionQueryPort(self.event_store)

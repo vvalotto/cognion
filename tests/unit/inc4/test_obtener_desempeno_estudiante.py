@@ -13,6 +13,7 @@ from src.analytics.entities.ports.comision_consulta_port import (
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
     EvaluacionDesempenoConsultaPort,
     EvaluacionDesempenoResumen,
+    NombreDeActividad,
 )
 from src.analytics.entities.ports.sesion_en_vivo_desempeno_consulta_port import (
     SesionEnVivoDesempenoConsultaPort,
@@ -26,15 +27,28 @@ from src.analytics.use_cases.obtener_desempeno_estudiante import (
 class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
     """Fake del puerto de `US-4.1.1` — devuelve una lista fija, sin tocar la base de datos."""
 
-    def __init__(self, resumenes: list[EvaluacionDesempenoResumen]) -> None:
+    def __init__(
+        self,
+        resumenes: list[EvaluacionDesempenoResumen],
+        nombres: dict | None = None,
+    ) -> None:
         self._resumenes = resumenes
+        self._nombres = nombres or {}
+
+    async def obtener_nombres_de_actividades(self, actividad_ids):
+        return {i: self._nombres[i] for i in actividad_ids if i in self._nombres}
+
+    def acotado_a(self, comisiones):
+        return self
 
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_ids, materia_id
+        self, estudiante_ids, materia_id, comisiones=None
     ) -> list[EvaluacionDesempenoResumen]:
         return self._resumenes
 
-    async def listar_respuestas_vigentes_de_materia(self, materia_id, estudiante_ids):
+    async def listar_respuestas_vigentes_de_materia(
+        self, materia_id, estudiante_ids, comisiones=None
+    ):
         raise NotImplementedError
 
     async def listar_actividades_abiertas(self, materia_id, comision_id):
@@ -84,6 +98,15 @@ class _ComisionConsultaPortFake(ComisionConsultaPort):
 
     async def listar_estudiantes(self, comision_id):
         raise NotImplementedError
+
+    async def comisiones_del_docente(self, docente_id, materia_id):
+        if not await self.esta_asignado_a_materia(docente_id, materia_id):
+            return frozenset()
+        comisiones = await self.listar_comisiones_por_materia(materia_id)
+        return frozenset(c.id for c in comisiones) or frozenset({materia_id})
+
+    async def estudiante_estuvo_en(self, estudiante_id, comision_id):
+        return True
 
     async def esta_asignado_a_materia(self, docente_id, materia_id) -> bool:
         return self._autorizado
@@ -135,15 +158,39 @@ def _use_case(
     resumenes_en_vivo: list[SesionEnVivoDesempenoResumen] | None = None,
     comisiones: list[ComisionResumen] | None = None,
     autorizado: bool = True,
+    nombres: dict | None = None,
 ) -> ObtenerDesempenoEstudianteUseCase:
     return ObtenerDesempenoEstudianteUseCase(
-        _EvaluacionDesempenoConsultaPortFake(resumenes or []),
+        _EvaluacionDesempenoConsultaPortFake(resumenes or [], nombres),
         _SesionEnVivoDesempenoConsultaPortFake(resumenes_en_vivo),
         _ComisionConsultaPortFake(comisiones, autorizado=autorizado),
     )
 
 
 class TestObtenerDesempenoEstudianteUseCase:
+    @pytest.mark.asyncio
+    async def test_cada_evaluacion_trae_el_nombre_de_su_actividad(self):
+        """`US-13.2.4`: título y apertura salen de la actividad, aunque ya no esté visible."""
+        con_titulo = _resumen(datetime(2026, 1, 2, tzinfo=UTC), 8, 2)
+        sin_titulo = _resumen(datetime(2026, 1, 1, tzinfo=UTC), 5, 3)
+        sin_actividad = _resumen(datetime(2025, 12, 1, tzinfo=UTC), 1, 1)
+        apertura = datetime(2025, 12, 20, tzinfo=UTC)
+        use_case = _use_case(
+            [con_titulo, sin_titulo, sin_actividad],
+            nombres={
+                con_titulo.actividad_id: NombreDeActividad("Parcial 1", apertura),
+                sin_titulo.actividad_id: NombreDeActividad("", apertura),
+            },
+        )
+
+        resultado = await use_case.execute(uuid4(), uuid4())
+
+        assert [(e.actividad_titulo, e.actividad_apertura) for e in resultado.evaluaciones] == [
+            ("Parcial 1", apertura),
+            ("", apertura),
+            ("", None),
+        ]
+
     @pytest.mark.asyncio
     async def test_detalle_ordenado_por_finalizada_en_descendente(self):
         mas_antigua = _resumen(datetime(2026, 1, 1, tzinfo=UTC), 5, 3)
@@ -199,12 +246,19 @@ class TestObtenerDesempenoEstudianteUseCase:
         recibidos: dict[str, object] = {}
 
         class _PuertoQueRegistraLlamada(EvaluacionDesempenoConsultaPort):
-            async def listar_evaluaciones_finalizadas(self, estudiante_ids, materia_id):
+            def acotado_a(self, comisiones):
+                return self
+
+            async def listar_evaluaciones_finalizadas(
+                self, estudiante_ids, materia_id, comisiones=None
+            ):
                 recibidos["estudiante_ids"] = estudiante_ids
                 recibidos["materia_id"] = materia_id
                 return []
 
-            async def listar_respuestas_vigentes_de_materia(self, materia_id, estudiante_ids):
+            async def listar_respuestas_vigentes_de_materia(
+                self, materia_id, estudiante_ids, comisiones=None
+            ):
                 raise NotImplementedError
 
             async def listar_actividades_abiertas(self, materia_id, comision_id):
@@ -212,6 +266,9 @@ class TestObtenerDesempenoEstudianteUseCase:
 
             async def obtener_titulos_actividades(self, actividad_ids):
                 raise NotImplementedError
+
+            async def obtener_nombres_de_actividades(self, actividad_ids):
+                return {}
 
             async def obtener_actividad_resumen(self, actividad_id):
                 raise NotImplementedError

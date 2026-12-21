@@ -55,6 +55,10 @@ class ComisionQueryPort(ABC):
         ...
 
     @abstractmethod
+    async def tiene_inscripciones(self, comision_id: UUID) -> bool:
+        """Si la comisión tiene alguna inscripción, activa o de baja."""
+
+    @abstractmethod
     async def listar_estudiantes_con_email(self, comision_id: UUID) -> list[EstudianteConEmail]:
         """Lista los estudiantes inscriptos en una comisión, incluido su email (`US-5.1.1`).
 

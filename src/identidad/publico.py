@@ -15,7 +15,6 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.identidad.entities.usuario import Estudiante
 from src.identidad.frameworks.repositories.comision_query_repository import (
     SQLAlchemyComisionQueryRepository,
 )
@@ -24,6 +23,10 @@ from src.identidad.frameworks.repositories.comision_repository import (
 )
 from src.identidad.frameworks.repositories.cuenta_activa_query_repository import (
     SQLAlchemyCuentaActivaQueryRepository,
+)
+from src.identidad.frameworks.repositories.inscripciones_query import (
+    comisiones_del_docente_en,
+    inscripciones_de,
 )
 from src.identidad.frameworks.repositories.nombre_usuario_query_repository import (
     SQLAlchemyNombreUsuarioQueryRepository,
@@ -64,12 +67,21 @@ class EstudiantePublicado:
 
 @dataclass(frozen=True)
 class CuentaPublicada:
-    """Una cuenta con lo necesario para identificarla en un documento: nombre, email y comisión."""
+    """Una cuenta con lo necesario para identificarla en un documento: nombre y email."""
 
     id: UUID
     nombre: str
     email: str
-    comision_id: UUID | None
+
+
+@dataclass(frozen=True)
+class InscripcionPublicada:
+    """Una inscripción de un estudiante, activa o dada de baja (`US-13.1.2`)."""
+
+    comision_id: UUID
+    materia_id: UUID
+    activa: bool
+    abierta: bool
 
 
 @dataclass(frozen=True)
@@ -87,6 +99,7 @@ class ComisionesDeIdentidad:
     def __init__(self, session: AsyncSession) -> None:
         """Usa la sesión del consumidor."""
         self._comisiones = SQLAlchemyComisionRepository(session)
+        self._session = session
         self._consultas = SQLAlchemyComisionQueryRepository(session)
         self._nombres = SQLAlchemyNombreUsuarioQueryRepository(session)
 
@@ -140,6 +153,15 @@ class ComisionesDeIdentidad:
         """Si el docente tiene al menos una comisión asignada en la materia."""
         return await self._consultas.docente_tiene_comision_en_materia(docente_id, materia_id)
 
+    async def comisiones_del_docente(self, docente_id: UUID, materia_id: UUID) -> frozenset[UUID]:
+        """Comisiones de la materia asignadas al docente, cerradas incluidas."""
+        return await comisiones_del_docente_en(self._session, docente_id, materia_id)
+
+    async def estudiante_estuvo_en(self, estudiante_id: UUID, comision_id: UUID) -> bool:
+        """Si el estudiante tiene o tuvo una inscripción en la comisión."""
+        filas = await inscripciones_de(self._session, estudiante_id)
+        return any(comision == comision_id for comision, *_ in filas)
+
     async def docente_esta_en_comision(self, docente_id: UUID, comision_id: UUID) -> bool:
         """Si el docente está asignado a esa comisión."""
         return await self._consultas.docente_pertenece_a_comision(docente_id, comision_id)
@@ -150,10 +172,10 @@ class CuentasDeIdentidad:
 
     def __init__(self, session: AsyncSession) -> None:
         """Usa la sesión del consumidor."""
+        self._session = session
         self._usuarios = SQLAlchemyUsuarioRepository(session)
         self._activas = SQLAlchemyCuentaActivaQueryRepository(session)
         self._nombres = SQLAlchemyNombreUsuarioQueryRepository(session)
-        self._comisiones = SQLAlchemyComisionRepository(session)
 
     async def esta_activa(self, usuario_id: UUID) -> bool:
         """Si la cuenta existe y no está deshabilitada (el bloqueo temporal no la corta)."""
@@ -164,28 +186,17 @@ class CuentasDeIdentidad:
         usuario = await self._usuarios.obtener_por_id(usuario_id)
         return usuario is not None and usuario.tipo_perfil is TipoPerfil.ESTUDIANTE
 
-    async def comision_del_estudiante(self, usuario_id: UUID) -> UUID | None:
-        """Comisión del estudiante; `None` si no existe o no es estudiante."""
-        usuario = await self._usuarios.obtener_por_id(usuario_id)
-        if usuario is None or not isinstance(usuario.perfil, Estudiante):
-            return None
-        return usuario.perfil.comision_id
-
-    async def comision_esta_cerrada(self, usuario_id: UUID) -> bool:
-        """Si el estudiante pertenece a una comisión cerrada (`US-MF-04a`); `False` si no."""
-        comision_id = await self.comision_del_estudiante(usuario_id)
-        if comision_id is None:
-            return False
-        comision = await self._comisiones.obtener_por_id(comision_id)
-        return comision is not None and comision.cerrada
+    async def inscripciones_de(self, usuario_id: UUID) -> list[InscripcionPublicada]:
+        """Inscripciones de la cuenta, activas y de baja; lista vacía si no tiene."""
+        filas = await inscripciones_de(self._session, usuario_id)
+        return [InscripcionPublicada(*fila) for fila in filas]
 
     async def datos_de(self, usuario_id: UUID) -> CuentaPublicada | None:
-        """Nombre, email y comisión de la cuenta, o `None` si no existe (comisión: solo alumnos)."""
+        """Nombre y email de la cuenta, o `None` si no existe."""
         usuario = await self._usuarios.obtener_por_id(usuario_id)
         if usuario is None:
             return None
-        comision_id = usuario.perfil.comision_id if isinstance(usuario.perfil, Estudiante) else None
-        return CuentaPublicada(usuario.id, usuario.nombre, usuario.email, comision_id)
+        return CuentaPublicada(usuario.id, usuario.nombre, usuario.email)
 
     async def nombres(self, usuario_ids: list[UUID]) -> dict[UUID, str]:
         """Nombre de cada cuenta existente, en una sola consulta; las inexistentes no aparecen."""

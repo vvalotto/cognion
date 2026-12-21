@@ -17,7 +17,6 @@ from src.identidad.entities.usuario import Usuario
 from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyUsuarioRepository
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
-from tests.integration.conftest import _id_desde_headers
 from tests.integration.inc8._escenarios_logging import intentar_websocket, materia_y_comision
 from tests.integration.inc8._servidor_real import ServidorReal
 
@@ -54,29 +53,6 @@ async def test_recuperar_password_deja_el_email_y_el_link_en_la_salida_real(
     assert "Email (modo consola)" in salida
     assert email in salida
     assert "/recuperar-password/" in salida
-
-
-async def test_invitacion_con_email_deja_el_token_en_la_salida(
-    servidor: ServidorReal, session, admin_headers, docente_headers
-) -> None:
-    """Escenario 2: el token de la invitación (el email trae el token suelto, no un link) se ve en el log."""
-    _, comision_id, _ = await materia_y_comision(servidor, session, admin_headers, docente_headers)
-    docente_id = str(_id_desde_headers(docente_headers))
-
-    async with httpx.AsyncClient(base_url=servidor.url) as client:
-        respuesta = await client.post(
-            f"/comisiones/{comision_id}/invitaciones",
-            json={"docente_id": docente_id, "email_destinatario": "alumno@fiuner.edu.ar"},
-            headers=docente_headers,
-        )
-    assert respuesta.status_code == 201
-    token = respuesta.json()["token"]
-
-    salida = servidor.esperar_en_salida("alumno@fiuner.edu.ar")
-    assert "Email (modo consola)" in salida
-    assert (
-        f"Token de invitación: {token}" in salida
-    )  # el cuerpo del email conserva el token completo
 
 
 async def test_aviso_de_apertura_de_actividad_aparece_en_la_salida(
@@ -137,25 +113,6 @@ async def test_el_jwt_del_canal_en_vivo_no_queda_en_la_salida(
     salida = servidor.esperar_en_salida("token=***")
     assert "WebSocket" in salida and "token=***" in salida
     assert jwt not in salida
-
-
-async def test_la_invitacion_no_queda_en_el_log_de_acceso(
-    servidor: ServidorReal, session, admin_headers, docente_headers
-) -> None:
-    """Escenario 5: `GET /registro?token=…` se registra con `token=***`."""
-    _, comision_id, _ = await materia_y_comision(servidor, session, admin_headers, docente_headers)
-    async with httpx.AsyncClient(base_url=servidor.url) as client:
-        invitacion = await client.post(
-            f"/comisiones/{comision_id}/invitaciones",
-            json={"docente_id": str(_id_desde_headers(docente_headers))},
-            headers=docente_headers,
-        )
-        token = invitacion.json()["token"]
-        await client.get(f"/registro?token={token}")
-
-    salida = servidor.esperar_en_salida("GET /registro?token=***")
-    assert "GET /registro?token=***" in salida
-    assert token not in salida
 
 
 async def test_un_token_invalido_tampoco_queda_escrito(servidor: ServidorReal) -> None:

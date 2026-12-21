@@ -82,7 +82,9 @@ async def consultas(motor) -> list[tuple[TipoPerfil, UUID, str]]:
     ids = lambda t: filas(motor, f"select id from {t}")  # noqa: E731
     admins = [f["id"] for f in await ids("administrador")]
     docentes = [f["id"] for f in await ids("docente")]
-    estudiantes = await filas(motor, "select id, comision_id from estudiante")
+    estudiantes = await filas(
+        motor, "select estudiante_id as id, comision_id from inscripcion where estado = 'activa'"
+    )
     materias = [f["id"] for f in await ids("materia")]
     comisiones = await filas(motor, "select id, materia_id from comision")
     asignados = await filas(motor, "select comision_id, docente_id from comision_docentes")

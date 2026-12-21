@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
 
 from src.actividad_evaluativa.frameworks.event_store.sqlalchemy_event_store import (
     SQLAlchemyEventStore,
@@ -30,6 +31,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
 
@@ -53,10 +55,10 @@ async def _comision_con_estudiantes(session, materia_id, cantidad: int) -> tuple
 
     estudiantes = []
     for _ in range(cantidad):
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
         estudiantes.append(estudiante)
     return comision.id, estudiantes
@@ -143,6 +145,18 @@ async def _finalizar(store: SQLAlchemyEventStore, evaluacion_id) -> None:
     )
 
 
+async def _asignar_tambien(session, comisiones: list, docente_headers) -> None:
+    """Asigna al docente de `docente_headers` a `comisiones`: ve solo las suyas (`US-13.1.2`)."""
+    token = docente_headers["Authorization"].removeprefix("Bearer ")
+    docente_id = PyJWTIssuer().verificar(token).usuario_id
+    for comision_id in comisiones:
+        await session.execute(
+            text("INSERT INTO comision_docentes (comision_id, docente_id) VALUES (:c, :d)"),
+            {"c": comision_id, "d": docente_id},
+        )
+    await session.commit()
+
+
 class TestAnalyticsRouterCompletitud:
     """Escenarios de `tests/features/inc5-adj/US-ADJ-47-completitud-por-actividad.feature`."""
 
@@ -150,6 +164,7 @@ class TestAnalyticsRouterCompletitud:
         materia_id = uuid4()
         await asignar_docente_a_materia(str(materia_id), docente_headers)
         comision_id, estudiantes = await _comision_con_estudiantes(session, materia_id, 4)
+        await _asignar_tambien(session, [comision_id], docente_headers)
         finalizo, en_curso, suspendio, nunca_inicio = estudiantes
 
         store = SQLAlchemyEventStore(session)
@@ -187,6 +202,7 @@ class TestAnalyticsRouterCompletitud:
         await asignar_docente_a_materia(str(materia_id), docente_headers)
         comision_1, estudiantes_1 = await _comision_con_estudiantes(session, materia_id, 1)
         comision_2, estudiantes_2 = await _comision_con_estudiantes(session, materia_id, 1)
+        await _asignar_tambien(session, [comision_1, comision_2], docente_headers)
 
         store = SQLAlchemyEventStore(session)
         actividad_id = uuid4()

@@ -69,6 +69,7 @@ async def _escenario():
     ).execute(comision_id, 5, 30, docente_id=DOCENTE_DE_PRUEBA)
 
     estudiantes = FakeEstudianteConsultaPort()
+    estudiantes.comision_por_defecto = comision_id
     canal = FakeCanalTiempoReal()
     proyecciones = FakeProyeccionesEnVivo()
     use_case = UnirseASesionEnVivoUseCase(

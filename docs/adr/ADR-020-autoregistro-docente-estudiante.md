@@ -3,6 +3,9 @@
 **Estado:** Aceptado
 **Fecha:** 2026-09-16
 
+> **Enmienda 2026-12-17 (`US-13.2.1`):** el autoregistro de Estudiante deja de pedir Comisión; la cuenta nace sin
+> inscripciones y los endpoints públicos de materias y comisiones se retiraron. El resto de la decisión sigue vigente.
+
 ---
 
 ## Contexto

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest"
 const CARGAN_A_MANO: string[] = [
   "./pages/actividad-evaluativa/ActividadDetalle.tsx",
   "./pages/actividad-evaluativa/Actividades.tsx",
+  "./pages/actividad-evaluativa/ActividadesDeMateria.tsx",
   "./pages/actividad-evaluativa/CancelarSesionEnVivo.tsx",
   "./pages/actividad-evaluativa/CerrarActividad.tsx",
   "./pages/actividad-evaluativa/ComisionesDeMateria.tsx",
@@ -16,7 +17,6 @@ const CARGAN_A_MANO: string[] = [
   "./pages/actividad-evaluativa/ExtenderPlazo.tsx",
   "./pages/actividad-evaluativa/MateriasActividades.tsx",
   "./pages/actividad-evaluativa/MisActividades.tsx",
-  "./pages/actividad-evaluativa/MisMaterias.tsx",
   "./pages/actividad-evaluativa/NuevaActividad.tsx",
   "./pages/actividad-evaluativa/NuevaSesionEnVivo.tsx",
   "./pages/actividad-evaluativa/RendirEvaluacion.tsx",
@@ -47,10 +47,8 @@ const CARGAN_A_MANO: string[] = [
   "./pages/cuentas/EditarCuenta.tsx",
   "./pages/cuentas/EliminarCuenta.tsx",
   "./pages/cuentas/ResetearPassword.tsx",
-  "./pages/identidad/AutoregistroEstudiante.tsx",
   "./pages/identidad/EditarComision.tsx",
   "./pages/identidad/EliminarComision.tsx",
-  "./pages/identidad/Registro.tsx",
   "./pages/identidad/useNombreMateria.ts",
 ]
 

@@ -1,5 +1,6 @@
 """Steps BDD de US-ADJ-44
-(`tests/features/inc5-adj/US-ADJ-44-desempeno-por-comision.feature`)."""
+(`tests/features/inc5-adj/US-ADJ-44-desempeno-por-comision.feature`).
+"""
 
 from __future__ import annotations
 
@@ -45,9 +46,11 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import (
     asignar_docente_a_comision_existente,
     asignar_docente_a_materia,
+    dirigir_actividades_sin_comision,
 )
 
 scenarios("../../features/inc5-adj/US-ADJ-44-desempeno-por-comision.feature")
@@ -117,15 +120,15 @@ async def _comision_con_dos_estudiantes(session, materia_id):
     await comision_repo.guardar(comision)
     await session.commit()
 
-    estudiante_1 = Usuario.crear_estudiante(
+    estudiante_1 = estudiante_en(
         "Estudiante Uno", f"e1.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
-    await usuario_repo.guardar(estudiante_1)
+    await guardar_usuario(usuario_repo, estudiante_1)
     await session.commit()
-    estudiante_2 = Usuario.crear_estudiante(
+    estudiante_2 = estudiante_en(
         "Estudiante Dos", f"e2.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
-    await usuario_repo.guardar(estudiante_2)
+    await guardar_usuario(usuario_repo, estudiante_2)
     await session.commit()
     return comision, estudiante_1, estudiante_2
 
@@ -144,17 +147,18 @@ async def _comision_con_un_estudiante(session, materia_id):
     await comision_repo.guardar(comision)
     await session.commit()
 
-    estudiante = Usuario.crear_estudiante(
+    estudiante = estudiante_en(
         "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
-    await usuario_repo.guardar(estudiante)
+    await guardar_usuario(usuario_repo, estudiante)
     await session.commit()
     return comision, estudiante
 
 
 async def _actividad_cerrada_creada(store: SQLAlchemyEventStore, actividad_id, materia_id) -> None:
     """Actividad ya vencida — sirve de origen de una `Evaluacion` finalizada, sin contar como
-    pendiente en `listar_actividades_abiertas` (`US-ADJ-44`)."""
+    pendiente en `listar_actividades_abiertas` (`US-ADJ-44`).
+    """
     ahora = datetime.now(UTC)
     await store.append(
         AGGREGATE_TYPE_ACTIVIDAD,
@@ -212,7 +216,8 @@ async def _actividad_abierta_creada(
 
 async def _pregunta_persistida(session, banco_id) -> uuid.UUID:
     """Pregunta real en Banco de Preguntas — necesaria para `GET /evaluaciones/{id}/revision`,
-    que resuelve `obtener_detalle_correccion` contra la tabla real (`US-3.2.3`)."""
+    que resuelve `obtener_detalle_correccion` contra la tabla real (`US-3.2.3`).
+    """
     pregunta_repo = SQLAlchemyPreguntaRepository(session)
     pregunta = PreguntaPlantillaVerdaderoFalso.crear(
         banco_id=banco_id,
@@ -306,7 +311,8 @@ async def _evaluacion_finalizada(
 def comision_con_estudiantes_en_distinto_estado(context):
     """Estudiante 1 arranca con 1 Evaluacion finalizada (de una actividad ya cerrada) — la
     2° llega en el step siguiente, sobre la actividad abierta ahora (mismo criterio que
-    "el segundo estudiante no rindió" implica que el primero sí la rindió)."""
+    "el segundo estudiante no rindió" implica que el primero sí la rindió).
+    """
 
     async def _setup():
         async with unidad_de_trabajo() as session:
@@ -405,9 +411,10 @@ def evaluacion_finalizada_de_estudiante_ajeno(context):
             evaluacion_id = await _evaluacion_finalizada(
                 store, actividad_id, estudiante.id, True, pregunta_id
             )
-            return evaluacion_id, _comision.id
+            return evaluacion_id, _comision.id, materia.id
 
-    context["evaluacion_id"], comision_id = run_async(_setup())
+    context["evaluacion_id"], comision_id, materia_id = run_async(_setup())
+    run_async(dirigir_actividades_sin_comision(str(materia_id)))
     context["headers"] = _headers_docente()
     run_async(asignar_docente_a_comision_existente(str(comision_id), context["headers"]))
 

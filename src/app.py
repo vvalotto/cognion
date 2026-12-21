@@ -32,14 +32,20 @@ from src.banco_preguntas.frameworks.api.preguntas_router import router as pregun
 from src.composicion import conectar_contextos
 from src.identidad.frameworks.api.auth_router import router as auth_router
 from src.identidad.frameworks.api.autoregistro_router import router as autoregistro_router
+from src.identidad.frameworks.api.baja_de_estudiante_router import (
+    router as baja_de_estudiante_router,
+)
+from src.identidad.frameworks.api.cambio_de_inscripcion_router import (
+    router as cambio_de_inscripcion_router,
+)
 from src.identidad.frameworks.api.comision_cierre_router import router as comision_cierre_router
 from src.identidad.frameworks.api.comisiones_router import router as comisiones_router
 from src.identidad.frameworks.api.cuentas_router import router as cuentas_router
 from src.identidad.frameworks.api.estudiante_router import router as estudiante_router
-from src.identidad.frameworks.api.invitaciones_grupales_router import (
-    router as invitaciones_grupales_router,
+from src.identidad.frameworks.api.inscripcion_router import router as inscripcion_router
+from src.identidad.frameworks.api.inscripciones_de_cuenta_router import (
+    router as inscripciones_de_cuenta_router,
 )
-from src.identidad.frameworks.api.invitaciones_router import router as invitaciones_router
 from src.identidad.frameworks.api.materias_comisiones_router import (
     router as identidad_materias_comisiones_router,
 )
@@ -47,11 +53,11 @@ from src.identidad.frameworks.api.perfil_router import router as perfil_router
 from src.identidad.frameworks.api.recuperacion_password_router import (
     router as recuperacion_password_router,
 )
-from src.identidad.frameworks.api.registro_router import router as registro_router
 from src.identidad.frameworks.api.usuarios_router import router as usuarios_router
 from src.settings import settings
 from src.shared.frameworks.api.errores import registrar_manejador
 from src.shared.frameworks.db import SessionLocal
+from src.shared.frameworks.despachador_de_envios import obtener_despachador
 from src.shared.frameworks.logging_config import configurar_logging
 from src.shared.frameworks.salud import comprobar_base
 from src.shared.frameworks.version import obtener_version
@@ -107,12 +113,14 @@ async def _verificar_vencimientos_periodicamente() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Arranca y detiene el background task del `VerificadorDeVencimientos` (`US-3.2.4`)."""
+    """Arranca el verificador de vencimientos (`US-3.2.4`); al apagar espera los envíos."""
     tarea = asyncio.create_task(_verificar_vencimientos_periodicamente())
     yield
     tarea.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await tarea
+    # `US-RT-09`: los correos que quedaron en el despachador tienen unos segundos para salir.
+    await obtener_despachador().esperar_pendientes(settings.envio_espera_apagado_segundos)
 
 
 app = FastAPI(title="Cognion", version=obtener_version(), lifespan=lifespan)
@@ -135,9 +143,10 @@ app.include_router(comisiones_router)
 app.include_router(comision_cierre_router)
 app.include_router(identidad_materias_comisiones_router)
 app.include_router(estudiante_router)
-app.include_router(invitaciones_router)
-app.include_router(invitaciones_grupales_router)
-app.include_router(registro_router)
+app.include_router(inscripcion_router)
+app.include_router(cambio_de_inscripcion_router)
+app.include_router(baja_de_estudiante_router)
+app.include_router(inscripciones_de_cuenta_router)
 app.include_router(autoregistro_router)
 app.include_router(recuperacion_password_router)
 app.include_router(auth_router)

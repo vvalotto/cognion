@@ -18,6 +18,7 @@ from src.identidad.frameworks.repositories.usuario_repository import (
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.integration.conftest import asignar_docente_a_materia
 
 
@@ -40,10 +41,10 @@ async def _crear_estudiante(session) -> tuple[Usuario, dict[str, str]]:
     await comision_repo.guardar(comision)
     await session.commit()
 
-    estudiante = Usuario.crear_estudiante(
+    estudiante = estudiante_en(
         "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
     )
-    await usuario_repo.guardar(estudiante)
+    await guardar_usuario(usuario_repo, estudiante)
     await session.commit()
     return estudiante, _headers_para(estudiante)
 
@@ -149,7 +150,8 @@ async def _actividad_vigente(
 
 class TestFinalizarAPIIntegration:
     """Escenarios de finalización de
-    `tests/features/inc3/US-3.2.3-finalizar-evaluacion-revision.feature`."""
+    `tests/features/inc3/US-3.2.3-finalizar-evaluacion-revision.feature`.
+    """
 
     async def test_finaliza_una_evaluacion_en_curso(self, session, docente_headers, admin_headers):
         estudiante, estudiante_headers = await _crear_estudiante(session)
@@ -241,7 +243,8 @@ class TestFinalizarAPIIntegration:
 
 class TestRevisionAPIIntegration:
     """Escenarios de revisión de
-    `tests/features/inc3/US-3.2.3-finalizar-evaluacion-revision.feature`."""
+    `tests/features/inc3/US-3.2.3-finalizar-evaluacion-revision.feature`.
+    """
 
     async def test_revision_disponible_tras_finalizar_con_correctas_e_incorrectas(
         self, session, docente_headers, admin_headers
@@ -436,7 +439,8 @@ class TestRevisionAPIIntegration:
 
     async def test_rechazo_con_rol_insuficiente(self):
         """`docente` ya no es rol insuficiente desde `US-ADJ-44` (drill-down de Analytics) —
-        `administrador` sigue sin acceso, ni siquiera al guard de rol."""
+        `administrador` sigue sin acceso, ni siquiera al guard de rol.
+        """
         jwt_vo = PyJWTIssuer().emitir(uuid.uuid4(), TipoPerfil.ADMINISTRADOR)
         headers = {"Authorization": f"Bearer {jwt_vo.token}"}
         transport = ASGITransport(app=app)
@@ -449,7 +453,8 @@ class TestRevisionAPIIntegration:
         self, session, docente_headers, admin_headers
     ):
         """Drill-down de "Desempeño por comisión" (`US-ADJ-44`, RF-20) — sin verificación de
-        pertenencia Docente↔Materia, mismo precedente de RBAC por rol que `US-4.2.1`."""
+        pertenencia Docente↔Materia, mismo precedente de RBAC por rol que `US-4.2.1`.
+        """
         estudiante, estudiante_headers = await _crear_estudiante(session)
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -488,7 +493,8 @@ class TestRevisionAPIIntegration:
         self, session, docente_headers, admin_headers
     ):
         """`US-3.4.7` — `contenido_propio`/`contenido_correcto` traen `opcion_indice`, y
-        `opciones` permite resolver su texto real sin conocer el tipo de pregunta."""
+        `opciones` permite resolver su texto real sin conocer el tipo de pregunta.
+        """
         estudiante, estudiante_headers = await _crear_estudiante(session)
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:

@@ -1,22 +1,21 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
 import { ConfirmarModal } from "@/components/ConfirmarModal"
+import { AvisoEstudiantesEnOtra } from "@/components/AvisoEstudiantesEnOtra"
+import { EstudiantesInscriptos } from "@/components/EstudiantesInscriptos"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ApiError } from "@/lib/api-client"
 import {
   cerrarComision,
-  desactivarInvitacionGrupal,
-  DURACION_INVITACION_GRUPAL_POR_DEFECTO,
-  DURACIONES_INVITACION_GRUPAL,
-  generarInvitacionGrupal,
   listarEstudiantesDeComision,
   obtenerComision,
-  obtenerUltimaInvitacionGrupal,
   reabrirComision,
+  EstudiantesEnOtraComisionError,
+  type EstudianteEnOtraComision,
   TrabajoEnCursoError,
 } from "@/lib/identidad-comisiones-api"
 import {
@@ -43,31 +42,10 @@ const VARIANTE_ESTADO_SESION: Record<EstadoSesionEnVivo, "estado-en-espera" | "e
   cancelada: "estado-cerrada",
 }
 
-const REFRESCO_REGISTRADOS_MS = 15_000
-
-/** "59 min", "2 h 5 min" o "1 día" según lo que falta hasta `expiraEn`. */
-function formatearRestante(milisegundos: number): string {
-  const minutos = Math.max(0, Math.ceil(milisegundos / 60_000))
-  if (minutos < 60) return `${minutos} min`
-  if (minutos < 1440) {
-    const resto = minutos % 60
-    return resto === 0 ? `${Math.floor(minutos / 60)} h` : `${Math.floor(minutos / 60)} h ${resto} min`
-  }
-  return minutos < 2880 ? "1 día" : `${Math.floor(minutos / 1440)} días`
-}
-
-function textoRegistrados(usos: number): string {
-  if (usos === 0) return "Todavía nadie se registró con este link"
-  return usos === 1
-    ? "1 estudiante se registró con este link"
-    : `${usos} estudiantes se registraron con este link`
-}
-
 /**
- * Detalle de Comisión — vista Docente, link de invitación grupal (§3.4 `wireframes-portal-entrada.md`,
- * `US-ADJ-26` y `US-ADJ-67`). Consume `GET /comisiones/{id}` (`US-ADJ-25`) y los endpoints de
- * `/comisiones/{id}/invitaciones-grupales`: un solo link vigente por comisión, con duración elegible,
- * contador de registrados y botón para desactivarlo.
+ * Detalle de Comisión — vista Docente (§3.4 `wireframes-portal-entrada.md`). Consume
+ * `GET /comisiones/{id}` (`US-ADJ-25`): sesiones en vivo, estudiantes inscriptos y cierre o reapertura.
+ * Desde `US-13.3.4` ya no hay link de invitación: el estudiante se anota desde «Mis materias».
  */
 export function ComisionDetalleDocente() {
   const { comisionId } = useParams<{ comisionId: string }>()
@@ -79,7 +57,7 @@ export function ComisionDetalleDocente() {
       [comisionId],
     ),
   )
-  const { datos: estudiantes } = useConsulta(
+  const { datos: estudiantes, recargar: recargarEstudiantes } = useConsulta(
     useCallback(
       (signal: AbortSignal) =>
         comisionId ? listarEstudiantesDeComision(comisionId, signal) : null,
@@ -93,68 +71,21 @@ export function ComisionDetalleDocente() {
     ),
   )
   const sesionesActivas = sesiones?.filter((s) => s.estado !== "finalizada") ?? null
-  const {
-    datos: invitacion,
-    recargar: recargarInvitacion,
-    actualizar: actualizarInvitacion,
-  } = useConsulta(
-    useCallback(
-      (signal: AbortSignal) =>
-        comisionId ? obtenerUltimaInvitacionGrupal(comisionId, signal) : null,
-      [comisionId],
-    ),
-  )
-  const [duracion, setDuracion] = useState(DURACION_INVITACION_GRUPAL_POR_DEFECTO)
-  const [ahora, setAhora] = useState(() => Date.now())
-  const [generando, setGenerando] = useState(false)
-  const [copiado, setCopiado] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [confirmando, setConfirmando] = useState<"cerrar" | "reabrir" | null>(null)
   const [cambiandoEstado, setCambiandoEstado] = useState(false)
   const [errorEstado, setErrorEstado] = useState<string | null>(null)
   const [trabajoEnCurso, setTrabajoEnCurso] = useState<TrabajoEnCursoError | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [enOtra, setEnOtra] = useState<EstudianteEnOtraComision[] | null>(null)
 
   const senalDeEnvio = useSenalDeEnvio(comisionId)
-
-  // Con un link vigente: el reloj avanza y se refresca el contador de registrados mientras la clase se anota.
-  const vigente = invitacion?.estado === "vigente"
-  useEffect(() => {
-    if (!vigente) return
-    const reloj = setInterval(() => setAhora(Date.now()), 1000 * 15)
-    const refresco = setInterval(recargarInvitacion, REFRESCO_REGISTRADOS_MS)
-    return () => {
-      clearInterval(reloj)
-      clearInterval(refresco)
-    }
-  }, [vigente, recargarInvitacion])
-
-  async function handleGenerar() {
-    if (!comisionId) return
-    setError(null)
-    setGenerando(true)
-    setCopiado(false)
-    const senal = senalDeEnvio()
-    try {
-      actualizarInvitacion(await generarInvitacionGrupal(comisionId, duracion, senal))
-      setAhora(Date.now())
-    } catch (err) {
-      if (senal?.aborted) return
-      if (err instanceof ApiError && err.status === 403) {
-        setError("No estás asignado a esta comisión, no podés generar su link de invitación.")
-        return
-      }
-      throw err
-    } finally {
-      setGenerando(false)
-    }
-  }
 
   async function handleCambiarEstado() {
     if (!comisionId || !confirmando || cambiandoEstado) return
     const accion = confirmando
     setErrorEstado(null)
     setTrabajoEnCurso(null)
+    setEnOtra(null)
     setAviso(null)
     setCambiandoEstado(true)
     const senal = senalDeEnvio()
@@ -173,6 +104,8 @@ export function ComisionDetalleDocente() {
       if (senal?.aborted) return
       if (err instanceof TrabajoEnCursoError) {
         setTrabajoEnCurso(err)
+      } else if (err instanceof EstudiantesEnOtraComisionError) {
+        setEnOtra(err.estudiantes)
       } else if (err instanceof ApiError && err.status === 403) {
         setErrorEstado("No estás asignado a esta comisión: no podés cerrarla ni reabrirla.")
       } else if (err instanceof ApiError && (err.status === 409 || err.status === 422)) {
@@ -184,33 +117,6 @@ export function ComisionDetalleDocente() {
       setCambiandoEstado(false)
       setConfirmando(null)
     }
-  }
-
-  async function handleDesactivar() {
-    if (!comisionId || !invitacion) return
-    setError(null)
-    const senal = senalDeEnvio()
-    try {
-      await desactivarInvitacionGrupal(comisionId, invitacion.id, senal)
-      actualizarInvitacion({ ...invitacion, estado: "revocada", token: null })
-    } catch (err) {
-      if (senal?.aborted) return
-      throw err
-    }
-  }
-
-  const link =
-    invitacion?.estado === "vigente" && invitacion.token
-      ? `${window.location.origin}/registro?token=${invitacion.token}`
-      : null
-  const venceEn = invitacion ? new Date(invitacion.expiraEn).getTime() - ahora : 0
-  // El servidor decide el estado, pero si el link venció mientras la pantalla estaba abierta se muestra ya vencido.
-  const estadoVisible = invitacion?.estado === "vigente" && venceEn <= 0 ? "vencida" : invitacion?.estado
-
-  async function handleCopiar() {
-    if (!link) return
-    await navigator.clipboard.writeText(link)
-    setCopiado(true)
   }
 
   return (
@@ -258,6 +164,9 @@ export function ComisionDetalleDocente() {
           {errorEstado}
         </div>
       )}
+      {enOtra && (
+        <AvisoEstudiantesEnOtra titulo="No se puede reabrir la comisión." estudiantes={enOtra} />
+      )}
       {trabajoEnCurso && (
         <div
           role="alert"
@@ -297,12 +206,18 @@ export function ComisionDetalleDocente() {
             <div>
               <h2 className="text-sm font-semibold">
                 {comision.cerrada ? "Comisión cerrada" : "Estado de la comisión"}{" "}
-                <Badge variant={comision.cerrada ? "estado-cerrada" : "estado-en-curso"}>
-                  {comision.cerrada ? "Cerrada" : "Abierta"}
+                <Badge
+                  variant={
+                    !comision.activa || comision.cerrada ? "estado-cerrada" : "estado-en-curso"
+                  }
+                >
+                  {!comision.activa ? "Deshabilitada" : comision.cerrada ? "Cerrada" : "Abierta"}
                 </Badge>
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                {comision.cerrada
+                {!comision.activa
+                  ? "La deshabilitó el administrador: no admite actividades ni bajas de estudiantes."
+                  : comision.cerrada
                   ? `Cerrada por ${comision.cerradaPorNombre ?? "un docente"} el ${
                       comision.cerradaEn ? new Date(comision.cerradaEn).toLocaleString() : "—"
                     }. Los estudiantes siguen viendo sus resultados.`
@@ -426,130 +341,15 @@ export function ComisionDetalleDocente() {
         </Card>
       )}
 
-      <Card className="mt-4 p-4">
-        <h2 className="text-sm font-semibold">Link de invitación para la clase</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Compartilo por pantalla o por chat: vale para toda la clase hasta que venza o lo desactives.
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
-            {error}
-          </div>
-        )}
-
-        <div className="mt-3 flex flex-wrap items-end gap-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="duracion-invitacion" className="text-sm font-medium">
-              Duración del link
-            </label>
-            <select
-              id="duracion-invitacion"
-              className="h-9 rounded-lg border border-border bg-background px-2 text-sm"
-              value={duracion}
-              onChange={(event) => setDuracion(Number(event.target.value))}
-            >
-              {DURACIONES_INVITACION_GRUPAL.map((d) => (
-                <option key={d.minutos} value={d.minutos}>
-                  {d.etiqueta}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Button
-            type="button"
-            disabled={generando || comision?.cerrada}
-            title={comision?.cerrada ? "La comisión está cerrada" : undefined}
-            onClick={() => void handleGenerar()}
-          >
-            {generando ? "Generando…" : invitacion ? "Generar un link nuevo" : "Generar link grupal"}
-          </Button>
-        </div>
-        {comision?.cerrada && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            La comisión está cerrada: no se pueden generar links de invitación.
-          </p>
-        )}
-        {estadoVisible === "vigente" && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            Si generás un link nuevo, el anterior se desactiva.
-          </p>
-        )}
-
-        {invitacion && estadoVisible === "vigente" && link && (
-          <div className="mt-3">
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2">
-              <p className="min-w-0 flex-1 break-all font-mono text-sm">{link}</p>
-              <Button type="button" variant="outline" onClick={() => void handleCopiar()}>
-                {copiado ? "Copiado ✓" : "Copiar"}
-              </Button>
-            </div>
-            <p className="mt-2 text-sm">
-              <Badge variant="estado-en-curso">Vigente</Badge>{" "}
-              Vence en <strong>{formatearRestante(venceEn)}</strong> (a las{" "}
-              {new Date(invitacion.expiraEn).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-              ) · {textoRegistrados(invitacion.usos)}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              className="mt-2"
-              onClick={() => void handleDesactivar()}
-            >
-              Desactivar link
-            </Button>
-          </div>
-        )}
-
-        {invitacion && estadoVisible === "vencida" && (
-          <div className="mt-3 rounded-lg border border-border bg-muted px-3 py-2 text-sm">
-            <Badge variant="estado-cerrada">Venció</Badge> El link venció. {textoRegistrados(invitacion.usos)}.
-            Generá uno nuevo si falta alguien.
-          </div>
-        )}
-
-        {invitacion && estadoVisible === "revocada" && (
-          <div className="mt-3 rounded-lg border border-border bg-muted px-3 py-2 text-sm">
-            <Badge variant="estado-en-espera">Desactivado</Badge> Desactivaste el link: quien lo abra
-            verá que ya no es válido. {textoRegistrados(invitacion.usos)}.
-          </div>
-        )}
-      </Card>
-
-      <Card className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-              <th className="py-2 pr-4 pl-4">Estudiantes inscriptos</th>
-            </tr>
-          </thead>
-          <tbody>
-            {estudiantes === null ? (
-              <tr>
-                <td className="py-4 pl-4 text-muted-foreground">Cargando…</td>
-              </tr>
-            ) : estudiantes.length === 0 ? (
-              <tr>
-                <td className="py-6 pl-4 text-center text-muted-foreground">
-                  Esta comisión todavía no tiene estudiantes inscriptos.
-                </td>
-              </tr>
-            ) : (
-              estudiantes.map((estudiante) => (
-                <tr key={estudiante.id} className="border-b border-border last:border-0">
-                  <td className="py-3 pl-4">{estudiante.nombre}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </Card>
+      {comisionId && (
+        <EstudiantesInscriptos
+          key={comisionId}
+          comisionId={comisionId}
+          estudiantes={estudiantes}
+          admiteBajas={comision !== null && comision.activa && !comision.cerrada}
+          onCambio={recargarEstudiantes}
+        />
+      )}
     </div>
   )
 }

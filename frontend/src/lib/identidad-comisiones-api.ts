@@ -1,6 +1,6 @@
 import { ApiError, apiFetch } from "@/lib/api-client"
 import { obtenerUsuarioId } from "@/lib/session"
-import type { Esquema, Refinar } from "@/lib/api-contract"
+import type { Esquema } from "@/lib/api-contract"
 
 export interface ComisionResumenResponse {
   id: string
@@ -43,16 +43,55 @@ export async function listarComisionesPorMateria(
   }))
 }
 
+export interface EstudianteEnOtraComision {
+  nombre: string
+  horario: string
+}
+
+/** Abrir la comisión dejaría a alguien en dos abiertas de la misma materia (`US-13.3.3`). */
+export class EstudiantesEnOtraComisionError extends Error {
+  estudiantes: EstudianteEnOtraComision[]
+
+  constructor(estudiantes: EstudianteEnOtraComision[]) {
+    super("Estos estudiantes ya cursan la materia en otra comisión abierta.")
+    this.name = "EstudiantesEnOtraComisionError"
+    this.estudiantes = estudiantes
+  }
+}
+
+/** Reabrir y reactivar comparten el rechazo por estudiantes en otra comisión. */
+async function abrirComision(
+  comisionId: string,
+  accion: "activar" | "reabrir",
+  signal?: AbortSignal,
+): Promise<ComisionDetalleResponse> {
+  try {
+    const response = await apiFetch<ComisionDetalleApiResponse>(
+      `/comisiones/${comisionId}/${accion}`,
+      { method: "POST", signal },
+    )
+    return mapearDetalle(response)
+  } catch (err) {
+    const detalle = err instanceof ApiError && err.status === 422 ? err.detail : null
+    if (
+      detalle &&
+      typeof detalle === "object" &&
+      (detalle as { codigo?: unknown }).codigo === "comision_con_estudiantes_en_otra"
+    ) {
+      throw new EstudiantesEnOtraComisionError(
+        (detalle as { estudiantes: EstudianteEnOtraComision[] }).estudiantes,
+      )
+    }
+    throw err
+  }
+}
+
 /** Reactiva una comisión deshabilitada. */
 export async function activarComision(
   comisionId: string,
   signal?: AbortSignal,
 ): Promise<ComisionDetalleResponse> {
-  const response = await apiFetch<ComisionDetalleApiResponse>(
-    `/comisiones/${comisionId}/activar`,
-    { method: "POST", signal },
-  )
-  return mapearDetalle(response)
+  return abrirComision(comisionId, "activar", signal)
 }
 
 export async function listarEstudiantesDeComision(
@@ -60,6 +99,18 @@ export async function listarEstudiantesDeComision(
   signal?: AbortSignal,
 ): Promise<EstudianteResumenResponse[]> {
   return apiFetch<EstudianteResumenResponse[]>(`/comisiones/${comisionId}/estudiantes`, {
+    signal,
+  })
+}
+
+/** El docente o el administrador dan de baja a un inscripto; lo rendido se conserva (`US-13.3.1`). */
+export async function darDeBajaEstudiante(
+  comisionId: string,
+  estudianteId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  await apiFetch<void>(`/comisiones/${comisionId}/estudiantes/${estudianteId}`, {
+    method: "DELETE",
     signal,
   })
 }
@@ -180,11 +231,7 @@ export async function reabrirComision(
   comisionId: string,
   signal?: AbortSignal,
 ): Promise<ComisionDetalleResponse> {
-  const response = await apiFetch<ComisionDetalleApiResponse>(
-    `/comisiones/${comisionId}/reabrir`,
-    { method: "POST", signal },
-  )
-  return mapearDetalle(response)
+  return abrirComision(comisionId, "reabrir", signal)
 }
 
 /** Asigna un Docente a una comisión (`US-ADJ-25`) — idempotente del lado del backend. */
@@ -223,114 +270,8 @@ export async function editarComision(
   return mapearDetalle(response)
 }
 
-export interface InvitacionResponse {
-  id: string
-  comisionId: string
-  docenteId: string
-  expiraEn: string
-  token: string
-}
-
-type InvitacionApiResponse = Esquema<"InvitacionResponse">
-
-/**
- * Genera una invitación para que el Docente comparta el link manualmente (`US-ADJ-26`) — sin
- * `email_destinatario`, el backend omite el envío de email y solo devuelve el `token`.
- */
-export async function generarInvitacion(
-  comisionId: string,
-  docenteId: string,
-  signal?: AbortSignal,
-): Promise<InvitacionResponse> {
-  const response = await apiFetch<InvitacionApiResponse>(
-    `/comisiones/${comisionId}/invitaciones`,
-    { method: "POST", body: { docente_id: docenteId } satisfies Esquema<"GenerarInvitacionRequest">, signal },
-  )
-  return {
-    id: response.id,
-    comisionId: response.comision_id,
-    docenteId: response.docente_id,
-    expiraEn: response.expira_en,
-    token: response.token,
-  }
-}
-
-/** Duraciones elegibles de un link grupal, en minutos (`US-ADJ-67`); la de 1 hora es la de por defecto. */
-export const DURACIONES_INVITACION_GRUPAL = [
-  { minutos: 15, etiqueta: "15 minutos" },
-  { minutos: 60, etiqueta: "1 hora" },
-  { minutos: 1440, etiqueta: "1 día" },
-] as const
-
-export const DURACION_INVITACION_GRUPAL_POR_DEFECTO = 60
-
-export type EstadoInvitacionGrupal = "vigente" | "vencida" | "revocada"
-
-export interface InvitacionGrupalEstado {
-  id: string
-  estado: EstadoInvitacionGrupal
-  /** Solo viaja mientras el link está vigente. */
-  token: string | null
-  generadaEn: string
-  expiraEn: string
-  usos: number
-}
-
-type InvitacionGrupalEstadoApiResponse = Refinar<Esquema<"InvitacionGrupalEstadoResponse">, { estado: EstadoInvitacionGrupal }>
-
-type InvitacionGrupalApiResponse = Esquema<"InvitacionGrupalResponse">
-
-function mapearEstadoInvitacionGrupal(r: InvitacionGrupalEstadoApiResponse): InvitacionGrupalEstado {
-  return {
-    id: r.id,
-    estado: r.estado,
-    token: r.token,
-    generadaEn: r.generada_en,
-    expiraEn: r.expira_en,
-    usos: r.usos,
-  }
-}
-
-/** Genera el link grupal de la comisión y desactiva el vigente anterior (`US-ADJ-67`). */
-export async function generarInvitacionGrupal(
-  comisionId: string,
-  duracionMinutos: number,
-  signal?: AbortSignal,
-): Promise<InvitacionGrupalEstado> {
-  const response = await apiFetch<InvitacionGrupalApiResponse>(
-    `/comisiones/${comisionId}/invitaciones-grupales`,
-    { method: "POST", body: { duracion_minutos: duracionMinutos } satisfies Esquema<"GenerarInvitacionGrupalRequest">, signal },
-  )
-  return {
-    id: response.id,
-    estado: "vigente",
-    token: response.token,
-    generadaEn: new Date().toISOString(),
-    expiraEn: response.expira_en,
-    usos: 0,
-  }
-}
-
-/** Último link grupal de la comisión, o `null` si nunca generó uno (`US-ADJ-67`). */
-export async function obtenerUltimaInvitacionGrupal(
-  comisionId: string,
-  signal?: AbortSignal,
-): Promise<InvitacionGrupalEstado | null> {
-  const response = await apiFetch<InvitacionGrupalEstadoApiResponse | null>(
-    `/comisiones/${comisionId}/invitaciones-grupales/ultima`,
-    { signal },
-  )
-  return response === null ? null : mapearEstadoInvitacionGrupal(response)
-}
-
-/** Desactiva el link grupal; quienes ya se registraron no se ven afectados (`US-ADJ-67`). */
-export async function desactivarInvitacionGrupal(
-  comisionId: string,
-  invitacionId: string,
-  signal?: AbortSignal,
-): Promise<void> {
-  await apiFetch<void>(
-    `/comisiones/${comisionId}/invitaciones-grupales/${invitacionId}/revocar`,
-    { method: "POST", signal },
-  )
+/** Si el rechazo de una baja o de un cambio es por una evaluación a medias (`US-13.3.1`). */
+export function tieneEvaluacionSinTerminar(error: unknown): boolean {
+  if (!(error instanceof ApiError) || typeof error.detail !== "object") return false
+  return (error.detail as { codigo?: string } | null)?.codigo === "tiene_evaluacion_sin_terminar"
 }

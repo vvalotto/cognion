@@ -1,4 +1,4 @@
-"""Caso de uso: autoregistro de un Docente sin invitación ni Administrador."""
+"""Caso de uso: autoregistro de un Docente, sin intervención del Administrador."""
 
 from __future__ import annotations
 

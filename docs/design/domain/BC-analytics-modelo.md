@@ -295,3 +295,21 @@ evidencia de lo que se entregó y no puede cambiar si después cambia el criteri
 - **Regla:** solo cambian con la comisión abierta. La foto del cierre copia los que usó y no se modifica.
 - **Vista previa:** el mismo cálculo sobre la comisión abierta, sin guardar nada.
 - **Puerto nuevo de escritura:** `ParametrosDeCalculoRepositoryPort`.
+
+---
+
+## 11. Enmienda — informes con varias inscripciones (`US-13.1.2`, `ADR-042`, 2026-12-16)
+
+Una `Evaluacion` cuenta para una comisión si su **actividad está dirigida a esa comisión**.
+`EvaluacionDesempenoConsultaPort.acotado_a(comisiones)` devuelve la misma consulta acotada así, y cada
+informe la pide con su alcance:
+
+| Informe | Alcance |
+|---|---|
+| Desempeño y evolución de una comisión | Esa comisión |
+| Tasa de error y preguntas más falladas | La comisión elegida o, sin elegir, las del docente en la materia |
+| Desempeño y evolución de un estudiante, vistos por el docente | Las comisiones del docente en la materia (también las sesiones en vivo) |
+| Completitud de una actividad | Nómina de las comisiones de la actividad que el docente tiene asignadas |
+| Mi desempeño | Toda la materia o, con `comision_id`, esa cursada (403 si nunca estuvo inscripto) |
+
+El resultado final de una comisión no cambió: ya tomaba la nómina activa y las actividades de la comisión.

@@ -1,0 +1,68 @@
+# BL-024 — Incremento 13: un estudiante en varias materias
+
+| Campo | Valor |
+|-------|-------|
+| Tipo | Incremento |
+| Fecha apertura | 2026-12-16 |
+| Fecha cierre | 2026-12-21 |
+| Git tag inicial | `v1.2.3` (`BL-023`) |
+| Git tag cierre | **sin tag todavía**: `v1.3.0` se publica al empaquetar, con la autorización de Víctor |
+| Milestone | [Incremento 13](https://github.com/vvalotto/cognion/milestone/25) (10 Issues cerrados, 0 abiertos) |
+| Estado | ✅ Completado, con los límites de *No verificado*; sin publicar |
+| DoD | [Plan](../../docs/plans/inc13/plan.md): tres iteraciones mergeadas; suite, contratos y guardas en verde; UAT sin hallazgos 🔴; documentación viva al día |
+
+---
+
+## Descripción
+
+Con una sola cuenta, un estudiante cursa varias materias a la vez y puede recursar en otra comisión, conservando lo rendido en cada cursada (`RF-26`, `ADR-042`). Reemplaza al Issue #764.
+
+- **Iteración 1 — Modelo:** la inscripción es un registro propio (`US-13.1.1`) y el resto del sistema la lee (`US-13.1.2`).
+- **Iteración 2 — Estudiante:** registro sin materia (`US-13.2.1`), «Mis materias» (`US-13.2.2`), dejar y cambiar de comisión (`US-13.2.3`), portal con varias comisiones (`US-13.2.4`).
+- **Iteración 3 — Docente y administrador:** baja de un inscripto (`US-13.3.1`), inscripciones desde la cuenta (`US-13.3.2`), reapertura con conflicto (`US-13.3.3`), retiro de las invitaciones (`US-13.3.4`, `ADR-043`, `RF-01` retirado).
+- **Arreglos del cierre:** la pantalla de inicio saluda por el nombre y el docente ve «Deshabilitada» en una comisión deshabilitada (solo `frontend/`); el CHANGELOG cuenta como documentación para el CI.
+
+**Efecto visible:** los links de invitación ya emitidos dejan de servir. Actualizar exige respaldo y migración.
+
+---
+
+## Inventario de Configuration Items
+
+| CI | Artefacto | Tipo | Descripción |
+|----|-----------|------|-------------|
+| CI-D84 | `docs/plans/inc13/`, `docs/specs/inc13/`, `docs/reports/inc13/` | Documento | Plan, specs, planes y reportes |
+| CI-D85 | `docs/adr/ADR-042`, `ADR-043`, `docs/design/`, `docs/architecture/`, `docs/rf/RF_v1.md`, `docs/traceability/matrix.md`, `docs/INSTALACION.md`, `CHANGELOG.md` (`[Unreleased]`) | Documento | Decisiones, diseño y documentación viva |
+| CI-C49 | `src/identidad/`, `src/actividad_evaluativa/`, `src/analytics/`, `src/composicion/` | Código de backend | Inscripciones y retiro de las invitaciones |
+| CI-C50 | `migrations/versions/d5e7a9c1b3f6`, `e6f8a0b2c4d7` | Migraciones | Tabla `inscripcion`; borrado de `invitacion` |
+| CI-F19 | `frontend/src/` | Código de frontend | «Mis materias», portal, pantallas del docente y del administrador |
+| CI-T37 | `tests/` de las historias, `tests/uat/transversal/capa2_inc13.py` | Tests | Unitarios, integración, BDD y UAT |
+| CI-T38 | `quality/reports/inc13/`, `quality/reports/uat/inc13/`, `quality/reports/architectanalyst/BL-024-*` | Herramienta | Evidencia de calidad y del cierre |
+
+---
+
+## Métricas al cerrar
+
+**Backend** (suite completa local sobre `develop` en `743e876e` y CI):
+- `pytest`: **3829 pasan**, 4 omitidos, 0 fallos (`BL-023`: 3772)
+- Cobertura: **98,14 %** (`BL-023`: 98,13 %)
+- `ruff check src/`: 0 violaciones · `mypy src/`: 0 errores (463 archivos) · `lint-imports`: **12 contratos cumplidos, 0 rotos**
+
+**Frontend:** `vitest run`: **1025 pasan** (126 archivos; `BL-023`: 1014) · Playwright en verde en el CI.
+
+**Diseño:** DesignReviewer: **0 CRITICAL**, 151 advertencias (`BL-023`: 160); el tope bajó de 159 a 151. ArchitectAnalyst: sin hallazgos reales (ruido conocido de `software_limpio#77`).
+
+**Migraciones de esquema:** dos nuevas (27 en total).
+
+---
+
+## UAT
+
+Capa 1 (CI), Capa 2 (HTTP, 34/34) sobre una copia migrada de una base de `v1.2.3`, y navegador real, en `quality/reports/uat/inc13/report.md`: un hallazgo 🟡 (rótulo de comisión deshabilitada), corregido; sin hallazgos 🔴.
+
+## No verificado
+
+La **revisión funcional de Víctor**: queda para el período de pruebas con la versión empaquetada (decisión del 2026-12-21). Tampoco: celular real; uso en una clase real; migración sobre una base con datos reales; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
+
+## Pendiente para publicar `v1.3.0`
+
+`VERSION` en `1.3.0`, sección `[1.3.0]` en el CHANGELOG, `docs/INSTALACION.md` §9 (todavía dice «versión 1.2»), merge a `main`, tag y release.

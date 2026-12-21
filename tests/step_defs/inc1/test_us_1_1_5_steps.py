@@ -26,7 +26,6 @@ def run_async(coro):
 
 async def _limpiar_tablas_identidad() -> None:
     async with SessionLocal() as session:
-        await session.execute(text("DELETE FROM invitacion"))
         await session.execute(text("DELETE FROM comision_docentes"))
         await session.execute(text("DELETE FROM estudiante"))
         await session.execute(text("DELETE FROM comision"))
@@ -125,8 +124,8 @@ def solicita_endpoint_banco_preguntas(context):
 def solicita_endpoint_analytics(context):
     context["response"] = run_async(
         _post(
-            f"/comisiones/{uuid.uuid4()}/invitaciones",
-            {"docente_id": str(uuid.uuid4()), "email_destinatario": "x@fiuner.edu.ar"},
+            f"/comisiones/{uuid.uuid4()}/cerrar",
+            {},
             headers=_headers(context),
         )
     )

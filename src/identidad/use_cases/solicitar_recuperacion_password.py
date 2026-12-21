@@ -6,6 +6,7 @@ import logging
 from datetime import UTC, datetime
 
 from src.identidad.entities.ports.canal_recuperacion_port import CanalRecuperacionPort
+from src.identidad.entities.ports.limite_de_recuperacion_port import LimiteDeRecuperacionPort
 from src.identidad.entities.ports.token_recuperacion_password_repository_port import (
     TokenRecuperacionPasswordRepositoryPort,
 )
@@ -28,14 +29,20 @@ class SolicitarRecuperacionPasswordUseCase:
         usuario_repositorio: UsuarioRepositoryPort,
         token_repositorio: TokenRecuperacionPasswordRepositoryPort,
         canal_recuperacion: CanalRecuperacionPort,
+        limite: LimiteDeRecuperacionPort,
     ) -> None:
-        """Recibe los repositorios de usuarios y tokens, y el canal de envío a usar."""
+        """Recibe los repositorios de usuarios y tokens, el canal de envío y el límite."""
         self._usuario_repositorio = usuario_repositorio
         self._token_repositorio = token_repositorio
         self._canal_recuperacion = canal_recuperacion
+        self._limite = limite
 
-    async def execute(self, email: str) -> None:
+    async def execute(self, email: str, origen: str) -> None:
         """Genera un token nuevo y dispara el email si `email` corresponde a una cuenta.
+
+        Antes de buscar la cuenta consulta el límite de pedidos por correo y por origen
+        (`US-RT-09`): un pedido de más no hace nada, igual que si la cuenta no existiera, y
+        queda un aviso en el log con el origen (sin el correo).
 
         Si no existe ninguna cuenta con ese email, no hace nada (INV-ID-17). Si existe,
         invalida cualquier token activo previo del mismo usuario (INV-ID-12) antes de crear
@@ -43,6 +50,9 @@ class SolicitarRecuperacionPasswordUseCase:
         se loguea y no bloquea la operación — el token queda creado igual (mismo criterio que
         `NotificarAperturaUseCase` de Notificaciones, `BL-009`).
         """
+        if not self._limite.admitir(email, origen):
+            logger.warning("Pedido de recuperación de contraseña descartado por límite: %s", origen)
+            return
         usuario = await self._usuario_repositorio.obtener_por_email(email)
         if usuario is None:
             return

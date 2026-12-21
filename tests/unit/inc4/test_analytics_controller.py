@@ -36,13 +36,16 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
         self._resumenes = resumenes or []
         self._titulos_actividades = titulos_actividades or {}
 
+    def acotado_a(self, comisiones):
+        return self
+
     async def listar_evaluaciones_finalizadas(
-        self, estudiante_ids, materia_id
+        self, estudiante_ids, materia_id, comisiones=None
     ) -> list[EvaluacionDesempenoResumen]:
         return self._resumenes
 
     async def listar_respuestas_vigentes_de_materia(
-        self, materia_id, estudiante_ids
+        self, materia_id, estudiante_ids, comisiones=None
     ) -> list[RespuestaVigente]:
         raise NotImplementedError
 
@@ -51,6 +54,9 @@ class _EvaluacionDesempenoConsultaPortFake(EvaluacionDesempenoConsultaPort):
 
     async def obtener_titulos_actividades(self, actividad_ids):
         return self._titulos_actividades
+
+    async def obtener_nombres_de_actividades(self, actividad_ids):
+        return {}
 
     async def obtener_actividad_resumen(self, actividad_id):
         raise NotImplementedError
@@ -82,6 +88,15 @@ class _ComisionConsultaPortFake(ComisionConsultaPort):
 
     async def listar_estudiantes(self, comision_id):
         raise NotImplementedError
+
+    async def comisiones_del_docente(self, docente_id, materia_id):
+        if not await self.esta_asignado_a_materia(docente_id, materia_id):
+            return frozenset()
+        comisiones = await self.listar_comisiones_por_materia(materia_id)
+        return frozenset(c.id for c in comisiones) or frozenset({materia_id})
+
+    async def estudiante_estuvo_en(self, estudiante_id, comision_id):
+        return True
 
     async def esta_asignado_a_materia(self, docente_id, materia_id) -> bool:
         return True

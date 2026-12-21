@@ -1,0 +1,13 @@
+{
+  "us_id": "US-13.3.4",
+  "fecha": "2026-12-20",
+  "componente": "src/identidad (retiro de invitaciones y registro), migración e6f8a0b2c4d7 y frontend (aviso de link viejo)",
+  "metricas": {"pylint": null, "cc_maximo": "≤ 10", "mi_minimo": null, "coverage": null},
+  "umbrales": {"pylint_min": 8.0, "cc_max": 10, "mi_min": 20, "coverage_min": 95.0},
+  "tests": {"unit": "2165 passed, 3 skipped", "bdd": "848 passed", "integracion": "816 passed, 1 skipped", "vitest": "1021 tests (1 intermitente conocido de RevisionEvaluacionDocente, pasa solo)"},
+  "designreviewer": {"advertencias": 151, "tope_anterior": 159, "tope_nuevo": 151, "bloqueantes": 0},
+  "frontend": {"tsc": "limpio", "oxlint": "sin errores nuevos"},
+  "import_linter": "12 contratos, 0 rotos",
+  "mypy": "463 archivos, sin errores",
+  "nota": "Es una US de retiro: se borran unas 4000 líneas y bajan las advertencias de DesignReviewer de 159 a 151."
+}

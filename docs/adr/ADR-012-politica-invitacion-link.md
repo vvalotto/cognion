@@ -1,6 +1,6 @@
 # ADR-012 — Política de invitación por link: expiración y canal de entrega (RF-01)
 
-**Estado:** Aceptado
+**Estado:** Aceptado; la invitación se retiró con `ADR-043` (2026-12-20)
 **Fecha:** 2026-07-16
 
 ---

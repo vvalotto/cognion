@@ -11,7 +11,6 @@ from src.analytics.entities.ports.comision_consulta_port import (
     EstudianteResumen,
 )
 from src.analytics.entities.ports.evaluacion_desempeno_consulta_port import (
-    ActividadResumen,
     EvaluacionDesempenoConsultaPort,
 )
 
@@ -67,12 +66,13 @@ class ObtenerCompletitudPorActividadUseCase:
         actividad = await self._evaluacion_puerto.obtener_actividad_resumen(actividad_id)
         if actividad is None:
             raise ActividadNoExiste(actividad_id)
-        if not await self._comision_puerto.esta_asignado_a_materia(
+        propias = await self._comision_puerto.comisiones_del_docente(
             docente_id, actividad.materia_id
-        ):
+        )
+        if not propias:
             raise MateriaNoAutorizada(actividad.materia_id)
 
-        roster = await _roster_aplicable(self._comision_puerto, actividad)
+        roster = await _roster_aplicable(self._comision_puerto, actividad.comisiones_ids & propias)
         estados = await self._evaluacion_puerto.listar_estados_de_actividad(
             actividad_id, [estudiante.id for estudiante in roster]
         )
@@ -81,14 +81,14 @@ class ObtenerCompletitudPorActividadUseCase:
 
 
 async def _roster_aplicable(
-    comision_puerto: ComisionConsultaPort, actividad: ActividadResumen
+    comision_puerto: ComisionConsultaPort, comisiones: frozenset[UUID]
 ) -> list[EstudianteResumen]:
-    """Roster de las comisiones de la actividad (`US-RT-02`: toda actividad tiene las suyas)."""
+    """Roster de las comisiones de la actividad que el docente tiene asignadas (`US-13.1.2`)."""
     vistos: dict[UUID, EstudianteResumen] = {}
-    for comision_id in actividad.comisiones_ids:
+    for comision_id in comisiones:
         for estudiante in await comision_puerto.listar_estudiantes(comision_id):
             vistos[estudiante.id] = estudiante
-    return list(vistos.values())
+    return sorted(vistos.values(), key=lambda e: (e.nombre.casefold(), e.id))
 
 
 def _detalle_de(roster: list[EstudianteResumen], estados: dict[UUID, str]) -> list[CompletitudFila]:

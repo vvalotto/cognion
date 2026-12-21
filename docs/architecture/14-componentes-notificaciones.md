@@ -121,7 +121,6 @@ Sin capa `interface_adapters` (no hay HTTP) y sin entidades de dominio: `entitie
 | Identidad | Su adaptador `canal_recuperacion_port_in_process` (implementa `CanalRecuperacionPort`, `US-ADJ-38`) envía por `notificaciones.publico` (`EmailsDeNotificaciones`); el texto del email es de Identidad y no usa los casos de uso de este BC |
 | Servidor SMTP | `smtplib` desde `src/shared/frameworks/smtp.py`; con `EMAIL_MODO=consola` no se envía y el cuerpo queda en el log |
 
-El correo de invitación de Identidad **no pasa por este BC**: usa su propio adaptador (`src/identidad/frameworks/smtp/`).
 
 ## Decisiones reflejadas
 `ADR-006` (llamada directa Actividad Evaluativa → Notificaciones), `ADR-023` (cuenta SMTP por materia), `ADR-012`.
@@ -141,5 +140,5 @@ Un canal nuevo (otro además del correo), un tipo de aviso nuevo o un BC nuevo q
 
 ## Sin verificar
 - ⚠ Un destinatario que falla no se reintenta ni queda registrado fuera del log: no hay forma de saber luego a quién no le llegó el aviso.
-- ⚠ Hay dos adaptadores de correo (`SmtpCanalEnvio` y el de invitaciones de Identidad); el código SMTP es uno solo, en `shared/frameworks/smtp.py` (`ADR-023`).
+- El código SMTP es uno solo, en `shared/frameworks/smtp.py` (`ADR-023`).
 - ⚠ La demora del envío contra un servidor real no está medida.

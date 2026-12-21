@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from src.identidad.entities.comision import Comision
+from src.identidad.entities.inscripcion import EstadoInscripcion
 from src.identidad.entities.ports.comision_query_port import (
     ComisionQueryPort,
     EstudianteConEmail,
@@ -16,7 +17,7 @@ from src.identidad.entities.ports.comision_query_port import (
 )
 from src.identidad.frameworks.db.models import (
     ComisionModel,
-    EstudianteModel,
+    InscripcionModel,
     UsuarioModel,
     comision_docentes,
 )
@@ -65,17 +66,30 @@ class SQLAlchemyComisionQueryRepository(ComisionQueryPort):
         ]
 
     async def listar_estudiantes(self, comision_id: UUID) -> list[EstudianteResumen]:
-        """Lista los estudiantes inscriptos en una comisión. Sin inscriptos → lista vacía."""
+        """Lista los inscriptos en una comisión, por nombre. Sin inscriptos → lista vacía."""
         query = (
             select(UsuarioModel)
-            .join(EstudianteModel, EstudianteModel.id == UsuarioModel.id)
-            .where(EstudianteModel.comision_id == comision_id)
+            .join(InscripcionModel, InscripcionModel.estudiante_id == UsuarioModel.id)
+            .where(
+                InscripcionModel.comision_id == comision_id,
+                InscripcionModel.estado == EstadoInscripcion.ACTIVA.value,
+            )
+            .order_by(UsuarioModel.nombre, UsuarioModel.id)
         )
         resultado = await self._session.execute(query)
         return [
             EstudianteResumen(id=modelo.id, nombre=modelo.nombre)
             for modelo in resultado.scalars().all()
         ]
+
+    async def tiene_inscripciones(self, comision_id: UUID) -> bool:
+        """Si la comisión tiene alguna inscripción, activa o de baja."""
+        consulta = (
+            select(InscripcionModel.estudiante_id)
+            .where(InscripcionModel.comision_id == comision_id)
+            .limit(1)
+        )
+        return (await self._session.execute(consulta)).scalar_one_or_none() is not None
 
     async def listar_estudiantes_con_email(self, comision_id: UUID) -> list[EstudianteConEmail]:
         """Lista los estudiantes inscriptos en una comisión, incluido su email (`US-5.1.1`).
@@ -86,8 +100,11 @@ class SQLAlchemyComisionQueryRepository(ComisionQueryPort):
         """
         query = (
             select(UsuarioModel)
-            .join(EstudianteModel, EstudianteModel.id == UsuarioModel.id)
-            .where(EstudianteModel.comision_id == comision_id)
+            .join(InscripcionModel, InscripcionModel.estudiante_id == UsuarioModel.id)
+            .where(
+                InscripcionModel.comision_id == comision_id,
+                InscripcionModel.estado == EstadoInscripcion.ACTIVA.value,
+            )
             .where(UsuarioModel.deshabilitada.is_(False))
         )
         resultado = await self._session.execute(query)

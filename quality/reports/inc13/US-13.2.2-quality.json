@@ -1,0 +1,80 @@
+{
+  "us_id": "US-13.2.2",
+  "fecha": "2026-12-17",
+  "componente": "src/identidad (inscripción por autoservicio) y frontend (Mis materias, menú, Inicio)",
+  "metricas": {
+    "pylint": 9.91,
+    "cc_promedio": 1.47,
+    "cc_maximo": 8,
+    "mi_minimo": 46.04,
+    "coverage": null
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "codeguard": {
+    "archivos_analizados": 12,
+    "errors": 27,
+    "warnings": 2,
+    "infos": 79,
+    "reporte": "quality/reports/inc13/US-13.2.2-codeguard.json",
+    "checks": {
+      "Security": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 12
+      },
+      "PEP8": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 12
+      },
+      "Complexity": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 12
+      },
+      "DeadCode": {
+        "errors": 12,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Maintainability": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 12
+      },
+      "Pylint": {
+        "errors": 1,
+        "warnings": 2,
+        "infos": 9
+      },
+      "Spelling": {
+        "errors": 12,
+        "warnings": 0,
+        "infos": 0
+      },
+      "Types": {
+        "errors": 2,
+        "warnings": 0,
+        "infos": 10
+      },
+      "UnusedImports": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 12
+      }
+    }
+  },
+  "estado": "APROBADO",
+  "observaciones": [
+    "Cobertura del backend: la mide el CI del PR.",
+    "DesignReviewer: 0 bloqueantes, 159 advertencias (tope 159).",
+    "Tests corridos en local: unitarios completos, 27 escenarios BDD de la historia y 339 de integración y BDD (Identidad, inc1, inc12, inc5-adj), y Vitest con umbrales de cobertura vía scripts/calidad.sh.",
+    "Los errores de CodeGuard son del entorno de la herramienta (DeadCode y Spelling sin sus binarios, timeouts de 10 s de pylint y mypy); mypy sobre src/ corre en scripts/calidad.sh, en verde.",
+    "Pylint por archivo de CodeGuard marca < 8 en inscripcion_router.py y schemas.py; sobre el conjunto de archivos da 9.91."
+  ]
+}

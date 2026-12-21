@@ -141,7 +141,10 @@ async def activar_comision(
     comision_id: UUID,
     controller: ComisionesController = Depends(get_comisiones_controller),
 ) -> ComisionSalida:
-    """Reactiva una comisión deshabilitada; 404 si no existe."""
+    """Reactiva una comisión deshabilitada.
+
+    404 si no existe y 422 si algún inscripto ya cursa la materia en otra comisión abierta.
+    """
     return await controller.activar_comision(comision_id)
 
 

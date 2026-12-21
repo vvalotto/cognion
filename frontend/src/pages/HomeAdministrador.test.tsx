@@ -22,7 +22,20 @@ describe("HomeAdministrador", () => {
     cleanup()
   })
 
-  it("muestra el saludo genérico", () => {
+  it("saluda por el nombre de la cuenta cuando el token lo trae", () => {
+    const payload = btoa(JSON.stringify({ sub: "u1", nombre: "Ana Perez" }))
+    localStorage.setItem(
+      "cognion.session",
+      JSON.stringify({ token: `x.${payload}.y`, rol: "administrador" }),
+    )
+
+    renderHomeAdministrador()
+
+    expect(screen.getByRole("heading", { name: "Hola, Ana Perez" })).toBeInTheDocument()
+    localStorage.removeItem("cognion.session")
+  })
+
+  it("muestra el saludo genérico si el token no trae nombre", () => {
     renderHomeAdministrador()
 
     expect(screen.getByRole("heading", { name: "Hola, Administrador" })).toBeInTheDocument()

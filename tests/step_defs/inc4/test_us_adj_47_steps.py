@@ -1,5 +1,6 @@
 """Steps BDD de US-ADJ-47
-(`tests/features/inc5-adj/US-ADJ-47-completitud-por-actividad.feature`)."""
+(`tests/features/inc5-adj/US-ADJ-47-completitud-por-actividad.feature`).
+"""
 
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ from src.identidad.frameworks.security.password_hasher import BcryptPasswordHash
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from tests._estudiantes import estudiante_en, guardar_usuario
 from tests._eventos import evento_completo
 from tests.integration.conftest import asignar_docente_a_materia
 
@@ -93,10 +95,10 @@ async def _comision_con_estudiantes(session, materia_id, cantidad: int):
 
     estudiantes = []
     for _ in range(cantidad):
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             "Estudiante", f"estudiante.{uuid.uuid4()}@fiuner.edu.ar", hasher.hash("x"), comision.id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
         estudiantes.append(estudiante)
     return comision, estudiantes
@@ -147,6 +149,19 @@ async def _finalizar(store: SQLAlchemyEventStore, evaluacion_id) -> None:
     )
 
 
+async def _asignar_a_las_comisiones_de(materia_id, headers: dict[str, str]) -> None:
+    """Asigna al docente de `headers` a toda la materia: ve solo sus comisiones (`US-13.1.2`)."""
+    token = headers["Authorization"].removeprefix("Bearer ")
+    async with unidad_de_trabajo() as session:
+        await session.execute(
+            text(
+                "INSERT INTO comision_docentes (comision_id, docente_id) "
+                "SELECT id, :d FROM comision WHERE materia_id = :m ON CONFLICT DO NOTHING"
+            ),
+            {"d": PyJWTIssuer().verificar(token).usuario_id, "m": materia_id},
+        )
+
+
 async def _actividad_creada(
     store: SQLAlchemyEventStore, actividad_id, materia_id, comisiones_ids: frozenset | None = None
 ) -> None:
@@ -193,6 +208,7 @@ def actividad_restringida_con_cuatro_estudiantes(context):
     context["actividad_id"], materia_id, context["estudiantes"] = run_async(_setup())
     context["headers"] = _headers_docente()
     run_async(asignar_docente_a_materia(str(materia_id), context["headers"]))
+    run_async(_asignar_a_las_comisiones_de(materia_id, context["headers"]))
 
 
 @given("1 finalizó, 1 está en curso, 1 suspendió y 1 nunca inició")
@@ -232,6 +248,7 @@ def actividad_sin_restriccion_dos_comisiones(context):
     context["actividad_id"], materia_id, context["estudiantes"] = run_async(_setup())
     context["headers"] = _headers_docente()
     run_async(asignar_docente_a_materia(str(materia_id), context["headers"]))
+    run_async(_asignar_a_las_comisiones_de(materia_id, context["headers"]))
 
 
 @given("un actividad_id que no corresponde a ninguna actividad")

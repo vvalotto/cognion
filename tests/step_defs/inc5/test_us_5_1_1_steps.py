@@ -29,6 +29,7 @@ from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 scenarios("../../features/inc5/US-5.1.1-infraestructura-notificaciones.feature")
 
@@ -89,10 +90,10 @@ async def _deshabilitar_comision(comision: Comision) -> None:
 async def _inscribir_estudiante(comision_id: uuid.UUID, nombre: str) -> Usuario:
     async with unidad_de_trabajo() as session:
         usuario_repo = SQLAlchemyUsuarioRepository(session)
-        estudiante = Usuario.crear_estudiante(
+        estudiante = estudiante_en(
             nombre, f"{nombre.lower()}.{uuid.uuid4()}@fiuner.edu.ar", "hash", comision_id
         )
-        await usuario_repo.guardar(estudiante)
+        await guardar_usuario(usuario_repo, estudiante)
         return estudiante
 
 

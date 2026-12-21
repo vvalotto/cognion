@@ -10,6 +10,7 @@ from src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo import (
 )
 from src.actividad_evaluativa.entities.errors import (
     ComisionCerrada,
+    ComisionNoAutorizada,
     ConcurrenciaOptimistaError,
     EstudianteNoExiste,
     SesionNoExiste,
@@ -80,23 +81,21 @@ class UnirseASesionEnVivoUseCase:
         """Une al Estudiante a la sesión, o devuelve su participación existente (INV-AEV-06).
 
         Levanta `EstudianteNoExiste` si el actor no es un Estudiante válido, `SesionNoExiste` si
-        `sesion_id` no tiene stream, `ComisionCerrada` (422, `US-MF-04a`) si la comisión del
-        estudiante está cerrada y `SesionYaFinalizada` si la sesión ya terminó — una sesión
+        `sesion_id` no tiene stream, `ComisionNoAutorizada` (403) si no tiene inscripción activa en
+        la comisión de la sesión, `ComisionCerrada` (422, `US-MF-04a`) si esa comisión está
+        cerrada y `SesionYaFinalizada` si la sesión ya terminó — una sesión
         `EnEspera` o `EnCurso` admite la unión (unión tardía). Al final publica por el canal en
         vivo la lista de participantes actualizada, también en el caso idempotente; un fallo de
         broadcast no revierte la unión (el canal es best-effort).
         """
         if not await self._estudiante_consulta.existe(estudiante_id):
             raise EstudianteNoExiste(estudiante_id)
-        if await self._estudiante_consulta.comision_esta_cerrada(estudiante_id):
-            raise ComisionCerrada(
-                await self._estudiante_consulta.obtener_comision_id(estudiante_id)
-            )
-
         eventos_sesion = await self._event_store.load(AGGREGATE_TYPE_SESION, sesion_id)
         if not eventos_sesion:
             raise SesionNoExiste(sesion_id)
-        ActividadEvaluativaEnVivo.reconstruir(historia(eventos_sesion)).validar_para_unirse()
+        sesion = ActividadEvaluativaEnVivo.reconstruir(historia(eventos_sesion))
+        await self._exigir_inscripcion(estudiante_id, sesion.comision_id)
+        sesion.validar_para_unirse()
 
         participacion = await self._unir_o_reutilizar(sesion_id, estudiante_id)
 
@@ -106,6 +105,14 @@ class UnirseASesionEnVivoUseCase:
         )
         await self._canal.publicar(sesion_id, _mensaje_participantes(participantes, nombres))
         return participacion
+
+    async def _exigir_inscripcion(self, estudiante_id: UUID, comision_id: UUID) -> None:
+        """Exige inscripción activa en la comisión de la sesión, y que esa comisión esté abierta."""
+        inscripciones = await self._estudiante_consulta.inscripciones(estudiante_id)
+        if not inscripciones.puede_ver({comision_id}):
+            raise ComisionNoAutorizada(comision_id)
+        if not inscripciones.puede_rendir({comision_id}):
+            raise ComisionCerrada(comision_id)
 
     async def _unir_o_reutilizar(self, sesion_id: UUID, estudiante_id: UUID) -> ParticipacionEnVivo:
         """Crea la `ParticipacionEnVivo` si no existe; si ya existe, la devuelve sin tocarla."""

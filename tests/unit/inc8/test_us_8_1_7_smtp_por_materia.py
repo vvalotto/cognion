@@ -7,15 +7,8 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from src.identidad.entities.comision import Comision
-from src.identidad.use_cases.generar_invitacion import GenerarInvitacionUseCase
 from src.settings import CuentaSmtpMateria, Settings, settings
 from src.shared.frameworks.smtp import enviar_email, resolver_cuenta_smtp
-from tests.unit.inc1._fakes import (
-    FakeComisionRepository,
-    FakeInvitacionRepository,
-    FakeNotificador,
-)
 
 MATERIA_CON_CUENTA = uuid4()
 MATERIA_SIN_CUENTA = uuid4()
@@ -125,22 +118,3 @@ def test_en_produccion_una_cuenta_de_ejemplo_se_rechaza_sin_filtrar_la_clave(
     texto = str(info.value)
     assert "SMTP_CUENTAS_POR_MATERIA" in texto
     assert "no-filtrar-esto" not in texto
-
-
-async def test_la_invitacion_se_envia_con_la_materia_de_la_comision() -> None:
-    """Escenario 6: `GenerarInvitacion` pasa `comision.materia_id` al notificador."""
-    comision_repo, invitacion_repo, notificador = (
-        FakeComisionRepository(),
-        FakeInvitacionRepository(),
-        FakeNotificador(),
-    )
-    docente_id = uuid4()
-    comision = Comision.crear(MATERIA_CON_CUENTA, "lu 10-12", uuid4())
-    comision.asignar_docente(docente_id)
-    await comision_repo.guardar(comision)
-
-    await GenerarInvitacionUseCase(comision_repo, invitacion_repo, notificador).execute(
-        comision.id, docente_id, "alumno@uner.edu.ar", solicitante_id=docente_id
-    )
-
-    assert notificador.materias == [MATERIA_CON_CUENTA]

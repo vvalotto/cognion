@@ -1,0 +1,15 @@
+{
+  "us_id": "US-13.3.1",
+  "fecha": "2026-12-19",
+  "componente": "src/identidad (baja de un inscripto, motivo de_baja, orden del listado), src/analytics (orden del detalle de completitud) y frontend",
+  "metricas": {"pylint": 9.92, "cc_maximo": "≤ 10", "mi_minimo": 44.8, "coverage": null},
+  "umbrales": {"pylint_min": 8.0, "cc_max": 10, "mi_min": 20, "coverage_min": 95.0},
+  "codeguard": {
+    "archivos_analizados": 13,
+    "reporte": "quality/reports/inc13/US-13.3.1-codeguard.json",
+    "nota": "El aviso de pylint de schemas.py es conocido (Pydantic); el de baja_de_estudiante_router.py no se reproduce (pylint directo: 10.00). DeadCode, Spelling, Types y los timeouts son del entorno de la herramienta."
+  },
+  "designreviewer": {"advertencias": 159, "tope": 159, "bloqueantes": 0},
+  "frontend": {"vitest": "1051 tests", "tsc": "limpio", "oxlint": "sin errores nuevos"},
+  "import_linter": "12 contratos, 0 rotos"
+}

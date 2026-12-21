@@ -37,7 +37,7 @@ Plataforma web de evaluación universitaria basada en cuestionarios que permite 
 |-------|-------------------|
 | Administrador | Gestiona problemas de cuentas de usuarios |
 | Docente | Arma y mantiene el banco de preguntas, crea y conduce sesiones, accede a analytics y KPIs |
-| Estudiante | Se registra vía invitación, participa en sesiones, consulta su propio desempeño |
+| Estudiante | Crea su cuenta y se anota en sus materias, participa en sesiones, consulta su propio desempeño |
 
 ## Requerimientos por área de dominio
 
@@ -47,6 +47,11 @@ Plataforma web de evaluación universitaria basada en cuestionarios que permite 
 El docente genera un link de invitación por comisión. El estudiante se registra usando ese link y queda automáticamente asignado a la comisión correspondiente, sin requerir aprobación del docente.  
 - **Criterios de aceptación:** Al completar el registro con un link válido, el estudiante aparece asignado a la comisión en el sistema.  
 - **Casos límite:** Comportamiento ante link vencido o inválido — a definir.
+
+> **Retirado 2026-12-20 (RF-01, `US-13.3.4`, `ADR-043`, Incremento 13):** el link de invitación, individual o grupal, **se
+> retiró**. El estudiante crea su cuenta por el autoregistro (RF-25) y se anota solo en las comisiones que cursa desde
+> «Mis materias» (RF-26). Los links ya emitidos dejan de servir y quien abre uno ve un aviso con «Crear cuenta» e
+> «Ingresar». El texto de arriba se conserva como historia.
 
 **RF-02 — Roles de usuario**  
 El sistema distingue tres roles: administrador, docente y estudiante. Cada rol accede únicamente a las funcionalidades que le corresponden.  
@@ -178,8 +183,47 @@ Cualquier usuario que no recuerde su contraseña puede solicitar restablecerla i
 
 **RF-25 — Autoregistro de Docente y Estudiante**  
 Cualquier persona puede crear su propia cuenta como Docente o Estudiante sin invitación previa ni aprobación del administrador, eligiendo su perfil. Un Estudiante que se autoregistra debe elegir su Materia y Comisión de una lista pública. Una cuenta autoregistrada queda activa de inmediato.  
-- **Criterios de aceptación:** El autoregistro convive con el registro por invitación existente (RF-01) y con el alta directa por el administrador (RF-03) — no los reemplaza, son tres vías de alta independientes. El autoregistro no admite el perfil Administrador. La contraseña elegida cumple la misma regla de complejidad que RF-19/RF-24.  
+- **Criterios de aceptación:** El autoregistro convive con el alta directa por el administrador (RF-03) — son dos vías de alta independientes (el registro por invitación, RF-01, se retiró en `US-13.3.4`). El autoregistro no admite el perfil Administrador. La contraseña elegida cumple la misma regla de complejidad que RF-19/RF-24.  
 - **Casos límite:** Email ya registrado — el sistema rechaza el autoregistro con un mensaje explicando el motivo. Comisión inexistente en el autoregistro de Estudiante — mismo rechazo.
+
+> **Revisión 2026-12-17 (RF-25, `US-13.2.1`, Incremento 13):** el Estudiante **ya no elige Materia ni Comisión al
+> autoregistrarse**: la cuenta nace sin inscripciones y después se anota en las comisiones que cursa («Mis materias»,
+> `US-13.2.2`). Deja de regir el caso límite de comisión inexistente. El alta directa por el administrador (RF-03) crea
+> la cuenta de un Estudiante también sin inscripciones.
+
+> **Agregado 2026-12-17** (Incremento 13, `US-13.2.2`, Issue #810): surge del pedido de que un Estudiante pueda cursar
+> varias materias con una sola cuenta.
+
+**RF-26 — Inscripción del Estudiante en comisiones**  
+Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis materias», sin invitación ni aprobación. Puede cursar varias materias a la vez, con una sola comisión por materia, y si recursa una materia puede hacerlo en otra comisión.  
+- **Criterios de aceptación:** Se ofrecen solo las comisiones abiertas y habilitadas, de una materia activa y con al menos un docente asignado, con su materia, horario y docentes. Al anotarse, el Estudiante ve de inmediato las actividades de esa comisión. Una inscripción en una comisión cerrada no impide anotarse en otra comisión de la misma materia. Volver a anotarse en una comisión que dejó y sigue abierta reactiva la inscripción anterior. Solo el propio Estudiante se anota por esta vía.  
+- **Casos límite:** Ya cursa la materia en otra comisión abierta, o pide anotarse en dos comisiones de la misma materia a la vez — se acepta una sola inscripción. Comisión cerrada, dada de baja, de una materia dada de baja, sin docente o inexistente — el sistema rechaza la inscripción aunque se la pida directamente a la API.
+
+> **Ampliado 2026-12-17 (RF-26, `US-13.2.3`, Issue #811):** el Estudiante también puede **dejar una materia** que cursa y
+> **pasarse a otra comisión de esa materia** en un solo paso, desde «Mis materias». Lo que ya rindió no se borra y cambiar
+> de comisión no le da otro intento en una actividad que ya rindió. Las comisiones que dejó o que se cerraron aparecen en
+> «Cursadas anteriores», solo de consulta. No puede dejar ni cambiar de comisión mientras tenga una evaluación sin terminar
+> (en curso o suspendida) en la comisión que cursa, ni dejar una comisión cerrada. Si el cambio se rechaza, sigue anotado
+> donde estaba.
+
+> **Ampliado 2026-12-17 (RF-26, `US-13.2.4`, Issue #812):** «Mis actividades» reúne en una sola pantalla las actividades de todas
+> las comisiones que cursa, agrupadas por materia, y «Mi desempeño» se elige por **materia y comisión** (las que cursa y las
+> cursadas anteriores), con los resultados de cada una por separado. Una cursada anterior se consulta desde «Ver mi
+> desempeño» en «Mis materias»; es solo de consulta. La nota final no se muestra al estudiante.
+
+> **Ampliado 2026-12-19 (RF-26, `US-13.3.1`, Issue #813):** el **Docente** (en sus comisiones) y el **Administrador** pueden
+> **dar de baja a un inscripto** desde el detalle de la comisión. Lo rendido no se borra, el Estudiante la ve en «Cursadas
+> anteriores» como «De baja» y puede volver a anotarse. No se puede con una evaluación sin terminar ni en una comisión
+> cerrada, y no se envía correo. El listado de inscriptos se muestra ordenado por nombre.
+
+> **Ampliado 2026-12-20 (RF-26, `US-13.3.2`, Issue #814):** el **Administrador** ve en la cuenta de un Estudiante lo que cursa,
+> las comisiones abiertas y sus cursadas anteriores, y puede **inscribirlo, cambiarlo de comisión o darlo de baja**, con las
+> mismas reglas que al anotarse. Un cambio hecho por el Administrador deja la comisión anterior como «De baja». Una cuenta
+> inactiva no se puede inscribir ni cambiar.
+
+> **Ampliado 2026-12-20 (RF-26, `US-13.3.3`, Issue #815):** una comisión no vuelve a estar abierta si eso deja a algún
+> inscripto en dos comisiones abiertas de la misma materia. **Reabrirla**, o **reactivarla** si estaba dada de baja, se
+> rechaza diciendo quiénes chocan y en qué horario cursan la materia.
 
 > **Nota de complejidad de contraseña (afecta RF-01, RF-03, RF-19, RF-24, RF-25):** desde el
 > Incremento 5-ADJ (`US-ADJ-36`), toda contraseña nueva exige mínimo 12 caracteres (sube de 8)
@@ -196,7 +240,7 @@ Cualquier persona puede crear su propia cuenta como Docente o Estudiante sin inv
 - Dos modalidades de sesión: en vivo (Kahoot!-style) y período abierto
 - Banco de preguntas con metadatos de clasificación temática y dificultad
 - Tipos de pregunta: opción múltiple (una correcta) y verdadero/falso
-- Registro de estudiantes por invitación por comisión
+- ~~Registro de estudiantes por invitación por comisión~~ (retirado en `US-13.3.4`, RF-01)
 - Portal del estudiante con historial y desempeño propio
 - Analytics del docente: por alumno, por curso, por tema
 - Notificaciones por email en apertura y cierre de sesiones abiertas
@@ -210,7 +254,7 @@ Cualquier persona puede crear su propia cuenta como Docente o Estudiante sin inv
 - Recuperación de contraseña por autoservicio, sin depender del administrador — RF-24
   (agregado 2026-09-16)
 - Autoregistro de Docente y Estudiante sin invitación ni aprobación, conviviendo con el
-  registro por invitación (RF-01) y el alta directa por administrador (RF-03) — RF-25
+  alta directa por administrador (RF-03) — RF-25
   (agregado 2026-09-16)
 
 ### Fuera de alcance
@@ -232,5 +276,5 @@ Cualquier persona puede crear su propia cuenta como Docente o Estudiante sin inv
 
 - **Algoritmo de puntaje en modo en vivo**: debe combinar tiempo de respuesta, corrección, dificultad e importancia conceptual. Requiere una sesión de diseño con opciones concretas y ejemplos numéricos antes de implementar.
 - **Mecanismo de importación desde PDF**: definir si el parseo es automático, asistido, o manual con plantilla estructurada.
-- **Comportamiento ante link de invitación vencido o inválido**: ¿se muestra error, se redirige, se permite solicitar uno nuevo?
+- ~~**Comportamiento ante link de invitación vencido o inválido**~~ — sin objeto desde que se retiró la invitación (`US-13.3.4`).
 - **Puntaje negativo en modo en vivo**: definir si una respuesta incorrecta resta puntos, da cero, o tiene otro tratamiento.

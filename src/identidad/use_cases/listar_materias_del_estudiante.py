@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from uuid import UUID
 
-from src.identidad.entities.errors import ComisionNoExiste, MateriaNoExiste, UsuarioNoExiste
-from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
+from src.identidad.entities.errors import MateriaNoExiste, UsuarioNoExiste
+from src.identidad.entities.ports.inscripcion_repository_port import InscripcionRepositoryPort
 from src.identidad.entities.ports.materia_port import MateriaPort
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
 from src.identidad.entities.usuario import Estudiante
@@ -21,37 +21,34 @@ class MateriaEstudianteResumen:
 
 
 class ListarMateriasDelEstudianteUseCase:
-    """Resuelve la materia de la comisión del Estudiante autenticado (RF-11)."""
+    """Resuelve las materias de las inscripciones activas del Estudiante (RF-11)."""
 
     def __init__(
         self,
         usuario_repositorio: UsuarioRepositoryPort,
-        comision_repositorio: ComisionRepositoryPort,
+        inscripciones: InscripcionRepositoryPort,
         materia_port: MateriaPort,
     ) -> None:
         """Recibe los repositorios de usuarios/comisiones y el puerto de materias a usar."""
         self._usuario_repositorio = usuario_repositorio
-        self._comision_repositorio = comision_repositorio
+        self._inscripciones = inscripciones
         self._materia_port = materia_port
 
     async def execute(self, estudiante_id: UUID) -> list[MateriaEstudianteResumen]:
-        """Devuelve la materia de la comisión del Estudiante, en una lista de a lo sumo un ítem.
+        """Devuelve las materias en las que el Estudiante tiene una inscripción activa.
 
-        Lanza `UsuarioNoExiste`/`ComisionNoExiste`/`MateriaNoExiste` si alguna referencia
-        resultara inválida — no debería ocurrir dado INV-ID-05, pero cada repositorio/puerto
-        puede devolver `None`.
+        Lanza `UsuarioNoExiste`/`MateriaNoExiste` si alguna referencia resultara inválida. Un
+        Estudiante sin inscripciones activas no tiene materias.
         """
         usuario = await self._usuario_repositorio.obtener_por_id(estudiante_id)
         if usuario is None:
             raise UsuarioNoExiste(estudiante_id)
         assert isinstance(usuario.perfil, Estudiante)
 
-        comision = await self._comision_repositorio.obtener_por_id(usuario.perfil.comision_id)
-        if comision is None:
-            raise ComisionNoExiste(usuario.perfil.comision_id)
-
-        materia = await self._materia_port.obtener(comision.materia_id)
-        if materia is None:
-            raise MateriaNoExiste(comision.materia_id)
-
-        return [MateriaEstudianteResumen(id=materia.id, nombre=materia.nombre)]
+        resumenes = []
+        for materia_id in await self._inscripciones.materias_activas(estudiante_id):
+            materia = await self._materia_port.obtener(materia_id)
+            if materia is None:
+                raise MateriaNoExiste(materia_id)
+            resumenes.append(MateriaEstudianteResumen(id=materia.id, nombre=materia.nombre))
+        return resumenes

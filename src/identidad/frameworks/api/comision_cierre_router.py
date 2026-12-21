@@ -55,6 +55,6 @@ async def reabrir_comision(comision_id: UUID, cierre: _Cierre = Depends(_cierre)
     """Reabre una comisión cerrada; solo un docente asignado.
 
     403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está
-    deshabilitada.
+    deshabilitada o si algún inscripto ya cursa la materia en otra comisión abierta (con quiénes).
     """
     return await cierre.controller.reabrir(comision_id, cierre.docente_id)

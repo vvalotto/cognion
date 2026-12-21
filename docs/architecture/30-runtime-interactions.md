@@ -73,41 +73,35 @@ sequenceDiagram
 
 ---
 
-## Flujo 2 — Registro de estudiantes por link grupal
+## Flujo 2 — Un estudiante crea su cuenta y se anota
 
 ```mermaid
 sequenceDiagram
-    actor D as Docente
     actor E as Estudiante
-    participant GI as GenerarInvitacionGrupal
-    participant OI as ObtenerInvitacion
-    participant RE as RegistrarEstudiante
-    participant Inv as InvitacionRepository
+    participant AE as AutoregistrarEstudiante
+    participant LC as ListarComisionesParaEstudiante
+    participant AC as AnotarseEnComision
     participant Usu as UsuarioRepository
+    participant Ins as InscripcionRepository
 
-    D->>GI: POST /comisiones/{id}/invitaciones-grupales (15 / 60 / 1440 min)
-    GI->>GI: exige docente asignado a la comisión
-    GI->>Inv: reemplazar(vigente anterior revocada, nueva)
-    GI-->>D: link con token
-    D-->>E: comparte el link
-    E->>OI: GET /identidad/invitaciones/{token}
-    OI-->>E: preview (materia, horario) o motivo de rechazo
-    E->>RE: POST /identidad/registro (token, nombre, email, contraseña)
-    RE->>Inv: obtener_por_token y verificar vigencia
-    RE->>Usu: existe_email
-    RE->>RE: valida la política de contraseña
-    RE->>Usu: guardar (Estudiante en la comisión)
-    RE->>Inv: incrementar_usos (suma en la base)
-    RE-->>E: cuenta creada
+    E->>AE: POST /identidad/autoregistro/estudiante (nombre, email, contraseña)
+    AE->>Usu: existe_email
+    AE->>AE: valida la política de contraseña
+    AE->>Usu: guardar (Estudiante sin inscripciones)
+    AE-->>E: cuenta creada
+    E->>LC: GET /identidad/estudiante/comisiones
+    LC-->>E: lo que cursa y las comisiones abiertas
+    E->>AC: POST /identidad/estudiante/inscripciones (comision_id)
+    AC->>Usu: bloquea la fila del estudiante
+    AC->>Ins: guardar inscripción activa
+    AC-->>E: anotado
 ```
 
-- Un solo link grupal vigente por comisión: generar otro revoca el anterior (`ADR-027`).
-- El link se puede usar varias veces hasta que vence (15 min, 1 h o 1 día) o se revoca; el contador de usos se suma **en la base**, porque varios estudiantes se registran a la vez.
-- Un registro rechazado (email repetido, contraseña débil) **no suma uso**.
-- Errores del registro con `detail.codigo`: invitación inválida, vencida, revocada o ya usada (la individual), email ya registrado, contraseña corta o sin complejidad.
-- El token no se imprime en el log de acceso (`/invitaciones/***`, `US-ADJ-68`).
+- No hay link ni invitación: el estudiante entra solo y elige sus comisiones (`RF-25`, `RF-26`, `ADR-043`).
+- Una sola comisión abierta por materia; la regla se valida con la fila del estudiante bloqueada (`ADR-042`).
+- Un link de invitación viejo muestra un aviso y lleva a «Crear cuenta» o «Ingresar»; el servidor ya no tiene esas rutas.
 
-**Tests:** `tests/features/inc9/US-ADJ-67-link-grupal.feature`, `tests/integration/inc9/test_us_adj_67_link_grupal_integration.py`, `tests/features/inc1/US-1.1.2-registro-estudiante.feature`, `tests/features/inc6-adj/US-ADJ-08-invitacion-preview.feature`.
+**Tests:** `tests/features/identidad/US-13.2.2-mis-materias.feature`, `tests/features/identidad/US-13.3.4-retiro-de-invitaciones.feature`.
 
 ---
 
@@ -254,7 +248,7 @@ sequenceDiagram
 - Cada flujo, con su feature en `tests/features/`.
 
 ## Cuándo hay que actualizarla
-Un caso de uso nuevo en un flujo, un mensaje nuevo del canal, un cambio en la política de bloqueo o de invitaciones, o un canal nuevo de notificación.
+Un caso de uso nuevo en un flujo, un mensaje nuevo del canal, un cambio en la política de bloqueo o de inscripciones, o un canal nuevo de notificación.
 
 ## Sin verificar
 - ⚠ Las secuencias se contrastaron con los docstrings y el código de los casos de uso y con la lista de features; no se ejecutaron en esta fase.

@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "us_id": "US-13.2.1",
+    "us_title": "Registro sin materia",
+    "us_points": 5,
+    "producto": "identidad",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2026-12-17T11:15:12.894744+00:00",
+    "completed_at": "2026-12-17T12:17:26.215368+00:00",
+    "total_elapsed_seconds": 3733,
+    "effective_seconds": 3733,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2026-12-17T11:15:13.339586+00:00",
+      "completed_at": "2026-12-17T11:15:18.165636+00:00",
+      "elapsed_seconds": 4,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Generación de Escenarios BDD",
+      "started_at": "2026-12-17T11:15:18.512610+00:00",
+      "completed_at": "2026-12-17T11:17:59.065749+00:00",
+      "elapsed_seconds": 160,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Plan de Implementación",
+      "started_at": "2026-12-17T11:17:59.553327+00:00",
+      "completed_at": "2026-12-17T11:19:06.666157+00:00",
+      "elapsed_seconds": 67,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2026-12-17T11:19:06.901584+00:00",
+      "completed_at": "2026-12-17T11:26:50.573964+00:00",
+      "elapsed_seconds": 463,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests Unitarios",
+      "started_at": "2026-12-17T11:26:52.073311+00:00",
+      "completed_at": "2026-12-17T11:46:09.366059+00:00",
+      "elapsed_seconds": 1157,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Tests de Integración",
+      "started_at": "2026-12-17T11:46:09.540085+00:00",
+      "completed_at": "2026-12-17T11:47:37.719519+00:00",
+      "elapsed_seconds": 88,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 6,
+      "phase_name": "Validación BDD",
+      "started_at": "2026-12-17T11:47:37.881242+00:00",
+      "completed_at": "2026-12-17T11:52:41.176941+00:00",
+      "elapsed_seconds": 303,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality Gates",
+      "started_at": "2026-12-17T11:52:41.336222+00:00",
+      "completed_at": "2026-12-17T11:58:47.368515+00:00",
+      "elapsed_seconds": 366,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentación",
+      "started_at": "2026-12-17T11:59:28.840907+00:00",
+      "completed_at": "2026-12-17T12:17:12.440052+00:00",
+      "elapsed_seconds": 1063,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte Final",
+      "started_at": "2026-12-17T12:17:12.646234+00:00",
+      "completed_at": "2026-12-17T12:17:25.952399+00:00",
+      "elapsed_seconds": 13,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 0,
+    "completed_tasks": 0,
+    "total_phases": 10,
+    "estimated_total_minutes": 0,
+    "actual_total_minutes": 0,
+    "variance_minutes": 0,
+    "variance_percent": 0.0
+  }
+}

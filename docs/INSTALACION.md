@@ -56,6 +56,12 @@ aplicación: `./cognion.sh email` (pide los datos sin eco y prueba la conexión)
 `./cognion.sh email consola`. Con `ENTORNO=produccion` la aplicación **exige** el correo configurado y no arranca en modo consola; el valor por
 defecto, `local`, es el que se probó.
 
+Los correos salen **desde el mismo proceso, después de responder**: quien crea una actividad o pide recuperar la contraseña no espera al servidor de correo.
+Un correo que falla se registra en el log y no se reintenta, y si la aplicación se cae justo después de responder ese correo se pierde. Al apagar la
+aplicación se espera hasta 10 segundos a los envíos pendientes. El pedido de recuperar la contraseña se limita a 3 por correo y 10 por origen cada 15
+minutos; el origen sale de `X-Forwarded-For`, que la aplicación solo acepta de los proxies de `FORWARDED_ALLOW_IPS` (el `docker-compose.yml` ya lo fija a la
+red interna con Caddy): no lo cambies, o todos los pedidos aparecerán con el origen del proxy y se limitarán entre sí.
+
 ## 4. Camino B — local, sin Docker
 
 1. Instalá `uv`, Node 22 y PostgreSQL 14+ (con `psql` y un rol con permiso para crear bases).
@@ -135,25 +141,24 @@ Esto lo hacen los scripts actualizados: **no restaures los scripts viejos** al v
 
 ## 8. Abrir la aplicación por la dirección correcta
 
-El link de invitación que el docente copia se arma con la dirección con la que **él** abrió la aplicación. Si entra por `localhost`, el link dirá
-`localhost` y **no funcionará en los celulares de los alumnos**. El docente debe abrir Cognión por la dirección pública (el dominio, o la IP o el
-nombre `.local` en el camino B) antes de generar el link.
+Los alumnos y los docentes deben abrir Cognión por la dirección pública (el dominio, o la IP o el nombre `.local` en el camino B). `localhost` solo
+funciona en la computadora donde corre el servidor y **no sirve en los celulares de los alumnos**: compartí en clase la dirección pública.
 
-## 9. Limitaciones conocidas de la versión 1.2
+## 9. Limitaciones conocidas de la versión 1.3
 
 - **El camino A (servidor con Docker) no se ensayó en un servidor real.** El CI lo ejercita contra Docker real en `localhost` (con certificado interno):
   arranque, respaldo y ensayo de restauración contra PostgreSQL real, `desplegar` y `rollback`. Quedan por probar el certificado de Let's Encrypt con
-  un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.2.x`.
+  un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.3.x`.
 - **Actualizar desde la `1.2.0` o anteriores pasa los correos de las cuentas a minúsculas.** Si dos cuentas quedarían con el mismo correo (por ejemplo `Ana@x.com` y `ana@x.com`), la migración se detiene sin cambiar nada y lista las cuentas: cambiá o dá de baja una de cada par y volvé a migrar (`cognion.sh migrar`).
+- **Actualizar a la `1.3.0` retira las invitaciones:** la migración borra la tabla `invitacion` y los links ya emitidos dejan de servir (quien abre uno ve un aviso para crear su cuenta). El respaldo anterior a `desplegar` la conserva; la vuelta atrás la recrea vacía (`ADR-043`).
 - **Los KPIs históricos (`RF-18`)** no están implementados. Las preguntas se importan desde JSON, no desde PDF (`ADR-036`).
-- **Un link de invitación grupal emitido antes de cerrar una comisión sigue sirviendo** hasta que vence (24 horas como máximo).
 - **No hay respaldo automático a la nube** ni un runbook operativo completo. La copia externa del camino A va al destino que configures y no se probó contra una máquina remota real; los caminos B y C no tienen copia externa automática.
 - **Los registros ocupan hasta 30 MB por servicio** (3 archivos de 10 MB, rotados). Con el uso previsto (una comisión de 60 alumnos) los de la aplicación alcanzan para unas 4 a 5 semanas; antes de ese plazo se pisan los más viejos. Si necesitás conservar más, copiá los de `docker compose logs` antes.
 - **No hay despliegue automático:** el CD publica la imagen, pero el despliegue en el servidor lo ejecutás vos (`./cognion.sh desplegar`).
 - **Solo x86_64** y una sola instancia de la aplicación (sin alta disponibilidad).
 - **La aplicación corre con un solo proceso y no hay que cambiarlo.** No agregues `--workers` ni `WEB_CONCURRENCY` ni levantes una segunda réplica «para que ande más rápido»: el canal de la sesión en vivo guarda las conexiones en la memoria del proceso, así que con dos procesos parte de los alumnos deja de recibir los mensajes y no aparece ningún error. Un test del proyecto falla si el `Dockerfile` o un `docker-compose` piden más de un proceso. El verificador de vencimientos sí está protegido por un bloqueo de PostgreSQL: si dos procesos arrancan, solo uno corre cada vuelta.
-- **UAT de la 1.2:** se verificó en una instalación local (camino B), con un navegador de escritorio y un viewport de celular emulado. No se probó en un
-  celular real ni con envío real de correo.
+- **UAT de la 1.3:** se verificó en una instalación local, con un navegador de escritorio, sobre una copia migrada de una base de la `1.2.3`. No se probó en un
+  celular real, con envío real de correo ni en una clase. La revisión funcional completa de la versión empaquetada está pendiente.
 
 ## 10. Problemas frecuentes
 
@@ -164,4 +169,3 @@ nombre `.local` en el camino B) antes de generar el link.
 | El puerto 80 o el 443 ya está en uso | Cambiá `COGNION_HTTP_PORT`/`COGNION_HTTPS_PORT` en `.env` o liberá el puerto. |
 | `/api/health/ready` responde 503 | La aplicación vive pero la base no responde: `./cognion.sh logs db`. |
 | La aplicación no arranca con `ENTORNO=produccion` | Falta configurar el correo (`./cognion.sh email`), o hay valores de `localhost` en el `.env`. |
-| El link de invitación dice `localhost` | Ver la sección 8. |

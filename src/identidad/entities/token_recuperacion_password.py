@@ -52,7 +52,7 @@ class TokenRecuperacionPassword:
 
         Lanza `TokenRecuperacionYaUsado` si `usado_en` no es null, o
         `TokenRecuperacionVencido` si `ahora >= expira_en` (INV-ID-13). No lanza nada si el
-        token es vigente. Mismo patrón que `Invitacion.verificar_vigente`.
+        token es vigente.
         """
         if self.usado_en is not None:
             raise TokenRecuperacionYaUsado(self.token)

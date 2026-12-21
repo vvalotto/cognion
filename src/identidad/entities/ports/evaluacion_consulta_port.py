@@ -46,6 +46,12 @@ class EvaluacionConsultaPort(ABC):
         """
 
     @abstractmethod
+    async def titulos_sin_terminar(
+        self, estudiante_id: UUID, comision_id: UUID, materia_id: UUID
+    ) -> list[str]:
+        """Actividades de la comisión en las que el estudiante empezó y no terminó (`US-13.2.3`)."""
+
+    @abstractmethod
     async def trabajo_en_curso(
         self, comision_id: UUID, materia_id: UUID, estudiantes_ids: list[UUID], ahora: datetime
     ) -> TrabajoEnCurso:

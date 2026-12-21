@@ -46,9 +46,7 @@ ESCENARIOS_DE_BACKEND = [
     "Sesión en vivo en una comisión cerrada",
     "El estudiante conserva sus resultados",
     "Avisos",
-    "Link de invitación grupal",
     "Comisión deshabilitada",
-    "Invitación individual y autorregistro",
 ]
 
 for _nombre in ESCENARIOS_DE_BACKEND:
@@ -349,48 +347,6 @@ def revision_y_constancia(context):
     ]
 
 
-@when("el docente intenta generar un link de invitación grupal")
-def intenta_link_grupal(context):
-    aula = _aula(context)
-    context["response"] = run(
-        pedir(
-            "POST",
-            f"/comisiones/{aula.comision_id}/invitaciones-grupales",
-            aula.docente,
-            json={"duracion_minutos": 60},
-        )
-    )
-
-
-@when("el docente genera una invitación individual, o un estudiante se autorregistra en ella")
-def invitacion_o_autoregistro(context):
-    aula = _aula(context)
-    docente_id = run(_leer(aula))["docentes_asignados"][0]
-    context["respuestas"] = [
-        run(
-            pedir(
-                "POST",
-                f"/comisiones/{aula.comision_id}/invitaciones",
-                aula.docente,
-                json={"docente_id": docente_id, "email_destinatario": "ana@fiuner.edu.ar"},
-            )
-        ),
-        run(
-            pedir(
-                "POST",
-                "/identidad/autoregistro/estudiante",
-                {},
-                json={
-                    "nombre": "Ana",
-                    "email": f"ana.{uuid.uuid4()}@fiuner.edu.ar",
-                    "password": "Clave-segura-123",
-                    "comision_id": aula.comision_id,
-                },
-            )
-        ),
-    ]
-
-
 @when("un docente intenta reabrirla")
 def docente_intenta_reabrir(context):
     context["response"] = run(_reabrir(_aula(context)))
@@ -494,7 +450,7 @@ def sin_aviso(context, correos):
         async with unidad_de_trabajo() as session:
             filas = await session.execute(
                 text(
-                    "SELECT u.email FROM usuario u JOIN estudiante e ON e.id = u.id "
+                    "SELECT u.email FROM usuario u JOIN inscripcion e ON e.estudiante_id = u.id "
                     "WHERE e.comision_id = CAST(:c AS uuid)"
                 ),
                 {"c": aula.comision_id},

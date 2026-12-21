@@ -10,6 +10,10 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from uuid import UUID
 
+from src.actividad_evaluativa.entities.inscripciones_del_estudiante import (
+    InscripcionesDelEstudiante,
+)
+
 
 @dataclass(frozen=True)
 class DatosEstudiante:
@@ -17,7 +21,6 @@ class DatosEstudiante:
 
     nombre: str
     email: str
-    comision_id: UUID | None
 
 
 class EstudianteConsultaPort(ABC):
@@ -28,13 +31,8 @@ class EstudianteConsultaPort(ABC):
         """Indica si `estudiante_id` corresponde a un `Usuario` existente con rol Estudiante."""
 
     @abstractmethod
-    async def obtener_comision_id(self, estudiante_id: UUID) -> UUID | None:
-        """Devuelve la `comision_id` del Estudiante, o `None` si no existe.
-
-        Usado para filtrar la visibilidad de actividades restringidas a comisiones concretas
-        (`ListarActividadesVisiblesUseCase`) — un Estudiante cursa una única Comisión
-        (`estudiante.comision_id`, sin multi-inscripción todavía).
-        """
+    async def inscripciones(self, estudiante_id: UUID) -> InscripcionesDelEstudiante:
+        """Las inscripciones del Estudiante, activas y de baja; vacías si no tiene ninguna."""
 
     @abstractmethod
     async def obtener_nombres(self, ids: list[UUID]) -> dict[UUID, str]:
@@ -47,8 +45,4 @@ class EstudianteConsultaPort(ABC):
 
     @abstractmethod
     async def obtener_datos(self, estudiante_id: UUID) -> DatosEstudiante | None:
-        """Devuelve nombre, email y comisión del Estudiante, o `None` si no existe (`US-MF-03`)."""
-
-    @abstractmethod
-    async def comision_esta_cerrada(self, estudiante_id: UUID) -> bool:
-        """Indica si la comisión del Estudiante está cerrada (`US-MF-04a`); `False` si no tiene."""
+        """Devuelve nombre y email del Estudiante, o `None` si no existe (`US-MF-03`)."""

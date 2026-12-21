@@ -10,6 +10,15 @@ reporte; si cambia sin querer, este test lo atrapa.
 `US-MF-04a` suma las dos rutas de cierre y reapertura de comisión, sin esquemas nuevos (73 y 100).
 `US-MF-04b` suma el resultado final de una comisión y su reporte PDF, con 4 esquemas nuevos (75 y 104).
 `US-MF-04c` suma los parámetros del cálculo (dos operaciones en una ruta) y la vista previa, con 3 esquemas (77 y 107).
+`US-13.2.1` quita las dos rutas públicas de los selectores del autoregistro y sus 2 esquemas (75 y 105).
+`US-13.2.2` suma la consulta de comisiones del estudiante y la ruta para anotarse, con 4 esquemas (77 y 109).
+`US-13.2.3` suma dejar la materia y cambiar de comisión, con el esquema de una cursada anterior (79 y 110).
+`US-13.2.4` agrega campos sin rutas ni esquemas nuevos: `materia_id` en la cursada anterior y `actividad_titulo` y
+`actividad_apertura` en el detalle del desempeño.
+`US-13.3.1` suma la ruta de la baja de un inscripto y el motivo `de_baja`, sin esquemas nuevos (80 y 110).
+`US-13.3.2` suma las tres rutas del administrador sobre las inscripciones de una cuenta (83 y 110).
+`US-13.3.3` no suma rutas ni esquemas: documenta el rechazo nuevo de reabrir y activar.
+`US-13.3.4` retira las seis rutas de las invitaciones y del registro con link, y sus ocho esquemas (77 y 102).
 """
 
 from __future__ import annotations
@@ -34,4 +43,4 @@ def test_el_esquema_openapi_es_identico_a_la_instantanea() -> None:
 def test_la_instantanea_tiene_las_cifras_medidas() -> None:
     esperado = json.loads(INSTANTANEA.read_text(encoding="utf-8"))
     assert len(esperado["paths"]) == 77
-    assert len(esperado["components"]["schemas"]) == 107
+    assert len(esperado["components"]["schemas"]) == 102

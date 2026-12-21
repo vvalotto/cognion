@@ -24,6 +24,7 @@ from src.identidad.publico import (
     EstudiantePublicado,
 )
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 async def _sembrar(session: Any, sufijo: str) -> tuple[Comision, Usuario, Usuario]:
@@ -40,8 +41,8 @@ async def _sembrar(session: Any, sufijo: str) -> tuple[Comision, Usuario, Usuari
     await session.commit()
     comision.asignar_docente(docente.id)
     await comisiones.actualizar(comision)
-    estudiante = Usuario.crear_estudiante("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
-    await usuarios.guardar(estudiante)
+    estudiante = estudiante_en("Ana", f"ana.{sufijo}@fiuner.edu.ar", "hash", comision.id)
+    await guardar_usuario(usuarios, estudiante)
     await session.commit()
     return comision, docente, estudiante
 
@@ -95,9 +96,12 @@ class TestCuentasDeIdentidad:
         assert await cuentas.es_estudiante(estudiante.id) is True
         assert await cuentas.es_estudiante(docente.id) is False
         assert await cuentas.es_estudiante(uuid.uuid4()) is False
-        assert await cuentas.comision_del_estudiante(estudiante.id) == comision.id
-        assert await cuentas.comision_del_estudiante(docente.id) is None
-        assert await cuentas.comision_del_estudiante(uuid.uuid4()) is None
+        [inscripcion] = await cuentas.inscripciones_de(estudiante.id)
+        assert inscripcion.comision_id == comision.id
+        assert inscripcion.materia_id == comision.materia_id
+        assert (inscripcion.activa, inscripcion.abierta) == (True, True)
+        assert await cuentas.inscripciones_de(docente.id) == []
+        assert await cuentas.inscripciones_de(uuid.uuid4()) == []
 
     async def test_nombres_por_lote_sin_los_inexistentes(self, session):
         _, docente, estudiante = await _sembrar(session, "p4")

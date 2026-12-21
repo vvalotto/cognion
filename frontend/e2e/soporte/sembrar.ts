@@ -87,13 +87,17 @@ export default async function sembrar() {
   const estudiantes: Usuario[] = []
   for (let n = 1; n <= CANTIDAD_ESTUDIANTES; n++) {
     const nombre = `UAT E2E Estudiante ${n}`
-    await api("POST", "/identidad/autoregistro/estudiante", undefined, {
+    const registro = await api("POST", "/identidad/autoregistro/estudiante", undefined, {
       nombre,
       email: email(`est${n}`),
       password: PASSWORD,
+    })
+    if (registro.status !== 201) throw new Error(`autoregistro: HTTP ${registro.status}`)
+    const token = await login(email(`est${n}`))
+    const inscripcion = await api("POST", "/identidad/estudiante/inscripciones", token, {
       comision_id: comision.body.id,
     })
-    const token = await login(email(`est${n}`))
+    if (inscripcion.status !== 201) throw new Error(`inscripcion: HTTP ${inscripcion.status}`)
     estudiantes.push({ id: idDeToken(token), email: email(`est${n}`), nombre, token })
   }
 

@@ -150,6 +150,28 @@ describe("VerMateria", () => {
     expect(await screen.findByText("Editar comisión")).toBeInTheDocument()
   })
 
+  it("si al reactivar alguien quedaría en dos comisiones, dice quiénes (US-13.3.3)", async () => {
+    mockPorUrl(comisionesResponse)
+    renderVerMateria()
+    const boton = await screen.findByRole("button", { name: "Activar" })
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse(422, {
+        detail: {
+          codigo: "comision_con_estudiantes_en_otra",
+          mensaje: "Hay estudiantes que ya cursan la materia en otra comisión abierta.",
+          estudiantes: [{ nombre: "Lucía Acosta", horario: "Lunes 18:00" }],
+        },
+      }),
+    )
+
+    fireEvent.click(boton)
+
+    const aviso = await screen.findByRole("alert")
+    expect(aviso).toHaveTextContent("No se puede activar la comisión.")
+    expect(aviso).toHaveTextContent("Lucía Acosta — Lunes 18:00")
+    expect(screen.getByRole("button", { name: "Activar" })).toBeInTheDocument()
+  })
+
   it("una comisión inactiva se reactiva sin salir de la pantalla", async () => {
     mockPorUrl(comisionesResponse)
 

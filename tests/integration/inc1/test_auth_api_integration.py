@@ -9,6 +9,7 @@ from src.identidad.frameworks.repositories.usuario_repository import SQLAlchemyU
 from src.identidad.frameworks.security.password_hasher import BcryptPasswordHasher
 from src.settings import settings
 from src.shared.entities.tipo_perfil import TipoPerfil
+from tests._estudiantes import estudiante_en, guardar_usuario
 
 
 class TestAuthAPIIntegration:
@@ -73,10 +74,8 @@ class TestAuthAPIIntegration:
         await session.commit()
 
         email = f"estudiante.{uuid.uuid4()}@fiuner.edu.ar"
-        estudiante = Usuario.crear_estudiante(
-            "Estudiante", email, hasher.hash("Estudiante#2026"), comision.id
-        )
-        await usuario_repo.guardar(estudiante)
+        estudiante = estudiante_en("Estudiante", email, hasher.hash("Estudiante#2026"), comision.id)
+        await guardar_usuario(usuario_repo, estudiante)
         await session.commit()
 
         transport = ASGITransport(app=app)

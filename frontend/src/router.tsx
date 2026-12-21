@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router"
+import { createBrowserRouter, Navigate } from "react-router"
 
 import { RequireRole } from "@/components/RequireRole"
 import { AppLayout } from "@/layouts/AppLayout"
@@ -46,7 +46,7 @@ import { Materias } from "@/pages/banco-preguntas/Materias"
 import { MateriasActividades } from "@/pages/actividad-evaluativa/MateriasActividades"
 import { MiDesempeno } from "@/pages/analytics/MiDesempeno"
 import { MisActividades } from "@/pages/actividad-evaluativa/MisActividades"
-import { MisMaterias } from "@/pages/actividad-evaluativa/MisMaterias"
+import { MisMaterias } from "@/pages/identidad/MisMaterias"
 import { NuevaActividad } from "@/pages/actividad-evaluativa/NuevaActividad"
 import { NuevaComision } from "@/pages/identidad/NuevaComision"
 import { EditarMateria } from "@/pages/banco-preguntas/EditarMateria"
@@ -63,11 +63,9 @@ import { RecuperarPasswordSolicitar } from "@/pages/identidad/RecuperarPasswordS
 import { RecuperarPasswordTokenInvalido } from "@/pages/identidad/RecuperarPasswordTokenInvalido"
 import { AutoregistroDocente } from "@/pages/identidad/AutoregistroDocente"
 import { AutoregistroEstudiante } from "@/pages/identidad/AutoregistroEstudiante"
-import { AutoregistroExito } from "@/pages/identidad/AutoregistroExito"
+import { AutoregistroEstudianteExito, AutoregistroExito } from "@/pages/identidad/AutoregistroExito"
 import { AutoregistroPerfil } from "@/pages/identidad/AutoregistroPerfil"
-import { Registro } from "@/pages/identidad/Registro"
-import { RegistroError } from "@/pages/identidad/RegistroError"
-import { RegistroExito } from "@/pages/identidad/RegistroExito"
+import { LinkDeInvitacionViejo } from "@/pages/identidad/LinkDeInvitacionViejo"
 import { RendirEvaluacion } from "@/pages/actividad-evaluativa/RendirEvaluacion"
 import { ResetearPassword } from "@/pages/cuentas/ResetearPassword"
 import { RevisionEvaluacion } from "@/pages/actividad-evaluativa/RevisionEvaluacion"
@@ -93,9 +91,10 @@ export const router = createBrowserRouter([
       { path: "/autoregistro/docente", element: <AutoregistroDocente /> },
       { path: "/autoregistro/estudiante", element: <AutoregistroEstudiante /> },
       { path: "/autoregistro/exito", element: <AutoregistroExito /> },
-      { path: "/registro", element: <Registro /> },
-      { path: "/registro/error", element: <RegistroError /> },
-      { path: "/registro/exito", element: <RegistroExito /> },
+      { path: "/autoregistro/estudiante/exito", element: <AutoregistroEstudianteExito /> },
+      { path: "/registro", element: <LinkDeInvitacionViejo /> },
+      { path: "/registro/error", element: <LinkDeInvitacionViejo /> },
+      { path: "/registro/exito", element: <LinkDeInvitacionViejo /> },
       { path: "/recuperar-password", element: <RecuperarPasswordSolicitar /> },
       { path: "/recuperar-password/solicitado", element: <RecuperarPasswordSolicitado /> },
       { path: "/recuperar-password/invalido", element: <RecuperarPasswordTokenInvalido /> },
@@ -389,7 +388,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/mis-actividades/materias",
+        path: "/mis-materias",
         element: (
           <RequireRole rol="estudiante">
             <MisMaterias />
@@ -397,12 +396,18 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/mis-actividades/materias/:materiaId/actividades",
+        path: "/mis-actividades",
         element: (
           <RequireRole rol="estudiante">
             <MisActividades />
           </RequireRole>
         ),
+      },
+      // Enlaces de antes de `US-13.2.4`: la pantalla por materia ya no existe.
+      { path: "/mis-actividades/materias", element: <Navigate to="/mis-actividades" replace /> },
+      {
+        path: "/mis-actividades/materias/:materiaId/actividades",
+        element: <Navigate to="/mis-actividades" replace />,
       },
       {
         path: "/mis-actividades/:actividadId/no-es-tu-comision",

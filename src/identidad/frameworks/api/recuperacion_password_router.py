@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 
 from src.identidad.frameworks.api.schemas import (
     ConfirmarRecuperacionPasswordRequest,
@@ -24,15 +24,18 @@ router = APIRouter(prefix="/identidad", tags=["identidad"])
     status_code=status.HTTP_202_ACCEPTED,
 )
 async def solicitar_recuperacion_password(
+    request: Request,
     body: SolicitarRecuperacionPasswordRequest,
     controller: RecuperacionPasswordController = Depends(get_recuperacion_password_controller),
 ) -> SolicitarRecuperacionPasswordResponse:
     """Solicita la recuperación de contraseña; endpoint público, sin JWT.
 
     Responde siempre 202 con el mismo mensaje genérico, exista o no una cuenta con ese email
-    (INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto.
+    (INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto. Los
+    pedidos de más por correo o por origen (`US-RT-09`) responden igual y no mandan nada.
     """
-    await controller.solicitar(body.email)
+    origen = request.client.host if request.client else "desconocido"
+    await controller.solicitar(body.email, origen)
     return SolicitarRecuperacionPasswordResponse()
 
 
@@ -47,11 +50,9 @@ async def confirmar_recuperacion_password(
 ) -> ConfirmarRecuperacionPasswordResponse:
     """Canjea un token de recuperación por una contraseña nueva; endpoint público, sin JWT.
 
-    Responde 422 si el token no es válido (inexistente, vencido o ya usado — mismo status y
-    criterio que `InvitacionInvalida`/`InvitacionVencida`/`InvitacionYaUsada` en
-    `registro_router.py`) o si `password_nueva` no cumple INV-ID-11 ampliada. Desbloquea la
-    cuenta y resetea sus contadores de intentos fallidos (`US-ADJ-62`); no reactiva una cuenta
-    deshabilitada.
+    Responde 422 si el token no es válido (inexistente, vencido o ya usado) o si `password_nueva`
+    no cumple INV-ID-11 ampliada. Desbloquea la cuenta y resetea sus contadores de intentos
+    fallidos (`US-ADJ-62`); no reactiva una cuenta deshabilitada.
     """
     await controller.confirmar(body.token, body.password_nueva)
     return ConfirmarRecuperacionPasswordResponse()

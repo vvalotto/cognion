@@ -269,6 +269,21 @@
     "title": "ActividadVisibleResponse",
     "type": "object"
    },
+   "AnotarseRequest": {
+    "description": "Body para anotarse en una comisión; el Estudiante sale del token.",
+    "properties": {
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id"
+    ],
+    "title": "AnotarseRequest",
+    "type": "object"
+   },
    "AsignarDocenteRequest": {
     "description": "Body de la request de asignación de un docente a una comisión.",
     "properties": {
@@ -314,13 +329,8 @@
     "type": "object"
    },
    "AutoregistrarEstudianteRequest": {
-    "description": "Body de la request de autoregistro de un Estudiante (`US-ADJ-42`).",
+    "description": "Body de la request de autoregistro de un Estudiante (`US-ADJ-42`, `US-13.2.1`).",
     "properties": {
-     "comision_id": {
-      "format": "uuid",
-      "title": "Comision Id",
-      "type": "string"
-     },
      "email": {
       "maxLength": 255,
       "minLength": 3,
@@ -342,8 +352,7 @@
     "required": [
      "nombre",
      "email",
-     "password",
-     "comision_id"
+     "password"
     ],
     "title": "AutoregistrarEstudianteRequest",
     "type": "object"
@@ -499,9 +508,16 @@
     "title": "CargarPreguntaVerdaderoFalsoRequest",
     "type": "object"
    },
-   "ComisionAutoregistroResponse": {
-    "description": "Comisión mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).\n\nEndpoint público, sin JWT — expone solo `id`/`horario`, sin `docentes_asignados` ni\n`activa` como sí hace `GET /materias/{id}/comisiones` (`US-4.2.2`, protegido por rol).",
+   "ComisionParaEstudianteResponse": {
+    "description": "Una comisión abierta tal como la ve el Estudiante (`US-13.2.2`).",
     "properties": {
+     "docentes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
      "horario": {
       "title": "Horario",
       "type": "string"
@@ -510,13 +526,30 @@
       "format": "uuid",
       "title": "Id",
       "type": "string"
+     },
+     "materia": {
+      "title": "Materia",
+      "type": "string"
+     },
+     "materia_id": {
+      "format": "uuid",
+      "title": "Materia Id",
+      "type": "string"
+     },
+     "ya_cursa_la_materia": {
+      "title": "Ya Cursa La Materia",
+      "type": "boolean"
      }
     },
     "required": [
      "id",
-     "horario"
+     "materia_id",
+     "materia",
+     "horario",
+     "docentes",
+     "ya_cursa_la_materia"
     ],
-    "title": "ComisionAutoregistroResponse",
+    "title": "ComisionParaEstudianteResponse",
     "type": "object"
    },
    "ComisionResponse": {
@@ -681,6 +714,39 @@
      "cerrada"
     ],
     "title": "ComisionResumenResponse",
+    "type": "object"
+   },
+   "ComisionesParaEstudianteResponse": {
+    "description": "Lo que cursa el Estudiante, en qué se puede anotar y sus cursadas anteriores.",
+    "properties": {
+     "abiertas": {
+      "items": {
+       "$ref": "#/components/schemas/ComisionParaEstudianteResponse"
+      },
+      "title": "Abiertas",
+      "type": "array"
+     },
+     "anteriores": {
+      "items": {
+       "$ref": "#/components/schemas/CursadaAnteriorResponse"
+      },
+      "title": "Anteriores",
+      "type": "array"
+     },
+     "cursando": {
+      "items": {
+       "$ref": "#/components/schemas/ComisionParaEstudianteResponse"
+      },
+      "title": "Cursando",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cursando",
+     "abiertas",
+     "anteriores"
+    ],
+    "title": "ComisionesParaEstudianteResponse",
     "type": "object"
    },
    "CompletitudFilaResponse": {
@@ -1109,6 +1175,68 @@
      "total"
     ],
     "title": "CuentasPaginadasResponse",
+    "type": "object"
+   },
+   "CursadaAnteriorResponse": {
+    "description": "Una comisión que el Estudiante dejó o que ya no está abierta (`US-13.2.3`).",
+    "properties": {
+     "docentes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "fecha": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha"
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia": {
+      "title": "Materia",
+      "type": "string"
+     },
+     "materia_id": {
+      "format": "uuid",
+      "title": "Materia Id",
+      "type": "string"
+     },
+     "motivo": {
+      "enum": [
+       "cerrada",
+       "la_dejaste",
+       "de_baja"
+      ],
+      "title": "Motivo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "materia_id",
+     "materia",
+     "horario",
+     "docentes",
+     "motivo",
+     "fecha"
+    ],
+    "title": "CursadaAnteriorResponse",
     "type": "object"
    },
    "DesempenoComisionFilaResponse": {
@@ -1612,9 +1740,26 @@
    "EvaluacionDetalleResponse": {
     "description": "Fila de detalle de una `Evaluacion` finalizada del Estudiante.",
     "properties": {
+     "actividad_apertura": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actividad Apertura"
+     },
      "actividad_id": {
       "format": "uuid",
       "title": "Actividad Id",
+      "type": "string"
+     },
+     "actividad_titulo": {
+      "default": "",
+      "title": "Actividad Titulo",
       "type": "string"
      },
      "cantidad_correctas": {
@@ -1821,46 +1966,6 @@
     "title": "FilaDeResultadoResponse",
     "type": "object"
    },
-   "GenerarInvitacionGrupalRequest": {
-    "description": "Body de la generación de un link grupal; el dominio valida la duración (`US-ADJ-67`).",
-    "properties": {
-     "duracion_minutos": {
-      "default": 60,
-      "title": "Duracion Minutos",
-      "type": "integer"
-     }
-    },
-    "title": "GenerarInvitacionGrupalRequest",
-    "type": "object"
-   },
-   "GenerarInvitacionRequest": {
-    "description": "Body de la request de generación de una invitación.\n\n`email_destinatario` es opcional desde `US-ADJ-26`: si no se envía, el use case omite el\nenvío de email y la invitación solo sirve para compartir el link manualmente.",
-    "properties": {
-     "docente_id": {
-      "format": "uuid",
-      "title": "Docente Id",
-      "type": "string"
-     },
-     "email_destinatario": {
-      "anyOf": [
-       {
-        "maxLength": 255,
-        "minLength": 3,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Email Destinatario"
-     }
-    },
-    "required": [
-     "docente_id"
-    ],
-    "title": "GenerarInvitacionRequest",
-    "type": "object"
-   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -1944,142 +2049,19 @@
     "title": "IniciarEvaluacionRequest",
     "type": "object"
    },
-   "InvitacionGrupalEstadoResponse": {
-    "description": "Estado del último link grupal; el `token` solo viaja si está vigente (`US-ADJ-67`).",
-    "properties": {
-     "estado": {
-      "title": "Estado",
-      "type": "string"
-     },
-     "expira_en": {
-      "format": "date-time",
-      "title": "Expira En",
-      "type": "string"
-     },
-     "generada_en": {
-      "format": "date-time",
-      "title": "Generada En",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "token": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Token"
-     },
-     "usos": {
-      "title": "Usos",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "id",
-     "estado",
-     "token",
-     "generada_en",
-     "expira_en",
-     "usos"
-    ],
-    "title": "InvitacionGrupalEstadoResponse",
-    "type": "object"
-   },
-   "InvitacionGrupalResponse": {
-    "description": "Link grupal recién generado (`US-ADJ-67`).",
+   "InscripcionResponse": {
+    "description": "Comisión en la que el Estudiante quedó anotado.",
     "properties": {
      "comision_id": {
       "format": "uuid",
       "title": "Comision Id",
       "type": "string"
-     },
-     "expira_en": {
-      "format": "date-time",
-      "title": "Expira En",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "token": {
-      "title": "Token",
-      "type": "string"
      }
     },
     "required": [
-     "id",
-     "comision_id",
-     "expira_en",
-     "token"
+     "comision_id"
     ],
-    "title": "InvitacionGrupalResponse",
-    "type": "object"
-   },
-   "InvitacionPreviewResponse": {
-    "description": "Vista previa de una invitación vigente, sin datos sensibles (`US-ADJ-08`).",
-    "properties": {
-     "horario": {
-      "title": "Horario",
-      "type": "string"
-     },
-     "materia": {
-      "title": "Materia",
-      "type": "string"
-     }
-    },
-    "required": [
-     "materia",
-     "horario"
-    ],
-    "title": "InvitacionPreviewResponse",
-    "type": "object"
-   },
-   "InvitacionResponse": {
-    "description": "Representación de una invitación devuelta por la API.",
-    "properties": {
-     "comision_id": {
-      "format": "uuid",
-      "title": "Comision Id",
-      "type": "string"
-     },
-     "docente_id": {
-      "format": "uuid",
-      "title": "Docente Id",
-      "type": "string"
-     },
-     "expira_en": {
-      "format": "date-time",
-      "title": "Expira En",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "token": {
-      "title": "Token",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "comision_id",
-     "docente_id",
-     "expira_en",
-     "token"
-    ],
-    "title": "InvitacionResponse",
+    "title": "InscripcionResponse",
     "type": "object"
    },
    "LoginRequest": {
@@ -2131,26 +2113,6 @@
      "expira_en"
     ],
     "title": "LoginResponse",
-    "type": "object"
-   },
-   "MateriaAutoregistroResponse": {
-    "description": "Materia mínima para el selector de la pantalla de autoregistro (`US-ADJ-43`).\n\nEndpoint público, sin JWT — expone solo `id`/`nombre`, sin los campos adicionales de\n`GET /materias` (`US-2.1.9`, protegido por rol).",
-    "properties": {
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "nombre": {
-      "title": "Nombre",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "nombre"
-    ],
-    "title": "MateriaAutoregistroResponse",
     "type": "object"
    },
    "MateriaBasicaResponse": {
@@ -2826,41 +2788,6 @@
     "title": "RechazoResponse",
     "type": "object"
    },
-   "RegistrarEstudianteRequest": {
-    "description": "Body de la request de registro de un Estudiante vía invitación.",
-    "properties": {
-     "email": {
-      "maxLength": 255,
-      "minLength": 3,
-      "title": "Email",
-      "type": "string"
-     },
-     "nombre": {
-      "maxLength": 200,
-      "minLength": 1,
-      "title": "Nombre",
-      "type": "string"
-     },
-     "password": {
-      "minLength": 8,
-      "title": "Password",
-      "type": "string"
-     },
-     "token": {
-      "minLength": 1,
-      "title": "Token",
-      "type": "string"
-     }
-    },
-    "required": [
-     "token",
-     "nombre",
-     "email",
-     "password"
-    ],
-    "title": "RegistrarEstudianteRequest",
-    "type": "object"
-   },
    "RegistrarRespuestaRequest": {
     "description": "Body de la request de confirmación de una respuesta.",
     "properties": {
@@ -2880,42 +2807,6 @@
      "contenido"
     ],
     "title": "RegistrarRespuestaRequest",
-    "type": "object"
-   },
-   "RegistroResponse": {
-    "description": "Representación del Estudiante registrado devuelta por la API.",
-    "properties": {
-     "comision_id": {
-      "format": "uuid",
-      "title": "Comision Id",
-      "type": "string"
-     },
-     "email": {
-      "title": "Email",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "materia": {
-      "title": "Materia",
-      "type": "string"
-     },
-     "nombre": {
-      "title": "Nombre",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "nombre",
-     "email",
-     "comision_id",
-     "materia"
-    ],
-    "title": "RegistroResponse",
     "type": "object"
    },
    "ResetearPasswordRequest": {
@@ -3695,7 +3586,7 @@
  },
  "info": {
   "title": "Cognion",
-  "version": "1.2.3"
+  "version": "1.3.0"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -4676,7 +4567,7 @@
   },
   "/analytics/materias/{materia_id}/mi-desempeno": {
    "get": {
-    "description": "Desempeño del Estudiante autenticado en `materia_id`: detalle y resumen (RF-15).\n\n`estudiante_id` sale siempre del token — nunca de un parámetro de la request, evita que\nun estudiante consulte el desempeño de otro (esa consulta es exclusiva del Docente,\n`US-4.2.1`, con su propio endpoint y su propia verificación de rol).",
+    "description": "Desempeño del Estudiante autenticado en `materia_id`: detalle y resumen (RF-15).\n\n`estudiante_id` sale siempre del token — nunca de un parámetro de la request, evita que\nun estudiante consulte el desempeño de otro (esa consulta es exclusiva del Docente,\n`US-4.2.1`, con su propio endpoint y su propia verificación de rol). Con `comision_id`\ndevuelve solo lo de esa cursada; 403 si nunca estuvo inscripto en ella (`US-13.1.2`).",
     "operationId": "obtener_mi_desempeno_analytics_materias__materia_id__mi_desempeno_get",
     "parameters": [
      {
@@ -4687,6 +4578,23 @@
        "format": "uuid",
        "title": "Materia Id",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "comision_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Comision Id"
       }
      }
     ],
@@ -5210,7 +5118,7 @@
   },
   "/comisiones/{comision_id}/activar": {
    "post": {
-    "description": "Reactiva una comisión deshabilitada; 404 si no existe.",
+    "description": "Reactiva una comisión deshabilitada.\n\n404 si no existe y 422 si algún inscripto ya cursa la materia en otra comisión abierta.",
     "operationId": "activar_comision_comisiones__comision_id__activar_post",
     "parameters": [
      {
@@ -5418,185 +5326,10 @@
     ]
    }
   },
-  "/comisiones/{comision_id}/invitaciones": {
-   "post": {
-    "description": "Genera una invitación para la comisión; responde 422/404/403 según el error de dominio.\n\n403 si el Docente que llama no está asignado a `comision_id` (`US-ADJ-57`).",
-    "operationId": "generar_invitacion_comisiones__comision_id__invitaciones_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "comision_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Comision Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/GenerarInvitacionRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/InvitacionResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Generar Invitacion",
-    "tags": [
-     "identidad"
-    ]
-   }
-  },
-  "/comisiones/{comision_id}/invitaciones-grupales": {
-   "post": {
-    "description": "Genera el link grupal de la comisión y desactiva el grupal vigente anterior.\n\nResponde 403 si el Docente no está asignado, 404 si la comisión no existe y 422 si\n`duracion_minutos` no es 15, 60 ni 1440.",
-    "operationId": "generar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "comision_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Comision Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/GenerarInvitacionGrupalRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/InvitacionGrupalResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Generar Invitacion Grupal",
-    "tags": [
-     "identidad"
-    ]
-   }
-  },
-  "/comisiones/{comision_id}/invitaciones-grupales/ultima": {
-   "get": {
-    "description": "Devuelve el estado del último link grupal, o `null` si la comisión nunca generó uno.",
-    "operationId": "obtener_ultima_invitacion_grupal_comisiones__comision_id__invitaciones_grupales_ultima_get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "comision_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Comision Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "anyOf": [
-          {
-           "$ref": "#/components/schemas/InvitacionGrupalEstadoResponse"
-          },
-          {
-           "type": "null"
-          }
-         ],
-         "title": "Response Obtener Ultima Invitacion Grupal Comisiones  Comision Id  Invitaciones Grupales Ultima Get"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Obtener Ultima Invitacion Grupal",
-    "tags": [
-     "identidad"
-    ]
-   }
-  },
-  "/comisiones/{comision_id}/invitaciones-grupales/{invitacion_id}/revocar": {
-   "post": {
-    "description": "Desactiva el link grupal; idempotente. 403 si el Docente no está asignado, 404 si no hay.",
-    "operationId": "revocar_invitacion_grupal_comisiones__comision_id__invitaciones_grupales__invitacion_id__revocar_post",
+  "/comisiones/{comision_id}/estudiantes/{estudiante_id}": {
+   "delete": {
+    "description": "Da de baja a un inscripto; lo que rindió se conserva.\n\n403 si el Docente que llama no está asignado; 409 si no está anotado o tiene una evaluación\nsin terminar; 422 si la comisión está cerrada.",
+    "operationId": "dar_de_baja_estudiante_comisiones__comision_id__estudiantes__estudiante_id__delete",
     "parameters": [
      {
       "in": "path",
@@ -5610,11 +5343,11 @@
      },
      {
       "in": "path",
-      "name": "invitacion_id",
+      "name": "estudiante_id",
       "required": true,
       "schema": {
        "format": "uuid",
-       "title": "Invitacion Id",
+       "title": "Estudiante Id",
        "type": "string"
       }
      }
@@ -5639,7 +5372,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Revocar Invitacion Grupal",
+    "summary": "Dar De Baja Estudiante",
     "tags": [
      "identidad"
     ]
@@ -5647,7 +5380,7 @@
   },
   "/comisiones/{comision_id}/reabrir": {
    "post": {
-    "description": "Reabre una comisión cerrada; solo un docente asignado.\n\n403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está\ndeshabilitada.",
+    "description": "Reabre una comisión cerrada; solo un docente asignado.\n\n403 si no está asignado, 404 si no existe, 409 si no estaba cerrada y 422 si está\ndeshabilitada o si algún inscripto ya cursa la materia en otra comisión abierta (con quiénes).",
     "operationId": "reabrir_comision_comisiones__comision_id__reabrir_post",
     "parameters": [
      {
@@ -5691,6 +5424,173 @@
     "summary": "Reabrir Comision",
     "tags": [
      "identidad"
+    ]
+   }
+  },
+  "/cuentas/{usuario_id}/comisiones": {
+   "get": {
+    "description": "Lo que cursa el estudiante, dónde se lo puede inscribir y lo que cursó.",
+    "operationId": "listar_comisiones_cuentas__usuario_id__comisiones_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "usuario_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Usuario Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ComisionesParaEstudianteResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Comisiones",
+    "tags": [
+     "cuentas"
+    ]
+   }
+  },
+  "/cuentas/{usuario_id}/inscripciones": {
+   "post": {
+    "description": "Inscribe al estudiante en una comisión abierta.",
+    "operationId": "inscribir_cuentas__usuario_id__inscripciones_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "usuario_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Usuario Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnotarseRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InscripcionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Inscribir",
+    "tags": [
+     "cuentas"
+    ]
+   }
+  },
+  "/cuentas/{usuario_id}/inscripciones/cambio": {
+   "post": {
+    "description": "Pasa al estudiante a otra comisión de una materia que cursa.",
+    "operationId": "cambiar_de_comision_cuentas__usuario_id__inscripciones_cambio_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "usuario_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Usuario Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnotarseRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InscripcionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar De Comision",
+    "tags": [
+     "cuentas"
     ]
    }
   },
@@ -6131,7 +6031,7 @@
   },
   "/identidad/autoregistro/estudiante": {
    "post": {
-    "description": "Crea una cuenta de Estudiante activa de inmediato; endpoint público, sin JWT.\n\nResponde 409 si el email ya está registrado, 422 si `comision_id` no existe\n(`ComisionNoExiste`, INV-ID-14) o si `password` no cumple INV-ID-11 (ampliada, `US-ADJ-36`).",
+    "description": "Crea una cuenta de Estudiante activa de inmediato y sin inscripciones; público, sin JWT.\n\nResponde 409 si el email ya está registrado, o 422 si `password` no cumple INV-ID-11\n(ampliada, `US-ADJ-36`).",
     "operationId": "autoregistrar_estudiante_identidad_autoregistro_estudiante_post",
     "requestBody": {
      "content": {
@@ -6171,58 +6071,53 @@
     ]
    }
   },
-  "/identidad/autoregistro/materias": {
+  "/identidad/estudiante/comisiones": {
    "get": {
-    "description": "Lista las materias para el selector de la pantalla de autoregistro de Estudiante.\n\nEndpoint público, sin JWT (`US-ADJ-43`) — quien se autoregistra todavía no tiene cuenta,\nno puede llamar `GET /materias` (`US-2.1.9`, exige rol `docente`/`administrador`). Expone\nsolo `id`/`nombre`, sin los campos adicionales de ese endpoint protegido.",
-    "operationId": "listar_materias_autoregistro_identidad_autoregistro_materias_get",
+    "description": "Devuelve lo que cursa el Estudiante autenticado y las comisiones en que se puede anotar.",
+    "operationId": "listar_comisiones_identidad_estudiante_comisiones_get",
     "responses": {
      "200": {
       "content": {
        "application/json": {
         "schema": {
-         "items": {
-          "$ref": "#/components/schemas/MateriaAutoregistroResponse"
-         },
-         "title": "Response Listar Materias Autoregistro Identidad Autoregistro Materias Get",
-         "type": "array"
+         "$ref": "#/components/schemas/ComisionesParaEstudianteResponse"
         }
        }
       },
       "description": "Successful Response"
      }
     },
-    "summary": "Listar Materias Autoregistro",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Comisiones",
     "tags": [
      "identidad"
     ]
    }
   },
-  "/identidad/autoregistro/materias/{materia_id}/comisiones": {
-   "get": {
-    "description": "Lista las comisiones activas de una materia para el mismo selector.\n\nEndpoint público, sin JWT (`US-ADJ-43`) — mismo motivo que `listar_materias_autoregistro`.\nMateria inexistente o sin comisiones → lista vacía (no distingue, mismo criterio que\n`ComisionQueryPort.listar_comisiones_por_materia`).",
-    "operationId": "listar_comisiones_autoregistro_identidad_autoregistro_materias__materia_id__comisiones_get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "materia_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Materia Id",
-       "type": "string"
+  "/identidad/estudiante/inscripciones": {
+   "post": {
+    "description": "Anota al Estudiante autenticado en una comisión abierta.",
+    "operationId": "anotarse_identidad_estudiante_inscripciones_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnotarseRequest"
+       }
       }
-     }
-    ],
+     },
+     "required": true
+    },
     "responses": {
-     "200": {
+     "201": {
       "content": {
        "application/json": {
         "schema": {
-         "items": {
-          "$ref": "#/components/schemas/ComisionAutoregistroResponse"
-         },
-         "title": "Response Listar Comisiones Autoregistro Identidad Autoregistro Materias  Materia Id  Comisiones Get",
-         "type": "array"
+         "$ref": "#/components/schemas/InscripcionResponse"
         }
        }
       },
@@ -6239,7 +6134,101 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Listar Comisiones Autoregistro",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Anotarse",
+    "tags": [
+     "identidad"
+    ]
+   }
+  },
+  "/identidad/estudiante/inscripciones/cambio": {
+   "post": {
+    "description": "Pasa al Estudiante autenticado a otra comisión de una materia que cursa.",
+    "operationId": "cambiar_de_comision_identidad_estudiante_inscripciones_cambio_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnotarseRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InscripcionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar De Comision",
+    "tags": [
+     "identidad"
+    ]
+   }
+  },
+  "/identidad/estudiante/inscripciones/{comision_id}": {
+   "delete": {
+    "description": "Da de baja la inscripción del Estudiante autenticado en una comisión abierta.",
+    "operationId": "dejar_la_materia_identidad_estudiante_inscripciones__comision_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Dejar La Materia",
     "tags": [
      "identidad"
     ]
@@ -6271,49 +6260,6 @@
      }
     ],
     "summary": "Listar Mis Materias",
-    "tags": [
-     "identidad"
-    ]
-   }
-  },
-  "/identidad/invitaciones/{token}": {
-   "get": {
-    "description": "Vista previa de una invitación por token, sin consumirla; endpoint público, sin JWT.\n\nResponde 404 si el token no corresponde a ninguna invitación, o 422 si ya venció, la\ndesactivaron o ya fue usada; `detail.codigo` informa el motivo (`invitacion_invalida`,\n`invitacion_vencida`, `invitacion_revocada` o `invitacion_usada`, `US-ADJ-67`) porque es una\nconsulta anónima por token, sin riesgo de enumerar invitaciones ajenas (`US-ADJ-08`).",
-    "operationId": "obtener_invitacion_identidad_invitaciones__token__get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "token",
-      "required": true,
-      "schema": {
-       "title": "Token",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/InvitacionPreviewResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Obtener Invitacion",
     "tags": [
      "identidad"
     ]
@@ -6363,7 +6309,7 @@
   },
   "/identidad/recuperar-password/confirmar": {
    "post": {
-    "description": "Canjea un token de recuperación por una contraseña nueva; endpoint público, sin JWT.\n\nResponde 422 si el token no es válido (inexistente, vencido o ya usado — mismo status y\ncriterio que `InvitacionInvalida`/`InvitacionVencida`/`InvitacionYaUsada` en\n`registro_router.py`) o si `password_nueva` no cumple INV-ID-11 ampliada. Desbloquea la\ncuenta y resetea sus contadores de intentos fallidos (`US-ADJ-62`); no reactiva una cuenta\ndeshabilitada.",
+    "description": "Canjea un token de recuperación por una contraseña nueva; endpoint público, sin JWT.\n\nResponde 422 si el token no es válido (inexistente, vencido o ya usado) o si `password_nueva`\nno cumple INV-ID-11 ampliada. Desbloquea la cuenta y resetea sus contadores de intentos\nfallidos (`US-ADJ-62`); no reactiva una cuenta deshabilitada.",
     "operationId": "confirmar_recuperacion_password_identidad_recuperar_password_confirmar_post",
     "requestBody": {
      "content": {
@@ -6405,7 +6351,7 @@
   },
   "/identidad/recuperar-password/solicitar": {
    "post": {
-    "description": "Solicita la recuperación de contraseña; endpoint público, sin JWT.\n\nResponde siempre 202 con el mismo mensaje genérico, exista o no una cuenta con ese email\n(INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto.",
+    "description": "Solicita la recuperación de contraseña; endpoint público, sin JWT.\n\nResponde siempre 202 con el mismo mensaje genérico, exista o no una cuenta con ese email\n(INV-ID-17) — no hay ninguna excepción de dominio que mapear a un status distinto. Los\npedidos de más por correo o por origen (`US-RT-09`) responden igual y no mandan nada.",
     "operationId": "solicitar_recuperacion_password_identidad_recuperar_password_solicitar_post",
     "requestBody": {
      "content": {
@@ -6440,48 +6386,6 @@
      }
     },
     "summary": "Solicitar Recuperacion Password",
-    "tags": [
-     "identidad"
-    ]
-   }
-  },
-  "/identidad/registro": {
-   "post": {
-    "description": "Registra un Estudiante vía invitación; endpoint público, sin JWT (aún no autenticado).\n\nResponde 409 si el email ya está registrado, 422 si la invitación no es válida (inexistente,\nvencida, desactivada o ya usada) o si `password` no cumple INV-ID-11 (`US-ADJ-36`). El\n`detail.codigo` distingue el motivo, y `password_invalida` no se confunde con un link inválido\n(`US-ADJ-67`).",
-    "operationId": "registrar_estudiante_identidad_registro_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/RegistrarEstudianteRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/RegistroResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Registrar Estudiante",
     "tags": [
      "identidad"
     ]
