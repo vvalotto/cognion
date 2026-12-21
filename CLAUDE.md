@@ -29,7 +29,7 @@ Documentos de definición (no se modifican retroactivamente):
 
 **Despliegue:** (Incremento 10, cerrado en `BL-016`) paquete de instalación por versión con `deploy/servidor/` para Linux con Docker y guía única `docs/INSTALACION.md`. Antes: primera versión instalable y operable local en la Mac de Víctor (`docs/plans/DESPLIEGUE-LOCAL.md`, `ENTORNO=local`). Despliegue de prueba en una VM `e2-micro` de GCP con la cuenta personal de Víctor (`ADR-025`, `docs/plans/DESPLIEGUE-GCP.md`, scripts en `deploy/gcp/`): verificado una vez y destruido el 2026-10-24 por costo; se retoma con `v0.9.1`. Las Iteraciones 2 y 3 del Incremento 8 (CD, staging, backup, observabilidad) siguen en standby a la espera del convenio institucional con Google; 17 Issues en el [Milestone diferido](https://github.com/vvalotto/cognion/milestone/17). Pendientes de operación: costo real de la IP pública, backup a Cloud Storage, runbook.
 
-**En curso: Incremento 13 — un estudiante en varias materias** (`v1.3.0`), plan en `docs/plans/inc13/plan.md`.
+**En curso: Incremento 13 — un estudiante en varias materias** (`v1.3.0`), plan en `docs/plans/inc13/plan.md`. Las tres iteraciones están cerradas y en `develop`, y la UAT de cierre pasó sin hallazgos 🔴 (`quality/reports/uat/inc13/`). El link de invitación se retiró (`ADR-043`). Faltan la revisión funcional de Víctor, `BL-024`, el cierre del Milestone 25 y, con su autorización, `v1.3.0`.
 
 **Reglas operativas vigentes:**
 - Los tests de integración y BDD vacían la base a la que apunte `DATABASE_URL`: usar siempre una base descartable inline (`DATABASE_URL=... pytest ...`), nunca la de desarrollo. `tests/conftest.py` corta la corrida (exit 4) si el nombre de la base no termina en `_test`. `tests/unit/` no toca la base.
