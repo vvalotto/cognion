@@ -144,11 +144,11 @@ Esto lo hacen los scripts actualizados: **no restaures los scripts viejos** al v
 Los alumnos y los docentes deben abrir Cognión por la dirección pública (el dominio, o la IP o el nombre `.local` en el camino B). `localhost` solo
 funciona en la computadora donde corre el servidor y **no sirve en los celulares de los alumnos**: compartí en clase la dirección pública.
 
-## 9. Limitaciones conocidas de la versión 1.2
+## 9. Limitaciones conocidas de la versión 1.3
 
 - **El camino A (servidor con Docker) no se ensayó en un servidor real.** El CI lo ejercita contra Docker real en `localhost` (con certificado interno):
   arranque, respaldo y ensayo de restauración contra PostgreSQL real, `desplegar` y `rollback`. Quedan por probar el certificado de Let's Encrypt con
-  un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.2.x`.
+  un dominio, el firewall y el comportamiento en un servidor de la facultad (Issue #624). Si ensayás este camino y algo falla, avisá: se corrige como `1.3.x`.
 - **Actualizar desde la `1.2.0` o anteriores pasa los correos de las cuentas a minúsculas.** Si dos cuentas quedarían con el mismo correo (por ejemplo `Ana@x.com` y `ana@x.com`), la migración se detiene sin cambiar nada y lista las cuentas: cambiá o dá de baja una de cada par y volvé a migrar (`cognion.sh migrar`).
 - **Actualizar a la `1.3.0` retira las invitaciones:** la migración borra la tabla `invitacion` y los links ya emitidos dejan de servir (quien abre uno ve un aviso para crear su cuenta). El respaldo anterior a `desplegar` la conserva; la vuelta atrás la recrea vacía (`ADR-043`).
 - **Los KPIs históricos (`RF-18`)** no están implementados. Las preguntas se importan desde JSON, no desde PDF (`ADR-036`).
@@ -157,8 +157,8 @@ funciona en la computadora donde corre el servidor y **no sirve en los celulares
 - **No hay despliegue automático:** el CD publica la imagen, pero el despliegue en el servidor lo ejecutás vos (`./cognion.sh desplegar`).
 - **Solo x86_64** y una sola instancia de la aplicación (sin alta disponibilidad).
 - **La aplicación corre con un solo proceso y no hay que cambiarlo.** No agregues `--workers` ni `WEB_CONCURRENCY` ni levantes una segunda réplica «para que ande más rápido»: el canal de la sesión en vivo guarda las conexiones en la memoria del proceso, así que con dos procesos parte de los alumnos deja de recibir los mensajes y no aparece ningún error. Un test del proyecto falla si el `Dockerfile` o un `docker-compose` piden más de un proceso. El verificador de vencimientos sí está protegido por un bloqueo de PostgreSQL: si dos procesos arrancan, solo uno corre cada vuelta.
-- **UAT de la 1.2:** se verificó en una instalación local (camino B), con un navegador de escritorio y un viewport de celular emulado. No se probó en un
-  celular real ni con envío real de correo.
+- **UAT de la 1.3:** se verificó en una instalación local, con un navegador de escritorio, sobre una copia migrada de una base de la `1.2.3`. No se probó en un
+  celular real, con envío real de correo ni en una clase. La revisión funcional completa de la versión empaquetada está pendiente.
 
 ## 10. Problemas frecuentes
 
