@@ -34,6 +34,7 @@ def decidir(archivos: list[str]) -> str:
         ["docs/architecture/01-system-context.md"],
         ["docs/architecture/01.md", ".cm/baselines/BL-017.md"],
         ["quality/reports/designreviewer/x.json", "README.md", "CLAUDE.md"],
+        ["CHANGELOG.md", "docs/traceability/matrix.md"],  # ningún test lee el real
         ["docs/adr/ADR-028.md", "docs/design/domain/BC-x.md"],
     ],
 )
@@ -50,7 +51,6 @@ def test_solo_documentacion_no_exige_ci_completo(archivos: list[str]) -> None:
         ["docs/INSTALACION.md"],  # la valida tests/unit/inc10 y viaja en el paquete
         ["docs/specs/ajustes/US-ADJ-99.md"],  # un ajuste sin causa debe fallar (tests/unit/inc12)
         ["docs/specs/ajustes/ajustes-por-causa.csv"],
-        ["CHANGELOG.md"],  # lo leen los tests de versión
         ["frontend/src/main.tsx"],
         [".github/workflows/ci.yml"],
         ["pyproject.toml"],
