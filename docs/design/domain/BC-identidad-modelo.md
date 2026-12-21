@@ -194,8 +194,9 @@ huérfano).
 
 #### `Estudiante` (Entity, `id = usuario_id`, subordinada de `Usuario`)
 
-Sin atributos propios: sus comisiones son sus **inscripciones** (`US-13.1.1`, `ADR-042`). El registro
-por invitación crea la cuenta y su primera inscripción en la misma transacción; el autoregistro y el alta por el administrador crean la cuenta sin inscripciones (`US-13.2.1`).
+Sin atributos propios: sus comisiones son sus **inscripciones** (`US-13.1.1`, `ADR-042`). El
+autoregistro y el alta por el administrador crean la cuenta sin inscripciones (`US-13.2.1`); el registro por invitación se
+retiró (`US-13.3.4`, `ADR-043`).
 
 - **INV-ID-05 — reemplazada por `ADR-042`** (decía que todo `Estudiante` tiene un único `comision_id`).
 
