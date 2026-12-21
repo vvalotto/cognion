@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router"
 
+import { obtenerNombre } from "@/lib/session"
 import { Card } from "@/components/ui/card"
 
 interface CardAcceso {
@@ -33,16 +34,15 @@ const CARDS: CardAcceso[] = [
 /**
  * Home del Docente (`#home-docente`, `wireframes-portal-entrada.md` §2.1, `US-ADJ-28`).
  *
- * Saludo genérico ("Hola, Docente") en vez de "Hola, {nombre}" del wireframe — decisión de
- * Fase 0: ningún endpoint expone el nombre del propio usuario autenticado sin agregar
- * backend nuevo (ver `docs/specs/ajustes/US-ADJ-28.md` §Contexto del dominio).
+ * Saludo con el nombre de la cuenta ("Hola, {nombre}"; "Hola, Docente" si el token no lo trae).
+ * El nombre sale del token (claim `nombre`), igual que el encabezado.
  */
 export function HomeDocente() {
   const navigate = useNavigate()
 
   return (
     <div>
-      <h1 className="text-lg font-semibold">Hola, Docente</h1>
+      <h1 className="text-lg font-semibold">Hola, {obtenerNombre() ?? "Docente"}</h1>
       <p className="mt-1 text-sm text-muted-foreground">Accesos directos a las áreas del Docente.</p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -412,6 +412,16 @@ describe("ComisionDetalleDocente", () => {
       expect(screen.queryByRole("button", { name: "Cerrar comisión" })).not.toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Reabrir comisión" })).not.toBeInTheDocument()
     })
+
+    it("una comisión deshabilitada se rotula «Deshabilitada», no «Abierta»", async () => {
+      cargar({ ...abierta, activa: false })
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+
+      expect(await screen.findByText("Deshabilitada")).toBeInTheDocument()
+      expect(screen.queryByText("Abierta")).not.toBeInTheDocument()
+      expect(screen.getByText(/La deshabilitó el administrador/)).toBeInTheDocument()
+    })
   })
 })
 

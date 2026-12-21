@@ -206,12 +206,18 @@ export function ComisionDetalleDocente() {
             <div>
               <h2 className="text-sm font-semibold">
                 {comision.cerrada ? "Comisión cerrada" : "Estado de la comisión"}{" "}
-                <Badge variant={comision.cerrada ? "estado-cerrada" : "estado-en-curso"}>
-                  {comision.cerrada ? "Cerrada" : "Abierta"}
+                <Badge
+                  variant={
+                    !comision.activa || comision.cerrada ? "estado-cerrada" : "estado-en-curso"
+                  }
+                >
+                  {!comision.activa ? "Deshabilitada" : comision.cerrada ? "Cerrada" : "Abierta"}
                 </Badge>
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                {comision.cerrada
+                {!comision.activa
+                  ? "La deshabilitó el administrador: no admite actividades ni bajas de estudiantes."
+                  : comision.cerrada
                   ? `Cerrada por ${comision.cerradaPorNombre ?? "un docente"} el ${
                       comision.cerradaEn ? new Date(comision.cerradaEn).toLocaleString() : "—"
                     }. Los estudiantes siguen viendo sus resultados.`
