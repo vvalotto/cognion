@@ -6,9 +6,9 @@
 | Fecha apertura | 2026-12-16 |
 | Fecha cierre | 2026-12-21 |
 | Git tag inicial | `v1.2.3` (`BL-023`) |
-| Git tag cierre | **sin tag todavía**: `v1.3.0` se publica al empaquetar, con la autorización de Víctor |
+| Git tag cierre | `v1.3.0` (2026-12-21) |
 | Milestone | [Incremento 13](https://github.com/vvalotto/cognion/milestone/25) (10 Issues cerrados, 0 abiertos) |
-| Estado | ✅ Completado, con los límites de *No verificado*; sin publicar |
+| Estado | ✅ Completado, con los límites de *No verificado* |
 | DoD | [Plan](../../docs/plans/inc13/plan.md): tres iteraciones mergeadas; suite, contratos y guardas en verde; UAT sin hallazgos 🔴; documentación viva al día |
 
 ---
@@ -63,6 +63,6 @@ Capa 1 (CI), Capa 2 (HTTP, 34/34) sobre una copia migrada de una base de `v1.2.3
 
 La **revisión funcional de Víctor**: queda para el período de pruebas con la versión empaquetada (decisión del 2026-12-21). Tampoco: celular real; uso en una clase real; migración sobre una base con datos reales; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
 
-## Pendiente para publicar `v1.3.0`
+## Publicación (2026-12-21)
 
-`VERSION` en `1.3.0`, sección `[1.3.0]` en el CHANGELOG, `docs/INSTALACION.md` §9 (todavía dice «versión 1.2»), merge a `main`, tag y release.
+Preparación en el PR [#836](https://github.com/vvalotto/cognion/pull/836); PR [#837](https://github.com/vvalotto/cognion/pull/837) a `main` (`192631b0`), mergeado sin esperar su CI porque `main` quedó con el mismo contenido que `develop`, donde la suite ya había pasado. Tag `v1.3.0`. CD del tag en verde: imagen `ghcr.io/vvalotto/cognion:v1.3.0` y [release](https://github.com/vvalotto/cognion/releases/tag/v1.3.0) con `cognion-1.3.0-instalacion.tar.gz`. La imagen publicada no se instaló en ningún servidor.
