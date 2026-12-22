@@ -59,9 +59,13 @@ Con una sola cuenta, un estudiante cursa varias materias a la vez y puede recurs
 
 Capa 1 (CI), Capa 2 (HTTP, 34/34) sobre una copia migrada de una base de `v1.2.3`, y navegador real, en `quality/reports/uat/inc13/report.md`: un hallazgo 🟡 (rótulo de comisión deshabilitada), corregido; sin hallazgos 🔴.
 
+## Revisión funcional (2026-12-22)
+
+Víctor la hizo sobre `v1.3.0` en una instalación local desde cero (base `cognion_validacion`, código de `develop`, igual al del tag salvo documentación), con iPhone e iPad: **sin hallazgos**. Los registros del servidor no tienen errores. En ellos **no aparecen**: reabrir una comisión cuando eso dejaría a un inscripto en dos, la baja de un inscripto por el docente, inscribir o cambiar de comisión desde el administrador, el rechazo de un correo ya registrado y la recuperación de contraseña; los cubren los tests y el UAT, no esta revisión.
+
 ## No verificado
 
-La **revisión funcional de Víctor**: queda para el período de pruebas con la versión empaquetada (decisión del 2026-12-21). Tampoco: celular real; uso en una clase real; migración sobre una base con datos reales; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
+Uso en una clase real; migración sobre una base con datos reales; instalar desde la release descargada; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
 
 ## Publicación (2026-12-21)
 
