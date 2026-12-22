@@ -157,8 +157,8 @@ funciona en la computadora donde corre el servidor y **no sirve en los celulares
 - **No hay despliegue automático:** el CD publica la imagen, pero el despliegue en el servidor lo ejecutás vos (`./cognion.sh desplegar`).
 - **Solo x86_64** y una sola instancia de la aplicación (sin alta disponibilidad).
 - **La aplicación corre con un solo proceso y no hay que cambiarlo.** No agregues `--workers` ni `WEB_CONCURRENCY` ni levantes una segunda réplica «para que ande más rápido»: el canal de la sesión en vivo guarda las conexiones en la memoria del proceso, así que con dos procesos parte de los alumnos deja de recibir los mensajes y no aparece ningún error. Un test del proyecto falla si el `Dockerfile` o un `docker-compose` piden más de un proceso. El verificador de vencimientos sí está protegido por un bloqueo de PostgreSQL: si dos procesos arrancan, solo uno corre cada vuelta.
-- **UAT de la 1.3:** se verificó en una instalación local, con un navegador de escritorio, sobre una copia migrada de una base de la `1.2.3`. La revisión funcional de la versión se hizo en una
-  instalación local, con iPhone e iPad. No se probó con envío real de correo ni en una clase.
+- **UAT de la 1.3:** se verificó en una instalación local, con un navegador de escritorio, sobre una copia migrada de una base de la `1.2.3`. No se probó en un
+  celular real, con envío real de correo ni en una clase. La revisión funcional completa de la versión empaquetada está pendiente.
 
 ## 10. Problemas frecuentes
 
