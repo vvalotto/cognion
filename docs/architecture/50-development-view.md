@@ -64,14 +64,14 @@ El detalle de cada cruce está en `20-context-map-integrations.md`.
 | **CI, servidor** (`imagen-smoke.yml`, job `Servidor con Docker real`) | `deploy/servidor/` contra Docker real: levanta, respalda, ensaya la restauración, despliega, hace rollback y comprueba el proxy | Solo al tocar `Dockerfile`, `deploy/` o el script (`DO-03`) |
 | **CI, seguridad** (mismo workflow, job `Seguridad de dependencias`) | `pip-audit` y `npm audit --omit=dev` sobre lo que se despliega | No: avisa, no bloquea (`IQ-05`) |
 | **Local, todo junto** (`scripts/calidad.sh`) | Lo mismo que el CI, con un comando; `--completo` suma pytest, `--seguridad` los audits | No bloquea; un test comprueba que no se desfase del CI (`IQ-06`) |
-| **Cierre de baseline** | `ArchitectAnalyst` (siempre manual, `--config pyproject.toml`, con `coverage.json` generado antes), UAT y verificación en navegador | No bloquea el merge; informa tendencias |
+| **Cierre de Incremento** | `ArchitectAnalyst` (siempre manual, `--config pyproject.toml`, con `coverage.json` generado antes), UAT y verificación en navegador | No bloquea el merge; informa tendencias |
 
 Notas operativas:
 - El hook de push **no se activa solo al clonar**: `git config core.hooksPath .githooks`.
-- El único control que mide **acoplamiento** es `DesignReviewer`; un controlador o caso de uso cerca de `CBO = 10` puede fallar recién al hacer push.
+- El único control que mide **acoplamiento** es `DesignReviewer`; un controlador o caso de uso cerca de `CBO = 12` puede fallar recién al hacer push.
 - El "Zone of Pain" de `ArchitectAnalyst` es un falso positivo aceptado (`US-ADJ-13`/`19`); `LayerViolationsAnalyzer` no es confiable, por eso la regla de capas la hace cumplir `import-linter`.
 - Los tests de integración y BDD **vacían la base** a la que apunte `DATABASE_URL`: usar siempre una base descartable, migrada a `head`.
-- El umbral de cobertura (`fail_under`) está en `0`: la cobertura se mide y se informa, no se exige.
+- La cobertura se exige: `fail_under = 90` para el total, más los dos umbrales por capa del CI (tabla de arriba).
 
 ## 4. Integración continua
 

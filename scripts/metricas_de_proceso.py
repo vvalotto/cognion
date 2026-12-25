@@ -40,9 +40,16 @@ OTRA_ITERACION = {f"US-1.1.{n}": "Inc1-Iter2" for n in range(6, 10)}
 # El plan de mejoras sobre `v1.1.0` (`US-MF-NN`) no es un incremento: se agrupa aparte, al final.
 ETIQUETA_MEJORAS = "Mejoras"
 GRUPO_MEJORAS = 99
-# La iteración correctiva de la revisión técnica (`US-RT-NN`, `v1.2.1`) tampoco es un incremento.
+# Las correctivas de la revisión técnica (`US-RT-NN`) tampoco son un incremento.
 ETIQUETA_CORRECTIVA = "Correctiva"
 GRUPO_CORRECTIVA = 100
+# Versión en que salió cada correctiva (`BL-021` a `BL-024`).
+VERSION_DE_CORRECTIVA = {
+    **dict.fromkeys(("US-RT-01", "US-RT-02", "US-RT-03", "US-RT-04"), "v1.2.1"),
+    **dict.fromkeys(("US-RT-05", "US-RT-06", "US-RT-07"), "v1.2.2"),
+    **dict.fromkeys(("US-RT-08", "US-RT-10", "US-RT-11"), "v1.2.3"),
+    "US-RT-09": "v1.3.0",
+}
 
 
 def leer_ajustes(raiz: Path) -> dict[str, dict[str, str]]:
@@ -76,7 +83,8 @@ def ubicar(us_id: str, ajustes: dict[str, dict[str, str]]) -> tuple[str, str]:
     if re.fullmatch(r"US-MF-\d+[a-z]?", us_id):
         return ETIQUETA_MEJORAS, "Mejoras-v1.2.0"
     if re.fullmatch(r"US-RT-\d+", us_id):
-        return ETIQUETA_CORRECTIVA, "Correctiva-v1.2.1"
+        version = VERSION_DE_CORRECTIVA.get(us_id)
+        return ETIQUETA_CORRECTIVA, f"Correctiva-{version}" if version else ETIQUETA_CORRECTIVA
     partes = re.fullmatch(r"US-(\d+)\.(\d+)\.\d+", us_id)
     if partes is None:
         raise ValueError(f"{us_id}: no se puede deducir su incremento")
