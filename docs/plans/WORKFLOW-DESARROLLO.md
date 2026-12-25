@@ -357,7 +357,10 @@ Instancia operativa del **gate de cierre** (`docs/iedd/05-Fases-y-Gates.md` §3.
 2. Bajar el tope de advertencias de DesignReviewer si mejoró:
    python scripts/trinquete_designreviewer.py --bajar
    → Commitear quality/designreviewer-limite.json y anotar el total en la baseline
-   (ArchitectAnalyst ya no forma parte del cierre: `IQ-03`, ver la nota de abajo)
+   → Guardar el informe JSON en quality/reports/designreviewer/BL-NNN-designreviewer.json
+   Al cierre de un Incremento, correr también ArchitectAnalyst (ver la nota de abajo):
+   pytest --cov=src --cov-report=json   (sobre base descartable; genera coverage.json)
+   architectanalyst src --config pyproject.toml --sprint-id BL-NNN
 3. Registrar métricas en .cm/baselines/BL-NNN.md (formato en PLAN-CM.md §7)
    → Regenerar las métricas del proceso: python3 scripts/metricas_de_proceso.py
      (escribe quality/reports/metricas/) y anotar en la baseline la mediana del incremento
@@ -391,10 +394,12 @@ Instancia operativa del **gate de cierre** (`docs/iedd/05-Fases-y-Gates.md` §3.
 trazabilidad cambia sus filas y la línea de última baseline, sin acumular entradas en el
 encabezado; `docs/historial/ESTADO-HISTORICO.md` está congelado.
 
-**ArchitectAnalyst salió del cierre de baseline** (`IQ-03`, 2026-12-02): sus métricas de distancia,
-inestabilidad y cohesión dependen de un bug upstream (`software_limpio#77`) y solo producen alarmas
-falsas; las capas y los contextos los hace cumplir `import-linter` en cada PR, la cobertura la exige el
-CI y las advertencias de diseño las limita el trinquete (`IQ-02`). Se reincorpora si se corrige la herramienta.
+**ArchitectAnalyst se corre al cierre de cada Incremento** (decisión de Víctor, 2026-12-16; reemplaza la
+exclusión de `IQ-03`). Informa, no bloquea. Sus métricas de distancia, inestabilidad y cohesión dependen
+de un bug upstream (`software_limpio#77`): el reporte
+(`quality/reports/architectanalyst/BL-NNN-arquitectura.md`) separa ese ruido conocido de los hallazgos
+reales. Las capas y los contextos los hace cumplir `import-linter` en cada PR, la cobertura la exige el
+CI y las advertencias de diseño las limita el trinquete (`IQ-02`).
 
 ---
 

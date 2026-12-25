@@ -166,7 +166,7 @@ el merge es a la rama default.
 
 **Notas operativas críticas:**
 - DesignReviewer se corre con `scripts/calidad.sh --backend`, que ya pasa la configuración del proyecto.
-- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 160, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
+- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 151, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
 - Umbrales de `[tool.designreviewer]` se calibran **al inicio de cada Incremento completo**, no US por US.
 - El check de tipos integrado en CodeGuard (`software_limpio`) invoca mypy sin `--cache-dir`
   y con timeout de 10s — en corridas en frío puede superar ese tiempo y el check queda mudo
