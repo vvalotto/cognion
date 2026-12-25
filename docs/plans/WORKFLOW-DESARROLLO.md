@@ -366,7 +366,7 @@ Instancia operativa del **gate de cierre** (`docs/iedd/05-Fases-y-Gates.md` §3.
      (escribe quality/reports/metricas/) y anotar en la baseline la mediana del incremento
      y sus ajustes por causa
    → Medir el diseño: python scripts/metricas_de_diseno.py BL-NNN, con el entorno del proyecto
-     (escribe quality/reports/metricas/diseno.md y su instantánea; toma la cobertura de coverage.json
+     (escribe quality/reports/metricas/diseno.md, diseno.html y su instantánea; toma la cobertura de coverage.json
      y las advertencias del JSON del paso 2) y anotar en la baseline lo que haya cambiado
 4. UAT — flujo DoD de punta a punta según `PROCEDIMIENTO-UAT.md`:
    a. Diseñar pruebas en quality/reports/uat/incN/design.md

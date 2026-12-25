@@ -3,7 +3,8 @@
 
 Mide `src/` en siete categorías (tamaño, complejidad, mantenibilidad, clases, paquetes, arquitectura
 limpia y verificación), guarda una instantánea en `quality/reports/metricas/diseno/BL-NNN.json` y
-rearma `quality/reports/metricas/diseno.md` con todas las instantáneas.
+rearma con todas ellas `quality/reports/metricas/diseno.md` y `diseno.html` (los gráficos, en un solo
+archivo que se abre sin conexión; la plantilla es `metricas_de_diseno.plantilla.html`).
 
 CBO, WMC y LCOM se calculan con los analizadores de DesignReviewer: son los números del gate. El
 acoplamiento entre paquetes sale del grafo de imports real (`grimp`, el que usa `import-linter`),
@@ -43,6 +44,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 CARPETA = Path("quality") / "reports" / "metricas"
 CAPAS = ("entities", "use_cases", "interface_adapters", "frameworks")
 RAIZ_DE_SRC = "(raíz)"
+PLANTILLA = Path(__file__).with_name("metricas_de_diseno.plantilla.html")
 
 Grafo = dict[str, set[str]]
 
@@ -116,6 +118,7 @@ def medir_complejidad(fuentes: dict[str, str]) -> dict[str, Any]:
         "funciones": len(valores),
         **distribucion(valores),
         "promedio": round(statistics.mean(valores), 2) if valores else 0,
+        "conteo": {str(k): n for k, n in sorted(Counter(valores).items())},
         "rangos": dict(sorted(Counter(cc_rank(cc) for cc in valores).items())),
         "mayores": sorted(funciones, key=lambda f: (-f[0], f[1]))[:5],
     }
@@ -658,6 +661,21 @@ def informe(
     return "\n".join(lineas).rstrip() + "\n"
 
 
+def pagina(
+    instantaneas: dict[str, dict[str, Any]],
+    advertencias: dict[str, dict[str, Any]],
+    umbrales: dict[str, int],
+) -> str:
+    """Los gráficos: la plantilla HTML con los datos incrustados."""
+    datos = json.dumps(
+        {"instantaneas": instantaneas, "advertencias": advertencias, "umbrales": umbrales},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    # `</` cerraría el `<script>` que contiene los datos.
+    return PLANTILLA.read_text(encoding="utf-8").replace("__DATOS__", datos.replace("</", "<\\/"))
+
+
 def main(argumentos: list[str] | None = None) -> int:
     """Mide si se pide una baseline y rearma el informe."""
     analizador = argparse.ArgumentParser(description="Métricas de diseño de Cognión.")
@@ -679,9 +697,14 @@ def main(argumentos: list[str] | None = None) -> int:
     if not instantaneas:
         print("No hay instantáneas: indicá una baseline (BL-NNN).", file=sys.stderr)
         return 1
-    texto = informe(instantaneas, leer_advertencias(opciones.raiz), leer_umbrales(opciones.raiz))
-    (salida / "diseno.md").write_text(texto, encoding="utf-8")
-    print(f"Escrito en {salida / 'diseno.md'}")
+    datos_del_informe = (
+        instantaneas,
+        leer_advertencias(opciones.raiz),
+        leer_umbrales(opciones.raiz),
+    )
+    (salida / "diseno.md").write_text(informe(*datos_del_informe), encoding="utf-8")
+    (salida / "diseno.html").write_text(pagina(*datos_del_informe), encoding="utf-8")
+    print(f"Escrito en {salida}: diseno.md y diseno.html")
     return 0
 
 

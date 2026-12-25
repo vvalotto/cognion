@@ -10,6 +10,18 @@
     "mediana": 1.0,
     "p90": 4,
     "promedio": 1.8,
+    "conteo": {
+      "1": 1005,
+      "2": 267,
+      "3": 132,
+      "4": 67,
+      "5": 52,
+      "6": 25,
+      "7": 10,
+      "8": 10,
+      "9": 7,
+      "10": 1
+    },
     "rangos": {
       "A": 1523,
       "B": 53
@@ -505,7 +517,7 @@
       "interface_adapters": 99.6,
       "frameworks": 96.46
     },
-    "sloc_tests": 70197,
-    "tests_por_codigo": 3.52
+    "sloc_tests": 69368,
+    "tests_por_codigo": 3.48
   }
 }

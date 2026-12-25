@@ -140,6 +140,29 @@ class TestFunciones:
         assert "no corresponde" in capsys.readouterr().err
 
 
+class TestPagina:
+    def _datos(self, texto: str) -> dict[str, Any]:
+        inicio = texto.index('id="datos">') + len('id="datos">')
+        return json.loads(texto[inicio : texto.index("</script>", inicio)])
+
+    def test_lleva_los_datos_de_la_instantanea(self, proyecto: Path, medido) -> None:
+        texto = (proyecto / "quality/reports/metricas/diseno.html").read_text(encoding="utf-8")
+
+        assert self._datos(texto)["instantaneas"] == {"BL-001": medido}
+
+    def test_un_dato_no_puede_cerrar_el_script(self) -> None:
+        texto = metricas.pagina({"BL-001": {"x": "</script><b>"}}, {}, {})
+
+        assert self._datos(texto)["instantaneas"]["BL-001"]["x"] == "</script><b>"
+
+    def test_se_abre_sin_conexion(self) -> None:
+        plantilla = metricas.PLANTILLA.read_text(encoding="utf-8")
+
+        assert "https://" not in plantilla
+        assert " src=" not in plantilla
+        assert "@import" not in plantilla
+
+
 class TestInforme:
     def test_sin_baseline_rearma_el_mismo_informe(self, proyecto: Path) -> None:
         informe = proyecto / "quality/reports/metricas/diseno.md"
@@ -158,6 +181,7 @@ class TestInforme:
             for r in sorted((carpeta / "diseno").glob("BL-*.json"))
         }
 
-        esperado = metricas._evolucion(instantaneas)
+        datos = (instantaneas, metricas.leer_advertencias(RAIZ), metricas.leer_umbrales(RAIZ))
 
-        assert "\n".join(esperado) in (carpeta / "diseno.md").read_text(encoding="utf-8")
+        assert (carpeta / "diseno.md").read_text(encoding="utf-8") == metricas.informe(*datos)
+        assert (carpeta / "diseno.html").read_text(encoding="utf-8") == metricas.pagina(*datos)
