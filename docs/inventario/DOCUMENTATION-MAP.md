@@ -113,7 +113,7 @@ Los documentos de §7 (definición original) son históricos y no se modifican.
 |---|---|
 | `.cm/baselines/` | Cierre formal de baselines. |
 | `docs/aprendizajes/HITO-*.md` | Aprendizajes y decisiones emergentes del ensayo IEDD. |
-| `quality/reports/` | Reportes de CodeGuard, DesignReviewer y ArchitectAnalyst. |
+| `quality/reports/` | Reportes de CodeGuard, DesignReviewer y ArchitectAnalyst. La evolución del diseño y la del proceso, consolidadas, en `quality/reports/metricas/`. |
 | `docs/reports/` | Reportes de cierre de `/implement-us` por US. |
 | `tests/` | Evidencia ejecutable de validación técnica. |
 
