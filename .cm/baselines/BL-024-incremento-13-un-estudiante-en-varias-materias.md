@@ -53,6 +53,8 @@ Con una sola cuenta, un estudiante cursa varias materias a la vez y puede recurs
 
 **Migraciones de esquema:** dos nuevas (27 en total).
 
+> **Nota del 2026-12-25** (revisión de métricas; el resto de la baseline no cambió): faltaba la métrica de proceso. Las 10 historias del Incremento 13 tienen una mediana de 49,4 min de `implement-us` (`US-RT-09`, que salió en esta versión, 297,5 min); tiempo de reloj, con esperas de tests y aprobaciones; ningún ajuste (`US-ADJ`). También faltaba `quality/reports/designreviewer/BL-024-designreviewer.json`: se generó en esta fecha sobre el mismo `src/` de `v1.3.0` y da las 151 advertencias informadas.
+
 ---
 
 ## UAT

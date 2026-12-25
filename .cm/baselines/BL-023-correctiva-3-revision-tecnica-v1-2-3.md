@@ -52,6 +52,8 @@ Tercera tanda de la revisión técnica de diciembre de 2026 (`docs/revision-tecn
 
 **Migraciones de esquema:** ninguna nueva (25 en total).
 
+> **Nota del 2026-12-25** (revisión de métricas; el resto de la baseline no cambió): faltaba la métrica de proceso. Las 3 historias (`US-RT-08`, `US-RT-10` y `US-RT-11`) tienen una mediana de 131,3 min de `implement-us`; tiempo de reloj, con esperas de tests y aprobaciones; ningún ajuste (`US-ADJ`). Los tres trackers no registran todas las fases básicas.
+
 ---
 
 ## UAT
