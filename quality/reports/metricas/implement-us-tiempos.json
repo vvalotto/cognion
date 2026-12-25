@@ -1,17 +1,17 @@
 {
   "summary": {
-    "n": 191,
-    "mean": 84.1,
-    "median": 33.5,
-    "stdev": 304.6,
+    "n": 208,
+    "mean": 83.5,
+    "median": 34.2,
+    "stdev": 292.4,
     "min": 1.6,
     "max": 3848.1,
-    "q1": 20.3,
-    "q3": 58.4,
-    "total_h": 267.6,
+    "q1": 21.3,
+    "q3": 63.1,
+    "total_h": 289.5,
     "min_id": "US-8.1.4",
     "max_id": "US-ADJ-57",
-    "parciales": 22
+    "parciales": 26
   },
   "ajustes": [
     {
@@ -132,6 +132,17 @@
       "especificacion": 0,
       "ux": 0,
       "integracion": 1,
+      "regresion": 0,
+      "mejora": 0
+    },
+    {
+      "incremento": 13,
+      "especificaciones": 10,
+      "ajustes": 0,
+      "defectos": 0,
+      "especificacion": 0,
+      "ux": 0,
+      "integracion": 0,
       "regresion": 0,
       "mejora": 0
     }
@@ -2046,6 +2057,176 @@
       "inc": "Correctiva",
       "iter": "Correctiva-v1.2.1",
       "parcial": false
+    },
+    {
+      "id": "US-RT-07",
+      "title": "Edición de verdadero/falso y tests de materias",
+      "points": 3,
+      "seconds": 1342,
+      "start": "2026-12-12T13:36:53.293299+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.2",
+      "parcial": false
+    },
+    {
+      "id": "US-RT-06",
+      "title": "Avisos de actividad: destinatarios, fallas y redacción",
+      "points": 8,
+      "seconds": 881,
+      "start": "2026-12-12T14:00:30.543947+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.2",
+      "parcial": false
+    },
+    {
+      "id": "US-RT-05",
+      "title": "Bajas de comisión y estudiante, invitaciones y comisiones cerradas",
+      "points": 14,
+      "seconds": 4919,
+      "start": "2026-12-12T19:23:20.059343+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.2",
+      "parcial": false
+    },
+    {
+      "id": "US-RT-11",
+      "title": "Limpieza de hallazgos menores de CodeGuard",
+      "points": 3,
+      "seconds": 3803,
+      "start": "2026-12-13T18:11:12.182841+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.3",
+      "parcial": true
+    },
+    {
+      "id": "US-RT-08",
+      "title": "Sesión de cuentas dadas de baja y alcance de cada docente",
+      "points": 8,
+      "seconds": 8209,
+      "start": "2026-12-13T20:16:16.263609+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.3",
+      "parcial": true
+    },
+    {
+      "id": "US-RT-10",
+      "title": "Consistencia de reglas repetidas y criterio de los informes",
+      "points": 8,
+      "seconds": 7878,
+      "start": "2026-12-14T11:15:56.936704+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.2.3",
+      "parcial": true
+    },
+    {
+      "id": "US-RT-09",
+      "title": "Recuperación de contraseña y envío de correo fuera del request",
+      "points": 5,
+      "seconds": 17851,
+      "start": "2026-12-14T15:23:13.772107+00:00",
+      "inc": "Correctiva",
+      "iter": "Correctiva-v1.3.0",
+      "parcial": false
+    },
+    {
+      "id": "US-13.1.1",
+      "title": "Inscripción como entidad y migración de datos",
+      "points": 8,
+      "seconds": 5298,
+      "start": "2026-12-16T12:20:31.137632+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-13.1.2",
+      "title": "El resto del sistema lee inscripciones",
+      "points": 8,
+      "seconds": 6719,
+      "start": "2026-12-16T18:01:11.961737+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter1",
+      "parcial": false
+    },
+    {
+      "id": "US-13.2.1",
+      "title": "Registro sin materia",
+      "points": 5,
+      "seconds": 3733,
+      "start": "2026-12-17T11:15:12.894744+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-13.2.2",
+      "title": "Mis materias: anotarse en una comisión",
+      "points": 5,
+      "seconds": 2668,
+      "start": "2026-12-17T14:23:04.351379+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-13.2.3",
+      "title": "Dejar la materia y cambiar de comisión",
+      "points": 5,
+      "seconds": 3263,
+      "start": "2026-12-17T17:44:52.460280+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-13.2.4",
+      "title": "El portal del estudiante con varias comisiones",
+      "points": 5,
+      "seconds": 4377,
+      "start": "2026-12-17T21:21:54.167648+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter2",
+      "parcial": false
+    },
+    {
+      "id": "US-13.3.1",
+      "title": "El docente da de baja a un inscripto",
+      "points": 5,
+      "seconds": 1707,
+      "start": "2026-12-19T12:23:31.496334+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-13.3.2",
+      "title": "El administrador inscribe y da de baja a un estudiante",
+      "points": 3,
+      "seconds": 1990,
+      "start": "2026-12-20T13:53:09.280545+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-13.3.3",
+      "title": "Reapertura de comisión con conflicto",
+      "points": 3,
+      "seconds": 1689,
+      "start": "2026-12-20T18:12:15.411689+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter3",
+      "parcial": false
+    },
+    {
+      "id": "US-13.3.4",
+      "title": "Retiro de las invitaciones",
+      "points": 5,
+      "seconds": 2591,
+      "start": "2026-12-20T20:26:40.051628+00:00",
+      "inc": "Inc13",
+      "iter": "Inc13-Iter3",
+      "parcial": true
     }
   ]
 }

@@ -23,6 +23,20 @@ def test_una_historia_de_mejoras_no_pertenece_a_un_incremento():
     assert metricas.numero_de_incremento(etiqueta) == metricas.GRUPO_MEJORAS
 
 
+@pytest.mark.parametrize(
+    ("us_id", "iteracion"),
+    [
+        ("US-RT-04", "Correctiva-v1.2.1"),
+        ("US-RT-05", "Correctiva-v1.2.2"),
+        ("US-RT-10", "Correctiva-v1.2.3"),
+        ("US-RT-09", "Correctiva-v1.3.0"),
+        ("US-RT-99", "Correctiva"),
+    ],
+)
+def test_una_correctiva_lleva_la_version_en_que_salio(us_id: str, iteracion: str):
+    assert metricas.ubicar(us_id, {}) == ("Correctiva", iteracion)
+
+
 def test_el_informe_las_agrupa_al_final_con_su_nombre():
     base = {"points": 1, "seconds": 600, "start": "2026-12-05", "parcial": False}
     historias = [
