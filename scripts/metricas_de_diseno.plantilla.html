@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas de diseño — Cognión</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --pagina: #f9f9f9; --superficie: #ffffff; --tinta: #191919; --tinta-2: #666666;
+  --grilla: #e7e7e7; --eje: #c2c2c2; --borde: rgba(11, 11, 11, .10);
+  --serie-1: #257de0; --serie-2: #f47230; --serie-3: #00b894; --resto: #8f8f8f; --zona: #f1f1f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pagina: #0b0b0b; --superficie: #191919; --tinta: #efefef; --tinta-2: #9c9c9c;
+    --grilla: #303030; --eje: #474747; --borde: rgba(255, 255, 255, .10);
+    --serie-1: #338ced; --serie-2: #e76624; --serie-3: #00a888; --resto: #8a8a8a; --zona: #242424;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 32px 16px 64px; background: var(--pagina); color: var(--tinta);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1080px; margin: 0 auto; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 40px 0 4px; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.suave, figcaption p, footer { color: var(--tinta-2); }
+.fila { display: grid; gap: 16px; margin-top: 16px; }
+.cifras { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.dos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.tres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.tarjeta {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px;
+  padding: 16px; margin: 0; min-width: 0;
+}
+.cifra b { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
+.cifra span { color: var(--tinta-2); font-size: 13px; }
+figcaption p { font-size: 13px; margin: 2px 0 8px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--tinta-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+svg text.fuerte { fill: var(--tinta); font-weight: 600; }
+svg [tabindex]:focus { outline: none; }
+svg [tabindex]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--tinta-2); }
+.leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+details { margin-top: 10px; font-size: 13px; }
+summary { cursor: pointer; color: var(--tinta-2); }
+.desplaza { overflow-x: auto; }
+table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 12px 3px 0; border-bottom: 1px solid var(--grilla); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; }
+#globo {
+  position: fixed; pointer-events: none; display: none; z-index: 1; max-width: 300px;
+  background: var(--superficie); border: 1px solid var(--eje); border-radius: 8px; padding: 8px 10px;
+  font-size: 13px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+}
+#globo b { display: block; font-size: 15px; }
+#globo span { display: block; color: var(--tinta-2); overflow-wrap: anywhere; }
+footer { margin-top: 40px; font-size: 13px; }
+footer a { color: var(--serie-1); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Métricas de diseño del backend</h1>
+  <p class="suave" id="bajada"></p>
+  <div class="fila cifras" id="cifras"></div>
+
+  <h2>Evolución por baseline</h2>
+  <div class="fila dos" id="evolucion"></div>
+
+  <h2>Los paquetes y la secuencia principal</h2>
+  <p>Cada punto es una capa de un contexto. Sobre la línea, un paquete es tan abstracto como estable. Abajo a la
+    izquierda está la «zona de dolor»: concreto y muy usado, caro de cambiar. Que los <code>entities</code> queden cerca
+    es esperable en Clean Architecture: son el centro estable del que depende el resto.</p>
+  <div class="fila" id="secuencia"></div>
+
+  <h2>Distribuciones y topes</h2>
+  <p>Cuántas clases o funciones tienen cada valor. La línea punteada es el tope del proyecto. En CBO y WMC
+    pasarlo bloquea el push; en la complejidad por función, CodeGuard solo advierte.</p>
+  <div class="fila tres" id="distribuciones"></div>
+
+  <footer>Generado por <code>scripts/metricas_de_diseno.py</code>; no editar a mano. El detalle en tablas está en
+    <a href="diseno.md">diseno.md</a>.</footer>
+</main>
+<div id="globo" role="status"></div>
+<script type="application/json" id="datos">__DATOS__</script>
+<script>
+"use strict";
+const datos = JSON.parse(document.getElementById("datos").textContent);
+const globo = document.getElementById("globo");
+const numero = (v) => (v === null || v === undefined ? "—" : v.toLocaleString("es-AR", { maximumFractionDigits: 2 }));
+
+function html(etiqueta, texto, clase) {
+  const e = document.createElement(etiqueta);
+  if (texto !== undefined) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+function svg(padre, etiqueta, atributos, texto) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", etiqueta);
+  for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
+  if (texto !== undefined) e.textContent = texto;
+  padre.append(e);
+  return e;
+}
+function mostrar(x, y, valor, lineas) {
+  globo.replaceChildren(html("b", valor), ...lineas.map((l) => html("span", l)));
+  globo.style.display = "block";
+  const { width, height } = globo.getBoundingClientRect();
+  globo.style.left = Math.max(8, Math.min(x + 14, innerWidth - width - 8)) + "px";
+  globo.style.top = (y - height - 12 < 8 ? y + 16 : y - height - 12) + "px";
+}
+const ocultar = () => { globo.style.display = "none"; };
+
+/* Tarjeta con título, gráfico que se redibuja al ancho disponible y los mismos datos en una tabla. */
+function tarjeta(destino, { titulo, bajada, encabezado, filas, alto, leyenda, dibujar }) {
+  const figura = html("figure", undefined, "tarjeta");
+  const pie = html("figcaption");
+  pie.append(html("h3", titulo), html("p", bajada));
+  figura.append(pie);
+  if (leyenda) {
+    const caja = html("div", undefined, "leyenda");
+    for (const [nombre, color] of leyenda) {
+      const item = html("span");
+      const marca = html("i");
+      marca.style.background = color;
+      item.append(marca, nombre);
+      caja.append(item);
+    }
+    figura.append(caja);
+  }
+  const lienzo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lienzo.setAttribute("role", "group");
+  lienzo.setAttribute("aria-label", titulo);
+  figura.append(lienzo);
+  const detalle = html("details");
+  const marco = html("div", undefined, "desplaza");
+  const tabla = html("table");
+  for (const [i, fila] of [encabezado, ...filas].entries()) {
+    const tr = html("tr");
+    tr.append(...fila.map((c) => html(i ? "td" : "th", typeof c === "number" || c === null ? numero(c) : c)));
+    tabla.append(tr);
+  }
+  marco.append(tabla);
+  detalle.append(html("summary", "Ver los datos"), marco);
+  figura.append(detalle);
+  document.getElementById(destino).append(figura);
+  let anterior = 0;
+  new ResizeObserver(() => {
+    const ancho = Math.round(lienzo.getBoundingClientRect().width);
+    if (!ancho || ancho === anterior) return;
+    anterior = ancho;
+    lienzo.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
+    lienzo.style.height = alto + "px";
+    lienzo.replaceChildren();
+    dibujar(lienzo, ancho, alto);
+  }).observe(figura);
+}
+function escala(maximo) {
+  const paso = [1, 2, 2.5, 5, 10].map((p) => p * 10 ** Math.floor(Math.log10(maximo / 4))).find((p) => maximo / p <= 5);
+  const marcas = [];
+  for (let v = 0; v < maximo + paso; v += paso) marcas.push(+v.toFixed(6));
+  return marcas;
+}
+function ejeY(s, marcas, y, x0, x1) {
+  for (const v of marcas) {
+    svg(s, "line", { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: v ? "var(--grilla)" : "var(--eje)" });
+    svg(s, "text", { x: x0 - 8, y: y(v) + 4, "text-anchor": "end" }, numero(v));
+  }
+}
+
+function linea({ titulo, bajada, campo, serie, tope, nota }) {
+  tarjeta("evolucion", {
+    titulo, bajada, alto: 220, encabezado: ["Baseline", campo], filas: serie,
+    dibujar(s, w, h) {
+      const x0 = 48, x1 = w - 44, y0 = h - 28, y1 = 16;
+      const marcas = escala(Math.max(...serie.map((p) => p[1]), tope || 0));
+      const y = (v) => y0 - (v / marcas.at(-1)) * (y0 - y1);
+      const x = (i) => x0 + 12 + (i * (x1 - x0 - 24)) / Math.max(1, serie.length - 1);
+      ejeY(s, marcas, y, x0, x1);
+      const cada = Math.ceil(serie.length / Math.floor((x1 - x0) / 56));
+      serie.forEach(([b], i) => {
+        if ((serie.length - 1 - i) % cada === 0) svg(s, "text", { x: x(i), y: h - 8, "text-anchor": "middle" }, b);
+      });
+      const guia = { stroke: "var(--tinta-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" };
+      if (tope) {
+        svg(s, "line", { x1: x0, x2: x1, y1: y(tope), y2: y(tope), ...guia });
+        svg(s, "text", { x: x0 + 4, y: y(tope) + 16 }, `Tope: ${numero(tope)}`);
+      }
+      const desde = nota ? serie.findIndex((p) => p[0] === nota.baseline) : -1;
+      if (desde > 0) {
+        const medio = (x(desde - 1) + x(desde)) / 2;
+        svg(s, "line", { x1: medio, x2: medio, y1, y2: y0, ...guia });
+        svg(s, "text", { x: medio + 6, y: y1 + 8 }, nota.texto);
+      }
+      svg(s, "path", {
+        d: serie.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p[1])}`).join(""), fill: "none",
+        stroke: "var(--serie-1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round",
+      });
+      const cruz = svg(s, "line", { y1, y2: y0, stroke: "var(--eje)", visibility: "hidden" });
+      const punto = (i) => svg(s, "circle", {
+        cx: x(i), cy: y(serie[i][1]), r: 4.5, fill: "var(--serie-1)", stroke: "var(--superficie)", "stroke-width": 2,
+      });
+      const ultimo = serie.length - 1;
+      punto(ultimo);
+      svg(s, "text", { x: x(ultimo) + 9, y: y(serie[ultimo][1]) + (serie[ultimo][1] === tope ? -8 : 4), class: "fuerte" }, numero(serie[ultimo][1]));
+      const movil = punto(ultimo);
+      movil.setAttribute("visibility", "hidden");
+      const area = svg(s, "rect", {
+        x: x0, y: 0, width: x1 - x0, height: y0, fill: "transparent", tabindex: 0, role: "img",
+        "aria-label": `${titulo}. ${serie.map((p) => `${p[0]}: ${numero(p[1])}`).join("; ")}`,
+      });
+      let actual = ultimo;
+      const ir = (i) => {
+        actual = Math.max(0, Math.min(ultimo, i));
+        const [b, v] = serie[actual];
+        cruz.setAttribute("x1", x(actual)); cruz.setAttribute("x2", x(actual));
+        movil.setAttribute("cx", x(actual)); movil.setAttribute("cy", y(v));
+        cruz.setAttribute("visibility", "visible"); movil.setAttribute("visibility", "visible");
+        const r = s.getBoundingClientRect();
+        mostrar(r.left + x(actual), r.top + y(v), numero(v), [`${campo}, ${b}`, ...(tope ? [`Tope: ${numero(tope)}`] : [])]);
+      };
+      const salir = () => { ocultar(); cruz.setAttribute("visibility", "hidden"); movil.setAttribute("visibility", "hidden"); };
+      area.addEventListener("pointermove", (e) => {
+        const px = e.clientX - s.getBoundingClientRect().left;
+        ir(serie.reduce((m, _, i) => (Math.abs(x(i) - px) < Math.abs(x(m) - px) ? i : m), 0));
+      });
+      area.addEventListener("pointerleave", salir);
+      area.addEventListener("focus", () => ir(actual));
+      area.addEventListener("blur", salir);
+      area.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") ir(actual - 1);
+        if (e.key === "ArrowRight") ir(actual + 1);
+      });
+    },
+  });
+}
+
+function secuencia(paquetes) {
+  const color = (p) => ({ entities: "var(--serie-1)", frameworks: "var(--serie-2)", use_cases: "var(--serie-3)",
+    interface_adapters: "var(--serie-3)" }[p.nombre.split(".")[1]] || "var(--resto)");
+  tarjeta("secuencia", {
+    titulo: "Abstracción e inestabilidad de cada paquete", alto: 440,
+    bajada: "Los puntos que coinciden se apilan hacia arriba; el valor exacto sale al pasar el mouse.",
+    leyenda: [["entities", "var(--serie-1)"], ["use_cases e interface_adapters", "var(--serie-3)"],
+      ["frameworks", "var(--serie-2)"], ["publico y otros", "var(--resto)"]],
+    encabezado: ["Paquete", "Ca", "Ce", "I", "A", "D'"],
+    filas: paquetes.map((p) => [p.nombre, p.ca, p.ce, p.i, p.a, p.d]),
+    dibujar(s, w, h) {
+      const x0 = 48, x1 = w - 24, y0 = h - 44, y1 = 32;
+      const x = (v) => x0 + v * (x1 - x0), y = (v) => y0 - v * (y0 - y1);
+      const cuarto = (cx, cy, sx, sy) =>
+        `M${x(cx)},${y(cy)}L${x(cx + sx * 0.5)},${y(cy)}A${(x1 - x0) / 2},${(y0 - y1) / 2} 0 0 0 ${x(cx)},${y(cy + sy * 0.5)}Z`;
+      svg(s, "path", { d: cuarto(0, 0, 1, 1), fill: "var(--zona)" });
+      svg(s, "path", { d: cuarto(1, 1, -1, -1), fill: "var(--zona)" });
+      ejeY(s, [0, 0.25, 0.5, 0.75, 1], y, x0, x1);
+      for (const v of [0, 0.25, 0.5, 0.75, 1]) svg(s, "text", { x: x(v), y: y0 + 18, "text-anchor": "middle" }, numero(v));
+      svg(s, "text", { x: (x0 + x1) / 2, y: h - 6, "text-anchor": "middle" }, "Inestabilidad (I): 0 estable, 1 inestable");
+      svg(s, "text", { x: 0, y: 12 }, "Abstracción (A): 0 concreto, 1 abstracto");
+      svg(s, "text", { x: x1 - 8, y: y(0.92), "text-anchor": "end" }, "Zona de inutilidad");
+      svg(s, "text", { x: x(0.02), y: y(0.44) }, "Zona de dolor");
+      svg(s, "line", { x1: x(0), y1: y(1), x2: x(1), y2: y(0), stroke: "var(--tinta-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" });
+      svg(s, "text", { x: x(0.5) + 12, y: y(0.5) - 6 }, w < 560 ? "A + I = 1" : "Secuencia principal: A + I = 1");
+      const vistos = {};
+      const puntos = paquetes.filter((p) => p.i !== null && p.a !== null).map((p) => {
+        const clave = `${p.i}|${p.a}`;
+        const apilado = vistos[clave] = (vistos[clave] ?? -1) + 1;
+        return { p, px: x(p.i), py: y(p.a) - apilado * 12 };
+      });
+      const marcas = puntos.map(({ p, px, py }) => svg(s, "circle", {
+        cx: px, cy: py, r: 5.5, fill: color(p), stroke: "var(--superficie)", "stroke-width": 2, tabindex: 0, role: "img",
+        "aria-label": `${p.nombre}: I ${numero(p.i)}, A ${numero(p.a)}, distancia ${numero(p.d)}`,
+      }));
+      /* Nombre solo donde entra sin pisar otro punto ni otro nombre; el resto, en el globo y la tabla. */
+      const ocupados = puntos.map(({ px, py }) => [px - 7, py - 7, px + 7, py + 7]);
+      for (const { p, px, py } of puntos.filter(({ p }) => p.a > 0 || p.d === 1)) {
+        const largo = p.nombre.length * 6.4;
+        for (const [dx, dy] of [[11, 4], [11, -9], [11, 17], [-largo - 11, 4]]) {
+          const caja = [px + dx, py + dy - 11, px + dx + largo, py + dy + 3];
+          if (caja[0] < x0 || caja[2] > x1 || caja[3] > y0 || ocupados.some((o) => caja[0] < o[2] && caja[2] > o[0] && caja[1] < o[3] && caja[3] > o[1])) continue;
+          ocupados.push(caja);
+          svg(s, "text", { x: px + dx, y: py + dy, "pointer-events": "none" }, p.nombre);
+          break;
+        }
+      }
+      const ir = (i) => {
+        marcas.forEach((m, j) => m.setAttribute("r", i === j ? 8 : 5.5));
+        if (i < 0) return ocultar();
+        const { p, px, py } = puntos[i], r = s.getBoundingClientRect();
+        mostrar(r.left + px, r.top + py, p.nombre, [`Inestabilidad ${numero(p.i)} · Abstracción ${numero(p.a)}`,
+          `Distancia a la secuencia: ${numero(p.d)}`, `Dependen de él ${p.ca}; depende de ${p.ce}`]);
+      };
+      s.onpointermove = (e) => {
+        const r = s.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        const lejos = puntos.map(({ px, py }) => Math.hypot(px - mx, py - my));
+        const i = lejos.indexOf(Math.min(...lejos));
+        ir(lejos[i] < 24 ? i : -1);
+      };
+      s.onpointerleave = () => ir(-1);
+      marcas.forEach((m, i) => { m.addEventListener("focus", () => ir(i)); m.addEventListener("blur", () => ir(-1)); });
+    },
+  });
+}
+
+function histograma({ titulo, bajada, unidad, conteo, tope }) {
+  const maximo = Math.max(tope, ...Object.keys(conteo).map(Number));
+  const minimo = Math.min(...Object.keys(conteo).map(Number));
+  const barras = Array.from({ length: maximo - minimo + 1 }, (_, i) => [minimo + i, conteo[minimo + i] || 0]);
+  tarjeta("distribuciones", {
+    titulo, bajada, alto: 230, encabezado: ["Valor", unidad], filas: barras.map(([v, n]) => [String(v), n]),
+    dibujar(s, w, h) {
+      const x0 = 44, x1 = w - 12, y0 = h - 28, y1 = 28;
+      const marcas = escala(Math.max(...barras.map((b) => b[1])));
+      const y = (n) => y0 - (n / marcas.at(-1)) * (y0 - y1);
+      const banda = (x1 - x0) / (barras.length + 0.6), ancho = Math.min(24, banda - 2);
+      const centro = (i) => x0 + banda * (i + 0.5);
+      ejeY(s, marcas, y, x0, x1);
+      const cada = Math.ceil(22 / banda);
+      const corte = centro(tope - minimo) + banda / 2 + 1;
+      svg(s, "line", { x1: corte, x2: corte, y1: y1 - 8, y2: y0, stroke: "var(--tinta-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" });
+      svg(s, "text", { x: corte - 6, y: y1, "text-anchor": "end" }, `Tope: ${tope}`);
+      barras.forEach(([v, n], i) => {
+        if ((tope - v) % cada === 0) svg(s, "text", { x: centro(i), y: h - 8, "text-anchor": "middle" }, String(v));
+        if (!n) return;
+        /* Un valor con pocos casos se ve igual: 2 px como mínimo. */
+        const alto = Math.max(2, y0 - y(n)), r = Math.min(4, alto, ancho / 2), izq = centro(i) - ancho / 2;
+        const barra = svg(s, "path", {
+          d: `M${izq},${y0}v${r - alto}q0,${-r} ${r},${-r}h${ancho - 2 * r}q${r},0 ${r},${r}v${alto - r}z`, fill: "var(--serie-1)",
+        });
+        if (v === tope) svg(s, "text", { x: centro(i), y: y0 - alto - 6, "text-anchor": "middle", class: "fuerte" }, numero(n));
+        const zona = svg(s, "rect", {
+          x: centro(i) - banda / 2, y: y1, width: banda, height: y0 - y1, fill: "transparent", tabindex: 0, role: "img",
+          "aria-label": `${titulo} ${v}: ${n} ${unidad.toLowerCase()}`,
+        });
+        const entrar = () => {
+          barra.setAttribute("opacity", 0.75);
+          const c = s.getBoundingClientRect();
+          mostrar(c.left + centro(i), c.top + y0 - alto, `${numero(n)} ${unidad.toLowerCase()}`, [`Con valor ${v}`, `Tope: ${tope}`]);
+        };
+        const salir = () => { barra.removeAttribute("opacity"); ocultar(); };
+        zona.addEventListener("pointerenter", entrar); zona.addEventListener("pointerleave", salir);
+        zona.addEventListener("focus", entrar); zona.addEventListener("blur", salir);
+      });
+    },
+  });
+}
+
+const baselines = Object.keys(datos.instantaneas).sort();
+const ultima = baselines.at(-1), m = datos.instantaneas[ultima], topes = datos.umbrales;
+const evolucion = (leer) => baselines.map((b) => [b, leer(datos.instantaneas[b])]);
+const densidad = Object.entries(datos.advertencias).sort().map(([b, a]) => [b, Math.round((1000 * a.total) / a.archivos) / 10]);
+
+document.getElementById("bajada").textContent =
+  `Cognión, ${ultima}: ${numero(m.tamano.archivos)} archivos, ${numero(m.tamano.sloc)} líneas de código y ${numero(m.tamano.clases)} clases.`;
+const cobertura = m.verificacion.cobertura;
+for (const [valor, texto] of [
+  [numero(m.arquitectura.violaciones_de_capas.length), "violaciones de capas"],
+  [numero(m.acoplamiento.ciclos.contextos.length), "ciclos entre contextos"],
+  ...(densidad.length ? [[numero(densidad.at(-1)[1]), "advertencias cada 100 archivos" + (densidad.at(-1)[0] === ultima ? "" : ` (${densidad.at(-1)[0]})`)]] : []),
+  ...(cobertura ? [[`${numero(cobertura.total)} %`, "de cobertura de sentencias"]] : []),
+]) {
+  const caja = html("div", undefined, "tarjeta cifra");
+  caja.append(html("b", valor), html("span", texto));
+  document.getElementById("cifras").append(caja);
+}
+linea({ titulo: "Tamaño", bajada: "Líneas de código sin comentarios ni blancos.", campo: "SLOC", serie: evolucion((d) => d.tamano.sloc) });
+if (densidad.length) {
+  linea({ titulo: "Advertencias de diseño", bajada: "De DesignReviewer, cada 100 archivos.", campo: "Cada 100 archivos",
+    serie: densidad, nota: { baseline: "BL-019", texto: "Cambian dos umbrales" } });
+}
+linea({ titulo: "Complejidad máxima", bajada: "La función con más caminos (complejidad ciclomática).", campo: "CC máxima",
+  serie: evolucion((d) => d.complejidad.max), tope: topes.cc });
+linea({ titulo: "Tests por código", bajada: "Líneas de test por cada línea de código.", campo: "Tests/código",
+  serie: evolucion((d) => d.verificacion.tests_por_codigo) });
+secuencia(Object.entries(m.acoplamiento.paquetes).map(([nombre, p]) => ({ nombre, ...p })));
+histograma({ titulo: "Acoplamiento (CBO)", bajada: "Clases distintas que conoce cada clase.", unidad: "Clases", conteo: m.clases.cbo.conteo, tope: topes.cbo });
+histograma({ titulo: "Complejidad por clase (WMC)", bajada: "Suma de la complejidad de sus métodos.", unidad: "Clases", conteo: m.clases.wmc.conteo, tope: topes.wmc });
+histograma({ titulo: "Complejidad por función (CC)", bajada: "Caminos independientes de cada función.", unidad: "Funciones", conteo: m.complejidad.conteo, tope: topes.cc });
+</script>
+</body>
+</html>
