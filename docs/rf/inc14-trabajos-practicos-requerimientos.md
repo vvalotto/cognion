@@ -1,11 +1,11 @@
-# Incremento 14 — Evaluación de trabajos prácticos: requerimientos (borrador)
+# Incremento 14 — Evaluación de trabajos prácticos: requerimientos
 
-> Estado: **borrador para revisión de Víctor** (2026-12-31). No aprobado. Cuando se apruebe, los RF pasan a
-> [`RF_v1.md`](RF_v1.md) y a la matriz de trazabilidad.
+> Estado: **aprobado por Víctor** (2026-12-31), incluidas las propuestas. La versión vigente de `RF-27` a `RF-34` está en
+> [`RF_v1.md`](RF_v1.md); este documento queda como registro de la elicitación y no se actualiza.
 > Plan: [Incremento 14](../plans/inc14/inc14-trabajos-practicos-plan.md), `v1.4.0`.
 > Origen: [descubrimiento](../requirements/inc14-trabajos-practicos-descubrimiento.md).
 >
-> **[D]** = decidido por Víctor. **[P]** = propuesto, se confirma al revisar. Lo que no lleva marca describe cómo se evalúa hoy.
+> **[D]** = decidido por Víctor. **[P]** = propuesto en la elicitación y aceptado al aprobar. Lo que no lleva marca describe cómo se evalúa hoy.
 
 ## Objetivo
 

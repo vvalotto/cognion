@@ -26,6 +26,9 @@
 > (`docs/design/domain/BC-identidad-modelo.md` §13). RF-24 amplía la regla de longitud mínima
 > de contraseña de RF-19 (sube de 8 a 12 caracteres + mezcla de tipos) a los 7 comandos que
 > fijan contraseña en el sistema, RF-19 no se reescribe.
+> Revisión 2026-12-31: se agregan RF-27 a RF-34 (evaluación de trabajos prácticos por grupos), aprobados por Víctor para
+> el Incremento 14. Origen en `docs/requirements/inc14-trabajos-practicos-descubrimiento.md`; atributos de calidad en
+> `docs/rf/inc14-trabajos-practicos-atributos-calidad.md`.
 
 ## Descripción del sistema
 
@@ -232,6 +235,53 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 > reescribe; esta nota documenta la ampliación vigente, igual criterio que la nota de RF-19
 > arriba.
 
+### Evaluación de trabajos prácticos
+
+> Un **trabajo práctico (TP)** atraviesa la cursada: tiene varias **entregas**, cada una con su **rúbrica** (lista de
+> criterios), y una **entrega final** de cierre. Lo hacen grupos de estudiantes y lo evalúan uno o varios docentes.
+
+**RF-27 — Definir el trabajo práctico, sus entregas y sus rúbricas**  
+El docente define el TP de una materia: sus entregas en orden, cada una con nombre, consigna y rúbrica. El TP se aplica a una o más comisiones de la materia y se puede copiar para otra cursada.  
+- **Criterios de aceptación:** La cantidad de entregas es libre. Cada rúbrica tiene uno o más criterios, propios de esa entrega. Todos los criterios pesan lo mismo dentro de la entrega y todas las entregas pesan lo mismo en el promedio.  
+- **Casos límite:** Una rúbrica no se puede cambiar una vez que un docente confirmó una evaluación con ella.
+
+**RF-28 — Armar los grupos de una comisión**  
+Cualquier docente de la comisión arma los grupos con estudiantes inscriptos en ella; no hay un responsable único.  
+- **Criterios de aceptación:** Un estudiante está en un solo grupo por TP. El sistema muestra quiénes quedaron sin grupo.  
+- **Casos límite:** Cambiar a un estudiante de grupo, o su baja de la comisión, no modifica las evaluaciones ya hechas.
+
+**RF-29 — Repartir los grupos entre los docentes**  
+Cualquier docente de la comisión indica qué docentes, uno o varios, evalúan a cada grupo.  
+- **Criterios de aceptación:** Solo se asignan docentes de la comisión. La asignación vale para todas las entregas y se puede cambiar en una entrega puntual.
+
+**RF-30 — Evaluar una entrega desde el celular**  
+El docente elige la entrega y el grupo, durante la exposición o después, y marca cada criterio con un toque: Insuficiente, Alcanzado o Superado. Puede agregar una observación propia, opcional.  
+- **Criterios de aceptación:** Ve primero los grupos que le tocan y cuáles le faltan. Lo marcado se guarda a medida que avanza. No ve lo que marcaron los demás hasta confirmar lo suyo. Puede corregir su evaluación mientras la entrega no esté cerrada para ese grupo.  
+- **Casos límite:** No se puede confirmar con criterios sin marcar.
+
+**RF-31 — Calcular y cerrar la nota de una entrega**  
+Insuficiente vale 4, Alcanzado 7 y Superado 10. La nota de cada docente es el promedio de sus criterios, y la nota de la entrega es el promedio de las notas de los docentes que confirmaron. Es la misma para todo el grupo.  
+- **Criterios de aceptación:** Cuando confirmaron todos los docentes del grupo se calcula la nota, pero no se publica sola: un docente del grupo la revisa y cierra la entrega con un paso aparte. Nivel: menos de 5,5, Insuficiente; desde 5,5, Alcanzado; desde 8,5, Superado. Los docentes de la comisión pueden ver qué puso cada docente, cuándo, y qué se corrigió, para responder reclamos.  
+- **Casos límite:** Si falta algún docente, otro del grupo puede cerrar igual: el sistema avisa quién falta y no cuenta en el promedio. Una entrega cerrada se puede reabrir y queda registrado quién lo hizo y cuándo. No hay reentregas: una entrega insuficiente queda con su nota.
+
+**RF-32 — Evaluar la entrega final**  
+Cada docente pone una nota oral de 1 a 10 a cada estudiante; si evalúan varios, se promedian. La presentación del material lleva un único valor por grupo (Insuficiente, Alcanzado o Superado), que carga uno de sus docentes.  
+- **Criterios de aceptación:** Dos integrantes de un mismo grupo pueden tener notas orales distintas. El valor del material es igual para todo el grupo.
+
+**RF-33 — Calcular la nota final y ver el resumen**  
+La nota final de cada estudiante es 70 % promedio de las entregas, 20 % oral y 10 % material. El docente ve el resumen de la comisión (grupos por entregas y nota final por estudiante) y lo exporta a PDF.  
+- **Criterios de aceptación:** Los pesos se pueden cambiar por TP y suman 100 %. Se redondea a entero recién al final y una nota terminada en ,5 sube; el nivel se calcula antes de redondear. Ejemplo: entregas 7,50, oral 8 y material Superado dan 5,25 + 1,60 + 1,00 = 7,85, que se informa como 8, Alcanzado.  
+- **Casos límite:** Mientras falte un componente, la nota final figura como pendiente.
+
+**RF-34 — El estudiante ve las notas de su grupo**  
+Cada estudiante ve, de su propio grupo, la nota de cada criterio de cada entrega, la nota de cada entrega y el promedio de todas. Cuando está completa, ve también su nota final con su oral y el material.  
+- **Criterios de aceptación:** Una entrega aparece apenas se cierra para su grupo, sin esperar a los demás. La nota de un criterio es el promedio de los docentes, sin mostrar qué puso cada uno. No ve notas de otros grupos ni la nota oral de sus compañeros.  
+- **Casos límite:** Las observaciones de los docentes no se le muestran.
+
+> **A resolver en el modelado (RF-27 a RF-34):** ausencias a una presentación o al oral final (mientras tanto, sin nota oral
+> la nota final queda pendiente); qué ve el estudiante mientras una entrega está reabierta; y qué pasa con un TP a medio
+> evaluar cuando se cierra la comisión.
+
 ---
 
 ## Decisiones de alcance
@@ -256,8 +306,12 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 - Autoregistro de Docente y Estudiante sin invitación ni aprobación, conviviendo con el
   alta directa por administrador (RF-03) — RF-25
   (agregado 2026-09-16)
+- Evaluación de trabajos prácticos por grupos, con rúbricas y varios docentes, y resumen en PDF — RF-27 a RF-34
+  (agregado 2026-12-31, Incremento 14)
 
 ### Fuera de alcance
+- En trabajos prácticos (RF-27 a RF-34): subir los archivos de las entregas, reentregas, variar por integrante la nota de
+  las entregas, combinar la nota con los cuestionarios, otras escalas y pesos por criterio o por entrega (2026-12-31).
 - Múltiples docentes — *Razón:* el sistema es de uso personal del docente por ahora; se extiende después.
 - Reportes exportables — *Razón:* se evalúa en una etapa posterior.
 - Comparativa de desempeño entre comisiones de una misma materia — *Razón:* descartada

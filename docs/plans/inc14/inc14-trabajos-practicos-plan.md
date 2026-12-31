@@ -3,7 +3,7 @@
 > Estado documental: **propuesta para revisión de Víctor** (2026-12-31). Sin Issues ni Milestone creados.
 > Versión objetivo: `v1.4.0`, baseline `BL-025`.
 > Base: [descubrimiento](../../requirements/inc14-trabajos-practicos-descubrimiento.md) y
-> [requerimientos](../../rf/inc14-trabajos-practicos-requerimientos.md) (`RF-27` a `RF-34`, borrador).
+> [requerimientos](../../rf/inc14-trabajos-practicos-requerimientos.md) (`RF-27` a `RF-34`, aprobados).
 
 ## Objetivo
 
@@ -26,7 +26,7 @@ Según `docs/plans/WORKFLOW-DESARROLLO.md`. Cada paso lo aprueba Víctor antes d
 
 | Paso | Resultado | Dónde queda |
 |---|---|---|
-| 1. Requerimientos | `RF-27` a `RF-34` aprobados | `docs/rf/RF_v1.md` y matriz |
+| 1. Requerimientos | Hecho: `RF-27` a `RF-34` aprobados (2026-12-31) | [`RF_v1.md`](../../rf/RF_v1.md) y [matriz](../../traceability/matrix.md) |
 | 1b. Atributos de calidad | Hecho: [escenarios validados](../../rf/inc14-trabajos-practicos-atributos-calidad.md) (2026-12-31) | `docs/rf/` |
 | 2. Event storming | Eventos, comandos, reglas y dudas resueltas | `docs/design/domain/BC-<bc>-modelo.md` y su `-event-storming.html` |
 | 3. Modelo de dominio | Agregados, reglas y lenguaje | El mismo documento y su `-diagramas.html` |
