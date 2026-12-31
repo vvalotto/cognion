@@ -30,7 +30,7 @@ Según `docs/plans/WORKFLOW-DESARROLLO.md`. Cada paso lo aprueba Víctor antes d
 | 1b. Atributos de calidad | Hecho: [escenarios validados](../../rf/inc14-trabajos-practicos-atributos-calidad.md) (2026-12-31) | `docs/rf/` |
 | 2. Event storming | Hecho: 8 dudas resueltas con Víctor (2026-12-31) | [Modelo](../../design/domain/BC-trabajos-practicos-modelo.md) §1 a §3 y §6, con sus diagramas en PDF y PNG |
 | 3. Modelo de dominio | Hecho: aprobado por Víctor (2026-12-31) | [El mismo documento](../../design/domain/BC-trabajos-practicos-modelo.md), §4, §5 y §7 |
-| 4. Contexto acotado | ADR con el nombre y los límites del contexto nuevo | `docs/adr/` |
+| 4. Contexto acotado | Hecho: aprobado por Víctor (2026-12-31) | [`ADR-044`](../../adr/ADR-044-contexto-trabajos-practicos.md) |
 | 5. Maquetas | Prototipo probado en el iPhone y wireframes | `docs/design/ux/` |
 | 6. Plan definitivo | Historias revisadas, especificaciones, Milestone e Issues | Este plan y `docs/specs/inc14/` |
 

@@ -21,7 +21,7 @@
 |---|---|
 | Docente | Define el trabajo, arma y reparte los grupos, evalúa, cierra y reabre. Siempre un docente de la comisión |
 | Estudiante | Solo consulta: las notas de su grupo y su nota final |
-| Sistema | Calcula las notas y retira del grupo a quien deja la materia |
+| Sistema | Calcula las notas |
 
 | Término | Significado |
 |---|---|
@@ -70,7 +70,6 @@
 | `AsignarDocentes` | Docente | `Grupo` | `DocentesAsignados` | Alguno no es docente de la comisión |
 | `CambiarDocentes` | Docente | `Grupo` | `DocentesCambiados` | Ídem; vale para una entrega puntual |
 | `CambiarDeGrupo` | Docente | `Grupo` (los dos) | `EstudianteCambiado` | El estudiante no está en ningún grupo del TP |
-| `RetirarDelGrupo` | Sistema | `Grupo` | `EstudianteRetirado` | — |
 | `MarcarCriterio` | Docente | `EvaluacionDeEntrega` | `CriterioMarcado` | No le toca ese grupo, o la entrega está cerrada o anulada |
 | `ConfirmarEvaluacion` | Docente | `EvaluacionDeEntrega` | `EvaluacionConfirmada` | Quedan criterios sin marcar |
 | `CalcularNota` | Sistema | `EvaluacionDeEntrega` | `NotaCalculada` | — |
@@ -96,7 +95,7 @@ Con la comisión cerrada en Identidad se rechazan todos: el TP queda solo para c
 | La primera `EvaluacionConfirmada` de una entrega, en cualquier comisión | La rúbrica de esa entrega queda fija para todas |
 | `EntregaCerrada`, `NotaOralCargada` o `MaterialEvaluado`, y ya está todo | `CalcularNotaFinal` |
 | `AusenciaAlOralMarcada` | La nota final de ese estudiante queda en Insuficiente |
-| Identidad da de baja una inscripción | `RetirarDelGrupo` |
+| Identidad da de baja una inscripción | El estudiante deja de figurar en su grupo, sin comando ni evento: integra el grupo quien figura en él **y** tiene la inscripción activa. Si vuelve a la comisión, vuelve a su grupo (`ADR-044`; en los diagramas figura como `RetirarDelGrupo`) |
 
 ---
 
@@ -211,11 +210,13 @@ equivocado.
 |---|---|---|
 | Materias | Banco de Preguntas (`publico.py`) | Normal |
 | Comisiones, si están cerradas, docentes e inscriptos | Identidad (`publico.py`) | Normal |
-| Enterarse de la baja de una inscripción | Identidad | **Al revés** |
-| Avisar qué falta evaluar al cerrar la comisión | Identidad pregunta | **Al revés** |
+| Saber quién sigue inscripto | Identidad (`publico.py`), al leer | Normal |
+| No borrar cuentas ni comisiones con trabajos prácticos | Identidad pregunta | **Al revés** |
+| No borrar materias con trabajos prácticos | Banco de Preguntas pregunta | **Al revés** |
 
-Las dos últimas van contra el orden de dependencias de `ADR-033`: Identidad no puede conocer a este contexto. Se resuelven
-como las que ya existen: Identidad declara el puerto y `src/composicion/` lo conecta. Lo decide el ADR del paso 4.
+Las dos últimas van contra el orden de `ADR-033`: quien pregunta declara el puerto y `src/composicion/` lo conecta. Lo que
+falta evaluar al cerrar una comisión lo consulta la pantalla de cierre. Todo esto lo decide
+[`ADR-044`](../../adr/ADR-044-contexto-trabajos-practicos.md).
 
 **Consultas que ofrece:** trabajos de la materia, estudiantes sin grupo, grupos que me faltan evaluar, detalle por docente,
 resumen de la comisión (también en PDF) y las notas del estudiante. Lo que cada uno no puede ver se filtra en el servidor.
@@ -246,4 +247,5 @@ aunque falte un docente.
 2. **Cambio de grupo con los grupos en distinta entrega:** cuenta una sola nota por entrega, la primera que se cerró para ese
    estudiante. Si le falta alguna, se promedian las que tiene.
 
-Para el ADR del paso 4: el nombre del contexto, las dos conexiones con Identidad (§5) y cómo se guarda el historial.
+El nombre del contexto, las conexiones (§5) y cómo se guarda el historial los decide
+[`ADR-044`](../../adr/ADR-044-contexto-trabajos-practicos.md).
