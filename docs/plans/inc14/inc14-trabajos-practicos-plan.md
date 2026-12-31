@@ -27,6 +27,7 @@ Según `docs/plans/WORKFLOW-DESARROLLO.md`. Cada paso lo aprueba Víctor antes d
 | Paso | Resultado | Dónde queda |
 |---|---|---|
 | 1. Requerimientos | `RF-27` a `RF-34` aprobados | `docs/rf/RF_v1.md` y matriz |
+| 1b. Atributos de calidad | Hecho: [escenarios validados](../../rf/inc14-trabajos-practicos-atributos-calidad.md) (2026-12-31) | `docs/rf/` |
 | 2. Event storming | Eventos, comandos, reglas y dudas resueltas | `docs/design/domain/BC-<bc>-modelo.md` y su `-event-storming.html` |
 | 3. Modelo de dominio | Agregados, reglas y lenguaje | El mismo documento y su `-diagramas.html` |
 | 4. Contexto acotado | ADR con el nombre y los límites del contexto nuevo | `docs/adr/` |
@@ -52,7 +53,7 @@ Son 7 historias. Cada una incluye backend y pantalla, para poder probarla entera
 
 - **Cierre de comisión:** qué pasa con un TP a medio evaluar cuando se cierra la comisión, y si después queda en solo lectura.
 - **Ausencias:** a definir por Víctor. Mientras tanto, sin nota oral la nota final queda pendiente.
-- **Conexión inestable:** cómo se conserva lo marcado si se corta la red.
+- **Reapertura:** qué ve el estudiante mientras una entrega ya publicada está reabierta.
 
 ## Cierres
 

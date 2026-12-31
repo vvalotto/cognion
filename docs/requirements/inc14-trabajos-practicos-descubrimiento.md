@@ -51,5 +51,5 @@ Niveles: menos de 5,5, Insuficiente; desde 5,5, Alcanzado; desde 8,5, Superado. 
 - Ausencias: qué pasa si un estudiante falta a una presentación o al oral final.
 - Qué pasa con un trabajo a medio evaluar cuando se cierra la comisión.
 - Cambios de grupo y bajas durante la cursada.
-- Si el estudiante ve las observaciones de los docentes.
+- Si el estudiante ve las observaciones de los docentes, y qué ve mientras una entrega está reabierta.
 - Nombre y límites del contexto acotado nuevo.

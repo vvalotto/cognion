@@ -42,7 +42,7 @@ Cualquier docente de la comisión indica quiénes evalúan a cada grupo [D]. Tie
 - Un grupo puede tener uno o varios docentes [D].
 
 **RF-30 — Evaluar una entrega desde el celular**
-El docente elige la entrega y el grupo, y marca cada criterio con un toque: Insuficiente, Alcanzado o Superado [D].
+El docente elige la entrega y el grupo, durante la exposición o después [D], y marca cada criterio con un toque: Insuficiente, Alcanzado o Superado [D].
 - Ve primero los grupos que le tocan y cuáles le faltan [P].
 - Lo marcado se guarda a medida que avanza. Para confirmar tienen que estar todos los criterios [P].
 - Puede agregar una observación propia, opcional [P].
@@ -54,10 +54,11 @@ El docente elige la entrega y el grupo, y marca cada criterio con un toque: Insu
 - La nota de cada docente es el promedio de sus criterios. La nota de la entrega es el promedio de las notas de los
   docentes que confirmaron [D], y es la misma para todo el grupo [D].
 - Nivel: menos de 5,5, Insuficiente; desde 5,5, Alcanzado; desde 8,5, Superado.
-- Un docente del grupo cierra la entrega. Si falta la evaluación de otro, el sistema avisa quién y permite cerrar
-  igual; el ausente no cuenta en el promedio [D].
+- Cuando confirmaron todos los docentes del grupo, se calcula la nota [D] y la entrega queda cerrada para ese grupo [P].
+- Si falta alguno, un docente del grupo puede cerrarla igual: el sistema avisa quién falta y no cuenta en el promedio [D].
 - No hay reentregas: una entrega insuficiente queda con su nota y el grupo mejora en la siguiente [D].
 - Una entrega cerrada se puede reabrir, y queda registrado quién lo hizo y cuándo [P].
+- Los docentes de la comisión pueden ver qué puso cada docente, cuándo, y qué se corrigió, para responder reclamos [D].
 
 **RF-32 — Evaluar la entrega final**
 - **Oral:** cada docente pone una nota de 1 a 10 a **cada estudiante** [D]. Si evalúan varios, se promedian.
@@ -77,19 +78,17 @@ Cada estudiante ve, de su propio grupo [D]:
 - la nota final de todas las entregas (el promedio) y, cuando está completa, su nota final del TP con su oral y el material.
 
 Condiciones:
-- Una entrega aparece cuando los docentes la cierran, no antes [P].
+- Una entrega aparece apenas se cierra para su grupo, sin esperar a los demás [D].
 - La nota de un criterio es el promedio de los docentes; no se muestra qué puso cada uno [P].
-- No ve otros grupos, ni la nota oral de sus compañeros [P].
+- No ve notas de otros grupos [D], ni la nota oral de sus compañeros [P].
 - Las observaciones no se le muestran: quedan para los docentes [P].
 
 Ejemplo de RF-33, inventado: entregas 7,50, oral 8 y material Superado → 5,25 + 1,60 + 1,00 = 7,85 → **8**, Alcanzado.
 
 ## Atributos de calidad
 
-- **Uso en el celular:** evaluar un grupo sin zoom ni teclado, salvo la observación. Se valida en el iPhone.
-- **Conexión inestable:** si se corta la red del aula, lo marcado no se pierde y el docente ve si quedó guardado [P].
-- **Permisos:** solo los docentes de la comisión cargan y ven las evaluaciones; cada estudiante ve solo lo de RF-34.
-- **Verificación:** los cálculos se comprueban contra la planilla con notas reales, fuera del repositorio.
+En [su propio documento](inc14-trabajos-practicos-atributos-calidad.md). En orden: seguridad, usabilidad, trazabilidad,
+confiabilidad y exactitud del cálculo.
 
 ## Fuera de esta versión
 
