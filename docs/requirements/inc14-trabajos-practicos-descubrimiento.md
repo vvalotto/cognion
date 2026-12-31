@@ -41,6 +41,7 @@ Niveles: menos de 5,5, Insuficiente; desde 5,5, Alcanzado; desde 8,5, Superado. 
 - Evalúan varios docentes, cada uno por su cuenta y desde el celular, con opciones simples. La nota es el promedio.
 - La nota de las entregas es del grupo. El oral es por estudiante. Nota final: 70/20/10.
 - Un docente no ve lo de los demás mientras evalúa. Una entrega se puede cerrar aunque falte un docente.
+- La nota no se publica sola: un docente la revisa y cierra la entrega. El grupo la ve recién ahí.
 - La rúbrica no cambia una vez usada. No hay reentregas: lo insuficiente se mejora en la entrega siguiente.
 - Cualquier docente de la comisión arma los grupos y el reparto.
 - El estudiante ve, de su grupo, la nota de cada criterio, de cada entrega y de todas las entregas.

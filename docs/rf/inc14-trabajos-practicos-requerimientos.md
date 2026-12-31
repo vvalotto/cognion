@@ -54,7 +54,8 @@ El docente elige la entrega y el grupo, durante la exposición o después [D], y
 - La nota de cada docente es el promedio de sus criterios. La nota de la entrega es el promedio de las notas de los
   docentes que confirmaron [D], y es la misma para todo el grupo [D].
 - Nivel: menos de 5,5, Insuficiente; desde 5,5, Alcanzado; desde 8,5, Superado.
-- Cuando confirmaron todos los docentes del grupo, se calcula la nota [D] y la entrega queda cerrada para ese grupo [P].
+- Cuando confirmaron todos los docentes del grupo, se calcula la nota, pero **no se publica sola**: un docente del grupo la
+  revisa y cierra la entrega con un paso aparte. Recién ahí la ve el grupo [D].
 - Si falta alguno, un docente del grupo puede cerrarla igual: el sistema avisa quién falta y no cuenta en el promedio [D].
 - No hay reentregas: una entrega insuficiente queda con su nota y el grupo mejora en la siguiente [D].
 - Una entrega cerrada se puede reabrir, y queda registrado quién lo hizo y cuándo [P].
