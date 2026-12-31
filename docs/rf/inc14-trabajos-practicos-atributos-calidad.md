@@ -84,4 +84,4 @@ Rendimiento, disponibilidad, mantenibilidad y administrabilidad quedan como en `
 ## Sin definir
 
 - Tiempo máximo para evaluar un grupo.
-- Qué ve el estudiante mientras una entrega está reabierta. Se resuelve en el event storming.
+- ~~Qué ve el estudiante mientras una entrega está reabierta~~: «En revisión», sin nota (event storming, 2026-12-31).

@@ -28,8 +28,8 @@ Según `docs/plans/WORKFLOW-DESARROLLO.md`. Cada paso lo aprueba Víctor antes d
 |---|---|---|
 | 1. Requerimientos | Hecho: `RF-27` a `RF-34` aprobados (2026-12-31) | [`RF_v1.md`](../../rf/RF_v1.md) y [matriz](../../traceability/matrix.md) |
 | 1b. Atributos de calidad | Hecho: [escenarios validados](../../rf/inc14-trabajos-practicos-atributos-calidad.md) (2026-12-31) | `docs/rf/` |
-| 2. Event storming | Eventos, comandos, reglas y dudas resueltas | `docs/design/domain/BC-<bc>-modelo.md` y su `-event-storming.html` |
-| 3. Modelo de dominio | Agregados, reglas y lenguaje | El mismo documento y su `-diagramas.html` |
+| 2. Event storming | Hecho: 8 dudas resueltas con Víctor (2026-12-31) | [Modelo](../../design/domain/BC-trabajos-practicos-modelo.md) §1 a §3 y §6, con sus diagramas en PDF y PNG |
+| 3. Modelo de dominio | Hecho: aprobado por Víctor (2026-12-31) | [El mismo documento](../../design/domain/BC-trabajos-practicos-modelo.md), §4, §5 y §7 |
 | 4. Contexto acotado | ADR con el nombre y los límites del contexto nuevo | `docs/adr/` |
 | 5. Maquetas | Prototipo probado en el iPhone y wireframes | `docs/design/ux/` |
 | 6. Plan definitivo | Historias revisadas, especificaciones, Milestone e Issues | Este plan y `docs/specs/inc14/` |
@@ -49,11 +49,9 @@ Se revisan en el paso 6 de la Iteración 0.
 
 Son 7 historias. Cada una incluye backend y pantalla, para poder probarla entera.
 
-## A resolver en el diseño
+## Resuelto en el diseño
 
-- **Cierre de comisión:** qué pasa con un TP a medio evaluar cuando se cierra la comisión, y si después queda en solo lectura.
-- **Ausencias:** a definir por Víctor. Mientras tanto, sin nota oral la nota final queda pendiente.
-- **Reapertura:** qué ve el estudiante mientras una entrega ya publicada está reabierta.
+Cierre de comisión, ausencias y reapertura se resolvieron en el event storming: [modelo](../../design/domain/BC-trabajos-practicos-modelo.md) §6.
 
 ## Cierres
 

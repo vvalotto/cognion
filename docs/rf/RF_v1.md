@@ -28,7 +28,8 @@
 > fijan contraseña en el sistema, RF-19 no se reescribe.
 > Revisión 2026-12-31: se agregan RF-27 a RF-34 (evaluación de trabajos prácticos por grupos), aprobados por Víctor para
 > el Incremento 14. Origen en `docs/requirements/inc14-trabajos-practicos-descubrimiento.md`; atributos de calidad en
-> `docs/rf/inc14-trabajos-practicos-atributos-calidad.md`.
+> `docs/rf/inc14-trabajos-practicos-atributos-calidad.md`. Ajustados el mismo día con lo resuelto en el event storming
+> (`docs/design/domain/BC-trabajos-practicos-modelo.md` §6).
 
 ## Descripción del sistema
 
@@ -243,12 +244,12 @@ Un Estudiante se anota por sí mismo en las comisiones que cursa, desde «Mis ma
 **RF-27 — Definir el trabajo práctico, sus entregas y sus rúbricas**  
 El docente define el TP de una materia: sus entregas en orden, cada una con nombre, consigna y rúbrica. El TP se aplica a una o más comisiones de la materia y se puede copiar para otra cursada.  
 - **Criterios de aceptación:** La cantidad de entregas es libre. Cada rúbrica tiene uno o más criterios, propios de esa entrega. Todos los criterios pesan lo mismo dentro de la entrega y todas las entregas pesan lo mismo en el promedio.  
-- **Casos límite:** Una rúbrica no se puede cambiar una vez que un docente confirmó una evaluación con ella.
+- **Casos límite:** Una rúbrica no se puede cambiar una vez que un docente confirmó una evaluación con ella, en cualquier comisión: es la misma para todas. Se pueden agregar entregas durante la cursada, y anular una en una sola comisión: deja de contar ahí, sin borrar lo evaluado.
 
 **RF-28 — Armar los grupos de una comisión**  
 Cualquier docente de la comisión arma los grupos con estudiantes inscriptos en ella; no hay un responsable único.  
 - **Criterios de aceptación:** Un estudiante está en un solo grupo por TP. El sistema muestra quiénes quedaron sin grupo.  
-- **Casos límite:** Cambiar a un estudiante de grupo, o su baja de la comisión, no modifica las evaluaciones ya hechas.
+- **Casos límite:** Quien cambia de grupo conserva la nota que tuvo en cada uno; por entrega le cuenta una sola, la primera que se cerró, y si le falta alguna se promedian las que tiene. Quien deja la comisión sale del grupo y conserva sus notas. Con evaluaciones hechas no se suman estudiantes nuevos.
 
 **RF-29 — Repartir los grupos entre los docentes**  
 Cualquier docente de la comisión indica qué docentes, uno o varios, evalúan a cada grupo.  
@@ -261,26 +262,23 @@ El docente elige la entrega y el grupo, durante la exposición o después, y mar
 
 **RF-31 — Calcular y cerrar la nota de una entrega**  
 Insuficiente vale 4, Alcanzado 7 y Superado 10. La nota de cada docente es el promedio de sus criterios, y la nota de la entrega es el promedio de las notas de los docentes que confirmaron. Es la misma para todo el grupo.  
-- **Criterios de aceptación:** Cuando confirmaron todos los docentes del grupo se calcula la nota, pero no se publica sola: un docente del grupo la revisa y cierra la entrega con un paso aparte. Nivel: menos de 5,5, Insuficiente; desde 5,5, Alcanzado; desde 8,5, Superado. Los docentes de la comisión pueden ver qué puso cada docente, cuándo, y qué se corrigió, para responder reclamos.  
-- **Casos límite:** Si falta algún docente, otro del grupo puede cerrar igual: el sistema avisa quién falta y no cuenta en el promedio. Una entrega cerrada se puede reabrir y queda registrado quién lo hizo y cuándo. No hay reentregas: una entrega insuficiente queda con su nota.
+- **Criterios de aceptación:** La nota se calcula con cada confirmación, con los docentes que ya confirmaron, pero no se publica sola: un docente del grupo la revisa y cierra la entrega con un paso aparte. Nivel: menos de 5,5, Insuficiente; desde 5,5, Alcanzado; desde 8,5, Superado. Los docentes de la comisión pueden ver qué puso cada docente, cuándo, y qué se corrigió, para responder reclamos.  
+- **Casos límite:** Si falta algún docente, otro del grupo puede cerrar igual: el sistema avisa quién falta y no cuenta en el promedio. No se puede cerrar si no confirmó ninguno. Quien faltó a la presentación recibe la nota del grupo. Una entrega cerrada se puede reabrir y queda registrado quién lo hizo y cuándo. No hay reentregas: una entrega insuficiente queda con su nota.
 
 **RF-32 — Evaluar la entrega final**  
 Cada docente pone una nota oral de 1 a 10 a cada estudiante; si evalúan varios, se promedian. La presentación del material lleva un único valor por grupo (Insuficiente, Alcanzado o Superado), que carga uno de sus docentes.  
-- **Criterios de aceptación:** Dos integrantes de un mismo grupo pueden tener notas orales distintas. El valor del material es igual para todo el grupo.
+- **Criterios de aceptación:** Dos integrantes de un mismo grupo pueden tener notas orales distintas. El valor del material es igual para todo el grupo.  
+- **Casos límite:** Si un estudiante no se presenta al oral, un docente lo marca ausente y su nota final es 4 (Insuficiente), sin importar las entregas ni el material.
 
 **RF-33 — Calcular la nota final y ver el resumen**  
 La nota final de cada estudiante es 70 % promedio de las entregas, 20 % oral y 10 % material. El docente ve el resumen de la comisión (grupos por entregas y nota final por estudiante) y lo exporta a PDF.  
 - **Criterios de aceptación:** Los pesos se pueden cambiar por TP y suman 100 %. Se redondea a entero recién al final y una nota terminada en ,5 sube; el nivel se calcula antes de redondear. Ejemplo: entregas 7,50, oral 8 y material Superado dan 5,25 + 1,60 + 1,00 = 7,85, que se informa como 8, Alcanzado.  
-- **Casos límite:** Mientras falte un componente, la nota final figura como pendiente.
+- **Casos límite:** Mientras falte un componente, la nota final figura como pendiente. Las entregas anuladas no cuentan. Un docente del grupo la revisa y la cierra; se puede reabrir igual que una entrega. La comisión se puede cerrar con algo sin evaluar, con un aviso de lo que falta, y después todo queda solo para consultar.
 
 **RF-34 — El estudiante ve las notas de su grupo**  
-Cada estudiante ve, de su propio grupo, la nota de cada criterio de cada entrega, la nota de cada entrega y el promedio de todas. Cuando está completa, ve también su nota final con su oral y el material.  
+Cada estudiante ve, de su propio grupo, la nota de cada criterio de cada entrega, la nota de cada entrega y el promedio de todas. Cuando un docente la cierra, ve también su nota final con su oral y el material.  
 - **Criterios de aceptación:** Una entrega aparece apenas se cierra para su grupo, sin esperar a los demás. La nota de un criterio es el promedio de los docentes, sin mostrar qué puso cada uno. No ve notas de otros grupos ni la nota oral de sus compañeros.  
-- **Casos límite:** Las observaciones de los docentes no se le muestran.
-
-> **A resolver en el modelado (RF-27 a RF-34):** ausencias a una presentación o al oral final (mientras tanto, sin nota oral
-> la nota final queda pendiente); qué ve el estudiante mientras una entrega está reabierta; y qué pasa con un TP a medio
-> evaluar cuando se cierra la comisión.
+- **Casos límite:** Las observaciones de los docentes no se le muestran. Una entrega reabierta figura «En revisión», sin nota, hasta que se cierra otra vez.
 
 ---
 
