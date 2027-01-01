@@ -1,0 +1,100 @@
+"""Dobles en memoria de los puertos de Trabajos prácticos."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+from src.shared.entities.ports.reloj import Reloj
+from src.trabajos_practicos.entities.errors import ComisionConTrabajo
+from src.trabajos_practicos.entities.ports.comisiones_port import ComisionesPort, DatosDeComision
+from src.trabajos_practicos.entities.ports.materias_port import MateriasPort
+from src.trabajos_practicos.entities.ports.trabajo_practico_repository_port import (
+    TrabajoPracticoRepositoryPort,
+)
+from src.trabajos_practicos.entities.trabajo_practico import TrabajoPractico
+
+AHORA = datetime(2027, 3, 8, 10, tzinfo=UTC)
+
+
+class RelojFijo(Reloj):
+    """Siempre la misma hora."""
+
+    def ahora(self) -> datetime:
+        return AHORA
+
+
+class FakeTrabajos(TrabajoPracticoRepositoryPort):
+    """Guarda copias: un cambio que no se guarda no se ve."""
+
+    def __init__(self) -> None:
+        self.trabajos: dict[UUID, TrabajoPractico] = {}
+        self.bloqueados: list[UUID] = []
+
+    async def guardar(self, trabajo: TrabajoPractico) -> None:
+        comisiones = {a.comision_id for a in trabajo.aplicaciones}
+        for otro in self.trabajos.values():
+            if otro.id != trabajo.id and comisiones & {a.comision_id for a in otro.aplicaciones}:
+                raise ComisionConTrabajo()
+        self.trabajos[trabajo.id] = deepcopy(trabajo)
+
+    async def obtener(self, trabajo_id: UUID) -> TrabajoPractico | None:
+        return deepcopy(self.trabajos.get(trabajo_id))
+
+    async def obtener_para_modificar(self, trabajo_id: UUID) -> TrabajoPractico | None:
+        self.bloqueados.append(trabajo_id)
+        return await self.obtener(trabajo_id)
+
+    async def obtener_de_la_comision(self, comision_id: UUID) -> TrabajoPractico | None:
+        for trabajo in self.trabajos.values():
+            if any(a.comision_id == comision_id for a in trabajo.aplicaciones):
+                return deepcopy(trabajo)
+        return None
+
+    async def listar_de_la_materia(self, materia_id: UUID) -> list[TrabajoPractico]:
+        return [deepcopy(t) for t in self.trabajos.values() if t.materia_id == materia_id]
+
+
+class FakeComisiones(ComisionesPort):
+    """Comisiones y docentes asignados."""
+
+    def __init__(self) -> None:
+        self.comisiones: dict[UUID, DatosDeComision] = {}
+        self.asignados: set[tuple[UUID, UUID]] = set()
+
+    def agregar(self, materia_id: UUID, docente_id: UUID | None, *, abierta: bool = True) -> UUID:
+        comision_id = uuid4()
+        horario = f"Comisión {len(self.comisiones) + 1}"
+        self.comisiones[comision_id] = DatosDeComision(comision_id, materia_id, horario, abierta)
+        if docente_id is not None:
+            self.asignados.add((docente_id, comision_id))
+        return comision_id
+
+    def cerrar(self, comision_id: UUID) -> None:
+        antes = self.comisiones[comision_id]
+        self.comisiones[comision_id] = DatosDeComision(
+            antes.id, antes.materia_id, antes.horario, False
+        )
+
+    async def obtener(self, comision_id: UUID) -> DatosDeComision | None:
+        return self.comisiones.get(comision_id)
+
+    async def es_docente_de_la_comision(self, docente_id: UUID, comision_id: UUID) -> bool:
+        return (docente_id, comision_id) in self.asignados
+
+    async def es_docente_de_la_materia(self, docente_id: UUID, materia_id: UUID) -> bool:
+        return any(
+            d == docente_id and self.comisiones[c].materia_id == materia_id
+            for d, c in self.asignados
+        )
+
+
+class FakeMaterias(MateriasPort):
+    """Nombres de materias."""
+
+    def __init__(self, nombres: dict[UUID, str] | None = None) -> None:
+        self.nombres = nombres or {}
+
+    async def nombre_de(self, materia_id: UUID) -> str | None:
+        return self.nombres.get(materia_id)

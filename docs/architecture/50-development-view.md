@@ -21,10 +21,10 @@ Estructura, dependencias, calidad y entrega. No incluye el proceso de planificac
 
 | Carpeta | Contenido |
 |---|---|
-| `src/<bc>/` | Un BC con 4 capas: `entities/`, `use_cases/`, `interface_adapters/`, `frameworks/` (`identidad`, `banco_preguntas`, `actividad_evaluativa`, `analytics`, `notificaciones`) |
+| `src/<bc>/` | Un BC con 4 capas: `entities/`, `use_cases/`, `interface_adapters/`, `frameworks/` (`identidad`, `banco_preguntas`, `actividad_evaluativa`, `analytics`, `notificaciones`, `trabajos_practicos`) |
 | `src/shared/` | Lo transversal (JWT, base, SMTP, logging, salud, versión); `src/app.py` arma la API y `src/servidor.py` la sirve junto al frontend |
 | `frontend/` | SPA React (Vite, TypeScript, Tailwind, shadcn/ui); `frontend/src/pages/`, `frontend/src/components/` y `frontend/src/lib/` (clientes de la API y sesión) |
-| `migrations/` | Migraciones de Alembic (19) |
+| `migrations/` | Migraciones de Alembic (28) |
 | `tests/` | `unit/`, `integration/`, `features/` (BDD en Gherkin) y `step_defs/`, `uat/`; cada uno organizado por incremento (`incN/`) |
 | `deploy/` | `servidor/` (Linux con Docker) y `gcp/` (VM de prueba) |
 | `scripts/` | `local/` (instalación sin Docker), `ci/` (alcance del CI), empaquetado de la Release y utilidades |
@@ -42,9 +42,9 @@ flowchart LR
     sh -.->|"prohibido"| bc["cualquier BC"]
 ```
 
-`import-linter` (`uv run lint-imports`, 4 contratos en `[tool.importlinter]` de `pyproject.toml`) falla el CI si se rompe alguna:
+`import-linter` (`uv run lint-imports`, 13 contratos en `[tool.importlinter]` de `pyproject.toml`; los principales) falla el CI si se rompe alguna:
 
-1. **Capas dentro de cada BC:** una capa solo importa las internas. Sin excepciones: los repositorios SQL viven en `frameworks/repositories/` (`ADR-030`, `US-12.2.3`) y tres contratos más les prohíben importar de otro contexto.
+1. **Capas dentro de cada BC:** una capa solo importa las internas. Sin excepciones: los repositorios SQL viven en `frameworks/repositories/` (`ADR-030`, `US-12.2.3`) y un contrato por contexto les prohíbe importar de otro.
 2. **Aislamiento entre BC:** solo `frameworks/adapters/` puede importar de otro BC.
 3. **`shared` no importa de ningún BC.**
 4. **`ADR-026`:** ningún BC salvo Analytics lee los modelos ORM de otro.

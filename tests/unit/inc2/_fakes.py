@@ -11,6 +11,7 @@ from src.banco_preguntas.entities.ports.banco_repository_port import BancoReposi
 from src.banco_preguntas.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.banco_preguntas.entities.ports.materia_repository_port import MateriaRepositoryPort
 from src.banco_preguntas.entities.ports.pregunta_repository_port import PreguntaRepositoryPort
+from src.banco_preguntas.entities.ports.uso_de_materia_port import UsoDeMateriaPort
 from src.banco_preguntas.entities.ports.uso_de_preguntas_port import (
     ActividadQueSortea,
     SesionEnVivoSinTerminar,
@@ -67,6 +68,18 @@ class FakeMateriaRepository(MateriaRepositoryPort):
 
 DOCENTE_DE_PRUEBA = UUID(int=8)
 """Docente asignado a toda materia: para los tests que no tratan de la autorización (`US-RT-10`)."""
+
+
+class FakeUsoDeMateria(UsoDeMateriaPort):
+    """Materias con trabajos prácticos, en memoria (`US-14.1.1`)."""
+
+    def __init__(self) -> None:
+        """Empieza sin ninguna."""
+        self.con_trabajos: set[UUID] = set()
+
+    async def tiene_trabajos_practicos(self, materia_id: UUID) -> bool:
+        """Si la materia está en el conjunto."""
+        return materia_id in self.con_trabajos
 
 
 class FakeComisionConsultaPort(ComisionConsultaPort):

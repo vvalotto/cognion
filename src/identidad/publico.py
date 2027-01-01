@@ -58,6 +58,17 @@ class CierrePublicado:
 
 
 @dataclass(frozen=True)
+class EstadoPublicado:
+    """Una comisión con su materia, si está activa y si está cerrada (`US-14.1.1`)."""
+
+    comision_id: UUID
+    materia_id: UUID
+    horario: str
+    activa: bool
+    cerrada: bool
+
+
+@dataclass(frozen=True)
 class EstudiantePublicado:
     """Un estudiante: identificador y nombre."""
 
@@ -165,6 +176,23 @@ class ComisionesDeIdentidad:
     async def docente_esta_en_comision(self, docente_id: UUID, comision_id: UUID) -> bool:
         """Si el docente está asignado a esa comisión."""
         return await self._consultas.docente_pertenece_a_comision(docente_id, comision_id)
+
+
+class EstadoDeComisiones:
+    """El estado de una comisión para decidir si admite cambios (`US-14.1.1`)."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        """Usa la sesión del consumidor."""
+        self._comisiones = SQLAlchemyComisionRepository(session)
+
+    async def obtener(self, comision_id: UUID) -> EstadoPublicado | None:
+        """La comisión con su estado (aunque esté deshabilitada), o `None` si no existe."""
+        comision = await self._comisiones.obtener_por_id(comision_id)
+        if comision is None:
+            return None
+        return EstadoPublicado(
+            comision.id, comision.materia_id, comision.horario, comision.activa, comision.cerrada
+        )
 
 
 class CuentasDeIdentidad:

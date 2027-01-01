@@ -100,19 +100,23 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
     "ADR-033: ningún contexto importa la composición": [],
     "ADR-033: la composición solo importa interfaces públicas y los puertos que conecta": [
         "src.composicion.** -> src.actividad_evaluativa.publico",
+        "src.composicion.** -> src.banco_preguntas.entities.ports.uso_de_materia_port",
         "src.composicion.** -> src.banco_preguntas.entities.ports.uso_de_preguntas_port",
         "src.composicion.** -> src.banco_preguntas.frameworks.conexiones",
         "src.composicion.** -> src.banco_preguntas.publico",
         "src.composicion.** -> src.identidad.publico",
         "src.composicion.** -> src.identidad.entities.ports.evaluacion_consulta_port",
         "src.composicion.** -> src.identidad.entities.ports.materia_port",
+        "src.composicion.** -> src.identidad.entities.ports.uso_de_comision_port",
         "src.composicion.** -> src.identidad.frameworks.conexiones",
         "src.composicion.** -> src.notificaciones.entities.ports.comision_consulta_port",
         "src.composicion.** -> src.notificaciones.frameworks.conexiones",
+        "src.composicion.** -> src.trabajos_practicos.publico",
     ],
     "ADR-030: los repositorios de Identidad no importan de otro contexto": [],
     "ADR-030: los repositorios de Banco de Preguntas no importan de otro contexto": [],
     "ADR-030: los repositorios de Actividad Evaluativa no importan de otro contexto": [],
+    "ADR-030: los repositorios de Trabajos prácticos no importan de otro contexto": [],
     "ADR-029: los routers no importan los errores de dominio para traducirlos": [
         "src.identidad.frameworks.api.comisiones_router -> src.identidad.entities.errors",
         "src.identidad.frameworks.api.perfil_router -> src.identidad.entities.errors",
@@ -131,6 +135,7 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
         "src.identidad.** -> src.identidad.frameworks.db.models",
         "src.actividad_evaluativa.** -> src.actividad_evaluativa.frameworks.db.models",
         "src.banco_preguntas.** -> src.banco_preguntas.frameworks.db.models",
+        "src.trabajos_practicos.** -> src.trabajos_practicos.frameworks.db.models",
     ],
 }
 

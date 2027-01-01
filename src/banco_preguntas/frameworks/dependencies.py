@@ -5,7 +5,7 @@ from __future__ import annotations
 from src.banco_preguntas.frameworks.adapters.comision_consulta_port_in_process import (
     crear_adaptador_de_comisiones,
 )
-from src.banco_preguntas.frameworks.conexiones import USO_DE_PREGUNTAS
+from src.banco_preguntas.frameworks.conexiones import USO_DE_MATERIA, USO_DE_PREGUNTAS
 from src.banco_preguntas.frameworks.repositories.banco_repository import (
     SQLAlchemyBancoRepository,
 )
@@ -83,7 +83,13 @@ def get_materias_controller(session: SessionDep) -> MateriasController:
         CrearMateriaUseCase(materia_repo, banco_repo),
         ListarMateriasUseCase(materia_repo, banco_repo, pregunta_repo, comision_consulta),
         EditarMateriaUseCase(materia_repo),
-        EliminarMateriaUseCase(materia_repo, banco_repo, pregunta_repo, comision_consulta),
+        EliminarMateriaUseCase(
+            materia_repo,
+            banco_repo,
+            pregunta_repo,
+            comision_consulta,
+            USO_DE_MATERIA.obtener(session),
+        ),
         ActivarMateriaUseCase(materia_repo),
     )
 

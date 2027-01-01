@@ -27,10 +27,10 @@
   };
   const txt = (t, attrs, padre) => { const e = el("text", attrs, padre); e.textContent = t; return e; };
 
-  // Disposición sin cruces: triángulo Banco / Identidad / Actividad, Analytics adentro, Notificaciones abajo.
+  // Disposición sin cruces: triángulo Banco / Identidad / Actividad, Analytics adentro, Notificaciones abajo, Trabajos Prácticos a la izquierda.
   const POS = {
     banco_preguntas: [600, 70], analytics: [600, 270], identidad: [170, 470],
-    actividad_evaluativa: [1030, 470], notificaciones: [600, 680],
+    actividad_evaluativa: [1030, 470], notificaciones: [600, 680], trabajos_practicos: [170, 170],
   };
   const AN = 230, AL = 70;
   const defs = el("defs", {});

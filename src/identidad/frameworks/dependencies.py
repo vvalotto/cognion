@@ -9,7 +9,7 @@ from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.frameworks.adapters.canal_recuperacion_port_in_process import (
     crear_canal_de_recuperacion,
 )
-from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS
+from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_DE_COMISION
 from src.identidad.frameworks.limite_de_recuperacion_en_memoria import (
     obtener_limite_de_recuperacion,
 )
@@ -153,6 +153,7 @@ def get_comisiones_controller(session: SessionDep) -> ComisionesController:
             comision_repo,
             comision_query,
             EVALUACIONES.obtener(session),
+            USO_DE_COMISION.obtener(session),
         ),
         ActivarComisionUseCase(comision_repo, SQLAlchemyConflictoDeAperturaRepository(session)),
     )

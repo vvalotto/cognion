@@ -2,6 +2,8 @@
 
 from uuid import uuid4
 
+import pytest
+
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
@@ -11,6 +13,7 @@ from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
     FakeEvaluacionConsultaPort,
+    FakeUsoDeComision,
     FakeUsuarioRepository,
 )
 
@@ -24,11 +27,12 @@ class _Baja:
         self.comisiones.comisiones[self.comision.id] = self.comision
         self.query = FakeComisionQueryRepository()
         self.actividad = FakeEvaluacionConsultaPort()
+        self.uso = FakeUsoDeComision()
 
     async def eliminar(self) -> Comision | None:
-        return await EliminarComisionUseCase(self.comisiones, self.query, self.actividad).execute(
-            self.comision.id
-        )
+        return await EliminarComisionUseCase(
+            self.comisiones, self.query, self.actividad, self.uso
+        ).execute(self.comision.id)
 
 
 class TestEliminarComision:
@@ -54,6 +58,15 @@ class TestEliminarComision:
 
         assert resultado is baja.comision and baja.comision.activa is False
         assert baja.comision.id in baja.comisiones.comisiones
+
+    @pytest.mark.historia("US-14.1.1")
+    async def test_con_un_trabajo_practico_la_baja_es_logica(self):
+        baja = _Baja()
+        baja.uso.con_trabajo.add(baja.comision.id)
+
+        resultado = await baja.eliminar()
+
+        assert resultado is baja.comision and baja.comision.activa is False
 
 
 class TestEliminarEstudianteConParticipacionEnVivo:

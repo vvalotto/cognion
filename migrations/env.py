@@ -31,6 +31,9 @@ from src.identidad.frameworks.db import models as identidad_models  # noqa: F401
 
 # Cada BC agrega su Base.metadata acá cuando tenga modelos ORM propios.
 from src.shared.frameworks.db import Base
+from src.trabajos_practicos.frameworks.db import (  # noqa: F401,E402
+    models as trabajos_practicos_models,
+)
 
 target_metadata = Base.metadata
 

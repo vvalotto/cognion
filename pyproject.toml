@@ -241,6 +241,7 @@ type = "layers"
 containers = [
     "src.identidad",
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
@@ -259,6 +260,7 @@ type = "independence"
 modules = [
     "src.identidad",
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
@@ -287,6 +289,7 @@ type = "forbidden"
 source_modules = ["src.identidad.frameworks.repositories"]
 forbidden_modules = [
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
@@ -299,6 +302,7 @@ source_modules = ["src.banco_preguntas.frameworks.repositories"]
 forbidden_modules = [
     "src.identidad",
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.notificaciones",
     "src.analytics",
 ]
@@ -312,6 +316,19 @@ forbidden_modules = [
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
+    "src.trabajos_practicos",
+]
+
+[[tool.importlinter.contracts]]
+name = "ADR-030: los repositorios de Trabajos prácticos no importan de otro contexto"
+type = "forbidden"
+source_modules = ["src.trabajos_practicos.frameworks.repositories"]
+forbidden_modules = [
+    "src.identidad",
+    "src.actividad_evaluativa",
+    "src.banco_preguntas",
+    "src.notificaciones",
+    "src.analytics",
 ]
 
 # `ADR-033`: las dependencias entre contextos tienen un orden; cada uno solo usa los que están debajo.
@@ -320,7 +337,7 @@ name = "ADR-033: orden entre contextos"
 type = "layers"
 layers = [
     "src.analytics",
-    "src.actividad_evaluativa",
+    "src.actividad_evaluativa | src.trabajos_practicos",
     "src.banco_preguntas",
     "src.identidad",
     "src.notificaciones",
@@ -333,6 +350,7 @@ type = "forbidden"
 source_modules = [
     "src.identidad",
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
@@ -348,21 +366,25 @@ source_modules = ["src.composicion"]
 forbidden_modules = [
     "src.identidad",
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
 ]
 ignore_imports = [
     "src.composicion.** -> src.actividad_evaluativa.publico",
+    "src.composicion.** -> src.banco_preguntas.entities.ports.uso_de_materia_port",
     "src.composicion.** -> src.banco_preguntas.entities.ports.uso_de_preguntas_port",
     "src.composicion.** -> src.banco_preguntas.frameworks.conexiones",
     "src.composicion.** -> src.banco_preguntas.publico",
     "src.composicion.** -> src.identidad.publico",
     "src.composicion.** -> src.identidad.entities.ports.evaluacion_consulta_port",
     "src.composicion.** -> src.identidad.entities.ports.materia_port",
+    "src.composicion.** -> src.identidad.entities.ports.uso_de_comision_port",
     "src.composicion.** -> src.identidad.frameworks.conexiones",
     "src.composicion.** -> src.notificaciones.entities.ports.comision_consulta_port",
     "src.composicion.** -> src.notificaciones.frameworks.conexiones",
+    "src.composicion.** -> src.trabajos_practicos.publico",
 ]
 
 # `ADR-029`: un router no traduce a mano los errores de dominio; los deja subir al manejador único de
@@ -374,12 +396,14 @@ type = "forbidden"
 source_modules = [
     "src.identidad.frameworks.api",
     "src.actividad_evaluativa.frameworks.api",
+    "src.trabajos_practicos.frameworks.api",
     "src.banco_preguntas.frameworks.api",
     "src.analytics.frameworks.api",
 ]
 forbidden_modules = [
     "src.identidad.entities.errors",
     "src.actividad_evaluativa.entities.errors",
+    "src.trabajos_practicos.entities.errors",
     "src.banco_preguntas.entities.errors",
     "src.analytics.entities.errors",
     "src.shared.entities.errors",
@@ -400,12 +424,14 @@ type = "forbidden"
 source_modules = [
     "src.identidad.frameworks.api",
     "src.actividad_evaluativa.frameworks.api",
+    "src.trabajos_practicos.frameworks.api",
     "src.banco_preguntas.frameworks.api",
     "src.analytics.frameworks.api",
 ]
 forbidden_modules = [
     "src.identidad.entities",
     "src.actividad_evaluativa.entities",
+    "src.trabajos_practicos.entities",
     "src.banco_preguntas.entities",
     "src.analytics.entities",
     "src.shared.entities",
@@ -427,6 +453,7 @@ source_modules = ["src.shared"]
 forbidden_modules = [
     "src.identidad",
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.banco_preguntas",
     "src.notificaciones",
     "src.analytics",
@@ -441,6 +468,7 @@ type = "forbidden"
 source_modules = [
     "src.identidad",
     "src.actividad_evaluativa",
+    "src.trabajos_practicos",
     "src.banco_preguntas",
     "src.notificaciones",
 ]
@@ -448,6 +476,7 @@ forbidden_modules = [
     "src.identidad.frameworks.db.models",
     "src.actividad_evaluativa.frameworks.db.models",
     "src.banco_preguntas.frameworks.db.models",
+    "src.trabajos_practicos.frameworks.db.models",
 ]
 allow_indirect_imports = true
 ignore_imports = [
@@ -455,5 +484,6 @@ ignore_imports = [
     "src.identidad.** -> src.identidad.frameworks.db.models",
     "src.actividad_evaluativa.** -> src.actividad_evaluativa.frameworks.db.models",
     "src.banco_preguntas.** -> src.banco_preguntas.frameworks.db.models",
+    "src.trabajos_practicos.** -> src.trabajos_practicos.frameworks.db.models",
     # Pendientes de migrar (ADR-026, Iteración 4):
 ]

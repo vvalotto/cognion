@@ -61,6 +61,10 @@ from src.shared.frameworks.despachador_de_envios import obtener_despachador
 from src.shared.frameworks.logging_config import configurar_logging
 from src.shared.frameworks.salud import comprobar_base
 from src.shared.frameworks.version import obtener_version
+from src.trabajos_practicos.frameworks.api.aplicaciones_router import router as aplicaciones_router
+from src.trabajos_practicos.frameworks.api.trabajos_practicos_router import (
+    router as trabajos_practicos_router,
+)
 
 configurar_logging(settings.log_level, settings.log_format)
 conectar_contextos()
@@ -160,6 +164,8 @@ app.include_router(revision_router)
 app.include_router(constancia_router)
 app.include_router(sesiones_en_vivo_router)
 app.include_router(eliminacion_router)
+app.include_router(trabajos_practicos_router)
+app.include_router(aplicaciones_router)
 app.include_router(analytics_router)
 
 

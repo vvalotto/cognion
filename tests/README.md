@@ -17,9 +17,9 @@ tests/<nivel>/<contexto>/<capa>/test_….py     un contexto y una capa: identida
 tests/<nivel>/transversal/test_….py           cruza contextos: guardas de arquitectura, scripts, documentación, proceso
 ```
 
-- `<contexto>` es una carpeta de `src/` (`identidad`, `banco_preguntas`, `actividad_evaluativa`, `notificaciones`,
-  `analytics`, `shared`, `composicion`); `<capa>`, una de sus capas (`entities`, `use_cases`, `interface_adapters`,
-  `frameworks`).
+- `<contexto>` es una carpeta de `src/` (`identidad`, `banco_preguntas`, `actividad_evaluativa`, `trabajos_practicos`,
+  `notificaciones`, `analytics`, `shared`, `composicion`); `<capa>`, una de sus capas (`entities`, `use_cases`,
+  `interface_adapters`, `frameworks`).
 - Cada carpeta lleva su `__init__.py`.
 - **No se crean archivos nuevos en `incN/` ni en `sp-adj*/`**: lo verifica `unit/transversal/test_ubicacion_de_tests.py`
   contra la lista congelada `ubicacion_legada.txt` (solo se achica).
