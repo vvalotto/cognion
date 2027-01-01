@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.trabajos_practicos.frameworks.repositories.uso_query import (
     comision_tiene_trabajo,
+    cuenta_figura,
     materia_tiene_trabajos,
 )
 
@@ -29,3 +30,7 @@ class UsoDeTrabajosPracticos:
     async def materia_tiene_trabajos(self, materia_id: UUID) -> bool:
         """Si la materia tiene algún trabajo práctico."""
         return await materia_tiene_trabajos(self._session, materia_id)
+
+    async def cuenta_figura(self, usuario_id: UUID) -> bool:
+        """Si la cuenta, de un estudiante o de un docente, figura en algún trabajo práctico."""
+        return await cuenta_figura(self._session, usuario_id)

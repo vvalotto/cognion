@@ -53,6 +53,25 @@ class AnularEntregaRequest(BaseModel):
     entrega_id: UUID
 
 
+class EstudiantesRequest(BaseModel):
+    """Estudiantes que arman un grupo o se suman a uno."""
+
+    estudiantes_ids: list[UUID] = Field(max_length=200)
+
+
+class CambioDeGrupoRequest(BaseModel):
+    """Un integrante y el grupo al que pasa."""
+
+    estudiante_id: UUID
+    grupo_destino_id: UUID
+
+
+class DocentesRequest(BaseModel):
+    """Los docentes que evalúan; reemplazan a los que había."""
+
+    docentes_ids: list[UUID] = Field(max_length=50)
+
+
 class CriterioResponse(BaseModel):
     """Un criterio de la rúbrica."""
 
@@ -98,3 +117,36 @@ class TrabajoPracticoResumenResponse(BaseModel):
     nombre: str
     cantidad_entregas: int
     comisiones_ids: list[UUID]
+
+
+class PersonaResponse(BaseModel):
+    """Un estudiante o un docente."""
+
+    id: UUID
+    nombre: str
+
+
+class DocentesDeEntregaResponse(BaseModel):
+    """Quiénes evalúan una entrega en lugar de los docentes del grupo."""
+
+    entrega_id: UUID
+    docentes: list[PersonaResponse]
+
+
+class GrupoResponse(BaseModel):
+    """Un grupo con sus integrantes y quiénes lo evalúan."""
+
+    id: UUID
+    nombre: str
+    integrantes: list[PersonaResponse]
+    docentes: list[PersonaResponse]
+    cambios_por_entrega: list[DocentesDeEntregaResponse]
+
+
+class GruposResponse(BaseModel):
+    """Los grupos de una comisión, quiénes no tienen y qué docentes se pueden asignar."""
+
+    grupos: list[GrupoResponse]
+    sin_grupo: list[PersonaResponse]
+    docentes: list[PersonaResponse]
+    evaluacion_empezada: bool

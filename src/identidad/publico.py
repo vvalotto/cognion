@@ -26,6 +26,7 @@ from src.identidad.frameworks.repositories.cuenta_activa_query_repository import
 )
 from src.identidad.frameworks.repositories.inscripciones_query import (
     comisiones_del_docente_en,
+    docentes_de,
     inscripciones_de,
 )
 from src.identidad.frameworks.repositories.nombre_usuario_query_repository import (
@@ -71,6 +72,14 @@ class EstadoPublicado:
 @dataclass(frozen=True)
 class EstudiantePublicado:
     """Un estudiante: identificador y nombre."""
+
+    id: UUID
+    nombre: str
+
+
+@dataclass(frozen=True)
+class DocentePublicado:
+    """Un docente: identificador y nombre (`US-14.1.2`)."""
 
     id: UUID
     nombre: str
@@ -193,6 +202,26 @@ class EstadoDeComisiones:
         return EstadoPublicado(
             comision.id, comision.materia_id, comision.horario, comision.activa, comision.cerrada
         )
+
+
+class ParticipantesDeComision:
+    """Quiénes participan hoy de una comisión (`US-14.1.2`)."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        """Usa la sesión del consumidor."""
+        self._session = session
+
+    async def estudiantes(self, comision_id: UUID) -> list[EstudiantePublicado]:
+        """Estudiantes con la inscripción activa, por nombre; lista vacía si no hay."""
+        estudiantes = await SQLAlchemyComisionQueryRepository(self._session).listar_estudiantes(
+            comision_id
+        )
+        return [EstudiantePublicado(e.id, e.nombre) for e in estudiantes]
+
+    async def docentes(self, comision_id: UUID) -> list[DocentePublicado]:
+        """Docentes asignados con la cuenta habilitada, por nombre; lista vacía si no hay."""
+        filas = await docentes_de(self._session, comision_id)
+        return [DocentePublicado(docente, nombre) for docente, nombre in filas]
 
 
 class CuentasDeIdentidad:

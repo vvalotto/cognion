@@ -10,6 +10,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     DateTime,
     ForeignKey,
@@ -18,6 +19,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,6 +27,9 @@ from src.shared.frameworks.db import Base
 
 COMISION_UNICA = "uq_trabajo_practico_aplicacion_comision"
 """Restricción de INV-TP-16: una comisión tiene a lo sumo un trabajo práctico."""
+
+ESTUDIANTE_UNICO = "uq_trabajo_practico_integrante_estudiante"
+"""Restricción de INV-TP-05: un estudiante figura en un solo grupo de la comisión."""
 
 
 class TrabajoPracticoModel(Base):
@@ -116,3 +121,87 @@ class AnulacionModel(Base):
     )
     docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     anulada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class GrupoModel(Base):
+    """Fila de `trabajo_practico_grupo`, la raíz del agregado `Grupo`."""
+
+    __tablename__ = "trabajo_practico_grupo"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["trabajo_id", "comision_id"],
+            ["trabajo_practico_aplicacion.trabajo_id", "trabajo_practico_aplicacion.comision_id"],
+        ),
+        UniqueConstraint("trabajo_id", "comision_id", "numero"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    trabajo_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    comision_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    numero: Mapped[int] = mapped_column(Integer, nullable=False)
+    integrantes: Mapped[list[IntegranteModel]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+    docentes: Mapped[list[DocenteDelGrupoModel]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+    docentes_por_entrega: Mapped[list[DocenteDeEntregaModel]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class IntegranteModel(Base):
+    """Fila de `trabajo_practico_integrante`; `comision_id` se repite para la restricción."""
+
+    __tablename__ = "trabajo_practico_integrante"
+    __table_args__ = (UniqueConstraint("comision_id", "estudiante_id", name=ESTUDIANTE_UNICO),)
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_grupo.id"), primary_key=True
+    )
+    estudiante_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    comision_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+
+
+class DocenteDelGrupoModel(Base):
+    """Fila de `trabajo_practico_grupo_docente`: quién evalúa al grupo."""
+
+    __tablename__ = "trabajo_practico_grupo_docente"
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_grupo.id"), primary_key=True
+    )
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+
+
+class DocenteDeEntregaModel(Base):
+    """Fila de `trabajo_practico_entrega_docente`: quién lo evalúa solo en una entrega."""
+
+    __tablename__ = "trabajo_practico_entrega_docente"
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_grupo.id"), primary_key=True
+    )
+    entrega_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_entrega.id"), primary_key=True
+    )
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+
+
+class HistorialModel(Base):
+    """Fila de `trabajo_practico_historial`: qué cambió, quién y cuándo. Solo se agregan."""
+
+    __tablename__ = "trabajo_practico_historial"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_grupo.id"), nullable=False, index=True
+    )
+    entrega_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_entrega.id"), nullable=True
+    )
+    hecho: Mapped[str] = mapped_column(String(50), nullable=False)
+    anterior: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    nuevo: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

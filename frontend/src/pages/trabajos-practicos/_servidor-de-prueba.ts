@@ -1,5 +1,6 @@
 import { vi } from "vitest"
 
+import type { Grupo, Grupos } from "@/lib/grupos-api"
 import type { TrabajoPractico } from "@/lib/trabajos-practicos-api"
 
 type Respuesta = { status: number; body: unknown }
@@ -88,4 +89,37 @@ export function trabajo(cambios: Partial<TrabajoPractico> = {}): TrabajoPractico
     ],
     ...cambios,
   }
+}
+
+const persona = (id: string, nombre: string) => ({ id, nombre })
+export const ANA = persona("s1", "Ana Gómez")
+export const BRUNO = persona("s2", "Bruno Díaz")
+export const CARLA = persona("s3", "Carla Ruiz")
+export const YO = persona("d1", "Laura Paz")
+export const OTRO = persona("d2", "Martín Sosa")
+
+/** Dos grupos, una estudiante sin grupo y dos docentes. */
+export function grupos(cambios: Partial<Grupos> = {}): Grupos {
+  return {
+    grupos: [
+      { id: "g1", nombre: "Grupo 1", integrantes: [ANA, BRUNO], docentes: [YO], cambios_por_entrega: [] },
+      {
+        id: "g2",
+        nombre: "Grupo 2",
+        integrantes: [persona("s4", "Diego Luna")],
+        docentes: [],
+        cambios_por_entrega: [],
+      },
+    ],
+    sin_grupo: [CARLA],
+    docentes: [YO, OTRO],
+    evaluacion_empezada: false,
+    ...cambios,
+  }
+}
+
+/** `grupos()` con algunos cambios en el primero. */
+export function conGrupo1(cambios: Partial<Grupo>, otros: Partial<Grupos> = {}): Grupos {
+  const todos = grupos(otros)
+  return { ...todos, grupos: [{ ...todos.grupos[0], ...cambios }, ...todos.grupos.slice(1)] }
 }

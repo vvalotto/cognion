@@ -107,7 +107,7 @@ IGNORE_IMPORTS_POR_CONTRATO: dict[str, list[str]] = {
         "src.composicion.** -> src.identidad.publico",
         "src.composicion.** -> src.identidad.entities.ports.evaluacion_consulta_port",
         "src.composicion.** -> src.identidad.entities.ports.materia_port",
-        "src.composicion.** -> src.identidad.entities.ports.uso_de_comision_port",
+        "src.composicion.** -> src.identidad.entities.ports.uso_en_trabajos_port",
         "src.composicion.** -> src.identidad.frameworks.conexiones",
         "src.composicion.** -> src.notificaciones.entities.ports.comision_consulta_port",
         "src.composicion.** -> src.notificaciones.frameworks.conexiones",

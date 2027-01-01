@@ -16,7 +16,7 @@ from tests.unit.inc1._fakes import (
     FakeConflictoDeApertura,
     FakeEvaluacionConsultaPort,
     FakeMateriaPort,
-    FakeUsoDeComision,
+    FakeUsoEnTrabajos,
     FakeUsuarioRepository,
 )
 
@@ -32,7 +32,7 @@ def _controller(
         AsignarDocenteAComisionUseCase(comision_repo, usuario_repo),
         EditarComisionUseCase(comision_repo),
         EliminarComisionUseCase(
-            comision_repo, comision_query, FakeEvaluacionConsultaPort(), FakeUsoDeComision()
+            comision_repo, comision_query, FakeEvaluacionConsultaPort(), FakeUsoEnTrabajos()
         ),
         ActivarComisionUseCase(comision_repo, FakeConflictoDeApertura()),
     )

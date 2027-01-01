@@ -82,6 +82,21 @@ class PermisosDeTrabajo:
             raise ComisionNoAdmiteCambios()
         return trabajo
 
+    async def para_consultar_en(self, pedido: PedidoEnComision) -> TrabajoPractico:
+        """El trabajo, para un docente de esa comisión, aunque esté cerrada."""
+        comision_id = pedido.comision_id
+        trabajo = await self.para_consultar(pedido)
+        trabajo.aplicacion_en(comision_id)
+        await self._comisiones.comision_del_docente(pedido.docente_id, comision_id)
+        return trabajo
+
+    async def para_modificar_en(self, pedido: PedidoEnComision) -> TrabajoPractico:
+        """Como `para_modificar`, para un docente de esa comisión, si sigue abierta."""
+        trabajo = await self.para_modificar(pedido)
+        trabajo.aplicacion_en(pedido.comision_id)
+        await self.exigir_destino(pedido, trabajo)
+        return trabajo
+
     async def exigir_destino(self, pedido: PedidoEnComision, trabajo: TrabajoPractico) -> None:
         """La comisión del pedido es del docente, es de la misma materia y está abierta."""
         comision = await self._comisiones.comision_del_docente(

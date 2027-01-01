@@ -11,6 +11,7 @@ from src.identidad.entities.ports.evaluacion_consulta_port import EvaluacionCons
 from src.identidad.entities.ports.token_recuperacion_password_repository_port import (
     TokenRecuperacionPasswordRepositoryPort,
 )
+from src.identidad.entities.ports.uso_en_trabajos_port import UsoEnTrabajosPort
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
 from src.identidad.entities.usuario import Administrador, Docente, Estudiante, Usuario
 
@@ -18,8 +19,9 @@ from src.identidad.entities.usuario import Administrador, Docente, Estudiante, U
 class EliminarCuentaUseCase:
     """Da de baja una cuenta: física si no tiene datos asociados, lógica si tiene.
 
-    Docente con Comisiones asignadas, o Estudiante con evaluaciones o participaciones en vivo →
-    deshabilita (`deshabilitada=True`, distinto de `bloqueada`). Un Administrador nunca se borra
+    Docente con Comisiones asignadas, Estudiante con evaluaciones o participaciones en vivo, o
+    cualquiera de los dos que figure en un trabajo práctico → deshabilita (`deshabilitada=True`,
+    distinto de `bloqueada`). Un Administrador nunca se borra
     físicamente (INV-ID-19) y no se puede deshabilitar al último operativo (INV-ID-20).
     """
 
@@ -29,12 +31,14 @@ class EliminarCuentaUseCase:
         comision_query: ComisionQueryPort,
         evaluacion_consulta: EvaluacionConsultaPort,
         token_recuperacion_repositorio: TokenRecuperacionPasswordRepositoryPort,
+        uso_en_trabajos: UsoEnTrabajosPort,
     ) -> None:
         """Recibe el repositorio de usuarios y los puertos de consulta a usar."""
         self._usuario_repositorio = usuario_repositorio
         self._comision_query = comision_query
         self._evaluacion_consulta = evaluacion_consulta
         self._token_recuperacion_repositorio = token_recuperacion_repositorio
+        self._uso_en_trabajos = uso_en_trabajos
 
     async def execute(self, usuario_id: UUID) -> Usuario | None:
         """Elimina o deshabilita `usuario_id` según tenga datos asociados.
@@ -50,15 +54,7 @@ class EliminarCuentaUseCase:
         if isinstance(usuario.perfil, Administrador):
             return await self._deshabilitar_administrador(usuario)
 
-        tiene_datos_asociados = False
-        if isinstance(usuario.perfil, Docente):
-            tiene_datos_asociados = await self._comision_query.tiene_comisiones_asignadas(
-                usuario_id
-            )
-        elif isinstance(usuario.perfil, Estudiante):
-            tiene_datos_asociados = await self._estudiante_tiene_datos(usuario_id)
-
-        if tiene_datos_asociados:
+        if await self._tiene_datos_asociados(usuario):
             usuario.deshabilitar()
             await self._usuario_repositorio.actualizar(usuario)
             return usuario
@@ -66,6 +62,15 @@ class EliminarCuentaUseCase:
         await self._token_recuperacion_repositorio.eliminar_de(usuario_id)
         await self._usuario_repositorio.eliminar(usuario_id)
         return None
+
+    async def _tiene_datos_asociados(self, usuario: Usuario) -> bool:
+        """Si algo lo nombra: no se puede borrar sin dejar registros sin dueño."""
+        usuario_id, perfil = usuario.id, usuario.perfil
+        if await self._uso_en_trabajos.cuenta_figura(usuario_id):
+            return True
+        if isinstance(perfil, Docente):
+            return await self._comision_query.tiene_comisiones_asignadas(usuario_id)
+        return isinstance(perfil, Estudiante) and await self._estudiante_tiene_datos(usuario_id)
 
     async def _estudiante_tiene_datos(self, usuario_id: UUID) -> bool:
         """Evaluaciones iniciadas o participación en una sesión en vivo (`US-RT-05`)."""

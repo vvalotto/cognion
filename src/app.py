@@ -62,6 +62,8 @@ from src.shared.frameworks.logging_config import configurar_logging
 from src.shared.frameworks.salud import comprobar_base
 from src.shared.frameworks.version import obtener_version
 from src.trabajos_practicos.frameworks.api.aplicaciones_router import router as aplicaciones_router
+from src.trabajos_practicos.frameworks.api.grupos_router import router as grupos_router
+from src.trabajos_practicos.frameworks.api.reparto_router import router as reparto_router
 from src.trabajos_practicos.frameworks.api.trabajos_practicos_router import (
     router as trabajos_practicos_router,
 )
@@ -166,6 +168,8 @@ app.include_router(sesiones_en_vivo_router)
 app.include_router(eliminacion_router)
 app.include_router(trabajos_practicos_router)
 app.include_router(aplicaciones_router)
+app.include_router(grupos_router)
+app.include_router(reparto_router)
 app.include_router(analytics_router)
 
 

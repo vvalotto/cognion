@@ -9,7 +9,7 @@ from src.identidad.entities.errors import ComisionNoExiste
 from src.identidad.entities.ports.comision_query_port import ComisionQueryPort
 from src.identidad.entities.ports.comision_repository_port import ComisionRepositoryPort
 from src.identidad.entities.ports.evaluacion_consulta_port import EvaluacionConsultaPort
-from src.identidad.entities.ports.uso_de_comision_port import UsoDeComisionPort
+from src.identidad.entities.ports.uso_en_trabajos_port import UsoEnTrabajosPort
 
 
 class EliminarComisionUseCase:
@@ -20,13 +20,13 @@ class EliminarComisionUseCase:
         comision_repositorio: ComisionRepositoryPort,
         comision_query: ComisionQueryPort,
         evaluacion_consulta: EvaluacionConsultaPort,
-        uso_de_comision: UsoDeComisionPort,
+        uso_en_trabajos: UsoEnTrabajosPort,
     ) -> None:
         """Recibe el repositorio de comisiones y los puertos de consulta de lo que la usa."""
         self._comision_repositorio = comision_repositorio
         self._comision_query = comision_query
         self._evaluacion_consulta = evaluacion_consulta
-        self._uso_de_comision = uso_de_comision
+        self._uso_en_trabajos = uso_en_trabajos
 
     async def execute(self, comision_id: UUID) -> Comision | None:
         """Elimina o deshabilita `comision_id` según algo la use (`US-RT-05`).
@@ -51,6 +51,6 @@ class EliminarComisionUseCase:
         """Si tiene inscripciones (aun de baja), actividades, sesiones o un trabajo práctico."""
         if await self._comision_query.tiene_inscripciones(comision_id):
             return True
-        if await self._uso_de_comision.tiene_trabajo_practico(comision_id):
+        if await self._uso_en_trabajos.tiene_trabajo_practico(comision_id):
             return True
         return await self._evaluacion_consulta.comision_tiene_actividad(comision_id, materia_id)

@@ -23,6 +23,7 @@ from tests.unit.inc1._fakes import (
     FakeJWTIssuer,
     FakePasswordHasher,
     FakeTokenRecuperacionPasswordRepository,
+    FakeUsoEnTrabajos,
     FakeUsuarioRepository,
 )
 
@@ -43,6 +44,7 @@ def _eliminar(repo: FakeUsuarioRepository) -> EliminarCuentaUseCase:
         FakeComisionQueryRepository(),
         FakeEvaluacionConsultaPort(),
         FakeTokenRecuperacionPasswordRepository(),
+        FakeUsoEnTrabajos(),
     )
 
 

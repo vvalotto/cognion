@@ -887,6 +887,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grupos/{grupo_id}/cambios-de-grupo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cambiar De Grupo
+         * @description Pasa a un integrante a otro grupo de la comisión. 409 `unico_integrante` si está solo.
+         */
+        post: operations["cambiar_de_grupo_grupos__grupo_id__cambios_de_grupo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/docentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Asignar Docentes
+         * @description Dice quiénes evalúan al grupo en todas las entregas; puede quedar sin nadie.
+         */
+        put: operations["asignar_docentes_grupos__grupo_id__docentes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/docentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Asignar Docentes En Entrega
+         * @description Cambia quiénes evalúan solo esa entrega. 409 si está anulada; 422 sin docentes.
+         */
+        put: operations["asignar_docentes_en_entrega_grupos__grupo_id__entregas__entrega_id__docentes_put"];
+        post?: never;
+        /**
+         * Quitar Cambio De Docentes
+         * @description La entrega vuelve a los docentes del grupo.
+         */
+        delete: operations["quitar_cambio_de_docentes_grupos__grupo_id__entregas__entrega_id__docentes_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/integrantes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sumar Estudiantes
+         * @description Suma estudiantes sin grupo a uno ya armado, con los mismos errores que al armarlo.
+         */
+        post: operations["sumar_estudiantes_grupos__grupo_id__integrantes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1761,6 +1845,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/grupos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Grupos
+         * @description Los grupos de la comisión y quiénes no tienen, para sus docentes.
+         */
+        get: operations["consultar_grupos_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_get"];
+        put?: never;
+        /**
+         * Armar Grupo
+         * @description Arma un grupo con estudiantes sin grupo; queda último en la lista.
+         *
+         *     409 `ya_tiene_grupo` si alguno está en otro; 409 `evaluacion_empezada` si ya hay evaluaciones.
+         */
+        post: operations["armar_grupo_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trabajos-practicos/{trabajo_id}/copias": {
         parameters: {
             query?: never;
@@ -2205,6 +2315,22 @@ export interface components {
             /** Nombre */
             nombre?: string | null;
             pesos?: components["schemas"]["PesosSchema"] | null;
+        };
+        /**
+         * CambioDeGrupoRequest
+         * @description Un integrante y el grupo al que pasa.
+         */
+        CambioDeGrupoRequest: {
+            /**
+             * Estudiante Id
+             * Format: uuid
+             */
+            estudiante_id: string;
+            /**
+             * Grupo Destino Id
+             * Format: uuid
+             */
+            grupo_destino_id: string;
         };
         /**
          * CargarPreguntaOpcionMultipleRequest
@@ -2695,6 +2821,27 @@ export interface components {
          */
         Dificultad: "alto" | "medio" | "bajo";
         /**
+         * DocentesDeEntregaResponse
+         * @description Quiénes evalúan una entrega en lugar de los docentes del grupo.
+         */
+        DocentesDeEntregaResponse: {
+            /** Docentes */
+            docentes: components["schemas"]["PersonaResponse"][];
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+        };
+        /**
+         * DocentesRequest
+         * @description Los docentes que evalúan; reemplazan a los que había.
+         */
+        DocentesRequest: {
+            /** Docentes Ids */
+            docentes_ids: string[];
+        };
+        /**
          * DuplicadaResponse
          * @description Una pregunta que se omite.
          */
@@ -2873,6 +3020,14 @@ export interface components {
             nombre: string;
         };
         /**
+         * EstudiantesRequest
+         * @description Estudiantes que arman un grupo o se suman a uno.
+         */
+        EstudiantesRequest: {
+            /** Estudiantes Ids */
+            estudiantes_ids: string[];
+        };
+        /**
          * EvaluacionDetalleResponse
          * @description Fila de detalle de una `Evaluacion` finalizada del Estudiante.
          */
@@ -2996,6 +3151,39 @@ export interface components {
             final: number | null;
             /** Nombre */
             nombre: string;
+        };
+        /**
+         * GrupoResponse
+         * @description Un grupo con sus integrantes y quiénes lo evalúan.
+         */
+        GrupoResponse: {
+            /** Cambios Por Entrega */
+            cambios_por_entrega: components["schemas"]["DocentesDeEntregaResponse"][];
+            /** Docentes */
+            docentes: components["schemas"]["PersonaResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * GruposResponse
+         * @description Los grupos de una comisión, quiénes no tienen y qué docentes se pueden asignar.
+         */
+        GruposResponse: {
+            /** Docentes */
+            docentes: components["schemas"]["PersonaResponse"][];
+            /** Evaluacion Empezada */
+            evaluacion_empezada: boolean;
+            /** Grupos */
+            grupos: components["schemas"]["GrupoResponse"][];
+            /** Sin Grupo */
+            sin_grupo: components["schemas"]["PersonaResponse"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -3264,6 +3452,19 @@ export interface components {
              * Format: date-time
              */
             unido_en: string;
+        };
+        /**
+         * PersonaResponse
+         * @description Un estudiante o un docente.
+         */
+        PersonaResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
         };
         /**
          * PesosSchema
@@ -5271,6 +5472,179 @@ export interface operations {
             };
         };
     };
+    cambiar_de_grupo_grupos__grupo_id__cambios_de_grupo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeGrupoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    asignar_docentes_grupos__grupo_id__docentes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocentesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    asignar_docentes_en_entrega_grupos__grupo_id__entregas__entrega_id__docentes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocentesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_cambio_de_docentes_grupos__grupo_id__entregas__entrega_id__docentes_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sumar_estudiantes_grupos__grupo_id__integrantes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstudiantesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -6631,6 +7005,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_grupos_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    armar_grupo_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstudiantesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
                 };
             };
             /** @description Validation Error */

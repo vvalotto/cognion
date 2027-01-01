@@ -11,6 +11,11 @@ Ver principios generales y aislamiento cross-BC en `24-modelo-datos-postgresql.m
 | `trabajo_practico_criterio` | Criterios de la rúbrica de una entrega, en orden |
 | `trabajo_practico_aplicacion` | Comisiones donde se usa el trabajo |
 | `trabajo_practico_anulacion` | Entregas que no cuentan en una comisión, con quién las anuló y cuándo |
+| `trabajo_practico_grupo` | Raíz del agregado `Grupo`: su comisión y su número («Grupo N») |
+| `trabajo_practico_integrante` | Estudiantes que figuran en un grupo |
+| `trabajo_practico_grupo_docente` | Docentes que evalúan al grupo |
+| `trabajo_practico_entrega_docente` | Docentes que lo evalúan solo en una entrega, en lugar de los del grupo |
+| `trabajo_practico_historial` | Qué cambió en un grupo, con el valor anterior y el nuevo, quién y cuándo. Solo se agrega |
 
 ## Diagrama ER
 
@@ -21,6 +26,12 @@ erDiagram
     TRABAJO_PRACTICO ||--|{ TRABAJO_PRACTICO_APLICACION : "se aplica en"
     TRABAJO_PRACTICO_APLICACION ||--o{ TRABAJO_PRACTICO_ANULACION : anula
     TRABAJO_PRACTICO_ENTREGA ||--o{ TRABAJO_PRACTICO_ANULACION : "anulada en"
+    TRABAJO_PRACTICO_APLICACION ||--o{ TRABAJO_PRACTICO_GRUPO : "se divide en"
+    TRABAJO_PRACTICO_GRUPO ||--o{ TRABAJO_PRACTICO_INTEGRANTE : reune
+    TRABAJO_PRACTICO_GRUPO ||--o{ TRABAJO_PRACTICO_GRUPO_DOCENTE : "lo evalua"
+    TRABAJO_PRACTICO_GRUPO ||--o{ TRABAJO_PRACTICO_ENTREGA_DOCENTE : "lo evalua en una entrega"
+    TRABAJO_PRACTICO_ENTREGA ||--o{ TRABAJO_PRACTICO_ENTREGA_DOCENTE : "con otros docentes"
+    TRABAJO_PRACTICO_GRUPO ||--o{ TRABAJO_PRACTICO_HISTORIAL : registra
 
     TRABAJO_PRACTICO {
         uuid id PK
@@ -57,14 +68,46 @@ erDiagram
         uuid docente_id "de Identidad, sin FK"
         datetime anulada_en
     }
+    TRABAJO_PRACTICO_GRUPO {
+        uuid id PK
+        uuid trabajo_id "FK, UK con comision y numero"
+        uuid comision_id FK
+        int numero
+    }
+    TRABAJO_PRACTICO_INTEGRANTE {
+        uuid grupo_id "PK, FK"
+        uuid estudiante_id "PK, UK con comision, sin FK"
+        uuid comision_id
+    }
+    TRABAJO_PRACTICO_GRUPO_DOCENTE {
+        uuid grupo_id "PK, FK"
+        uuid docente_id "PK, de Identidad, sin FK"
+    }
+    TRABAJO_PRACTICO_ENTREGA_DOCENTE {
+        uuid grupo_id "PK, FK"
+        uuid entrega_id "PK, FK"
+        uuid docente_id "PK, de Identidad, sin FK"
+    }
+    TRABAJO_PRACTICO_HISTORIAL {
+        bigint id PK
+        uuid grupo_id FK
+        uuid entrega_id "FK, opcional"
+        string hecho
+        jsonb anterior
+        jsonb nuevo
+        uuid docente_id "de Identidad, sin FK"
+        datetime en
+    }
 ```
 
 ## Notas de implementación
 
 - `trabajo_practico_aplicacion.comision_id` es único: sostiene INV-TP-16 (a lo sumo un trabajo por comisión) aunque lleguen
   dos pedidos a la vez.
+- `trabajo_practico_integrante` es único por comisión y estudiante: sostiene INV-TP-05. Es por comisión y no por trabajo
+  porque quien se cambia a otra comisión sigue figurando en su grupo anterior.
 - Los identificadores de otros contextos no tienen clave foránea (`ADR-044`). Que no apunten a algo borrado lo cuida la
-  eliminación: una comisión o una materia con trabajo práctico se deshabilita en vez de borrarse.
+  eliminación: una comisión o una materia con trabajo práctico se deshabilita en vez de borrarse, y también la cuenta de quien figure en uno.
 - Que los pesos sumen 100 lo valida el dominio, no el esquema.
 
 ## Fuente de verdad

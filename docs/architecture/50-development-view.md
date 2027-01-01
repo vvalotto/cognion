@@ -24,7 +24,7 @@ Estructura, dependencias, calidad y entrega. No incluye el proceso de planificac
 | `src/<bc>/` | Un BC con 4 capas: `entities/`, `use_cases/`, `interface_adapters/`, `frameworks/` (`identidad`, `banco_preguntas`, `actividad_evaluativa`, `analytics`, `notificaciones`, `trabajos_practicos`) |
 | `src/shared/` | Lo transversal (JWT, base, SMTP, logging, salud, versión); `src/app.py` arma la API y `src/servidor.py` la sirve junto al frontend |
 | `frontend/` | SPA React (Vite, TypeScript, Tailwind, shadcn/ui); `frontend/src/pages/`, `frontend/src/components/` y `frontend/src/lib/` (clientes de la API y sesión) |
-| `migrations/` | Migraciones de Alembic (28) |
+| `migrations/` | Migraciones de Alembic (29) |
 | `tests/` | `unit/`, `integration/`, `features/` (BDD en Gherkin) y `step_defs/`, `uat/`; cada uno organizado por incremento (`incN/`) |
 | `deploy/` | `servidor/` (Linux con Docker) y `gcp/` (VM de prueba) |
 | `scripts/` | `local/` (instalación sin Docker), `ci/` (alcance del CI), empaquetado de la Release y utilidades |

@@ -485,6 +485,27 @@
     "title": "CambiarTrabajoPracticoRequest",
     "type": "object"
    },
+   "CambioDeGrupoRequest": {
+    "description": "Un integrante y el grupo al que pasa.",
+    "properties": {
+     "estudiante_id": {
+      "format": "uuid",
+      "title": "Estudiante Id",
+      "type": "string"
+     },
+     "grupo_destino_id": {
+      "format": "uuid",
+      "title": "Grupo Destino Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estudiante_id",
+     "grupo_destino_id"
+    ],
+    "title": "CambioDeGrupoRequest",
+    "type": "object"
+   },
    "CargarPreguntaOpcionMultipleRequest": {
     "description": "Body de la request de carga de pregunta de opción múltiple.",
     "properties": {
@@ -1525,6 +1546,48 @@
     "title": "Dificultad",
     "type": "string"
    },
+   "DocentesDeEntregaResponse": {
+    "description": "Quiénes evalúan una entrega en lugar de los docentes del grupo.",
+    "properties": {
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entrega_id",
+     "docentes"
+    ],
+    "title": "DocentesDeEntregaResponse",
+    "type": "object"
+   },
+   "DocentesRequest": {
+    "description": "Los docentes que evalúan; reemplazan a los que había.",
+    "properties": {
+     "docentes_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Docentes Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "docentes_ids"
+    ],
+    "title": "DocentesRequest",
+    "type": "object"
+   },
    "DuplicadaResponse": {
     "description": "Una pregunta que se omite.",
     "properties": {
@@ -1940,6 +2003,25 @@
     "title": "EstudianteResumenResponse",
     "type": "object"
    },
+   "EstudiantesRequest": {
+    "description": "Estudiantes que arman un grupo o se suman a uno.",
+    "properties": {
+     "estudiantes_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Estudiantes Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "estudiantes_ids"
+    ],
+    "title": "EstudiantesRequest",
+    "type": "object"
+   },
    "EvaluacionDetalleResponse": {
     "description": "Fila de detalle de una `Evaluacion` finalizada del Estudiante.",
     "properties": {
@@ -2167,6 +2249,88 @@
      "final"
     ],
     "title": "FilaDeResultadoResponse",
+    "type": "object"
+   },
+   "GrupoResponse": {
+    "description": "Un grupo con sus integrantes y quiénes lo evalúan.",
+    "properties": {
+     "cambios_por_entrega": {
+      "items": {
+       "$ref": "#/components/schemas/DocentesDeEntregaResponse"
+      },
+      "title": "Cambios Por Entrega",
+      "type": "array"
+     },
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "integrantes",
+     "docentes",
+     "cambios_por_entrega"
+    ],
+    "title": "GrupoResponse",
+    "type": "object"
+   },
+   "GruposResponse": {
+    "description": "Los grupos de una comisión, quiénes no tienen y qué docentes se pueden asignar.",
+    "properties": {
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "evaluacion_empezada": {
+      "title": "Evaluacion Empezada",
+      "type": "boolean"
+     },
+     "grupos": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoResponse"
+      },
+      "title": "Grupos",
+      "type": "array"
+     },
+     "sin_grupo": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Sin Grupo",
+      "type": "array"
+     }
+    },
+    "required": [
+     "grupos",
+     "sin_grupo",
+     "docentes",
+     "evaluacion_empezada"
+    ],
+    "title": "GruposResponse",
     "type": "object"
    },
    "HTTPValidationError": {
@@ -2602,6 +2766,26 @@
      "nombre"
     ],
     "title": "ParticipanteResponse",
+    "type": "object"
+   },
+   "PersonaResponse": {
+    "description": "Un estudiante o un docente.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre"
+    ],
+    "title": "PersonaResponse",
     "type": "object"
    },
    "PesosSchema": {
@@ -6253,6 +6437,309 @@
     ]
    }
   },
+  "/grupos/{grupo_id}/cambios-de-grupo": {
+   "post": {
+    "description": "Pasa a un integrante a otro grupo de la comisión. 409 `unico_integrante` si está solo.",
+    "operationId": "cambiar_de_grupo_grupos__grupo_id__cambios_de_grupo_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioDeGrupoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar De Grupo",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/docentes": {
+   "put": {
+    "description": "Dice quiénes evalúan al grupo en todas las entregas; puede quedar sin nadie.",
+    "operationId": "asignar_docentes_grupos__grupo_id__docentes_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocentesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Asignar Docentes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/docentes": {
+   "delete": {
+    "description": "La entrega vuelve a los docentes del grupo.",
+    "operationId": "quitar_cambio_de_docentes_grupos__grupo_id__entregas__entrega_id__docentes_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Quitar Cambio De Docentes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "put": {
+    "description": "Cambia quiénes evalúan solo esa entrega. 409 si está anulada; 422 sin docentes.",
+    "operationId": "asignar_docentes_en_entrega_grupos__grupo_id__entregas__entrega_id__docentes_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocentesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Asignar Docentes En Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/integrantes": {
+   "post": {
+    "description": "Suma estudiantes sin grupo a uno ya armado, con los mismos errores que al armarlo.",
+    "operationId": "sumar_estudiantes_grupos__grupo_id__integrantes_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstudiantesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Sumar Estudiantes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
   "/health": {
    "get": {
     "description": "Reporta que el servicio está arriba y qué versión corre (`US-10.2.1`).",
@@ -8383,6 +8870,132 @@
      }
     ],
     "summary": "Anular Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/grupos": {
+   "get": {
+    "description": "Los grupos de la comisión y quiénes no tienen, para sus docentes.",
+    "operationId": "consultar_grupos_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Grupos",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "post": {
+    "description": "Arma un grupo con estudiantes sin grupo; queda último en la lista.\n\n409 `ya_tiene_grupo` si alguno está en otro; 409 `evaluacion_empezada` si ya hay evaluaciones.",
+    "operationId": "armar_grupo_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstudiantesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Armar Grupo",
     "tags": [
      "trabajos_practicos"
     ]
