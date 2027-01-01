@@ -9,10 +9,12 @@ from math import floor
 from uuid import UUID
 
 from src.trabajos_practicos.entities.evaluacion_de_entrega import (
+    EstadoDeEntrega,
     EvaluacionDeDocente,
     EvaluacionDeEntrega,
     Valor,
 )
+from src.trabajos_practicos.entities.grupo import Grupo
 
 PUNTOS = {Valor.INSUFICIENTE: 4, Valor.ALCANZADO: 7, Valor.SUPERADO: 10}
 DESDE_ALCANZADO = Fraction(11, 2)
@@ -22,7 +24,7 @@ CENTESIMO = Decimal("0.01")
 
 def nota_del_docente(evaluacion: EvaluacionDeDocente) -> Fraction:
     """El promedio de sus criterios."""
-    return _promedio(Fraction(PUNTOS[valor]) for valor in evaluacion.valores.values())
+    return promedio(Fraction(PUNTOS[valor]) for valor in evaluacion.valores.values())
 
 
 def nota_de_la_entrega(
@@ -31,7 +33,14 @@ def nota_de_la_entrega(
     """El promedio de las notas de esos docentes; `None` si no hay ninguno."""
     if not docentes:
         return None
-    return _promedio(nota_del_docente(evaluacion.de(docente)) for docente in docentes)
+    return promedio(nota_del_docente(evaluacion.de(docente)) for docente in docentes)
+
+
+def nota_cerrada(evaluacion: EvaluacionDeEntrega) -> Fraction | None:
+    """La nota de una entrega cerrada, con los docentes que contaron; `None` si no lo está."""
+    if evaluacion.estado is not EstadoDeEntrega.CERRADA or evaluacion.cierre is None:
+        return None
+    return nota_de_la_entrega(evaluacion, evaluacion.cierre.docentes)
 
 
 def nota_del_criterio(
@@ -39,7 +48,7 @@ def nota_del_criterio(
 ) -> Fraction:
     """El promedio de lo que pusieron esos docentes en un criterio."""
     valores = (evaluacion.de(docente).valores[criterio_id] for docente in docentes)
-    return _promedio(Fraction(PUNTOS[valor]) for valor in valores)
+    return promedio(Fraction(PUNTOS[valor]) for valor in valores)
 
 
 def nivel_de(nota: Fraction) -> Valor:
@@ -53,6 +62,11 @@ def redondear(nota: Fraction) -> Decimal:
     """La nota con dos decimales, como se muestra; una mitad exacta sube."""
     centesimos = floor(nota * 100 + Fraction(1, 2))
     return (Decimal(centesimos) / 100).quantize(CENTESIMO)
+
+
+def a_entero(nota: Fraction) -> int:
+    """La nota final redondeada; una mitad exacta sube."""
+    return floor(nota + Fraction(1, 2))
 
 
 def evaluacion_que_cuenta(
@@ -70,7 +84,20 @@ def evaluacion_que_cuenta(
     return min(cerradas, key=lambda par: par[0])[1] if cerradas else None
 
 
-def _promedio(numeros: Iterable[Fraction]) -> Fraction:
-    """El promedio exacto."""
+def grupos_a_los_que_cuenta(
+    grupo_id: UUID, evaluaciones: Collection[EvaluacionDeEntrega], grupos: Iterable[Grupo]
+) -> set[UUID]:
+    """Los grupos con algún estudiante al que le vale la nota de `grupo_id` en esa entrega."""
+    return {
+        grupo.id
+        for grupo in grupos
+        for estudiante_id in grupo.integrantes
+        if (cuenta := evaluacion_que_cuenta(evaluaciones, estudiante_id)) is not None
+        and cuenta.grupo_id == grupo_id
+    }
+
+
+def promedio(numeros: Iterable[Fraction]) -> Fraction:
+    """El promedio exacto; tiene que haber al menos un número."""
     todos = list(numeros)
     return sum(todos, Fraction(0)) / len(todos)

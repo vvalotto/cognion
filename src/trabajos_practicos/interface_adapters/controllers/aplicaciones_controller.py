@@ -8,7 +8,7 @@ from src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_prese
     TrabajoPracticoSalida,
     presentar_detalle,
 )
-from src.trabajos_practicos.use_cases.definir_entregas import AnularEntregaUseCase
+from src.trabajos_practicos.use_cases.anular_entrega import AnularEntregaUseCase
 from src.trabajos_practicos.use_cases.detalle_de_trabajo import DetalleDeTrabajoService
 from src.trabajos_practicos.use_cases.pedidos import PedidoEnComision
 from src.trabajos_practicos.use_cases.usar_en_otra_comision import (

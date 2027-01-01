@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from src.trabajos_practicos.entities.nota_del_grupo import NotaDelGrupo
+from src.trabajos_practicos.entities.notas import grupos_a_los_que_cuenta
 from src.trabajos_practicos.entities.ports.evaluacion_repository_port import (
     EvaluacionRepositoryPort,
 )
 from src.trabajos_practicos.entities.ports.participantes_port import ParticipantesPort
 from src.trabajos_practicos.entities.revision import Revision
 from src.trabajos_practicos.use_cases.evaluaciones_service import EvaluacionesService
+from src.trabajos_practicos.use_cases.guarda_de_nota_final import GuardaDeNotaFinal
 from src.trabajos_practicos.use_cases.pedidos import PedidoDeCierre, PedidoDeEvaluacion
 
 
@@ -52,12 +54,28 @@ class CerrarEntregaUseCase:
 class ReabrirEntregaUseCase:
     """Permite volver a corregir; el grupo deja de ver la nota."""
 
-    def __init__(self, evaluaciones: EvaluacionesService) -> None:
-        """Recibe el servicio de evaluaciones."""
+    def __init__(
+        self,
+        evaluaciones: EvaluacionesService,
+        repositorio: EvaluacionRepositoryPort,
+        guarda: GuardaDeNotaFinal,
+    ) -> None:
+        """Recibe el servicio y el repositorio de evaluaciones, y la guarda de las finales."""
         self._evaluaciones = evaluaciones
+        self._repositorio = repositorio
+        self._guarda = guarda
 
     async def execute(self, pedido: PedidoDeEvaluacion) -> None:
-        """Reabre; levanta `EntregaNoCerrada` si no estaba cerrada."""
+        """Reabre; levanta `EntregaNoCerrada` si no estaba cerrada.
+
+        Levanta `NotaFinalCerrada` si le cuenta a alguien cuyo grupo ya la tiene (INV-TP-19).
+        """
         abierta = await self._evaluaciones.en_exclusiva(pedido)
         NotaDelGrupo(abierta).reabrir()
+        todos, trabajo = abierta.grupos.grupos, abierta.grupos.trabajo
+        evaluaciones = await self._repositorio.listar([g.id for g in todos], pedido.entrega_id)
+        await self._guarda.exigir_abiertas(
+            trabajo.id,
+            grupos_a_los_que_cuenta(pedido.grupo_id, evaluaciones.values(), todos),
+        )
         await self._evaluaciones.guardar(abierta)

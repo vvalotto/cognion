@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from uuid import UUID
 
 from sqlalchemy import select
@@ -22,6 +23,9 @@ from src.trabajos_practicos.entities.historial_de_evaluacion import (
 )
 from src.trabajos_practicos.entities.ports.evaluacion_repository_port import (
     EvaluacionRepositoryPort,
+)
+from src.trabajos_practicos.entities.ports.todas_las_evaluaciones_port import (
+    TodasLasEvaluacionesPort,
 )
 from src.trabajos_practicos.frameworks.db.models import (
     EvaluacionDocenteModel,
@@ -89,6 +93,19 @@ class SQLAlchemyEvaluacionRepository(EvaluacionRepositoryPort):
         self._session.add_all(_renglon_a_modelo(r, evaluacion) for r in evaluacion.renglones)
         await self._session.flush()
         evaluacion.renglones.clear()
+
+
+class SQLAlchemyTodasLasEvaluaciones(TodasLasEvaluacionesPort):
+    """Lee las mismas filas que el repositorio, de muchos grupos a la vez."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        """Recibe la sesión async a usar en las consultas."""
+        self._session = session
+
+    async def de_los_grupos(self, grupos: Collection[UUID]) -> list[EvaluacionDeEntrega]:
+        """Ver `TodasLasEvaluacionesPort.de_los_grupos`."""
+        consulta = select(EvaluacionModel).where(EvaluacionModel.grupo_id.in_(grupos))
+        return [_a_entidad(modelo) for modelo in (await self._session.execute(consulta)).scalars()]
 
 
 def _a_modelo(evaluacion: EvaluacionDeEntrega) -> EvaluacionModel:

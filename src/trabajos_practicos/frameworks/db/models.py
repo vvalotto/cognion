@@ -13,12 +13,14 @@ from decimal import Decimal
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     UniqueConstraint,
 )
@@ -323,5 +325,77 @@ class HistorialDeEvaluacionModel(Base):
     anterior: Mapped[str] = mapped_column(String(2000), nullable=False)
     nuevo: Mapped[str] = mapped_column(String(2000), nullable=False)
     nota: Mapped[Decimal | None] = mapped_column(Numeric(4, 2), nullable=True)
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class FinalModel(Base):
+    """Fila de `trabajo_practico_final`: la que se bloquea para cargar la entrega final."""
+
+    __tablename__ = "trabajo_practico_final"
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_grupo.id"), primary_key=True
+    )
+    estado: Mapped[str] = mapped_column(String(20), nullable=False)
+    material: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    estudiantes: Mapped[list[FinalEstudianteModel]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class FinalEstudianteModel(Base):
+    """Fila de `trabajo_practico_final_estudiante`: `nota` es la que quedó al cerrar."""
+
+    __tablename__ = "trabajo_practico_final_estudiante"
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_final.grupo_id"), primary_key=True
+    )
+    estudiante_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, index=True
+    )
+    ausente: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    nota: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    orales: Mapped[list[OralModel]] = relationship(cascade="all, delete-orphan", lazy="selectin")
+
+
+class OralModel(Base):
+    """Fila de `trabajo_practico_final_oral`: la nota que puso un docente a un estudiante."""
+
+    __tablename__ = "trabajo_practico_final_oral"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["grupo_id", "estudiante_id"],
+            [
+                "trabajo_practico_final_estudiante.grupo_id",
+                "trabajo_practico_final_estudiante.estudiante_id",
+            ],
+        ),
+        CheckConstraint("nota BETWEEN 1 AND 10", name="ck_trabajo_practico_final_oral_nota"),
+    )
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    estudiante_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    nota: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+
+
+class HistorialFinalModel(Base):
+    """Fila de `trabajo_practico_final_historial`. Solo se agregan."""
+
+    __tablename__ = "trabajo_practico_final_historial"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("trabajo_practico_final.grupo_id"),
+        nullable=False,
+        index=True,
+    )
+    hecho: Mapped[str] = mapped_column(String(50), nullable=False)
+    estudiante_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    anterior: Mapped[str] = mapped_column(String(20), nullable=False)
+    nuevo: Mapped[str] = mapped_column(String(20), nullable=False)
     docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

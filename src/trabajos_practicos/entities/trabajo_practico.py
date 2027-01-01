@@ -201,6 +201,11 @@ class TrabajoPractico:
         """La entrega con ese id; levanta `EntregaNoExiste` si no es de este trabajo."""
         return _buscar_entrega(self.entregas, entrega_id)
 
+    def vigentes_en(self, comision_id: UUID) -> list[Entrega]:
+        """Las entregas que cuentan en esa comisión, en orden."""
+        aplicacion = self.aplicacion_en(comision_id)
+        return [entrega for entrega in self.entregas if not aplicacion.esta_anulada(entrega.id)]
+
     def aplicacion_en(self, comision_id: UUID) -> Aplicacion:
         """La aplicación en esa comisión; levanta `TrabajoNoAplicado` si no está."""
         return _buscar_aplicacion(self.aplicaciones, comision_id)

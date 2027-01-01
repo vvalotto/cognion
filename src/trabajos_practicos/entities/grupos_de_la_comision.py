@@ -40,6 +40,10 @@ class GruposDeLaComision:
                 return grupo
         raise GrupoNoExiste(grupo_id)
 
+    def ids(self) -> list[UUID]:
+        """Los de todos los grupos."""
+        return [grupo.id for grupo in self.grupos]
+
     def sin_grupo(self) -> set[UUID]:
         """Los inscriptos que no figuran en ningún grupo."""
         return self.participantes.estudiantes.keys() - self._con_grupo()
