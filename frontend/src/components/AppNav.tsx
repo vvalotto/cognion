@@ -32,6 +32,7 @@ const ITEMS_POR_ROL: Record<Rol, ItemNav[]> = {
     { label: "Inicio", icono: House, to: "/" },
     { label: "Mis materias", icono: BookOpen, to: "/mis-materias" },
     { label: "Mis Actividades", icono: NotebookPen, to: "/mis-actividades" },
+    { label: "Trabajos prácticos", icono: ClipboardCheck, to: "/mis-trabajos-practicos" },
     { label: "Mi Desempeño", icono: ChartColumn, to: "/analytics/mi-desempeno" },
   ],
   administrador: [

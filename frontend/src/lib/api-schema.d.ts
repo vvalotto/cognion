@@ -1614,6 +1614,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mis-trabajos-practicos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Mis Trabajos
+         * @description Los de las comisiones donde tiene la inscripción activa, abiertas o cerradas.
+         */
+        get: operations["listar_mis_trabajos_mis_trabajos_practicos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mis-trabajos-practicos/{trabajo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Mi Trabajo
+         * @description Su grupo, las notas cerradas y su nota final. 404 si no lo cursa, exista o no.
+         */
+        get: operations["ver_mi_trabajo_mis_trabajos_practicos__trabajo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/preguntas/importacion": {
         parameters: {
             query?: never;
@@ -3951,6 +3991,16 @@ export interface components {
             comision_id: string;
         };
         /**
+         * IntegranteResponse
+         * @description Alguien de su grupo.
+         */
+        IntegranteResponse: {
+            /** Nombre */
+            nombre: string;
+            /** Soy Yo */
+            soy_yo: boolean;
+        };
+        /**
          * LoginRequest
          * @description Body de la request de autenticación.
          */
@@ -4068,6 +4118,110 @@ export interface components {
              * @enum {string}
              */
             valor: "insuficiente" | "alcanzado" | "superado";
+        };
+        /**
+         * MiCriterioResponse
+         * @description Un criterio de la rúbrica; con nota solo si la entrega está cerrada.
+         */
+        MiCriterioResponse: {
+            nota: components["schemas"]["NotaResponse"] | null;
+            /** Texto */
+            texto: string;
+        };
+        /**
+         * MiEntregaResponse
+         * @description Una entrega; con nota solo si está cerrada.
+         */
+        MiEntregaResponse: {
+            /** Consigna */
+            consigna: string;
+            /** Criterios */
+            criterios: components["schemas"]["MiCriterioResponse"][];
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "sin_nota" | "en_revision" | "cerrada" | "anulada";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            nota: components["schemas"]["NotaResponse"] | null;
+        };
+        /**
+         * MiGrupoResponse
+         * @description Su grupo de hoy.
+         */
+        MiGrupoResponse: {
+            /** Integrantes */
+            integrantes: components["schemas"]["IntegranteResponse"][];
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * MiNotaFinalResponse
+         * @description Su nota final; sin datos mientras no esté cerrada.
+         */
+        MiNotaFinalResponse: {
+            /** Ausente */
+            ausente: boolean;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "sin_nota" | "en_revision" | "cerrada";
+            /** Material */
+            material: ("insuficiente" | "alcanzado" | "superado") | null;
+            nota: components["schemas"]["NotaFinalResponse"] | null;
+            /** Oral */
+            oral: string | null;
+        };
+        /**
+         * MiTrabajoEnListaResponse
+         * @description Un trabajo práctico que cursa.
+         */
+        MiTrabajoEnListaResponse: {
+            /** Horario */
+            horario: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * MiTrabajoResponse
+         * @description Un trabajo práctico con sus notas; el promedio es de las entregas cerradas.
+         */
+        MiTrabajoResponse: {
+            /** Entregas */
+            entregas: components["schemas"]["MiEntregaResponse"][];
+            /** Entregas Con Nota */
+            entregas_con_nota: number;
+            /** Entregas Que Cuentan */
+            entregas_que_cuentan: number;
+            final: components["schemas"]["MiNotaFinalResponse"];
+            grupo: components["schemas"]["MiGrupoResponse"] | null;
+            /** Horario */
+            horario: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** Nombre */
+            nombre: string;
+            pesos: components["schemas"]["PesosSchema"];
+            promedio: components["schemas"]["NotaResponse"] | null;
         };
         /**
          * ModificarPeriodoDisponibilidadRequest
@@ -7563,6 +7717,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComisionResumenResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_mis_trabajos_mis_trabajos_practicos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiTrabajoEnListaResponse"][];
+                };
+            };
+        };
+    };
+    ver_mi_trabajo_mis_trabajos_practicos__trabajo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiTrabajoResponse"];
                 };
             };
             /** @description Validation Error */
