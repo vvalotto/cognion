@@ -2,7 +2,6 @@ import {
   Ban,
   Clock,
   Eye,
-  History,
   Lock,
   LockOpen,
   MessageSquare,
@@ -33,8 +32,9 @@ import { cn } from "@/lib/utils"
 import { enLista, nombreDePila } from "./nombres"
 import { Aviso, AvisoDeError, BOTON_DE_BLOQUE, MenuDelTrabajo, Titulo } from "./piezas"
 import { rutaDeEvaluar, rutaDeInicio } from "./rutas"
+import { Historial } from "./Historial"
 import { useRevision } from "./use-revision"
-import { escribirNota, ORDEN_DE_VALORES, VALORES } from "./valores"
+import { escribirNota, nombreDeValor, VALORES } from "./valores"
 
 interface Parametros {
   trabajoId: string
@@ -193,7 +193,9 @@ function Notas({ revision, notas }: { revision: Revision; notas: NotasDeEntrega 
           ))}
         </>
       )}
-      <Historial cambios={notas.historial} />
+      <Historial
+        cambios={notas.historial.map((cambio) => ({ ...cambio, texto: describirCambio(cambio) }))}
+      />
     </>
   )
 }
@@ -348,9 +350,6 @@ function Celda({ valor }: { valor?: Valor }) {
   )
 }
 
-const nombreDeValor = (valor: string) =>
-  ORDEN_DE_VALORES.includes(valor as Valor) ? VALORES[valor as Valor].nombre : valor
-
 function describirCambio({ hecho, criterio, anterior, nuevo, nota }: CambioDeEvaluacion) {
   const resultado = nota === null ? "" : escribirNota(nota)
   const queda = resultado && `. La nota quedó en ${resultado}`
@@ -366,35 +365,6 @@ function describirCambio({ hecho, criterio, anterior, nuevo, nota }: CambioDeEva
     case "entrega_reabierta":
       return "reabrió la entrega"
   }
-}
-
-const cuando = (en: string) =>
-  new Date(en).toLocaleString("es-AR", {
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-
-function Historial({ cambios }: { cambios: CambioDeEvaluacion[] }) {
-  return (
-    <Card className="mt-3 p-0">
-      <details>
-        <summary className="flex min-h-[52px] cursor-pointer items-center gap-1.5 px-3.5 text-sm font-semibold">
-          <History aria-hidden="true" className="size-4" />
-          Historial ({cambios.length})
-        </summary>
-        <ul className="flex flex-col gap-1.5 px-3.5 pb-3.5 text-[13px]">
-          {cambios.map((cambio, indice) => (
-            <li key={`${cambio.en}-${indice}`}>
-              {cuando(cambio.en)} · {cambio.docente} {describirCambio(cambio)}
-            </li>
-          ))}
-        </ul>
-      </details>
-    </Card>
-  )
 }
 
 /** Corregir, cerrar o reabrir. Un rechazo vuelve a pedir la revisión: la nota que se ve es la de ahora. */

@@ -18,6 +18,7 @@ import {
 const RESUMEN = { id: "t1", nombre: "TP integrador", cantidad_entregas: 3, comisiones_ids: ["c1"] }
 const TABLERO = (entrega: string) =>
   `GET /trabajos-practicos/t1/comisiones/c1/entregas/${entrega}/tablero`
+const TABLERO_FINAL = "GET /trabajos-practicos/t1/comisiones/c1/final/tablero"
 const tablero = (entrega_id: string, ...grupos: ReturnType<typeof enTablero>[]) => ({
   entrega_id,
   grupos,
@@ -147,6 +148,53 @@ describe("InicioTrabajoPractico", () => {
 
     expect(await screen.findByText(/está anulada en esta comisión/)).toBeInTheDocument()
     expect(router.state.location.search).toBe("?comision=c1&entrega=e3")
+  })
+
+  it("la entrega final destaca al grupo al que le faltan notas y después los que se pueden cerrar", async () => {
+    const grupo = (numero: number, estado: string, pendientes = 0, me_toca = true) => ({
+      id: `g${numero}`,
+      nombre: `Grupo ${numero}`,
+      integrantes: [{ id: `s${numero}`, nombre: `Estudiante ${numero}` }],
+      me_toca,
+      estado,
+      pendientes,
+    })
+    const grupos = [
+      grupo(1, "cerrada"),
+      grupo(2, "lista_para_cerrar"),
+      grupo(3, "con_pendientes", 2),
+      grupo(4, "con_pendientes", 1, false),
+    ]
+    servidorDePrueba({ ...BASE, [TABLERO_FINAL]: () => grupos })
+    const router = montarEn("/trabajos-practicos")
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole("link", { name: "Entrega final" }))
+
+    expect(await screen.findByText("Con todas las notas 2 de 3 grupos")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Entrega final" })).toBeInTheDocument()
+    expect(router.state.location.search).toBe("?comision=c1&entrega=final")
+    const sigue = within(screen.getByRole("region", { name: "Sigue" }))
+    expect(sigue.getByRole("heading", { name: "Grupo 3" })).toBeInTheDocument()
+    expect(sigue.getByRole("link", { name: "Evaluar" })).toHaveAttribute(
+      "href",
+      "/trabajos-practicos/t1/comisiones/c1/grupos/g3/final",
+    )
+    const tarjetas = screen.getAllByRole("listitem").map(({ textContent }) => textContent)
+    expect(tarjetas.slice(-3)).toEqual([
+      expect.stringContaining("Grupo 2 · Lista para cerrar"),
+      expect.stringContaining("Grupo 1 · Cerrada"),
+      expect.stringContaining("Grupo 4 · 1 pendiente"),
+    ])
+
+    grupos[2] = grupo(3, "cerrada")
+    await user.click(screen.getByRole("link", { name: "1. Acta de constitución" }))
+    await user.click(await screen.findByRole("link", { name: "Entrega final" }))
+    expect(await screen.findByText("Tus grupos tienen todas las notas")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Revisar y cerrar" })).toHaveAttribute(
+      "href",
+      "/trabajos-practicos/t1/comisiones/c1/grupos/g2/final",
+    )
   })
 
   it("en una comisión cerrada queda solo para consultar", async () => {

@@ -36,3 +36,7 @@ export const ORDEN_DE_VALORES: Valor[] = ["insuficiente", "alcanzado", "superado
 
 /** «7.75», como la manda el servidor, a «7,75». */
 export const escribirNota = (valor: string) => valor.replace(".", ",")
+
+/** El nombre de un valor guardado en el historial. */
+export const nombreDeValor = (valor: string) =>
+  ORDEN_DE_VALORES.includes(valor as Valor) ? VALORES[valor as Valor].nombre : valor

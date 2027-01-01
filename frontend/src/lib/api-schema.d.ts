@@ -1091,6 +1091,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grupos/{grupo_id}/final": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Final
+         * @description Material, oral, qué falta y notas; las que todavía no se pueden ver no se mandan.
+         */
+        get: operations["consultar_final_grupos__grupo_id__final_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/ausencias/{estudiante_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar Ausencia
+         * @description Marca que el estudiante faltó al oral: su nota final es 4.
+         */
+        put: operations["marcar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__put"];
+        post?: never;
+        /**
+         * Quitar Ausencia
+         * @description Quita la ausencia; vuelve su cálculo.
+         */
+        delete: operations["quitar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/cierre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar Final
+         * @description Cierra con las notas que se vieron. 409 `notas_pendientes` o `nota_cambiada`.
+         */
+        post: operations["cerrar_final_grupos__grupo_id__final_cierre_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Evaluar Material
+         * @description Califica el material del grupo. 409 `nota_final_cerrada`.
+         */
+        put: operations["evaluar_material_grupos__grupo_id__final_material_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/orales/{estudiante_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Poner Oral
+         * @description Pone la nota de quien consulta. 404 si el estudiante no integra el grupo.
+         */
+        put: operations["poner_oral_grupos__grupo_id__final_orales__estudiante_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/reapertura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reabrir Final
+         * @description Reabre para corregir; los estudiantes dejan de ver su nota. 409 si no estaba cerrada.
+         */
+        post: operations["reabrir_final_grupos__grupo_id__final_reapertura_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/grupos/{grupo_id}/integrantes": {
         parameters: {
             query?: never;
@@ -2005,6 +2129,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/final/tablero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Tablero Final
+         * @description Cómo va la nota final de cada grupo de la comisión.
+         */
+        get: operations["consultar_tablero_final_trabajos_practicos__trabajo_id__comisiones__comision_id__final_tablero_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/grupos": {
         parameters: {
             query?: never;
@@ -2458,6 +2602,20 @@ export interface components {
             tipo_perfil: string;
         };
         /**
+         * CalculoFinalResponse
+         * @description Cuánto aporta cada parte y el total sin redondear a entero, como texto («7.85»).
+         */
+        CalculoFinalResponse: {
+            /** Entregas */
+            entregas: string;
+            /** Material */
+            material: string;
+            /** Oral */
+            oral: string;
+            /** Total */
+            total: string;
+        };
+        /**
          * CambiarPasswordRequest
          * @description Body de la request de cambio de la propia contraseña (`US-2.2.5`).
          */
@@ -2519,6 +2677,30 @@ export interface components {
             grupo_destino_id: string;
         };
         /**
+         * CambioFinalResponse
+         * @description Un renglón del historial: qué pasó, quién y cuándo.
+         */
+        CambioFinalResponse: {
+            /** Anterior */
+            anterior: string;
+            /** Docente */
+            docente: string;
+            /**
+             * En
+             * Format: date-time
+             */
+            en: string;
+            /** Estudiante */
+            estudiante: string | null;
+            /**
+             * Hecho
+             * @enum {string}
+             */
+            hecho: "material_evaluado" | "oral_puesto" | "ausencia_marcada" | "ausencia_quitada" | "estudiante_recibido" | "nota_guardada" | "final_cerrada" | "final_reabierta";
+            /** Nuevo */
+            nuevo: string;
+        };
+        /**
          * CargarPreguntaOpcionMultipleRequest
          * @description Body de la request de carga de pregunta de opción múltiple.
          */
@@ -2567,6 +2749,16 @@ export interface components {
         CerrarEntregaRequest: {
             /** Nota */
             nota: string;
+        };
+        /**
+         * CerrarFinalRequest
+         * @description Las notas finales que se vieron en la pantalla, por estudiante.
+         */
+        CerrarFinalRequest: {
+            /** Notas */
+            notas: {
+                [key: string]: number;
+            };
         };
         /**
          * ComisionDestinoRequest
@@ -3423,6 +3615,82 @@ export interface components {
             nombre: string;
         };
         /**
+         * FinalDeEstudianteResponse
+         * @description Un integrante: su oral, qué le falta y, si ya se puede ver, su nota.
+         */
+        FinalDeEstudianteResponse: {
+            /** Ausente */
+            ausente: boolean;
+            /** Falta */
+            falta: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mi Oral */
+            mi_oral: number | null;
+            /** Nombre */
+            nombre: string;
+            nota: components["schemas"]["NotaFinalResponse"] | null;
+            /** Nota Oculta */
+            nota_oculta: boolean;
+            /** Otros Orales */
+            otros_orales: components["schemas"]["OralDeDocenteResponse"][];
+        };
+        /**
+         * FinalResponse
+         * @description La evaluación final de un grupo.
+         */
+        FinalResponse: {
+            /** Cerrada Por */
+            cerrada_por: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "con_pendientes" | "lista_para_cerrar" | "cerrada" | "reabierta";
+            /** Estudiantes */
+            estudiantes: components["schemas"]["FinalDeEstudianteResponse"][];
+            /**
+             * Grupo Id
+             * Format: uuid
+             */
+            grupo_id: string;
+            /** Grupo Nombre */
+            grupo_nombre: string;
+            /** Historial */
+            historial: components["schemas"]["CambioFinalResponse"][];
+            /** Material */
+            material: ("insuficiente" | "alcanzado" | "superado") | null;
+            /** Me Toca */
+            me_toca: boolean;
+        };
+        /**
+         * GrupoDelTableroFinalResponse
+         * @description Cómo va la nota final de un grupo.
+         */
+        GrupoDelTableroFinalResponse: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "con_pendientes" | "lista_para_cerrar" | "cerrada" | "reabierta";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Me Toca */
+            me_toca: boolean;
+            /** Nombre */
+            nombre: string;
+            /** Pendientes */
+            pendientes: number;
+        };
+        /**
          * GrupoDelTableroResponse
          * @description Un grupo y cómo va para quien consulta; la nota, solo si su entrega está cerrada.
          */
@@ -3656,6 +3924,17 @@ export interface components {
             nombre: string;
         };
         /**
+         * MaterialRequest
+         * @description Con qué se califica el material del grupo.
+         */
+        MaterialRequest: {
+            /**
+             * Valor
+             * @enum {string}
+             */
+            valor: "insuficiente" | "alcanzado" | "superado";
+        };
+        /**
          * ModificarPeriodoDisponibilidadRequest
          * @description Body de la request de modificación del período de disponibilidad (US-3.3.1, RF-11b).
          */
@@ -3689,6 +3968,20 @@ export interface components {
             nota: components["schemas"]["NotaResponse"];
             /** Observacion */
             observacion: string;
+        };
+        /**
+         * NotaFinalResponse
+         * @description La nota final; sin cálculo si faltó al oral.
+         */
+        NotaFinalResponse: {
+            calculo: components["schemas"]["CalculoFinalResponse"] | null;
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "insuficiente" | "alcanzado" | "superado";
+            /** Valor */
+            valor: number;
         };
         /**
          * NotaResponse
@@ -3743,6 +4036,29 @@ export interface components {
             es_correcta: boolean;
             /** Texto */
             texto: string;
+        };
+        /**
+         * OralDeDocenteResponse
+         * @description Un docente que puso su nota; nula si quien consulta todavía no la puede ver.
+         */
+        OralDeDocenteResponse: {
+            /**
+             * Docente Id
+             * Format: uuid
+             */
+            docente_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Nota */
+            nota: number | null;
+        };
+        /**
+         * OralRequest
+         * @description La nota del oral.
+         */
+        OralRequest: {
+            /** Nota */
+            nota: number;
         };
         /**
          * ParNuevoResponse
@@ -6270,6 +6586,238 @@ export interface operations {
             };
         };
     };
+    consultar_final_grupos__grupo_id__final_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estudiante_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estudiante_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cerrar_final_grupos__grupo_id__final_cierre_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CerrarFinalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluar_material_grupos__grupo_id__final_material_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    poner_oral_grupos__grupo_id__final_orales__estudiante_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estudiante_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OralRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reabrir_final_grupos__grupo_id__final_reapertura_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sumar_estudiantes_grupos__grupo_id__integrantes_post: {
         parameters: {
             query?: never;
@@ -7698,6 +8246,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TableroResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_tablero_final_trabajos_practicos__trabajo_id__comisiones__comision_id__final_tablero_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrupoDelTableroFinalResponse"][];
                 };
             };
             /** @description Validation Error */

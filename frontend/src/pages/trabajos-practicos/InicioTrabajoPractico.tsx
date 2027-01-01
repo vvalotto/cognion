@@ -1,15 +1,4 @@
-import {
-  Ban,
-  ChevronRight,
-  Copy,
-  ListChecks,
-  Lock,
-  LockOpen,
-  Pencil,
-  Play,
-  Plus,
-  Users,
-} from "lucide-react"
+import { Ban, Copy, GraduationCap, ListChecks, Lock, Plus } from "lucide-react"
 import { useCallback, useState, type ReactNode } from "react"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router"
 
@@ -21,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
 import type { GrupoDelTablero } from "@/lib/evaluaciones-api"
+import { obtenerTableroFinal } from "@/lib/final-api"
 import {
   copiarTrabajo,
   definirTrabajo,
@@ -39,26 +29,25 @@ import { cn } from "@/lib/utils"
 import { ElegirModal } from "./ElegirModal"
 import {
   describirEstado,
+  describirEstadoFinal,
   elegirEntrega,
   listaParaCerrar,
   porEvaluar,
   type EntregaElegida,
-  type EstadoDescripto,
 } from "./entregas-por-evaluar"
-import { enLista } from "./nombres"
+import { ListaDeGrupos } from "./ListaDeGrupos"
 import {
   Aviso,
   AvisoDeError,
-  BarraDeAvance,
   BOTON_DE_BLOQUE,
   CAMPO,
   MenuDelTrabajo,
-  Pila,
   Redondel,
-  Titulo,
 } from "./piezas"
 import {
+  ENTREGA_FINAL,
   rutaDeEvaluar,
+  rutaDeFinal,
   rutaDeGrupos,
   rutaDeInicio,
   rutaDeRevisar,
@@ -131,26 +120,28 @@ function InicioDeLaComision({
     ),
   )
   const trabajo = datos?.trabajo
+  const enFinal = entregaPedida === ENTREGA_FINAL
   const { datos: vista, error: errorDelTablero } = useConsulta(
     useCallback(
       (signal: AbortSignal) =>
-        trabajo && trabajo.entregas.length > 0
+        trabajo && trabajo.entregas.length > 0 && !enFinal
           ? elegirEntrega(trabajo, comision.id, entregaPedida, signal)
           : null,
-      [trabajo, comision.id, entregaPedida],
+      [trabajo, comision.id, entregaPedida, enFinal],
     ),
   )
   const fallo = error !== null || errorDelTablero !== null
+  const titulo = enFinal && trabajo ? "Entrega final" : vista?.entrega.nombre
 
   return (
     <div>
       <Breadcrumb
         grande
         items={
-          vista
+          titulo
             ? [
                 { label: "Trabajos prácticos", to: rutaDeInicio(comision.id) },
-                { label: vista.entrega.nombre },
+                { label: titulo },
               ]
             : [{ label: "Trabajos prácticos" }]
         }
@@ -187,7 +178,9 @@ function InicioDeLaComision({
             comisionId={comision.id}
             actual={vista?.entrega.id ?? entregaPedida}
           />
-          {vista ? (
+          {enFinal ? (
+            <GruposDeLaFinal trabajo={trabajo} comision={comision} />
+          ) : vista ? (
             <GruposDeLaEntrega trabajo={trabajo} comision={comision} {...vista} />
           ) : (
             <p className="text-sm text-muted-foreground">Cargando…</p>
@@ -208,33 +201,37 @@ function PestanasDeEntregas({
   comisionId: string
   actual: string | null
 }) {
+  const pestana = (id: string, contenido: ReactNode) => (
+    <Link
+      key={id}
+      replace
+      to={rutaDeInicio(comisionId, id)}
+      aria-current={id === actual ? "page" : undefined}
+      className={cn(
+        "inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm",
+        id === actual
+          ? "border-primary bg-primary font-semibold text-primary-foreground"
+          : "border-[#c6ced5] bg-card hover:bg-muted",
+      )}
+    >
+      {contenido}
+    </Link>
+  )
   return (
     <nav aria-label="Entregas" className="-mx-6 mb-3.5 flex gap-1.5 overflow-x-auto px-6 py-0.5">
-      {entregas.map(({ id, nombre }, indice) => (
-        <Link
-          key={id}
-          replace
-          to={rutaDeInicio(comisionId, id)}
-          aria-current={id === actual ? "page" : undefined}
-          className={cn(
-            "inline-flex min-h-11 flex-none items-center rounded-full border px-3.5 text-sm",
-            id === actual
-              ? "border-primary bg-primary font-semibold text-primary-foreground"
-              : "border-[#c6ced5] bg-card hover:bg-muted",
-          )}
-        >
-          {indice + 1}. {nombre}
-        </Link>
-      ))}
+      {entregas.map(({ id, nombre }, indice) => pestana(id, `${indice + 1}. ${nombre}`))}
+      {pestana(
+        ENTREGA_FINAL,
+        <>
+          <GraduationCap aria-hidden="true" className="size-4" />
+          Entrega final
+        </>,
+      )}
     </nav>
   )
 }
 
-/** Primero lo que falta evaluar y al final lo cerrado. */
-const orden = (grupo: GrupoDelTablero) =>
-  porEvaluar(grupo) ? 0 : grupo.estado === "cerrada" ? 2 : 1
-
-/** Lo que hay para evaluar en una entrega: el avance, el próximo grupo y los demás (`RF-30`). */
+/** Lo que hay para evaluar en una entrega (`RF-30`). */
 function GruposDeLaEntrega({
   trabajo,
   comision,
@@ -249,157 +246,78 @@ function GruposDeLaEntrega({
       grupo.id,
       entrega.id,
     )
-  const tarjeta = (grupo: GrupoDelTablero) => (
-    <TarjetaDeGrupo
-      key={grupo.id}
-      grupo={grupo}
-      estado={describirEstado(grupo, entrega.criterios.length)}
-      destino={destinoDe(grupo)}
-    />
-  )
-  const mios = tablero?.grupos.filter(({ me_toca }) => me_toca) ?? []
-  const ajenos = tablero?.grupos.filter(({ me_toca }) => !me_toca) ?? []
-  const evaluados = mios.filter((grupo) => !porEvaluar(grupo)).length
-  const sigue = comision.cerrada
-    ? undefined
-    : (mios.find(porEvaluar) ?? mios.find(listaParaCerrar))
-  const resto = mios
-    .filter((grupo) => grupo !== sigue)
-    .sort((uno, otro) => orden(uno) - orden(otro))
-
   return (
     <>
       <h1 className="text-[21px] font-semibold">{entrega.nombre}</h1>
-      {!tablero && (
+      {tablero ? (
+        <ListaDeGrupos
+          grupos={tablero.grupos.map((grupo) => ({
+            ...grupo,
+            estado: describirEstado(grupo, entrega.criterios.length),
+            hecho: !porEvaluar(grupo),
+            cerrado: grupo.estado === "cerrada",
+            listo: listaParaCerrar(grupo),
+            empezado: grupo.estado === "a_medias",
+            nota: grupo.nota && escribirNota(grupo.nota.valor),
+            destino: destinoDe(grupo),
+          }))}
+          avance={(hechos, total) =>
+            hechos === total
+              ? "Evaluaste a todos tus grupos"
+              : `Evaluaste ${hechos} de ${total} grupos`
+          }
+          soloConsulta={comision.cerrada}
+          armar={rutaDeGrupos(trabajo.id, comision.id)}
+        />
+      ) : (
         <Aviso icono={Ban}>
           Esta entrega está anulada en esta comisión: no cuenta para la nota. Lo que ya se evaluó se
           conserva.
         </Aviso>
       )}
-      {tablero?.grupos.length === 0 && (
-        <Aviso tono="gris" icono={Users}>
-          Todavía no hay grupos armados.{" "}
-          <Link className={ENLACE} to={rutaDeGrupos(trabajo.id, comision.id)}>
-            Armalos en Grupos
-          </Link>
-          .
-        </Aviso>
-      )}
-      {ajenos.length > 0 && mios.length === 0 && (
-        <p className="mb-3.5 text-sm text-muted-foreground">
-          No tenés grupos asignados en esta entrega.
-        </p>
-      )}
-      {mios.length > 0 && (
-        <>
-          <p className="my-1.5 flex justify-between gap-2.5 text-[13px] text-muted-foreground">
-            <span>
-              {evaluados === mios.length
-                ? "Evaluaste a todos tus grupos"
-                : `Evaluaste ${evaluados} de ${mios.length} grupos`}
-            </span>
-            <span>{Math.round((evaluados / mios.length) * 100)} %</span>
-          </p>
-          <BarraDeAvance hechos={evaluados} total={mios.length} />
-        </>
-      )}
-      {sigue && (
-        <Sigue
-          grupo={sigue}
-          estado={describirEstado(sigue, entrega.criterios.length).texto}
-          destino={destinoDe(sigue)}
-        />
-      )}
-      {resto.length > 0 && (
-        <>
-          <Titulo>{sigue ? "Tus otros grupos" : "Tus grupos"}</Titulo>
-          <ul className="flex flex-col gap-2.5">{resto.map(tarjeta)}</ul>
-        </>
-      )}
-      {ajenos.length > 0 && (
-        <Card className="mt-2.5 p-0">
-          <details>
-            <summary className="flex min-h-[52px] cursor-pointer items-center gap-1.5 px-3.5 text-sm font-semibold">
-              <Users aria-hidden="true" className="size-4" />
-              Grupos de otros docentes ({ajenos.length})
-            </summary>
-            <ul className="flex flex-col gap-2.5 px-3.5 pb-3.5">{ajenos.map(tarjeta)}</ul>
-          </details>
-        </Card>
-      )}
     </>
   )
 }
 
-/** El próximo grupo a evaluar o a cerrar, destacado. */
-function Sigue({
-  grupo,
-  estado,
-  destino,
+/** La entrega final: a qué grupos les faltan notas y cuáles se pueden cerrar (`RF-32`). */
+function GruposDeLaFinal({
+  trabajo,
+  comision,
 }: {
-  grupo: GrupoDelTablero
-  estado: string
-  destino: string
+  trabajo: TrabajoPractico
+  comision: ComisionDelDocente
 }) {
-  const empezado = grupo.estado === "a_medias"
-  const [Icono, accion] = !porEvaluar(grupo)
-    ? [LockOpen, "Revisar y cerrar"]
-    : empezado
-      ? [Pencil, "Seguir evaluando"]
-      : [Play, "Evaluar"]
-  return (
-    <section
-      aria-label="Sigue"
-      className="my-3.5 rounded-[14px] bg-[#145683] p-4 text-white [&_p]:text-[13px] [&_p]:text-[#d6e7f3]"
-    >
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p>Sigue{empezado && ` · ${estado}`}</p>
-          <h2 className="my-0.5 text-[22px] font-bold">{grupo.nombre}</h2>
-          <p>{enLista(grupo.integrantes)}</p>
-        </div>
-        <Pila personas={grupo.integrantes} />
-      </div>
-      <Link
-        to={destino}
-        className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-white text-[15px] font-semibold text-[#145683] hover:bg-[#e7f1f9]"
-      >
-        <Icono aria-hidden="true" className="size-5" />
-        {accion}
-      </Link>
-    </section>
-  )
-}
-
-function TarjetaDeGrupo({
-  grupo,
-  estado: { texto, tono, icono: Icono },
-  destino,
-}: {
-  grupo: GrupoDelTablero
-  estado: EstadoDescripto
-  destino: string
-}) {
-  const contenido = (
-    <Card className="flex min-h-16 items-center gap-3 p-3.5 hover:bg-muted">
-      <Redondel tono={tono}>
-        <Icono />
-      </Redondel>
-      <span className="min-w-0 flex-1">
-        <b className="font-semibold">{grupo.nombre}</b>{" "}
-        <span className="text-[13px] text-muted-foreground">· {texto}</span>
-        <span className="block text-[13px] text-muted-foreground">{enLista(grupo.integrantes)}</span>
-      </span>
-      {grupo.nota && <b>{escribirNota(grupo.nota.valor)}</b>}
-      <ChevronRight aria-hidden="true" className="size-4 flex-none" />
-    </Card>
+  const { datos: grupos, error } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) => obtenerTableroFinal(trabajo.id, comision.id, signal),
+      [trabajo.id, comision.id],
+    ),
   )
   return (
-    <li>
-      <Link to={destino} className="block">
-        {contenido}
-      </Link>
-    </li>
+    <>
+      <h1 className="text-[21px] font-semibold">Entrega final</h1>
+      {error !== null && <AvisoDeError mensaje="No se pudo cargar la entrega final." />}
+      {!grupos && error === null && <p className="text-sm text-muted-foreground">Cargando…</p>}
+      {grupos && (
+        <ListaDeGrupos
+          grupos={grupos.map((grupo) => ({
+            ...grupo,
+            estado: describirEstadoFinal(grupo),
+            hecho: grupo.pendientes === 0,
+            cerrado: grupo.estado === "cerrada",
+            listo: grupo.me_toca && grupo.pendientes === 0 && grupo.estado !== "cerrada",
+            destino: rutaDeFinal(trabajo.id, comision.id, grupo.id),
+          }))}
+          avance={(hechos, total) =>
+            hechos === total
+              ? "Tus grupos tienen todas las notas"
+              : `Con todas las notas ${hechos} de ${total} grupos`
+          }
+          soloConsulta={comision.cerrada}
+          armar={rutaDeGrupos(trabajo.id, comision.id)}
+        />
+      )}
+    </>
   )
 }
 

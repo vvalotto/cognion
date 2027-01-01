@@ -1,6 +1,7 @@
 import { vi } from "vitest"
 
 import type { Evaluacion, GrupoDelTablero } from "@/lib/evaluaciones-api"
+import type { Final, FinalDeEstudiante } from "@/lib/final-api"
 import type { Grupo, Grupos } from "@/lib/grupos-api"
 import type { Revision } from "@/lib/revision-api"
 import type { TrabajoPractico } from "@/lib/trabajos-practicos-api"
@@ -214,6 +215,39 @@ export function enTablero(
     confirme: false,
     criterios_marcados: 0,
     nota: null,
+    ...cambios,
+  }
+}
+
+/** Ana con todo cargado: 5,43 + 1,60 + 1,00 = 8,03. */
+export function finalDe(cambios: Partial<FinalDeEstudiante> = {}): FinalDeEstudiante {
+  return {
+    ...ANA,
+    ausente: false,
+    mi_oral: 8,
+    otros_orales: [],
+    falta: [],
+    nota: {
+      valor: 8,
+      nivel: "alcanzado",
+      calculo: { entregas: "5.43", oral: "1.60", material: "1.00", total: "8.03" },
+    },
+    nota_oculta: false,
+    ...cambios,
+  }
+}
+
+/** La entrega final del Grupo 1, que le toca a `YO`: Ana y Bruno, con todo cargado. */
+export function final(cambios: Partial<Final> = {}): Final {
+  return {
+    grupo_id: "g1",
+    grupo_nombre: "Grupo 1",
+    estado: "lista_para_cerrar",
+    me_toca: true,
+    material: "superado",
+    cerrada_por: null,
+    estudiantes: [finalDe(), finalDe(BRUNO)],
+    historial: [],
     ...cambios,
   }
 }

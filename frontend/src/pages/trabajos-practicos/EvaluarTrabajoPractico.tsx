@@ -19,11 +19,11 @@ import type { Evaluacion, Valor } from "@/lib/evaluaciones-api"
 import { useAvisoAlSalir } from "@/lib/use-aviso-al-salir"
 import { cn } from "@/lib/utils"
 
+import { BotonesDeValor } from "./BotonesDeValor"
 import { enLista } from "./nombres"
 import { AreaDeTexto, Aviso, AvisoDeError, BarraDeAvance, Pila } from "./piezas"
 import { rutaDeInicio, rutaDeRevisar } from "./rutas"
 import { useEvaluacion } from "./use-evaluacion"
-import { ORDEN_DE_VALORES, VALORES } from "./valores"
 
 /** «Evaluar»: un toque por criterio, sin menús, con el avance y la acción principal fijos abajo (`RF-30`). */
 export function EvaluarTrabajoPractico() {
@@ -192,30 +192,12 @@ function Criterio({
         </span>
         <span>{criterio.texto}</span>
       </div>
-      <div role="group" aria-label={criterio.texto} className="grid grid-cols-3 gap-[7px]">
-        {ORDEN_DE_VALORES.map((valor) => {
-          const { nombre, icono: Icono, marcado: clases } = VALORES[valor]
-          const elegido = criterio.valor === valor
-          return (
-            <button
-              key={valor}
-              type="button"
-              aria-pressed={elegido}
-              onClick={() => onMarcar(valor)}
-              className={cn(
-                "flex min-h-[60px] touch-manipulation flex-col items-center justify-center gap-[3px] rounded-lg border-[1.5px] px-0.5 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                elegido ? cn("font-bold text-white", clases) : "border-[#c6ced5] bg-card font-medium",
-                elegido &&
-                  sinGuardar &&
-                  "opacity-60 outline-2 outline-offset-1 outline-[#7a5210] outline-dashed",
-              )}
-            >
-              <Icono aria-hidden="true" className="size-5" />
-              {nombre}
-            </button>
-          )
-        })}
-      </div>
+      <BotonesDeValor
+        etiqueta={criterio.texto}
+        elegido={criterio.valor}
+        sinGuardar={sinGuardar}
+        onElegir={onMarcar}
+      />
       {falta && <p className="mt-1.5 text-[13px] text-destructive">Falta marcar este criterio.</p>}
       {sinGuardar && <p className="sr-only">Sin guardar.</p>}
     </Card>
