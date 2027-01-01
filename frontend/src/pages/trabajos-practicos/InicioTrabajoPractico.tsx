@@ -4,6 +4,7 @@ import {
   Copy,
   ListChecks,
   Lock,
+  LockOpen,
   Pencil,
   Play,
   Plus,
@@ -39,6 +40,7 @@ import { ElegirModal } from "./ElegirModal"
 import {
   describirEstado,
   elegirEntrega,
+  listaParaCerrar,
   porEvaluar,
   type EntregaElegida,
   type EstadoDescripto,
@@ -55,7 +57,14 @@ import {
   Redondel,
   Titulo,
 } from "./piezas"
-import { rutaDeEvaluar, rutaDeGrupos, rutaDeInicio, rutaDeRubricas } from "./rutas"
+import {
+  rutaDeEvaluar,
+  rutaDeGrupos,
+  rutaDeInicio,
+  rutaDeRevisar,
+  rutaDeRubricas,
+} from "./rutas"
+import { escribirNota } from "./valores"
 
 const ENLACE = "font-semibold text-primary underline underline-offset-2"
 
@@ -221,6 +230,10 @@ function PestanasDeEntregas({
   )
 }
 
+/** Primero lo que falta evaluar y al final lo cerrado. */
+const orden = (grupo: GrupoDelTablero) =>
+  porEvaluar(grupo) ? 0 : grupo.estado === "cerrada" ? 2 : 1
+
 /** Lo que hay para evaluar en una entrega: el avance, el próximo grupo y los demás (`RF-30`). */
 function GruposDeLaEntrega({
   trabajo,
@@ -228,25 +241,31 @@ function GruposDeLaEntrega({
   entrega,
   tablero,
 }: { trabajo: TrabajoPractico; comision: ComisionDelDocente } & EntregaElegida) {
+  // Lo que le falta evaluar abre «Evaluar»; todo lo demás, y una comisión cerrada, abre «Revisar».
+  const destinoDe = (grupo: GrupoDelTablero) =>
+    (porEvaluar(grupo) && !comision.cerrada ? rutaDeEvaluar : rutaDeRevisar)(
+      trabajo.id,
+      comision.id,
+      grupo.id,
+      entrega.id,
+    )
   const tarjeta = (grupo: GrupoDelTablero) => (
     <TarjetaDeGrupo
       key={grupo.id}
       grupo={grupo}
       estado={describirEstado(grupo, entrega.criterios.length)}
-      destino={
-        grupo.me_toca && !comision.cerrada
-          ? rutaDeEvaluar(trabajo.id, comision.id, grupo.id, entrega.id)
-          : undefined
-      }
+      destino={destinoDe(grupo)}
     />
   )
   const mios = tablero?.grupos.filter(({ me_toca }) => me_toca) ?? []
   const ajenos = tablero?.grupos.filter(({ me_toca }) => !me_toca) ?? []
   const evaluados = mios.filter((grupo) => !porEvaluar(grupo)).length
-  const sigue = comision.cerrada ? undefined : mios.find(porEvaluar)
+  const sigue = comision.cerrada
+    ? undefined
+    : (mios.find(porEvaluar) ?? mios.find(listaParaCerrar))
   const resto = mios
     .filter((grupo) => grupo !== sigue)
-    .sort((uno, otro) => Number(porEvaluar(otro)) - Number(porEvaluar(uno)))
+    .sort((uno, otro) => orden(uno) - orden(otro))
 
   return (
     <>
@@ -288,7 +307,7 @@ function GruposDeLaEntrega({
         <Sigue
           grupo={sigue}
           estado={describirEstado(sigue, entrega.criterios.length).texto}
-          destino={rutaDeEvaluar(trabajo.id, comision.id, sigue.id, entrega.id)}
+          destino={destinoDe(sigue)}
         />
       )}
       {resto.length > 0 && (
@@ -312,7 +331,7 @@ function GruposDeLaEntrega({
   )
 }
 
-/** El próximo grupo a evaluar, destacado. */
+/** El próximo grupo a evaluar o a cerrar, destacado. */
 function Sigue({
   grupo,
   estado,
@@ -323,7 +342,11 @@ function Sigue({
   destino: string
 }) {
   const empezado = grupo.estado === "a_medias"
-  const Icono = empezado ? Pencil : Play
+  const [Icono, accion] = !porEvaluar(grupo)
+    ? [LockOpen, "Revisar y cerrar"]
+    : empezado
+      ? [Pencil, "Seguir evaluando"]
+      : [Play, "Evaluar"]
   return (
     <section
       aria-label="Sigue"
@@ -342,7 +365,7 @@ function Sigue({
         className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-white text-[15px] font-semibold text-[#145683] hover:bg-[#e7f1f9]"
       >
         <Icono aria-hidden="true" className="size-5" />
-        {empezado ? "Seguir evaluando" : "Evaluar"}
+        {accion}
       </Link>
     </section>
   )
@@ -355,10 +378,10 @@ function TarjetaDeGrupo({
 }: {
   grupo: GrupoDelTablero
   estado: EstadoDescripto
-  destino?: string
+  destino: string
 }) {
   const contenido = (
-    <Card className={cn("flex min-h-16 items-center gap-3 p-3.5", destino && "hover:bg-muted")}>
+    <Card className="flex min-h-16 items-center gap-3 p-3.5 hover:bg-muted">
       <Redondel tono={tono}>
         <Icono />
       </Redondel>
@@ -367,18 +390,15 @@ function TarjetaDeGrupo({
         <span className="text-[13px] text-muted-foreground">· {texto}</span>
         <span className="block text-[13px] text-muted-foreground">{enLista(grupo.integrantes)}</span>
       </span>
-      {destino && <ChevronRight aria-hidden="true" className="size-4 flex-none" />}
+      {grupo.nota && <b>{escribirNota(grupo.nota.valor)}</b>}
+      <ChevronRight aria-hidden="true" className="size-4 flex-none" />
     </Card>
   )
   return (
     <li>
-      {destino ? (
-        <Link to={destino} className="block">
-          {contenido}
-        </Link>
-      ) : (
-        contenido
-      )}
+      <Link to={destino} className="block">
+        {contenido}
+      </Link>
     </li>
   )
 }

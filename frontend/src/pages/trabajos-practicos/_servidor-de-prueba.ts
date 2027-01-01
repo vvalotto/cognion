@@ -2,6 +2,7 @@ import { vi } from "vitest"
 
 import type { Evaluacion, GrupoDelTablero } from "@/lib/evaluaciones-api"
 import type { Grupo, Grupos } from "@/lib/grupos-api"
+import type { Revision } from "@/lib/revision-api"
 import type { TrabajoPractico } from "@/lib/trabajos-practicos-api"
 
 type Respuesta = { status: number; body: unknown }
@@ -144,6 +145,57 @@ export function evaluacion(cambios: Partial<Evaluacion> = {}): Evaluacion {
   }
 }
 
+const ALCANZADO = { valor: "7.00", nivel: "alcanzado" } as const
+const SUPERADO = { valor: "8.50", nivel: "superado" } as const
+
+/** El Grupo 1 en la primera entrega: confirmó `YO`, con 8,50, y falta `OTRO`. */
+export function revision(cambios: Partial<Revision> = {}): Revision {
+  return {
+    grupo_id: "g1",
+    grupo_nombre: "Grupo 1",
+    integrantes: [ANA, BRUNO],
+    entrega_id: "e1",
+    entrega_nombre: "Acta de constitución",
+    estado: "en_curso",
+    me_toca: true,
+    docentes: [
+      { ...YO, confirmo: true },
+      { ...OTRO, confirmo: false },
+    ],
+    cerrada_por: null,
+    notas: {
+      nota: SUPERADO,
+      criterios: [
+        {
+          id: "k1",
+          texto: "Objetivos claros",
+          nota: ALCANZADO,
+          valores: [{ docente_id: "d1", valor: "alcanzado" }],
+        },
+        {
+          id: "k2",
+          texto: "Interesados",
+          nota: { valor: "10.00", nivel: "superado" },
+          valores: [{ docente_id: "d1", valor: "superado" }],
+        },
+      ],
+      docentes: [{ docente_id: "d1", nombre: YO.nombre, nota: SUPERADO, observacion: "Buen trabajo" }],
+      historial: [
+        {
+          hecho: "evaluacion_confirmada",
+          docente: YO.nombre,
+          en: "2026-09-10T18:20:00Z",
+          criterio: null,
+          anterior: "",
+          nuevo: "",
+          nota: "8.50",
+        },
+      ],
+    },
+    ...cambios,
+  }
+}
+
 /** Un grupo del tablero: le toca a `YO`, sin empezar. */
 export function enTablero(
   numero: number,
@@ -159,7 +211,9 @@ export function enTablero(
     ],
     me_toca: true,
     estado: "sin_empezar",
+    confirme: false,
     criterios_marcados: 0,
+    nota: null,
     ...cambios,
   }
 }

@@ -1,9 +1,9 @@
-import { Circle, Clock, LockOpen, Pencil, type LucideIcon } from "lucide-react"
+import { Circle, Clock, Lock, LockOpen, Pencil, RotateCcw, type LucideIcon } from "lucide-react"
 
 import { obtenerTablero, type GrupoDelTablero, type Tablero } from "@/lib/evaluaciones-api"
 import type { Entrega, TrabajoPractico } from "@/lib/trabajos-practicos-api"
 
-import { enLista } from "./nombres"
+import { enLista, nombreDePila } from "./nombres"
 import type { Tono } from "./piezas"
 
 export interface EntregaElegida {
@@ -13,8 +13,17 @@ export interface EntregaElegida {
 }
 
 /** Le toca a quien mira y todavía no confirmó su evaluación. */
-export function porEvaluar({ me_toca, estado }: GrupoDelTablero) {
-  return me_toca && (estado === "sin_empezar" || estado === "a_medias")
+export function porEvaluar({ me_toca, confirme, estado }: GrupoDelTablero) {
+  return me_toca && !confirme && estado !== "cerrada"
+}
+
+/** Ya confirmaron todos y falta cerrarla, por primera vez o de nuevo. */
+export function listaParaCerrar({ me_toca, estado, docentes }: GrupoDelTablero) {
+  return (
+    me_toca &&
+    (estado === "lista_para_cerrar" ||
+      (estado === "reabierta" && docentes.every(({ confirmo }) => confirmo)))
+  )
 }
 
 /**
@@ -51,8 +60,6 @@ export interface EstadoDescripto {
   icono: LucideIcon
 }
 
-const nombreDePila = ({ nombre }: { nombre: string }) => ({ nombre: nombre.split(/\s+/)[0] })
-
 /** Cómo se dice el estado de un grupo en la lista. */
 export function describirEstado(grupo: GrupoDelTablero, criterios: number): EstadoDescripto {
   const { docentes } = grupo
@@ -67,12 +74,20 @@ export function describirEstado(grupo: GrupoDelTablero, criterios: number): Esta
       }
     case "falta_otro_docente":
       return {
-        texto: `Falta ${enLista(docentes.filter(({ confirmo }) => !confirmo).map(nombreDePila))}`,
+        texto: `Falta ${enLista(
+          docentes
+            .filter(({ confirmo }) => !confirmo)
+            .map(({ nombre }) => ({ nombre: nombreDePila(nombre) })),
+        )}`,
         tono: "azul",
         icono: Clock,
       }
     case "lista_para_cerrar":
       return { texto: "Lista para cerrar", tono: "azul", icono: LockOpen }
+    case "cerrada":
+      return { texto: "Cerrada", tono: "verde", icono: Lock }
+    case "reabierta":
+      return { texto: "Reabierta", tono: "ambar", icono: RotateCcw }
     case "sin_evaluar":
       return { texto: "Sin evaluar", tono: "gris", icono: Circle }
     case "con_confirmaciones":

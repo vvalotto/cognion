@@ -927,6 +927,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/cierre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar Entrega
+         * @description Cierra con la nota que se vio. 403 `falta_tu_evaluacion`; 409 `nota_cambiada`.
+         */
+        post: operations["cerrar_entrega_grupos__grupo_id__entregas__entrega_id__cierre_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/grupos/{grupo_id}/entregas/{entrega_id}/docentes": {
         parameters: {
             query?: never;
@@ -1024,6 +1044,46 @@ export interface paths {
          * @description Guarda la observación, que solo ven los docentes.
          */
         put: operations["anotar_observacion_grupos__grupo_id__entregas__entrega_id__evaluacion_observacion_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/reapertura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reabrir Entrega
+         * @description Reabre para corregir; el grupo deja de ver la nota. 409 si no estaba cerrada.
+         */
+        post: operations["reabrir_entrega_grupos__grupo_id__entregas__entrega_id__reapertura_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Revision
+         * @description La nota y de dónde sale; hasta que se cierre, solo para quien la evalúa y ya confirmó.
+         */
+        get: operations["consultar_revision_grupos__grupo_id__entregas__entrega_id__revision_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2417,6 +2477,32 @@ export interface components {
             pesos?: components["schemas"]["PesosSchema"] | null;
         };
         /**
+         * CambioDeEvaluacionResponse
+         * @description Un renglón del historial: qué pasó, quién, cuándo y qué nota quedó.
+         */
+        CambioDeEvaluacionResponse: {
+            /** Anterior */
+            anterior: string;
+            /** Criterio */
+            criterio: string | null;
+            /** Docente */
+            docente: string;
+            /**
+             * En
+             * Format: date-time
+             */
+            en: string;
+            /**
+             * Hecho
+             * @enum {string}
+             */
+            hecho: "evaluacion_confirmada" | "criterio_corregido" | "observacion_corregida" | "entrega_cerrada" | "entrega_reabierta";
+            /** Nota */
+            nota: string | null;
+            /** Nuevo */
+            nuevo: string;
+        };
+        /**
          * CambioDeGrupoRequest
          * @description Un integrante y el grupo al que pasa.
          */
@@ -2473,6 +2559,14 @@ export interface components {
             texto: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * CerrarEntregaRequest
+         * @description La nota que se vio en la pantalla, como la dio la API.
+         */
+        CerrarEntregaRequest: {
+            /** Nota */
+            nota: string;
         };
         /**
          * ComisionDestinoRequest
@@ -2767,6 +2861,22 @@ export interface components {
             id: string;
             /** Texto */
             texto: string;
+        };
+        /**
+         * CriterioRevisadoResponse
+         * @description Un criterio, su nota y lo que puso cada docente que cuenta.
+         */
+        CriterioRevisadoResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            nota: components["schemas"]["NotaResponse"];
+            /** Texto */
+            texto: string;
+            /** Valores */
+            valores: components["schemas"]["ValorDeDocenteResponse"][];
         };
         /**
          * CuentaDetalleResponse
@@ -3314,9 +3424,11 @@ export interface components {
         };
         /**
          * GrupoDelTableroResponse
-         * @description Un grupo y cómo va para quien consulta.
+         * @description Un grupo y cómo va para quien consulta; la nota, solo si su entrega está cerrada.
          */
         GrupoDelTableroResponse: {
+            /** Confirme */
+            confirme: boolean;
             /** Criterios Marcados */
             criterios_marcados: number;
             /** Docentes */
@@ -3325,7 +3437,7 @@ export interface components {
              * Estado
              * @enum {string}
              */
-            estado: "sin_empezar" | "a_medias" | "falta_otro_docente" | "lista_para_cerrar" | "sin_evaluar" | "con_confirmaciones";
+            estado: "sin_empezar" | "a_medias" | "falta_otro_docente" | "lista_para_cerrar" | "sin_evaluar" | "con_confirmaciones" | "cerrada" | "reabierta";
             /**
              * Id
              * Format: uuid
@@ -3337,6 +3449,7 @@ export interface components {
             me_toca: boolean;
             /** Nombre */
             nombre: string;
+            nota: components["schemas"]["NotaResponse"] | null;
         };
         /**
          * GrupoResponse
@@ -3560,6 +3673,48 @@ export interface components {
         ModificarTituloRequest: {
             /** Nuevo Titulo */
             nuevo_titulo: string;
+        };
+        /**
+         * NotaDeDocenteResponse
+         * @description La nota de un docente que cuenta, con su observación.
+         */
+        NotaDeDocenteResponse: {
+            /**
+             * Docente Id
+             * Format: uuid
+             */
+            docente_id: string;
+            /** Nombre */
+            nombre: string;
+            nota: components["schemas"]["NotaResponse"];
+            /** Observacion */
+            observacion: string;
+        };
+        /**
+         * NotaResponse
+         * @description Una nota con dos decimales, como texto («7.75»), y su nivel, que sale de la nota exacta.
+         */
+        NotaResponse: {
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "insuficiente" | "alcanzado" | "superado";
+            /** Valor */
+            valor: string;
+        };
+        /**
+         * NotasDeEntregaResponse
+         * @description La nota del grupo, de dónde sale y su historial, del más viejo al más nuevo.
+         */
+        NotasDeEntregaResponse: {
+            /** Criterios */
+            criterios: components["schemas"]["CriterioRevisadoResponse"][];
+            /** Docentes */
+            docentes: components["schemas"]["NotaDeDocenteResponse"][];
+            /** Historial */
+            historial: components["schemas"]["CambioDeEvaluacionResponse"][];
+            nota: components["schemas"]["NotaResponse"];
         };
         /**
          * ObservacionRequest
@@ -4053,6 +4208,40 @@ export interface components {
             evaluacion_id: string;
         };
         /**
+         * RevisionResponse
+         * @description La entrega de un grupo; `notas` es nulo si quien consulta todavía no las puede ver.
+         */
+        RevisionResponse: {
+            /** Cerrada Por */
+            cerrada_por: string | null;
+            /** Docentes */
+            docentes: components["schemas"]["DocenteQueEvaluaResponse"][];
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+            /** Entrega Nombre */
+            entrega_nombre: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_curso" | "cerrada" | "reabierta";
+            /**
+             * Grupo Id
+             * Format: uuid
+             */
+            grupo_id: string;
+            /** Grupo Nombre */
+            grupo_nombre: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Me Toca */
+            me_toca: boolean;
+            notas: components["schemas"]["NotasDeEntregaResponse"] | null;
+        };
+        /**
          * SesionConsideradaResponse
          * @description Una sesión en vivo que entró en el componente en vivo.
          */
@@ -4293,6 +4482,22 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * ValorDeDocenteResponse
+         * @description Con qué calificó un docente un criterio.
+         */
+        ValorDeDocenteResponse: {
+            /**
+             * Docente Id
+             * Format: uuid
+             */
+            docente_id: string;
+            /**
+             * Valor
+             * @enum {string}
+             */
+            valor: "insuficiente" | "alcanzado" | "superado";
         };
         /**
          * VistaPreviaImportacionResponse
@@ -5760,6 +5965,42 @@ export interface operations {
             };
         };
     };
+    cerrar_entrega_grupos__grupo_id__entregas__entrega_id__cierre_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CerrarEntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     asignar_docentes_en_entrega_grupos__grupo_id__entregas__entrega_id__docentes_put: {
         parameters: {
             query?: never;
@@ -5952,6 +6193,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvaluacionDeEntregaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reabrir_entrega_grupos__grupo_id__entregas__entrega_id__reapertura_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_revision_grupos__grupo_id__entregas__entrega_id__revision_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResponse"];
                 };
             };
             /** @description Validation Error */

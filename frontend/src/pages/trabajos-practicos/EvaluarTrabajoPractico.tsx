@@ -5,10 +5,7 @@ import {
   CloudOff,
   MessageSquare,
   Pencil,
-  Star,
   UserCheck,
-  X,
-  type LucideIcon,
 } from "lucide-react"
 import { useCallback, useId, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router"
@@ -24,31 +21,29 @@ import { cn } from "@/lib/utils"
 
 import { enLista } from "./nombres"
 import { AreaDeTexto, Aviso, AvisoDeError, BarraDeAvance, Pila } from "./piezas"
-import { rutaDeInicio } from "./rutas"
+import { rutaDeInicio, rutaDeRevisar } from "./rutas"
 import { useEvaluacion } from "./use-evaluacion"
-
-const VALORES: { valor: Valor; nombre: string; icono: LucideIcon; marcado: string }[] = [
-  { valor: "insuficiente", nombre: "Insuficiente", icono: X, marcado: "border-[#b42318] bg-[#b42318]" },
-  { valor: "alcanzado", nombre: "Alcanzado", icono: Check, marcado: "border-[#1d75b5] bg-[#1d75b5]" },
-  { valor: "superado", nombre: "Superado", icono: Star, marcado: "border-[#2b7a4b] bg-[#2b7a4b]" },
-]
+import { ORDEN_DE_VALORES, VALORES } from "./valores"
 
 /** «Evaluar»: un toque por criterio, sin menús, con el avance y la acción principal fijos abajo (`RF-30`). */
 export function EvaluarTrabajoPractico() {
-  const { comisionId, grupoId, entregaId } = useParams<{
+  const { trabajoId, comisionId, grupoId, entregaId } = useParams<{
+    trabajoId: string
     comisionId: string
     grupoId: string
     entregaId: string
   }>()
-  if (!comisionId || !grupoId || !entregaId) return null
-  return <Evaluar key={`${grupoId}-${entregaId}`} {...{ comisionId, grupoId, entregaId }} />
+  if (!trabajoId || !comisionId || !grupoId || !entregaId) return null
+  return <Evaluar key={`${grupoId}-${entregaId}`} {...{ trabajoId, comisionId, grupoId, entregaId }} />
 }
 
 function Evaluar({
+  trabajoId,
   comisionId,
   grupoId,
   entregaId,
 }: {
+  trabajoId: string
   comisionId: string
   grupoId: string
   entregaId: string
@@ -74,7 +69,7 @@ function Evaluar({
     }
     void guardado.terminar(
       () =>
-        void navigate(inicio, {
+        void navigate(rutaDeRevisar(trabajoId, comisionId, grupoId, entregaId), {
           state: { aviso: confirmada ? "Corregiste tu evaluación." : "Confirmaste tu evaluación." },
         }),
       () => setSinGuardar(true),
@@ -198,7 +193,8 @@ function Criterio({
         <span>{criterio.texto}</span>
       </div>
       <div role="group" aria-label={criterio.texto} className="grid grid-cols-3 gap-[7px]">
-        {VALORES.map(({ valor, nombre, icono: Icono, marcado: clases }) => {
+        {ORDEN_DE_VALORES.map((valor) => {
+          const { nombre, icono: Icono, marcado: clases } = VALORES[valor]
           const elegido = criterio.valor === valor
           return (
             <button

@@ -12,6 +12,7 @@ import {
   evaluacion,
   MATERIAS,
   OTRO,
+  revision,
   servidorDePrueba,
   trabajo,
 } from "./_servidor-de-prueba"
@@ -28,6 +29,7 @@ const MARCADA = evaluacion({
   ],
 })
 const BASE = {
+  "GET /grupos/g1/entregas/e1/revision": revision(),
   [LEER]: evaluacion(),
   [MARCAR("k1")]: evaluacion(),
   [MARCAR("k2")]: evaluacion(),
@@ -102,7 +104,7 @@ describe("EvaluarTrabajoPractico", () => {
     expect(screen.queryByText("Falta marcar este criterio.")).not.toBeInTheDocument()
   })
 
-  it("confirma recién cuando se guardó todo y vuelve al inicio con un aviso", async () => {
+  it("confirma recién cuando se guardó todo y lleva a revisar con un aviso", async () => {
     const escrituras = servidorDePrueba({ ...BASE, [LEER]: MARCADA })
     const router = montarEn(RUTA)
     const user = userEvent.setup()
@@ -111,7 +113,7 @@ describe("EvaluarTrabajoPractico", () => {
     await user.click(confirmar())
 
     expect(await screen.findByText("Confirmaste tu evaluación.")).toBeInTheDocument()
-    expect(router.state.location.search).toBe("?comision=c1&entrega=e1")
+    expect(router.state.location.pathname).toBe(RUTA.replace(/evaluacion$/, "revision"))
     expect(escrituras).toEqual([
       { clave: `PUT ${API}/observacion`, body: { texto: "Bien" } },
       { clave: CONFIRMAR, body: undefined },
