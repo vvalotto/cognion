@@ -1,6 +1,6 @@
 # 15 Componentes — Trabajos Prácticos (C4 nivel 3)
 
-> Vista escrita con el código de `US-14.1.1`, `US-14.1.2`, `US-14.2.1`, `US-14.2.2`, `US-14.3.1` y `US-14.3.2` (Incremento 14, 2027-01-01, sin baseline todavía). Crece con cada historia del incremento: por ahora cubre la definición del trabajo, los grupos, la evaluación de cada docente, la nota de cada entrega, la nota final y el resumen de la comisión con su PDF; no lo que ve el estudiante. Plantilla: `_plantilla-vista.md`.
+> Vista escrita con el código de `US-14.1.1`, `US-14.1.2`, `US-14.2.1`, `US-14.2.2`, `US-14.3.1`, `US-14.3.2` y `US-14.3.3` (Incremento 14, 2027-01-01, sin baseline todavía). Cubre la definición del trabajo, los grupos, la evaluación de cada docente, la nota de cada entrega, la nota final, el resumen de la comisión con su PDF y lo que ve el estudiante. Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 Mostrar cómo está armado por dentro el BC Trabajos Prácticos: capas, casos de uso, puertos, tablas y rutas.
@@ -22,9 +22,11 @@ Estructura interna, API y dependencias. Las tablas están en `24d-modelo-datos-t
 flowchart TB
     subgraph fw["frameworks (y publico.py)"]
         r["Routers FastAPI
-        /trabajos-practicos · /grupos"]
+        /trabajos-practicos · /grupos
+        /mis-trabajos-practicos"]
         ad["adapters/
-        comisiones · materias · participantes"]
+        comisiones · materias
+        participantes · inscripciones"]
         repo["repositories/
         trabajo_practico · grupo
         evaluacion · final · uso_query"]
@@ -38,7 +40,8 @@ flowchart TB
         trabajos · entregas · aplicaciones
         grupos · reparto
         evaluaciones · tablero
-        revision · final · resumen"]
+        revision · final · resumen
+        mis_trabajos"]
         pre["presenters/"]
     end
     subgraph uc["use_cases"]
@@ -48,7 +51,8 @@ flowchart TB
         evaluar · tablero
         revisar · cerrar · reabrir
         evaluar y cerrar la final
-        resumen · pendientes"]
+        resumen · pendientes
+        los trabajos del estudiante"]
         per["permisos · GruposService
         EvaluacionesService · FinalesService
         GuardaDeNotaFinal"]
@@ -63,8 +67,9 @@ flowchart TB
         NotaDelGrupo · Revision
         EvaluacionFinal · FinalDelGrupo
         DocenteDeFinal
-        ResumenDeLaComision"]
-        p["ports/ (8)"]
+        ResumenDeLaComision
+        NotasDelEstudiante"]
+        p["ports/ (9)"]
     end
     comp["src/composicion"]
     otros["BC Identidad
@@ -98,8 +103,9 @@ flowchart TB
 | entities | `calcular_final` | Cuánto aporta cada parte, el total, el nivel y la nota entera; o qué falta | `entities/calculo_final.py` |
 | entities | `FinalDelGrupo`, `DocenteDeFinal`, `RevisionFinal` | La nota de cada integrante; qué ve, qué carga y cuándo cierra un docente; qué parte del historial se le muestra | `entities/final_del_grupo.py`, `docente_de_final.py`, `revision_final.py` |
 | entities | `ResumenDeLaComision`, `pendientes_en` | En qué está cada grupo en cada entrega, los promedios, y cuántos grupos falta cerrar | `entities/resumen.py` |
+| entities | `NotasDelEstudiante`, `MiGrupo` | Lo que un estudiante puede saber: su grupo, y una nota solo si está cerrada | `entities/notas_del_estudiante.py` |
 | entities | `EvaluacionAbierta`, `Tablero` | Las reglas que miran la rúbrica y el reparto: a quién le toca, entrega anulada, criterio que ya no existe; y el estado de cada grupo | `entities/evaluacion_abierta.py`, `tablero.py` |
-| entities/ports | `TrabajoPracticoRepositoryPort`, `GrupoRepositoryPort`, `EvaluacionRepositoryPort`, `TodasLasEvaluacionesPort`, `FinalRepositoryPort`, `ComisionesPort`, `ParticipantesPort`, `MateriasPort` | Contratos hacia la persistencia, Identidad y Banco | `entities/ports/` |
+| entities/ports | `TrabajoPracticoRepositoryPort`, `GrupoRepositoryPort`, `EvaluacionRepositoryPort`, `TodasLasEvaluacionesPort`, `FinalRepositoryPort`, `ComisionesPort`, `ParticipantesPort`, `InscripcionesPort`, `MateriasPort` | Contratos hacia la persistencia, Identidad y Banco | `entities/ports/` |
 | use_cases | `PermisosDeComision`, `PermisosDeTrabajo` | Quién consulta (docente con una comisión en la materia), quién modifica (docente de una comisión donde se aplica) y si admite cambios | `use_cases/permisos.py` |
 | use_cases | `GruposService` | Abre los grupos para un docente de la comisión, con autor y hora, y los guarda | `use_cases/grupos_service.py` |
 | use_cases | `EvaluacionesService` | Abre la evaluación de un grupo, con los bloqueos en orden: primero el trabajo, después la evaluación | `use_cases/evaluaciones_service.py` |
@@ -108,16 +114,17 @@ flowchart TB
 | use_cases | `FinalesService` | Abre la evaluación final con las entregas de toda la comisión; primero bloquea el trabajo, después la fila de la final | `use_cases/finales_service.py` |
 | use_cases | Cargar el material, los orales y las ausencias; revisar, cerrar y reabrir la final | Una operación por caso de uso; al cerrar se comparan las notas con las que vio el docente | `use_cases/evaluar_final.py`, `cerrar_final.py` |
 | use_cases | Consultar el resumen y los pendientes | El resumen es de una comisión y un trabajo; los pendientes se piden solo con la comisión, y son una lista vacía si no tiene trabajo | `use_cases/consultar_resumen.py` |
+| use_cases | Listar los trabajos del estudiante y ver uno | Solo los de sus inscripciones activas; uno ajeno se trata como inexistente | `use_cases/mis_trabajos.py` |
 | use_cases | `GuardaDeNotaFinal` | Con una nota final cerrada no cambian los pesos, las entregas que cuentan, los grupos ni las notas de las que sale | `use_cases/guarda_de_nota_final.py` |
 | use_cases | Armar, sumar, cambiar de grupo, asignar docentes | Una operación por caso de uso; devuelven todos los grupos | `use_cases/armar_grupos.py`, `repartir_grupos.py` |
 | use_cases | Consultar, definir, cambiar, entregas, aplicar, copiar y anular | Una operación por caso de uso | `use_cases/` |
-| interface_adapters | Once controllers y ocho presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`). El de la evaluación deja afuera los valores y las observaciones de los demás docentes | `interface_adapters/` |
+| interface_adapters | Doce controllers y nueve presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`). El de la evaluación deja afuera los valores y las observaciones de los demás docentes; el del estudiante, todo lo que no es suyo o no está cerrado | `interface_adapters/` |
 | frameworks | `resumen_pdf` | Dibuja el PDF con la misma salida que recibe la pantalla | `frameworks/resumen_pdf.py` |
 | frameworks | Repositorios SQL | Guardan cada agregado entero; traducen las restricciones únicas a `comision_con_trabajo` y `ya_tiene_grupo` | `frameworks/repositories/` |
 | (raíz del BC) | `publico.py`: `UsoDeTrabajosPracticos` | Dice si una comisión o una materia tiene trabajo práctico, y si una cuenta figura en alguno | `publico.py` |
 
 ## Rutas públicas
-Todas bajo `/api` y solo para el Docente.
+Todas bajo `/api` y solo para el Docente, salvo `/mis-trabajos-practicos`, que es solo para el Estudiante.
 
 | Ruta | Qué hace |
 |---|---|
@@ -144,6 +151,7 @@ Todas bajo `/api` y solo para el Docente.
 | `POST …/final/cierre`, `POST …/final/reapertura` | Da por buenas las notas que se vieron; permite volver a corregir |
 | `GET /trabajos-practicos/{id}/comisiones/{comision_id}/resumen`, `GET …/resumen.pdf` | Todas las notas de la comisión, en pantalla o en PDF |
 | `GET /trabajos-practicos/comisiones/{comision_id}/pendientes` | Cuántos grupos falta cerrar por entrega y en la nota final; se muestra antes de cerrar la comisión |
+| `GET /mis-trabajos-practicos`, `GET /mis-trabajos-practicos/{id}` | Los trabajos que cursa quien consulta; su grupo, sus notas cerradas y su nota final |
 
 ## Relaciones con otros BC
 
@@ -151,6 +159,7 @@ Todas bajo `/api` y solo para el Docente.
 |---|---|---|
 | Identidad | Estado, horario, materia y docentes de una comisión | `ComisionesPort` → `identidad.publico` |
 | Identidad | Estudiantes y docentes de una comisión, con su nombre | `ParticipantesPort` → `identidad.publico` |
+| Identidad | En qué comisiones está inscripto un estudiante | `InscripcionesPort` → `identidad.publico` |
 | Banco de Preguntas | Nombre de la materia | `MateriasPort` → `banco_preguntas.publico` |
 | Identidad y Banco | Preguntan si hay un trabajo práctico antes de borrar una comisión, una materia o una cuenta: si lo hay, se deshabilita | `trabajos_practicos.publico`, conectado por `src/composicion/` |
 | Actividad Evaluativa | Ninguna: están al mismo nivel y no se conocen (`ADR-044`) | Contrato de `import-linter` |
@@ -167,6 +176,7 @@ Todas bajo `/api` y solo para el Docente.
 - El oral que puso otro docente, y la nota que sale de él, se ven después de poner el propio o al cerrar.
 - Con la nota final de un grupo cerrada no cambia nada de lo que depende: el rechazo dice qué grupo hay que reabrir.
 - La nota se calcula siempre en el servidor y sin punto flotante (`RNF-EXAC-1`); viaja redondeada y con su nivel.
+- El estudiante sale siempre de la sesión: ningún pedido suyo recibe un estudiante ni un grupo, y no recibe observaciones, autores, historial ni el oral de un compañero (`RNF-SEG-2`).
 - Editar una rúbrica que no quedó fija borra lo marcado con los criterios que cambiaron.
 
 ## Cómo verificar esta vista contra el código
@@ -175,7 +185,7 @@ Todas bajo `/api` y solo para el Docente.
 - Reglas de capas y de contextos: `uv run lint-imports`.
 
 ## Cuándo hay que actualizarla
-Con cada historia del Incremento 14 que sume un agregado, un puerto, una ruta o una relación con otro BC.
+Con cada historia que sume un agregado, un puerto, una ruta o una relación con otro BC.
 
 ## Sin verificar
 - ⚠ El rendimiento con un trabajo real (cantidad de entregas y comisiones de una cursada) no está medido.

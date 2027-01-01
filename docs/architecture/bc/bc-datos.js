@@ -10866,6 +10866,11 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.trabajos_practicos.frameworks.api.mis_trabajos_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.trabajos_practicos.frameworks.api.reparto_router",
      "usa"
     ],
@@ -11090,6 +11095,41 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "src.trabajos_practicos.entities.calculo_final",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "src.trabajos_practicos.entities.entregas_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "src.trabajos_practicos.entities.evaluacion_de_entrega",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "src.trabajos_practicos.entities.evaluacion_final",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.entities.participantes",
      "src.trabajos_practicos.entities.errors",
      "usa"
@@ -11137,6 +11177,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.entities.ports.grupo_repository_port",
      "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "implementa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.inscripciones_port",
+     "src.trabajos_practicos.frameworks.adapters.inscripciones_port_in_process",
      "implementa"
     ],
     [
@@ -11271,12 +11316,22 @@ window.BCDATA = {
     ],
     [
      "src.trabajos_practicos.frameworks.adapters.fabricas",
+     "src.trabajos_practicos.frameworks.adapters.inscripciones_port_in_process",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.fabricas",
      "src.trabajos_practicos.frameworks.adapters.materias_port_in_process",
      "usa"
     ],
     [
      "src.trabajos_practicos.frameworks.adapters.fabricas",
      "src.trabajos_practicos.frameworks.adapters.participantes_port_in_process",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.inscripciones_port_in_process",
+     "externo:identidad:codigo",
      "usa"
     ],
     [
@@ -11362,6 +11417,16 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.frameworks.api.grupos_router",
      "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.mis_trabajos_router",
+     "src.trabajos_practicos.interface_adapters.controllers.mis_trabajos_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.mis_trabajos_router",
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
      "usa"
     ],
     [
@@ -11740,6 +11805,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.interface_adapters.controllers.mis_trabajos_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.mis_trabajos_controller",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.mis_trabajos_controller",
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.interface_adapters.controllers.reparto_controller",
      "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
      "usa"
@@ -11897,6 +11977,51 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
      "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.entities.calculo_final",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.entities.evaluacion_de_entrega",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.final_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.notas_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
      "usa"
     ],
     [
@@ -12490,6 +12615,56 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.entregas_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.notas_del_estudiante",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.ports.final_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.ports.grupo_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.ports.inscripciones_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.ports.participantes_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.ports.todas_las_evaluaciones_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.mis_trabajos",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.use_cases.pedidos",
      "src.trabajos_practicos.entities.evaluacion_de_entrega",
      "usa"
@@ -12753,6 +12928,20 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Lo que un estudiante puede saber de un trabajo práctico: solo lo suyo y lo cerrado (`RF-34`).",
+     "file": "src/trabajos_practicos/entities/notas_del_estudiante.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.notas_del_estudiante",
+     "items": [
+      "EstadoParaEstudiante",
+      "TrabajoEnComision",
+      "MiGrupo",
+      "NotasDelEstudiante"
+     ],
+     "t": "NotasDelEstudiante"
+    },
+    {
+     "col": "dominio",
      "d": "Quiénes están hoy en una comisión, según Identidad.",
      "file": "src/trabajos_practicos/entities/participantes.py",
      "grupo": "Agregado",
@@ -12965,6 +13154,18 @@ window.BCDATA = {
       "POST /grupos/{grupo_id}/cambios-de-grupo"
      ],
      "t": "grupos_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI de los trabajos prácticos del estudiante (`RF-34`).",
+     "file": "src/trabajos_practicos/frameworks/api/mis_trabajos_router.py",
+     "grupo": "Routers",
+     "id": "src.trabajos_practicos.frameworks.api.mis_trabajos_router",
+     "items": [
+      "GET /mis-trabajos-practicos",
+      "GET /mis-trabajos-practicos/{trabajo_id}"
+     ],
+     "t": "mis_trabajos_router"
     },
     {
      "col": "entrada",
@@ -13263,6 +13464,17 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller de los trabajos prácticos del estudiante.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/mis_trabajos_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.mis_trabajos_controller",
+     "items": [
+      "MisTrabajosController"
+     ],
+     "t": "MisTrabajosController"
+    },
+    {
+     "col": "ia",
      "d": "Presenter de las notas: con dos decimales y su nivel (`RF-31`).",
      "file": "src/trabajos_practicos/interface_adapters/presenters/notas_presenter.py",
      "grupo": "Presenters",
@@ -13385,6 +13597,23 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Presenter de las notas del estudiante: lo que no le corresponde no sale del servidor.",
+     "file": "src/trabajos_practicos/interface_adapters/presenters/mis_trabajos_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.trabajos_practicos.interface_adapters.presenters.mis_trabajos_presenter",
+     "items": [
+      "MiTrabajoEnListaSalida",
+      "IntegranteSalida",
+      "MiGrupoSalida",
+      "MiCriterioSalida",
+      "MiEntregaSalida",
+      "MiNotaFinalSalida",
+      "MiTrabajoSalida"
+     ],
+     "t": "mis_trabajos_presenter"
+    },
+    {
+     "col": "ia",
      "d": "Presenter del resumen: las mismas notas para la pantalla y para el PDF.",
      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
      "grupo": "Presenters",
@@ -13493,6 +13722,17 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto con el que Trabajos prácticos consulta qué cursa un estudiante (`ADR-044`).",
+     "file": "src/trabajos_practicos/entities/ports/inscripciones_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.trabajos_practicos.entities.ports.inscripciones_port",
+     "items": [
+      "InscripcionesPort"
+     ],
+     "t": "InscripcionesPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto con el que Trabajos prácticos consulta las materias de Banco de Preguntas (`ADR-044`).",
      "file": "src/trabajos_practicos/entities/ports/materias_port.py",
      "grupo": "Hacia otros BC",
@@ -13556,6 +13796,17 @@ window.BCDATA = {
       "ComisionesPortInProcess"
      ],
      "t": "ComisionesPortInProcess"
+    },
+    {
+     "col": "salida",
+     "d": "Adaptador de `InscripcionesPort` — llamada in-process a Identidad por su interfaz pública.",
+     "file": "src/trabajos_practicos/frameworks/adapters/inscripciones_port_in_process.py",
+     "grupo": "Adaptadores a otros BC",
+     "id": "src.trabajos_practicos.frameworks.adapters.inscripciones_port_in_process",
+     "items": [
+      "InscripcionesPortInProcess"
+     ],
+     "t": "InscripcionesPortInProcess"
     },
     {
      "col": "salida",
@@ -13859,6 +14110,19 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Casos de uso del estudiante: sus trabajos prácticos y sus notas (`RF-34`).",
+     "file": "src/trabajos_practicos/use_cases/mis_trabajos.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.mis_trabajos",
+     "items": [
+      "ListarMisTrabajosUseCase",
+      "GrupoDelEstudianteService",
+      "VerMiTrabajoUseCase"
+     ],
+     "t": "mis_trabajos"
+    },
+    {
+     "col": "uc",
      "d": "Lo que un docente pide sobre un trabajo práctico, en un solo objeto.",
      "file": "src/trabajos_practicos/use_cases/pedidos.py",
      "grupo": "Soporte compartido",
@@ -14109,13 +14373,13 @@ window.BCDATA = {
    },
    "trabajos_practicos": {
     "capas": {
-     "entities": 27,
-     "frameworks": 27,
-     "interface_adapters": 18,
-     "use_cases": 21
+     "entities": 29,
+     "frameworks": 30,
+     "interface_adapters": 20,
+     "use_cases": 22
     },
     "persistencia": "Estado en tablas",
-    "shared": 19,
+    "shared": 20,
     "shared_usa": [
      "ALTO_LINEA",
      "AZUL",
@@ -14258,6 +14522,7 @@ window.BCDATA = {
    "adaptadores": [
     "src/trabajos_practicos/frameworks/adapters/comisiones_port_in_process.py",
     "src/trabajos_practicos/frameworks/adapters/fabricas.py",
+    "src/trabajos_practicos/frameworks/adapters/inscripciones_port_in_process.py",
     "src/trabajos_practicos/frameworks/adapters/participantes_port_in_process.py"
    ],
    "consumidor": "trabajos_practicos",
@@ -14268,6 +14533,7 @@ window.BCDATA = {
    "proveedor": "identidad",
    "puertos": [
     "ComisionesPort",
+    "InscripcionesPort",
     "ParticipantesPort"
    ],
    "usa": [
