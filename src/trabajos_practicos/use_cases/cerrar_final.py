@@ -46,7 +46,7 @@ class ConsultarTableroFinalUseCase:
 
     async def execute(self, pedido: PedidoEnComision) -> list[FinalDelGrupo]:
         """Las de todos los grupos, por número."""
-        return await self._finales.de_todos(pedido)
+        return (await self._finales.resumen(pedido)).finales
 
 
 class CerrarFinalUseCase:

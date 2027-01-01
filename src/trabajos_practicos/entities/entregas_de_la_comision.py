@@ -30,6 +30,13 @@ class EntregasDeLaComision:
     vigentes: list[Entrega]
     evaluaciones: list[EvaluacionDeEntrega]
 
+    def de_un_grupo(self, entrega_id: UUID, grupo_id: UUID) -> EvaluacionDeEntrega:
+        """La de un grupo en una entrega; vacía si nadie empezó."""
+        for evaluacion in self.evaluaciones:
+            if (evaluacion.entrega_id, evaluacion.grupo_id) == (entrega_id, grupo_id):
+                return evaluacion
+        return EvaluacionDeEntrega(grupo_id, entrega_id)
+
     def que_cuenta(self, entrega_id: UUID, estudiante_id: UUID) -> EvaluacionDeEntrega | None:
         """La que le vale a un estudiante, aunque sea de un grupo anterior (INV-TP-12)."""
         suyas = (e for e in self.evaluaciones if e.entrega_id == entrega_id)

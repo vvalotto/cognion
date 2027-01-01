@@ -68,6 +68,7 @@ from src.trabajos_practicos.frameworks.api.evaluaciones_router import (
 from src.trabajos_practicos.frameworks.api.final_router import router as final_router
 from src.trabajos_practicos.frameworks.api.grupos_router import router as grupos_router
 from src.trabajos_practicos.frameworks.api.reparto_router import router as reparto_router
+from src.trabajos_practicos.frameworks.api.resumen_router import router as resumen_router
 from src.trabajos_practicos.frameworks.api.revision_router import (
     router as revision_de_trabajos_router,
 )
@@ -180,6 +181,7 @@ app.include_router(reparto_router)
 app.include_router(evaluaciones_de_trabajos_router)
 app.include_router(revision_de_trabajos_router)
 app.include_router(final_router)
+app.include_router(resumen_router)
 app.include_router(analytics_router)
 
 

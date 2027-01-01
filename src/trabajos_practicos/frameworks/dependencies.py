@@ -47,6 +47,9 @@ from src.trabajos_practicos.interface_adapters.controllers.grupos_controller imp
 from src.trabajos_practicos.interface_adapters.controllers.reparto_controller import (
     RepartoController,
 )
+from src.trabajos_practicos.interface_adapters.controllers.resumen_controller import (
+    ResumenController,
+)
 from src.trabajos_practicos.interface_adapters.controllers.revision_controller import (
     RevisionController,
 )
@@ -74,6 +77,10 @@ from src.trabajos_practicos.use_cases.cerrar_final import (
     ConsultarFinalUseCase,
     ConsultarTableroFinalUseCase,
     ReabrirFinalUseCase,
+)
+from src.trabajos_practicos.use_cases.consultar_resumen import (
+    ConsultarPendientesUseCase,
+    ConsultarResumenUseCase,
 )
 from src.trabajos_practicos.use_cases.consultar_tablero import ConsultarTableroUseCase
 from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
@@ -274,6 +281,18 @@ def get_carga_final_controller(session: SessionDep) -> CargaFinalController:
         EvaluarMaterialUseCase(finales),
         PonerOralUseCase(finales),
         MarcarAusenciaUseCase(finales),
+    )
+
+
+def get_resumen_controller(session: SessionDep) -> ResumenController:
+    """Arma el controller del resumen de la comisión con sus dependencias concretas."""
+    finales = _finales(session)
+    return ResumenController(
+        ConsultarResumenUseCase(finales),
+        ConsultarPendientesUseCase(
+            _permisos_de_comision(session), SQLAlchemyTrabajoPracticoRepository(session), finales
+        ),
+        _detalle(session),
     )
 
 

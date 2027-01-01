@@ -13,6 +13,7 @@ from src.trabajos_practicos.entities.ports.final_repository_port import FinalRep
 from src.trabajos_practicos.entities.ports.todas_las_evaluaciones_port import (
     TodasLasEvaluacionesPort,
 )
+from src.trabajos_practicos.entities.resumen import ResumenDeLaComision
 from src.trabajos_practicos.entities.trabajo_practico import Entrega
 from src.trabajos_practicos.use_cases.grupos_service import GruposService
 from src.trabajos_practicos.use_cases.pedidos import (
@@ -41,9 +42,11 @@ class FinalesService:
         finales = await self.de_la_comision(grupos)
         return next(final for final in finales if final.grupo.id == pedido.grupo_id)
 
-    async def de_todos(self, pedido: PedidoEnComision) -> list[FinalDelGrupo]:
-        """Las de todos los grupos de la comisión, por número."""
-        return await self.de_la_comision(await self._grupos.para_consultar(pedido))
+    async def resumen(self, pedido: PedidoEnComision) -> ResumenDeLaComision:
+        """Todo lo evaluado en la comisión, para un docente de ella, aunque esté cerrada."""
+        grupos = await self._grupos.para_consultar(pedido)
+        vigentes = {entrega.id: entrega.nombre for entrega in _vigentes(grupos)}
+        return ResumenDeLaComision(grupos, await self.de_la_comision(grupos), vigentes)
 
     async def para_modificar(self, pedido: PedidoSobreGrupo) -> FinalDelGrupo:
         """La de un grupo, si a quien la pide le toca y no está cerrada.
