@@ -1,6 +1,6 @@
 # 15 Componentes — Trabajos Prácticos (C4 nivel 3)
 
-> Vista escrita con el código de `US-14.1.1`, `US-14.1.2` y `US-14.2.1` (Incremento 14, 2027-01-01, sin baseline todavía). Crece con cada historia del incremento: por ahora cubre la definición del trabajo, los grupos y la evaluación de cada docente, no el cálculo de la nota ni el cierre. Plantilla: `_plantilla-vista.md`.
+> Vista escrita con el código de `US-14.1.1`, `US-14.1.2`, `US-14.2.1` y `US-14.2.2` (Incremento 14, 2027-01-01, sin baseline todavía). Crece con cada historia del incremento: por ahora cubre la definición del trabajo, los grupos, la evaluación de cada docente y la nota de cada entrega, no la nota final. Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 Mostrar cómo está armado por dentro el BC Trabajos Prácticos: capas, casos de uso, puertos, tablas y rutas.
@@ -28,7 +28,7 @@ flowchart TB
         repo["repositories/
         trabajo_practico · grupo
         evaluacion · uso_query"]
-        db["db/models.py (14 tablas)"]
+        db["db/models.py (15 tablas)"]
         pub["publico.py
         UsoDeTrabajosPracticos"]
     end
@@ -36,14 +36,16 @@ flowchart TB
         ctl["controllers/
         trabajos · entregas · aplicaciones
         grupos · reparto
-        evaluaciones · tablero"]
+        evaluaciones · tablero
+        revision"]
         pre["presenters/"]
     end
     subgraph uc["use_cases"]
         u["consultar · definir · cambiar
         entregas · usar en otra comisión
         armar y repartir grupos
-        evaluar · tablero"]
+        evaluar · tablero
+        revisar · cerrar · reabrir"]
         per["permisos · GruposService
         EvaluacionesService"]
     end
@@ -53,7 +55,8 @@ flowchart TB
         Aplicacion · Anulacion
         Grupo · GruposDeLaComision
         EvaluacionDeEntrega
-        EvaluacionAbierta · Tablero"]
+        EvaluacionAbierta · Tablero
+        NotaDelGrupo · Revision"]
         p["ports/ (6)"]
     end
     comp["src/composicion"]
@@ -78,16 +81,20 @@ flowchart TB
 | entities | `TrabajoPractico`, `Entrega`, `Criterio`, `Pesos`, `Aplicacion`, `Anulacion` | Reglas del trabajo: pesos que suman 100, rúbrica fija, un trabajo por comisión, copia y anulación | `entities/trabajo_practico.py` |
 | entities | `Grupo`, `Asignacion`, `Renglon` | Integrantes, docentes del grupo y de una sola entrega, y qué cambió | `entities/grupo.py` |
 | entities | `GruposDeLaComision`, `Participantes` | Reglas entre los grupos de una comisión y quienes la cursan hoy | `entities/grupos_de_la_comision.py`, `participantes.py` |
-| entities | `EvaluacionDeEntrega`, `EvaluacionDeDocente`, `RenglonDeEvaluacion` | Lo que marcó y anotó cada docente, si confirmó y qué corrigió después | `entities/evaluacion_de_entrega.py` |
+| entities | `EvaluacionDeEntrega`, `EvaluacionDeDocente`, `Cierre` | Lo que marcó y anotó cada docente, si confirmó, y el cierre: para quiénes vale la nota y qué docentes contaron | `entities/evaluacion_de_entrega.py` |
+| entities | `RenglonDeEvaluacion`, `Revision` | El historial, desde la primera confirmación, y lo que se mira para decidir el cierre | `entities/historial_de_evaluacion.py`, `revision.py` |
+| entities | Funciones de `notas` | El cálculo, con fracciones: nota del docente, de la entrega y del criterio, nivel, redondeo, y cuál le cuenta a un estudiante | `entities/notas.py` |
+| entities | `NotaDelGrupo` | Qué docentes hacen la nota, quién la ve, cerrarla y reabrirla | `entities/nota_del_grupo.py` |
 | entities | `EvaluacionAbierta`, `Tablero` | Las reglas que miran la rúbrica y el reparto: a quién le toca, entrega anulada, criterio que ya no existe; y el estado de cada grupo | `entities/evaluacion_abierta.py`, `tablero.py` |
 | entities/ports | `TrabajoPracticoRepositoryPort`, `GrupoRepositoryPort`, `EvaluacionRepositoryPort`, `ComisionesPort`, `ParticipantesPort`, `MateriasPort` | Contratos hacia la persistencia, Identidad y Banco | `entities/ports/` |
 | use_cases | `PermisosDeComision`, `PermisosDeTrabajo` | Quién consulta (docente con una comisión en la materia), quién modifica (docente de una comisión donde se aplica) y si admite cambios | `use_cases/permisos.py` |
 | use_cases | `GruposService` | Abre los grupos para un docente de la comisión, con autor y hora, y los guarda | `use_cases/grupos_service.py` |
 | use_cases | `EvaluacionesService` | Abre la evaluación de un grupo, con los bloqueos en orden: primero el trabajo, después la evaluación | `use_cases/evaluaciones_service.py` |
 | use_cases | Consultar, marcar, anotar, confirmar y ver el tablero | Una operación por caso de uso | `use_cases/evaluar.py`, `consultar_tablero.py` |
+| use_cases | Revisar, cerrar y reabrir | El cierre bloquea el trabajo y la evaluación, y compara la nota con la que vio el docente | `use_cases/cerrar_entrega.py` |
 | use_cases | Armar, sumar, cambiar de grupo, asignar docentes | Una operación por caso de uso; devuelven todos los grupos | `use_cases/armar_grupos.py`, `repartir_grupos.py` |
 | use_cases | Consultar, definir, cambiar, entregas, aplicar, copiar y anular | Una operación por caso de uso | `use_cases/` |
-| interface_adapters | Siete controllers y cuatro presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`). El de la evaluación deja afuera los valores y las observaciones de los demás docentes | `interface_adapters/` |
+| interface_adapters | Ocho controllers y seis presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`). El de la evaluación deja afuera los valores y las observaciones de los demás docentes | `interface_adapters/` |
 | frameworks | Repositorios SQL | Guardan cada agregado entero; traducen las restricciones únicas a `comision_con_trabajo` y `ya_tiene_grupo` | `frameworks/repositories/` |
 | (raíz del BC) | `publico.py`: `UsoDeTrabajosPracticos` | Dice si una comisión o una materia tiene trabajo práctico, y si una cuenta figura en alguno | `publico.py` |
 
@@ -110,6 +117,8 @@ Todas bajo `/api` y solo para el Docente.
 | `GET /grupos/{id}/entregas/{entrega_id}/evaluacion` | La rúbrica con lo que marcó quien consulta y quiénes confirmaron |
 | `PUT …/evaluacion/criterios/{criterio_id}`, `PUT …/evaluacion/observacion` | Marca un criterio; guarda la observación. Se pueden repetir |
 | `POST …/evaluacion/confirmacion` | Da por terminada la evaluación de quien consulta |
+| `GET /grupos/{id}/entregas/{entrega_id}/revision` | La nota, de dónde sale y el historial; sin notas para quien todavía no las puede ver |
+| `POST …/cierre`, `POST …/reapertura` | Da por buena la nota que se vio; permite volver a corregir |
 
 ## Relaciones con otros BC
 
@@ -128,7 +137,9 @@ Todas bajo `/api` y solo para el Docente.
 - Dos pedidos simultáneos no dejan dos trabajos en una comisión: lo impide una restricción única.
 - Un estudiante figura en un solo grupo de la comisión: lo sostiene otra restricción única. Quien se da de baja sigue figurando pero no se muestra, y si vuelve, vuelve a su grupo.
 - Una entrega con la rúbrica fija no se modifica. La marca la pone la primera evaluación confirmada, en cualquier comisión.
-- Ninguna respuesta trae lo que marcó o anotó otro docente (`RNF-SEG-3`).
+- Antes del cierre, lo que marcó o anotó otro docente solo lo ve quien ya confirmó la suya (`RNF-SEG-3`).
+- Una entrega cerrada no se modifica sin reabrirla, ni cambia de docentes. Al volver a cerrar se conservan los integrantes y el orden del primer cierre.
+- La nota se calcula siempre en el servidor y sin punto flotante (`RNF-EXAC-1`); viaja redondeada y con su nivel.
 - Editar una rúbrica que no quedó fija borra lo marcado con los criterios que cambiaron.
 
 ## Cómo verificar esta vista contra el código

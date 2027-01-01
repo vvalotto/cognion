@@ -10866,6 +10866,11 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.trabajos_practicos.frameworks.api.revision_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
      "usa"
     ],
@@ -10910,6 +10915,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.entities.evaluacion_de_entrega",
+     "src.trabajos_practicos.entities.historial_de_evaluacion",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.entities.grupo",
      "src.trabajos_practicos.entities.errors",
      "usa"
@@ -10935,6 +10945,36 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.entities.historial_de_evaluacion",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.nota_del_grupo",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.nota_del_grupo",
+     "src.trabajos_practicos.entities.evaluacion_abierta",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.nota_del_grupo",
+     "src.trabajos_practicos.entities.evaluacion_de_entrega",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.nota_del_grupo",
+     "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.notas",
+     "src.trabajos_practicos.entities.evaluacion_de_entrega",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.entities.participantes",
      "src.trabajos_practicos.entities.errors",
      "usa"
@@ -10952,6 +10992,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.entities.ports.evaluacion_repository_port",
      "src.trabajos_practicos.entities.evaluacion_de_entrega",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.evaluacion_repository_port",
+     "src.trabajos_practicos.entities.historial_de_evaluacion",
      "usa"
     ],
     [
@@ -10995,6 +11040,21 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.trabajos_practicos.entities.revision",
+     "src.trabajos_practicos.entities.evaluacion_abierta",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.revision",
+     "src.trabajos_practicos.entities.historial_de_evaluacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.revision",
+     "src.trabajos_practicos.entities.nota_del_grupo",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.entities.tablero",
      "src.trabajos_practicos.entities.evaluacion_de_entrega",
      "usa"
@@ -11007,6 +11067,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.entities.tablero",
      "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.tablero",
+     "src.trabajos_practicos.entities.notas",
      "usa"
     ],
     [
@@ -11130,6 +11195,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.frameworks.api.revision_router",
+     "src.trabajos_practicos.interface_adapters.controllers.revision_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.revision_router",
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.revision_router",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
      "src.trabajos_practicos.interface_adapters.controllers.entregas_controller",
      "usa"
@@ -11156,6 +11236,16 @@ window.BCDATA = {
     ],
     [
      "src.trabajos_practicos.frameworks.repositories.evaluacion_repository",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.evaluacion_repository",
+     "src.trabajos_practicos.entities.historial_de_evaluacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.evaluacion_repository",
      "tabla:trabajo_practico_evaluacion",
      "usa"
     ],
@@ -11167,6 +11257,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.frameworks.repositories.evaluacion_repository",
      "tabla:trabajo_practico_evaluacion_historial",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.evaluacion_repository",
+     "tabla:trabajo_practico_evaluacion_integrante",
      "usa"
     ],
     [
@@ -11276,6 +11371,16 @@ window.BCDATA = {
     ],
     [
      "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_evaluacion_historial",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_evaluacion_integrante",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
      "tabla:trabajo_practico_grupo_docente",
      "usa"
     ],
@@ -11380,6 +11485,21 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.interface_adapters.controllers.revision_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.revision_controller",
+     "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.revision_controller",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.interface_adapters.controllers.tablero_controller",
      "src.trabajos_practicos.interface_adapters.presenters.tablero_presenter",
      "usa"
@@ -11455,6 +11575,46 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.interface_adapters.presenters.notas_presenter",
+     "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "src.trabajos_practicos.entities.evaluacion_abierta",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "src.trabajos_practicos.entities.historial_de_evaluacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "src.trabajos_practicos.entities.revision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.evaluacion_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.notas_presenter",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.interface_adapters.presenters.tablero_presenter",
      "src.trabajos_practicos.entities.grupo",
      "usa"
@@ -11472,6 +11632,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.interface_adapters.presenters.tablero_presenter",
      "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.tablero_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.notas_presenter",
      "usa"
     ],
     [
@@ -11517,6 +11682,36 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.use_cases.cambiar_trabajo_practico",
      "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "src.trabajos_practicos.entities.nota_del_grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "src.trabajos_practicos.entities.ports.evaluacion_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "src.trabajos_practicos.entities.ports.participantes_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "src.trabajos_practicos.entities.revision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "src.trabajos_practicos.use_cases.evaluaciones_service",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "src.trabajos_practicos.use_cases.pedidos",
      "usa"
     ],
     [
@@ -11637,6 +11832,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.use_cases.evaluaciones_service",
      "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.evaluaciones_service",
+     "src.trabajos_practicos.entities.nota_del_grupo",
      "usa"
     ],
     [
@@ -11762,6 +11962,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.use_cases.repartir_grupos",
      "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.repartir_grupos",
+     "src.trabajos_practicos.entities.ports.evaluacion_repository_port",
      "usa"
     ],
     [
@@ -11883,9 +12088,9 @@ window.BCDATA = {
      "id": "src.trabajos_practicos.entities.evaluacion_de_entrega",
      "items": [
       "Valor",
-      "HechoDeEvaluacion",
-      "RenglonDeEvaluacion",
+      "EstadoDeEntrega",
       "EvaluacionDeDocente",
+      "Cierre",
       "EvaluacionDeEntrega"
      ],
      "t": "EvaluacionDeEntrega"
@@ -11918,6 +12123,17 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "La nota de un grupo en una entrega: quiénes la hacen, quién la ve, el cierre y la reapertura.",
+     "file": "src/trabajos_practicos/entities/nota_del_grupo.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.nota_del_grupo",
+     "items": [
+      "NotaDelGrupo"
+     ],
+     "t": "NotaDelGrupo"
+    },
+    {
+     "col": "dominio",
      "d": "Quiénes están hoy en una comisión, según Identidad.",
      "file": "src/trabajos_practicos/entities/participantes.py",
      "grupo": "Agregado",
@@ -11926,6 +12142,17 @@ window.BCDATA = {
       "Participantes"
      ],
      "t": "Participantes"
+    },
+    {
+     "col": "dominio",
+     "d": "Lo que se mira para decidir si se cierra la entrega de un grupo (`RF-31`).",
+     "file": "src/trabajos_practicos/entities/revision.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.revision",
+     "items": [
+      "Revision"
+     ],
+     "t": "Revision"
     },
     {
      "col": "dominio",
@@ -11989,9 +12216,34 @@ window.BCDATA = {
       "UnicoIntegrante",
       "NoEvaluaAlGrupo",
       "CriteriosSinMarcar",
+      "EntregaCerrada",
+      "EntregaNoCerrada",
+      "NotaCambiada",
+      "FaltaTuEvaluacion",
       "RubricaCambiada"
      ],
      "t": "errors"
+    },
+    {
+     "col": "dominio",
+     "d": "El historial de una evaluación: de solo agregar, desde que alguien confirma (`RNF-TRAZ-1`).",
+     "file": "src/trabajos_practicos/entities/historial_de_evaluacion.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.historial_de_evaluacion",
+     "items": [
+      "HechoDeEvaluacion",
+      "RenglonDeEvaluacion"
+     ],
+     "t": "historial_de_evaluacion"
+    },
+    {
+     "col": "dominio",
+     "d": "Cálculo de las notas de una entrega, con fracciones: no se pierde nada al promediar (`RF-31`).",
+     "file": "src/trabajos_practicos/entities/notas.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.notas",
+     "items": [],
+     "t": "notas"
     },
     {
      "col": "entrada",
@@ -12050,6 +12302,19 @@ window.BCDATA = {
     },
     {
      "col": "entrada",
+     "d": "Router FastAPI para revisar, cerrar y reabrir la entrega de un grupo (`RF-31`).",
+     "file": "src/trabajos_practicos/frameworks/api/revision_router.py",
+     "grupo": "Routers",
+     "id": "src.trabajos_practicos.frameworks.api.revision_router",
+     "items": [
+      "GET /grupos/{grupo_id}/entregas/{entrega_id}/revision",
+      "POST /grupos/{grupo_id}/entregas/{entrega_id}/cierre",
+      "POST /grupos/{grupo_id}/entregas/{entrega_id}/reapertura"
+     ],
+     "t": "revision_router"
+    },
+    {
+     "col": "entrada",
      "d": "Router FastAPI del trabajo práctico y sus entregas (`RF-27`).",
      "file": "src/trabajos_practicos/frameworks/api/trabajos_practicos_router.py",
      "grupo": "Routers",
@@ -12082,6 +12347,7 @@ window.BCDATA = {
      "id": "externo:identidad:codigo",
      "items": [
       "ComisionesDeIdentidad",
+      "CuentasDeIdentidad",
       "EstadoDeComisiones",
       "ParticipantesDeComision"
      ],
@@ -12168,6 +12434,15 @@ window.BCDATA = {
      "items": [],
      "s": "HistorialDeEvaluacionModel",
      "t": "trabajo_practico_evaluacion_historial"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_evaluacion_integrante",
+     "items": [],
+     "s": "IntegranteAlCierreModel",
+     "t": "trabajo_practico_evaluacion_integrante"
     },
     {
      "col": "externos",
@@ -12260,6 +12535,17 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Presenter de las notas: con dos decimales y su nivel (`RF-31`).",
+     "file": "src/trabajos_practicos/interface_adapters/presenters/notas_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.trabajos_practicos.interface_adapters.presenters.notas_presenter",
+     "items": [
+      "NotaSalida"
+     ],
+     "t": "NotaSalida"
+    },
+    {
+     "col": "ia",
      "d": "Controller de quién evalúa a cada grupo.",
      "file": "src/trabajos_practicos/interface_adapters/controllers/reparto_controller.py",
      "grupo": "Controllers",
@@ -12268,6 +12554,17 @@ window.BCDATA = {
       "RepartoController"
      ],
      "t": "RepartoController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de la nota de un grupo en una entrega.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/revision_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.revision_controller",
+     "items": [
+      "RevisionController"
+     ],
+     "t": "RevisionController"
     },
     {
      "col": "ia",
@@ -12320,7 +12617,23 @@ window.BCDATA = {
     },
     {
      "col": "ia",
-     "d": "Presenter del tablero: el estado de cada grupo, sin notas ni valores (`RF-30`).",
+     "d": "Presenter de la revisión: quien todavía no ve las notas recibe solo quiénes confirmaron.",
+     "file": "src/trabajos_practicos/interface_adapters/presenters/revision_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
+     "items": [
+      "ValorDeDocenteSalida",
+      "CriterioRevisadoSalida",
+      "NotaDeDocenteSalida",
+      "CambioSalida",
+      "NotasDeEntregaSalida",
+      "RevisionSalida"
+     ],
+     "t": "revision_presenter"
+    },
+    {
+     "col": "ia",
+     "d": "Presenter del tablero: el estado de cada grupo, con su nota solo si está cerrada.",
      "file": "src/trabajos_practicos/interface_adapters/presenters/tablero_presenter.py",
      "grupo": "Presenters",
      "id": "src.trabajos_practicos.interface_adapters.presenters.tablero_presenter",
@@ -12547,6 +12860,19 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Casos de uso para revisar la nota de un grupo, cerrarla y reabrirla (`RF-31`).",
+     "file": "src/trabajos_practicos/use_cases/cerrar_entrega.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.cerrar_entrega",
+     "items": [
+      "ConsultarRevisionUseCase",
+      "CerrarEntregaUseCase",
+      "ReabrirEntregaUseCase"
+     ],
+     "t": "cerrar_entrega"
+    },
+    {
+     "col": "uc",
      "d": "Caso de uso del tablero: cómo va cada grupo de la comisión en una entrega.",
      "file": "src/trabajos_practicos/use_cases/consultar_tablero.py",
      "grupo": "Consultas",
@@ -12657,7 +12983,8 @@ window.BCDATA = {
       "PedidoDeDocentes",
       "PedidoDeEvaluacion",
       "PedidoDeMarca",
-      "PedidoDeObservacion"
+      "PedidoDeObservacion",
+      "PedidoDeCierre"
      ],
      "t": "pedidos"
     },
@@ -12887,10 +13214,10 @@ window.BCDATA = {
    },
    "trabajos_practicos": {
     "capas": {
-     "entities": 14,
-     "frameworks": 18,
-     "interface_adapters": 11,
-     "use_cases": 14
+     "entities": 18,
+     "frameworks": 20,
+     "interface_adapters": 14,
+     "use_cases": 15
     },
     "persistencia": "Estado en tablas",
     "shared": 16,
@@ -13040,6 +13367,7 @@ window.BCDATA = {
    ],
    "usa": [
     "ComisionesDeIdentidad (otro)",
+    "CuentasDeIdentidad (otro)",
     "EstadoDeComisiones (otro)",
     "ParticipantesDeComision (otro)"
    ]
