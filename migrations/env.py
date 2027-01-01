@@ -28,12 +28,12 @@ from src.actividad_evaluativa.frameworks.db import (  # noqa: F401,E402
 from src.analytics.frameworks.db import models as analytics_models  # noqa: F401,E402
 from src.banco_preguntas.frameworks.db import models as banco_preguntas_models  # noqa: F401,E402
 from src.identidad.frameworks.db import models as identidad_models  # noqa: F401,E402
-from src.trabajos_practicos.frameworks.db import (  # noqa: F401,E402
-    models as trabajos_practicos_models,
-)
 
 # Cada BC agrega su Base.metadata acá cuando tenga modelos ORM propios.
 from src.shared.frameworks.db import Base
+from src.trabajos_practicos.frameworks.db import (  # noqa: F401,E402
+    models as trabajos_practicos_models,
+)
 
 target_metadata = Base.metadata
 

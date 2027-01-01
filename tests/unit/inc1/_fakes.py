@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
-from src.identidad.entities.ports.uso_de_comision_port import UsoDeComisionPort
 from src.identidad.entities.bloqueo_cuenta import es_administrador_operativo
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.conflicto_de_apertura import EstudianteEnOtraComision
@@ -29,6 +28,7 @@ from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.token_recuperacion_password_repository_port import (
     TokenRecuperacionPasswordRepositoryPort,
 )
+from src.identidad.entities.ports.uso_de_comision_port import UsoDeComisionPort
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
 from src.identidad.entities.resultado_paginado_cuentas import ResultadoPaginadoCuentas
 from src.identidad.entities.token_recuperacion_password import TokenRecuperacionPassword
