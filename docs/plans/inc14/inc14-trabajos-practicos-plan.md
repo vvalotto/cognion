@@ -31,7 +31,7 @@ Según `docs/plans/WORKFLOW-DESARROLLO.md`. Cada paso lo aprueba Víctor antes d
 | 2. Event storming | Hecho: 8 dudas resueltas con Víctor (2026-12-31) | [Modelo](../../design/domain/BC-trabajos-practicos-modelo.md) §1 a §3 y §6, con sus diagramas en PDF y PNG |
 | 3. Modelo de dominio | Hecho: aprobado por Víctor (2026-12-31) | [El mismo documento](../../design/domain/BC-trabajos-practicos-modelo.md), §4, §5 y §7 |
 | 4. Contexto acotado | Hecho: aprobado por Víctor (2026-12-31) | [`ADR-044`](../../adr/ADR-044-contexto-trabajos-practicos.md) |
-| 5. Maquetas | Prototipo probado en el iPhone y wireframes | `docs/design/ux/` |
+| 5. Maquetas | Hecho: aprobado por Víctor (2027-01-01). Sin registrar: la prueba en el iPhone real y el tiempo máximo para evaluar un grupo | [Wireframes](../../design/ux/wireframes-trabajos-practicos.md) y [prototipo](../../design/ux/prototipos/trabajos-practicos.html) |
 | 6. Plan definitivo | Historias revisadas, especificaciones, Milestone e Issues | Este plan y `docs/specs/inc14/` |
 
 Además, antes de la primera historia: actualizar `quality-agents` a `0.5.1` y calibrar umbrales, como se decidió para el
