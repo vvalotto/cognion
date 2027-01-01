@@ -10871,6 +10871,11 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.trabajos_practicos.frameworks.api.resumen_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.trabajos_practicos.frameworks.api.revision_router",
      "usa"
     ],
@@ -11170,6 +11175,26 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.trabajos_practicos.entities.resumen",
+     "src.trabajos_practicos.entities.evaluacion_de_entrega",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.resumen",
+     "src.trabajos_practicos.entities.final_del_grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.resumen",
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.resumen",
+     "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.entities.revision",
      "src.trabajos_practicos.entities.evaluacion_abierta",
      "usa"
@@ -11351,6 +11376,21 @@ window.BCDATA = {
     ],
     [
      "src.trabajos_practicos.frameworks.api.reparto_router",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.resumen_router",
+     "src.trabajos_practicos.interface_adapters.controllers.resumen_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.resumen_router",
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.resumen_router",
      "src.trabajos_practicos.use_cases.pedidos",
      "usa"
     ],
@@ -11715,6 +11755,26 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.interface_adapters.controllers.resumen_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.resumen_controller",
+     "src.trabajos_practicos.use_cases.consultar_resumen",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.resumen_controller",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.resumen_controller",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.interface_adapters.controllers.revision_controller",
      "src.trabajos_practicos.interface_adapters.presenters.revision_presenter",
      "usa"
@@ -11842,6 +11902,51 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.interface_adapters.presenters.notas_presenter",
      "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.entities.calculo_final",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.entities.docente_de_final",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.entities.final_del_grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.entities.notas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.entities.resumen",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.interface_adapters.presenters.notas_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
      "usa"
     ],
     [
@@ -12070,6 +12175,31 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.use_cases.consultar_resumen",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_resumen",
+     "src.trabajos_practicos.entities.resumen",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_resumen",
+     "src.trabajos_practicos.use_cases.finales_service",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_resumen",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_resumen",
+     "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.use_cases.consultar_tablero",
      "src.trabajos_practicos.entities.ports.evaluacion_repository_port",
      "usa"
@@ -12277,6 +12407,11 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.use_cases.finales_service",
      "src.trabajos_practicos.entities.ports.todas_las_evaluaciones_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.finales_service",
+     "src.trabajos_practicos.entities.resumen",
      "usa"
     ],
     [
@@ -12758,6 +12893,20 @@ window.BCDATA = {
      "t": "notas"
     },
     {
+     "col": "dominio",
+     "d": "El resumen de una comisión: las notas de todos los grupos y qué falta cerrar (`RF-33`).",
+     "file": "src/trabajos_practicos/entities/resumen.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.resumen",
+     "items": [
+      "EstadoEnResumen",
+      "Casillero",
+      "Pendiente",
+      "ResumenDeLaComision"
+     ],
+     "t": "resumen"
+    },
+    {
      "col": "entrada",
      "d": "Router FastAPI del uso de un trabajo práctico en las comisiones (`RF-27`).",
      "file": "src/trabajos_practicos/frameworks/api/aplicaciones_router.py",
@@ -12829,6 +12978,19 @@ window.BCDATA = {
       "DELETE /grupos/{grupo_id}/entregas/{entrega_id}/docentes"
      ],
      "t": "reparto_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI del resumen de la comisión y de lo que falta cerrar (`RF-33`).",
+     "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+     "grupo": "Routers",
+     "id": "src.trabajos_practicos.frameworks.api.resumen_router",
+     "items": [
+      "GET /trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen",
+      "GET /trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen.pdf",
+      "GET /trabajos-practicos/comisiones/{comision_id}/pendientes"
+     ],
+     "t": "resumen_router"
     },
     {
      "col": "entrada",
@@ -13123,6 +13285,17 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller del resumen de la comisión.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.resumen_controller",
+     "items": [
+      "ResumenController"
+     ],
+     "t": "ResumenController"
+    },
+    {
+     "col": "ia",
      "d": "Controller de la nota de un grupo en una entrega.",
      "file": "src/trabajos_practicos/interface_adapters/controllers/revision_controller.py",
      "grupo": "Controllers",
@@ -13209,6 +13382,23 @@ window.BCDATA = {
       "GruposSalida"
      ],
      "t": "grupos_presenter"
+    },
+    {
+     "col": "ia",
+     "d": "Presenter del resumen: las mismas notas para la pantalla y para el PDF.",
+     "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.trabajos_practicos.interface_adapters.presenters.resumen_presenter",
+     "items": [
+      "TotalesSalida",
+      "EntregaDelResumenSalida",
+      "CasilleroSalida",
+      "GrupoDelResumenSalida",
+      "EstudianteDelResumenSalida",
+      "ResumenSalida",
+      "PendienteSalida"
+     ],
+     "t": "resumen_presenter"
     },
     {
      "col": "ia",
@@ -13525,6 +13715,18 @@ window.BCDATA = {
       "ReabrirFinalUseCase"
      ],
      "t": "cerrar_final"
+    },
+    {
+     "col": "uc",
+     "d": "Casos de uso del resumen de la comisión y de lo que falta cerrar (`RF-33`).",
+     "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+     "grupo": "Consultas",
+     "id": "src.trabajos_practicos.use_cases.consultar_resumen",
+     "items": [
+      "ConsultarResumenUseCase",
+      "ConsultarPendientesUseCase"
+     ],
+     "t": "consultar_resumen"
     },
     {
      "col": "uc",
@@ -13907,28 +14109,38 @@ window.BCDATA = {
    },
    "trabajos_practicos": {
     "capas": {
-     "entities": 26,
-     "frameworks": 24,
-     "interface_adapters": 16,
-     "use_cases": 20
+     "entities": 27,
+     "frameworks": 27,
+     "interface_adapters": 18,
+     "use_cases": 21
     },
     "persistencia": "Estado en tablas",
-    "shared": 16,
+    "shared": 19,
     "shared_usa": [
+     "ALTO_LINEA",
+     "AZUL",
      "Base",
      "Conflicto",
+     "DocumentoPdf",
+     "FAMILIA",
+     "GRIS",
      "JWTIssuerPort",
      "JWTPayload",
+     "LINEA",
+     "MARGEN",
      "NoAutorizado",
      "NoEncontrado",
      "PyJWTIssuer",
      "ReglaViolada",
      "Reloj",
      "RelojDelSistema",
+     "SIN_DATO",
      "SessionDep",
+     "TEXTO",
      "TipoPerfil",
      "build_get_current_user",
      "get_cuenta_activa_port",
+     "hora_argentina",
      "require_rol"
     ],
     "sigla": "CRUD"
