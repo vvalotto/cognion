@@ -12,6 +12,7 @@ from src.shared.interface_adapters.security.get_current_user import build_get_cu
 from src.shared.interface_adapters.security.require_rol import require_rol
 from src.trabajos_practicos.frameworks.adapters.fabricas import (
     crear_adaptador_de_comisiones,
+    crear_adaptador_de_inscripciones,
     crear_adaptador_de_materias,
     crear_adaptador_de_participantes,
 )
@@ -43,6 +44,9 @@ from src.trabajos_practicos.interface_adapters.controllers.final_controller impo
 )
 from src.trabajos_practicos.interface_adapters.controllers.grupos_controller import (
     GruposController,
+)
+from src.trabajos_practicos.interface_adapters.controllers.mis_trabajos_controller import (
+    MisTrabajosController,
 )
 from src.trabajos_practicos.interface_adapters.controllers.reparto_controller import (
     RepartoController,
@@ -108,6 +112,11 @@ from src.trabajos_practicos.use_cases.evaluar_final import (
 from src.trabajos_practicos.use_cases.finales_service import FinalesService
 from src.trabajos_practicos.use_cases.grupos_service import GruposService
 from src.trabajos_practicos.use_cases.guarda_de_nota_final import GuardaDeNotaFinal
+from src.trabajos_practicos.use_cases.mis_trabajos import (
+    GrupoDelEstudianteService,
+    ListarMisTrabajosUseCase,
+    VerMiTrabajoUseCase,
+)
 from src.trabajos_practicos.use_cases.permisos import PermisosDeComision, PermisosDeTrabajo
 from src.trabajos_practicos.use_cases.repartir_grupos import (
     AsignarDocentesUseCase,
@@ -296,6 +305,25 @@ def get_resumen_controller(session: SessionDep) -> ResumenController:
     )
 
 
+def get_mis_trabajos_controller(session: SessionDep) -> MisTrabajosController:
+    """Arma el controller del estudiante con sus dependencias concretas."""
+    listar = ListarMisTrabajosUseCase(
+        crear_adaptador_de_inscripciones(session), SQLAlchemyTrabajoPracticoRepository(session)
+    )
+    return MisTrabajosController(
+        listar,
+        VerMiTrabajoUseCase(
+            listar,
+            SQLAlchemyGrupoRepository(session),
+            SQLAlchemyTodasLasEvaluaciones(session),
+            GrupoDelEstudianteService(
+                crear_adaptador_de_participantes(session), SQLAlchemyFinalRepository(session)
+            ),
+        ),
+        _detalle(session),
+    )
+
+
 def get_jwt_issuer() -> JWTIssuerPort:
     """Provee la implementación de emisor de JWT a usar."""
     return PyJWTIssuer()
@@ -306,3 +334,6 @@ get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_po
 
 require_docente = require_rol([TipoPerfil.DOCENTE], get_current_user)
 """Dependency que exige rol `docente`: los trabajos prácticos los gestionan solo los docentes."""
+
+require_estudiante = require_rol([TipoPerfil.ESTUDIANTE], get_current_user)
+"""Dependency que exige rol `estudiante`, para ver sus propias notas."""

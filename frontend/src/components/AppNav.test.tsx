@@ -40,7 +40,13 @@ describe("AppNav", () => {
     expect(screen.getByRole("link", { name: "Mis materias" })).toHaveAttribute("href", "/mis-materias")
     expect(screen.getByText("Mis Actividades")).toBeInTheDocument()
     expect(screen.getByText("Mi Desempeño")).toBeInTheDocument()
-    expect(screen.getAllByRole("link")).toHaveLength(4)
+    expect(screen.getAllByRole("link").map(({ textContent }) => textContent)).toEqual([
+      "Inicio",
+      "Mis materias",
+      "Mis Actividades",
+      "Trabajos prácticos",
+      "Mi Desempeño",
+    ])
   })
 
   it("Administrador ve sus 3 ítems — las Comisiones se gestionan desde Materias", () => {

@@ -95,6 +95,7 @@ Línea punteada con texto: lectura de un modelo ORM ajeno (solo Analytics) o de 
 | Notificaciones | Identidad | `ComisionConsultaPort` | **Interfaz pública** `identidad.publico`, conectada desde `src/composicion/` (`US-12.4.3`) | Customer-Supplier | `composicion/adaptadores.py` (`ComisionesDesdeIdentidad`) |
 | Trabajos Prácticos | Identidad | `ComisionesPort` | **Interfaz pública** `identidad.publico` | Customer-Supplier | `trabajos_practicos/…/comisiones_port_in_process.py` |
 | Trabajos Prácticos | Identidad | `ParticipantesPort` | **Interfaz pública** `identidad.publico` | Customer-Supplier | `trabajos_practicos/…/participantes_port_in_process.py` |
+| Trabajos Prácticos | Identidad | `InscripcionesPort` | **Interfaz pública** `identidad.publico` (`US-14.3.3`) | Customer-Supplier | `trabajos_practicos/…/inscripciones_port_in_process.py` |
 | Trabajos Prácticos | Banco | `MateriasPort` | **Interfaz pública** `banco_preguntas.publico` | Customer-Supplier | `trabajos_practicos/…/materias_port_in_process.py` |
 | Identidad | Trabajos Prácticos | `UsoEnTrabajosPort` | **Interfaz pública** `trabajos_practicos.publico`, conectada desde `src/composicion/` (`US-14.1.1`; cuentas, `US-14.1.2`) | Customer-Supplier | `composicion/adaptadores.py` (`UsoDesdeTrabajos`) |
 | Banco | Trabajos Prácticos | `UsoDeMateriaPort` | **Interfaz pública** `trabajos_practicos.publico`, conectada desde `src/composicion/` (`US-14.1.1`) | Customer-Supplier | `composicion/adaptadores.py` (`UsoDeMateriaDesdeTrabajos`) |

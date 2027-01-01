@@ -103,6 +103,24 @@ pantalla avisó, no dejó confirmar y guardó todo sola cuando volvió.
 
 **Sin probar:** en un iPhone, y el tiempo que lleva evaluar un grupo (`RNF-USA-3`).
 
+### Cierre de la Iteración 3 (2027-01-01)
+
+`US-14.3.1`, `US-14.3.2` y `US-14.3.3` terminadas. `RF-32`, `RF-33` y `RF-34` quedan implementados en la rama del incremento, y con
+ellos todos los del incremento.
+
+| Control | Resultado |
+|---|---|
+| DesignReviewer | 161 advertencias de 161, 0 bloqueantes |
+| Suite | 2402 unitarios, 905 de integración, 949 BDD, 1137 de Vitest; cobertura 98 % |
+| Planilla real de un cuatrimestre | Coinciden las 31 notas finales de 12 grupos |
+| Navegador real, contra el backend y una base descartable | Sin errores, en ancho de celular; «Resumen» y la vista del estudiante, también en escritorio |
+
+**Recorrido en el navegador:** material, oral y una ausencia en un grupo; cerrar la nota final; resumen y PDF; diálogo de cierre de la
+comisión con lo pendiente; las notas como estudiante, con todo cerrado y sin ninguna nota. Reabrir una entrega con la nota final
+cerrada se rechazó y dijo qué grupo reabrir. Se corrigieron cuatro detalles de presentación.
+
+**Sin probar:** en un iPhone, y el tiempo que lleva evaluar un grupo (`RNF-USA-3`).
+
 ## Decidido al especificar (Víctor, 2027-01-01)
 
 Aparecieron al escribir las especificaciones: no estaban en el modelo ni en los requerimientos. De D1 a D7 son reglas del dominio y

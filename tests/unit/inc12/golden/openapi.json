@@ -3267,6 +3267,25 @@
     "title": "InscripcionResponse",
     "type": "object"
    },
+   "IntegranteResponse": {
+    "description": "Alguien de su grupo.",
+    "properties": {
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "soy_yo": {
+      "title": "Soy Yo",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "nombre",
+     "soy_yo"
+    ],
+    "title": "IntegranteResponse",
+    "type": "object"
+   },
    "LoginRequest": {
     "description": "Body de la request de autenticación.",
     "properties": {
@@ -3461,6 +3480,281 @@
      "valor"
     ],
     "title": "MaterialRequest",
+    "type": "object"
+   },
+   "MiCriterioResponse": {
+    "description": "Un criterio de la rúbrica; con nota solo si la entrega está cerrada.",
+    "properties": {
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "texto",
+     "nota"
+    ],
+    "title": "MiCriterioResponse",
+    "type": "object"
+   },
+   "MiEntregaResponse": {
+    "description": "Una entrega; con nota solo si está cerrada.",
+    "properties": {
+     "consigna": {
+      "title": "Consigna",
+      "type": "string"
+     },
+     "criterios": {
+      "items": {
+       "$ref": "#/components/schemas/MiCriterioResponse"
+      },
+      "title": "Criterios",
+      "type": "array"
+     },
+     "estado": {
+      "enum": [
+       "sin_nota",
+       "en_revision",
+       "cerrada",
+       "anulada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "consigna",
+     "estado",
+     "nota",
+     "criterios"
+    ],
+    "title": "MiEntregaResponse",
+    "type": "object"
+   },
+   "MiGrupoResponse": {
+    "description": "Su grupo de hoy.",
+    "properties": {
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/IntegranteResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "integrantes"
+    ],
+    "title": "MiGrupoResponse",
+    "type": "object"
+   },
+   "MiNotaFinalResponse": {
+    "description": "Su nota final; sin datos mientras no esté cerrada.",
+    "properties": {
+     "ausente": {
+      "title": "Ausente",
+      "type": "boolean"
+     },
+     "estado": {
+      "enum": [
+       "sin_nota",
+       "en_revision",
+       "cerrada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaFinalResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "oral": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oral"
+     }
+    },
+    "required": [
+     "estado",
+     "nota",
+     "ausente",
+     "oral",
+     "material"
+    ],
+    "title": "MiNotaFinalResponse",
+    "type": "object"
+   },
+   "MiTrabajoEnListaResponse": {
+    "description": "Un trabajo práctico que cursa.",
+    "properties": {
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "materia_nombre",
+     "horario"
+    ],
+    "title": "MiTrabajoEnListaResponse",
+    "type": "object"
+   },
+   "MiTrabajoResponse": {
+    "description": "Un trabajo práctico con sus notas; el promedio es de las entregas cerradas.",
+    "properties": {
+     "entregas": {
+      "items": {
+       "$ref": "#/components/schemas/MiEntregaResponse"
+      },
+      "title": "Entregas",
+      "type": "array"
+     },
+     "entregas_con_nota": {
+      "title": "Entregas Con Nota",
+      "type": "integer"
+     },
+     "entregas_que_cuentan": {
+      "title": "Entregas Que Cuentan",
+      "type": "integer"
+     },
+     "final": {
+      "$ref": "#/components/schemas/MiNotaFinalResponse"
+     },
+     "grupo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MiGrupoResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "pesos": {
+      "$ref": "#/components/schemas/PesosSchema"
+     },
+     "promedio": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "materia_nombre",
+     "horario",
+     "pesos",
+     "grupo",
+     "entregas",
+     "promedio",
+     "entregas_con_nota",
+     "entregas_que_cuentan",
+     "final"
+    ],
+    "title": "MiTrabajoResponse",
     "type": "object"
    },
    "ModificarPeriodoDisponibilidadRequest": {
@@ -9675,6 +9969,86 @@
     "summary": "Listar Comisiones Por Materia",
     "tags": [
      "identidad"
+    ]
+   }
+  },
+  "/mis-trabajos-practicos": {
+   "get": {
+    "description": "Los de las comisiones donde tiene la inscripción activa, abiertas o cerradas.",
+    "operationId": "listar_mis_trabajos_mis_trabajos_practicos_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MiTrabajoEnListaResponse"
+         },
+         "title": "Response Listar Mis Trabajos Mis Trabajos Practicos Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Mis Trabajos",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/mis-trabajos-practicos/{trabajo_id}": {
+   "get": {
+    "description": "Su grupo, las notas cerradas y su nota final. 404 si no lo cursa, exista o no.",
+    "operationId": "ver_mi_trabajo_mis_trabajos_practicos__trabajo_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MiTrabajoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Ver Mi Trabajo",
+    "tags": [
+     "trabajos_practicos"
     ]
    }
   },

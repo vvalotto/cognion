@@ -82,6 +82,7 @@ import { GrupoTrabajoPractico } from "@/pages/trabajos-practicos/GrupoTrabajoPra
 import { GruposTrabajoPractico } from "@/pages/trabajos-practicos/GruposTrabajoPractico"
 import { InicioTrabajoPractico } from "@/pages/trabajos-practicos/InicioTrabajoPractico"
 import { RubricasTrabajoPractico } from "@/pages/trabajos-practicos/RubricasTrabajoPractico"
+import { MisTrabajosPracticos } from "@/pages/trabajos-practicos/MisTrabajosPracticos"
 import { ResumenTrabajoPractico } from "@/pages/trabajos-practicos/ResumenTrabajoPractico"
 import { RevisarTrabajoPractico } from "@/pages/trabajos-practicos/RevisarTrabajoPractico"
 import { PATRON_DE_EVALUAR } from "@/pages/trabajos-practicos/rutas"
@@ -482,6 +483,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="estudiante">
             <MisMaterias />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/mis-trabajos-practicos",
+        element: (
+          <RequireRole rol="estudiante">
+            <MisTrabajosPracticos />
           </RequireRole>
         ),
       },
