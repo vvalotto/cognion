@@ -1667,6 +1667,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trabajos-practicos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Trabajos Practicos
+         * @description El trabajo de una comisión (o lista vacía), o los de una materia.
+         *
+         *     422 si no viene uno de los dos filtros, o si vienen ambos; 403 si no le corresponde.
+         */
+        get: operations["listar_trabajos_practicos_trabajos_practicos_get"];
+        put?: never;
+        /**
+         * Definir Trabajo Practico
+         * @description Define el trabajo de una comisión, con pesos 70/20/10 y sin entregas.
+         *
+         *     409 `comision_con_trabajo` si ya tiene uno; 422 si está cerrada o deshabilitada.
+         */
+        post: operations["definir_trabajo_practico_trabajos_practicos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Trabajo Practico
+         * @description El trabajo completo, para un docente de la materia.
+         */
+        get: operations["obtener_trabajo_practico_trabajos_practicos__trabajo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Cambiar Trabajo Practico
+         * @description Cambia el nombre, los pesos o ambos; 422 si los pesos no suman 100.
+         */
+        patch: operations["cambiar_trabajo_practico_trabajos_practicos__trabajo_id__patch"];
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/aplicaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aplicar A Comision
+         * @description Usa el mismo trabajo en otra comisión de la materia, a la que el docente está asignado.
+         *
+         *     409 `comision_con_trabajo` si ya tiene uno; 422 si es de otra materia o no está abierta.
+         */
+        post: operations["aplicar_a_comision_trabajos_practicos__trabajo_id__aplicaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/aplicaciones/{comision_id}/anulaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anular Entrega
+         * @description La entrega deja de contar en esa comisión; no se deshace. 409 si ya estaba anulada.
+         */
+        post: operations["anular_entrega_trabajos_practicos__trabajo_id__aplicaciones__comision_id__anulaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/copias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copiar Trabajo Practico
+         * @description Crea un trabajo nuevo con las mismas entregas y rúbricas; devuelve la copia.
+         */
+        post: operations["copiar_trabajo_practico_trabajos_practicos__trabajo_id__copias_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/entregas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agregar Entrega
+         * @description Agrega una entrega al final; 422 si no tiene criterios.
+         */
+        post: operations["agregar_entrega_trabajos_practicos__trabajo_id__entregas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/entregas/{entrega_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Cambiar Entrega
+         * @description Cambia una entrega en todas las comisiones; 409 `rubrica_fija` si ya se evaluó con ella.
+         */
+        put: operations["cambiar_entrega_trabajos_practicos__trabajo_id__entregas__entrega_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/usuarios": {
         parameters: {
             query?: never;
@@ -1954,6 +2108,34 @@ export interface components {
             comision_id: string;
         };
         /**
+         * AnularEntregaRequest
+         * @description Entrega que deja de contar en la comisión.
+         */
+        AnularEntregaRequest: {
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+        };
+        /**
+         * AplicacionResponse
+         * @description Una comisión donde se usa el trabajo.
+         */
+        AplicacionResponse: {
+            /** Abierta */
+            abierta: boolean;
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+            /** Entregas Anuladas */
+            entregas_anuladas: string[];
+            /** Horario */
+            horario: string;
+        };
+        /**
          * AsignarDocenteRequest
          * @description Body de la request de asignación de un docente a una comisión.
          */
@@ -2016,6 +2198,15 @@ export interface components {
             password_nueva: string;
         };
         /**
+         * CambiarTrabajoPracticoRequest
+         * @description Cambio de nombre, de pesos o de ambos; lo que no viene no cambia.
+         */
+        CambiarTrabajoPracticoRequest: {
+            /** Nombre */
+            nombre?: string | null;
+            pesos?: components["schemas"]["PesosSchema"] | null;
+        };
+        /**
          * CargarPreguntaOpcionMultipleRequest
          * @description Body de la request de carga de pregunta de opción múltiple.
          */
@@ -2056,6 +2247,17 @@ export interface components {
             texto: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * ComisionDestinoRequest
+         * @description Comisión a la que se aplica o se copia el trabajo.
+         */
+        ComisionDestinoRequest: {
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
         };
         /**
          * ComisionParaEstudianteResponse
@@ -2313,6 +2515,19 @@ export interface components {
             perfil: components["schemas"]["TipoPerfil"];
         };
         /**
+         * CriterioResponse
+         * @description Un criterio de la rúbrica.
+         */
+        CriterioResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Texto */
+            texto: string;
+        };
+        /**
          * CuentaDetalleResponse
          * @description Detalle completo de una cuenta puntual (`US-2.2.3`).
          */
@@ -2397,6 +2612,19 @@ export interface components {
              * @enum {string}
              */
             motivo: "cerrada" | "la_dejaste" | "de_baja";
+        };
+        /**
+         * DefinirTrabajoPracticoRequest
+         * @description Datos para definir el trabajo práctico de una comisión.
+         */
+        DefinirTrabajoPracticoRequest: {
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+            /** Nombre */
+            nombre: string;
         };
         /**
          * DesempenoComisionFilaResponse
@@ -2535,6 +2763,40 @@ export interface components {
              * @default false
              */
             avisar_estudiantes: boolean;
+        };
+        /**
+         * EntregaRequest
+         * @description Contenido de una entrega.
+         */
+        EntregaRequest: {
+            /**
+             * Consigna
+             * @default
+             */
+            consigna: string;
+            /** Criterios */
+            criterios: string[];
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * EntregaResponse
+         * @description Una entrega con su rúbrica.
+         */
+        EntregaResponse: {
+            /** Consigna */
+            consigna: string;
+            /** Criterios */
+            criterios: components["schemas"]["CriterioResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Rubrica Fija */
+            rubrica_fija: boolean;
         };
         /**
          * ErrorImportacionResponse
@@ -3002,6 +3264,18 @@ export interface components {
              * Format: date-time
              */
             unido_en: string;
+        };
+        /**
+         * PesosSchema
+         * @description Los pesos de la nota final, en porcentaje.
+         */
+        PesosSchema: {
+            /** Entregas */
+            entregas: number;
+            /** Material */
+            material: number;
+            /** Oral */
+            oral: number;
         };
         /**
          * PreguntaActualResponse
@@ -3530,6 +3804,48 @@ export interface components {
          * @enum {string}
          */
         TipoPerfil: "administrador" | "docente" | "estudiante";
+        /**
+         * TrabajoPracticoResponse
+         * @description El trabajo práctico completo.
+         */
+        TrabajoPracticoResponse: {
+            /** Aplicaciones */
+            aplicaciones: components["schemas"]["AplicacionResponse"][];
+            /** Entregas */
+            entregas: components["schemas"]["EntregaResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Materia Id
+             * Format: uuid
+             */
+            materia_id: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** Nombre */
+            nombre: string;
+            pesos: components["schemas"]["PesosSchema"];
+        };
+        /**
+         * TrabajoPracticoResumenResponse
+         * @description Un trabajo práctico del listado.
+         */
+        TrabajoPracticoResumenResponse: {
+            /** Cantidad Entregas */
+            cantidad_entregas: number;
+            /** Comisiones Ids */
+            comisiones_ids: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+        };
         /**
          * UsuarioResponse
          * @description Representación de un usuario devuelta por la API.
@@ -6113,6 +6429,314 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ParticipacionEnVivoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_trabajos_practicos_trabajos_practicos_get: {
+        parameters: {
+            query?: {
+                comision_id?: string | null;
+                materia_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResumenResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    definir_trabajo_practico_trabajos_practicos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefinirTrabajoPracticoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_trabajo_practico_trabajos_practicos__trabajo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_trabajo_practico_trabajos_practicos__trabajo_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiarTrabajoPracticoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aplicar_a_comision_trabajos_practicos__trabajo_id__aplicaciones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComisionDestinoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    anular_entrega_trabajos_practicos__trabajo_id__aplicaciones__comision_id__anulaciones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnularEntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copiar_trabajo_practico_trabajos_practicos__trabajo_id__copias_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComisionDestinoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agregar_entrega_trabajos_practicos__trabajo_id__entregas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_entrega_trabajos_practicos__trabajo_id__entregas__entrega_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
                 };
             };
             /** @description Validation Error */

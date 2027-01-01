@@ -59,4 +59,12 @@ describe("ConfirmarModal", () => {
     expect(onCancelar).not.toHaveBeenCalled()
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled()
   })
+
+  it("no deja confirmar mientras falta elegir algo", async () => {
+    const { onConfirmar } = armar({ confirmarDeshabilitado: true })
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar comisión" }))
+
+    expect(onConfirmar).not.toHaveBeenCalled()
+  })
 })
