@@ -8,9 +8,16 @@ from uuid import UUID, uuid4
 
 from src.shared.entities.ports.reloj import Reloj
 from src.trabajos_practicos.entities.errors import ComisionConTrabajo, YaTieneGrupo
+from src.trabajos_practicos.entities.evaluacion_de_entrega import (
+    EvaluacionDeEntrega,
+    RenglonDeEvaluacion,
+)
 from src.trabajos_practicos.entities.grupo import Grupo, Renglon
 from src.trabajos_practicos.entities.participantes import Participantes
 from src.trabajos_practicos.entities.ports.comisiones_port import ComisionesPort, DatosDeComision
+from src.trabajos_practicos.entities.ports.evaluacion_repository_port import (
+    EvaluacionRepositoryPort,
+)
 from src.trabajos_practicos.entities.ports.grupo_repository_port import (
     GrupoRepositoryPort,
     LugarDelGrupo,
@@ -38,6 +45,7 @@ class FakeTrabajos(TrabajoPracticoRepositoryPort):
     def __init__(self) -> None:
         self.trabajos: dict[UUID, TrabajoPractico] = {}
         self.bloqueados: list[UUID] = []
+        self.compartidos: list[UUID] = []
 
     async def guardar(self, trabajo: TrabajoPractico) -> None:
         comisiones = {a.comision_id for a in trabajo.aplicaciones}
@@ -49,8 +57,10 @@ class FakeTrabajos(TrabajoPracticoRepositoryPort):
     async def obtener(self, trabajo_id: UUID) -> TrabajoPractico | None:
         return deepcopy(self.trabajos.get(trabajo_id))
 
-    async def obtener_para_modificar(self, trabajo_id: UUID) -> TrabajoPractico | None:
-        self.bloqueados.append(trabajo_id)
+    async def obtener_para_modificar(
+        self, trabajo_id: UUID, *, compartido: bool = False
+    ) -> TrabajoPractico | None:
+        (self.compartidos if compartido else self.bloqueados).append(trabajo_id)
         return await self.obtener(trabajo_id)
 
     async def obtener_de_la_comision(self, comision_id: UUID) -> TrabajoPractico | None:
@@ -113,6 +123,7 @@ class FakeGrupos(GrupoRepositoryPort):
     def __init__(self) -> None:
         self.grupos: dict[UUID, Grupo] = {}
         self.historial: list[tuple[UUID, Renglon]] = []
+        self.evaluaciones_confirmadas = False
 
     async def guardar(self, grupo: Grupo) -> None:
         for otro in self.grupos.values():
@@ -133,6 +144,38 @@ class FakeGrupos(GrupoRepositoryPort):
             for g in self.grupos.values()
             if LugarDelGrupo(g.trabajo_id, g.comision_id) == lugar
         ]
+
+    async def hay_evaluaciones_confirmadas(self, lugar: LugarDelGrupo) -> bool:
+        return self.evaluaciones_confirmadas
+
+
+class FakeEvaluaciones(EvaluacionRepositoryPort):
+    """Guarda copias y junta el historial aparte."""
+
+    def __init__(self) -> None:
+        self.evaluaciones: dict[tuple[UUID, UUID], EvaluacionDeEntrega] = {}
+        self.historial: list[RenglonDeEvaluacion] = []
+        self.bloqueadas: list[tuple[UUID, UUID]] = []
+
+    async def obtener(self, grupo_id: UUID, entrega_id: UUID) -> EvaluacionDeEntrega:
+        vacia = EvaluacionDeEntrega(grupo_id, entrega_id)
+        return deepcopy(self.evaluaciones.get((grupo_id, entrega_id), vacia))
+
+    async def obtener_para_modificar(self, grupo_id: UUID, entrega_id: UUID) -> EvaluacionDeEntrega:
+        self.bloqueadas.append((grupo_id, entrega_id))
+        return await self.obtener(grupo_id, entrega_id)
+
+    async def listar(self, grupos: list[UUID], entrega_id: UUID) -> dict[UUID, EvaluacionDeEntrega]:
+        return {
+            g: deepcopy(evaluacion)
+            for (g, e), evaluacion in self.evaluaciones.items()
+            if g in grupos and e == entrega_id
+        }
+
+    async def guardar(self, evaluacion: EvaluacionDeEntrega) -> None:
+        self.historial += evaluacion.renglones
+        evaluacion.renglones.clear()
+        self.evaluaciones[evaluacion.grupo_id, evaluacion.entrega_id] = deepcopy(evaluacion)
 
 
 class FakeParticipantes(ParticipantesPort):
