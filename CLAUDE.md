@@ -166,22 +166,21 @@ el merge es a la rama default.
 
 **Notas operativas críticas:**
 - DesignReviewer se corre con `scripts/calidad.sh --backend`, que ya pasa la configuración del proyecto.
-- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 151, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
+- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 161, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
 - Umbrales de `[tool.designreviewer]` se calibran **al inicio de cada Incremento completo**, no US por US.
-- El check de tipos integrado en CodeGuard (`software_limpio`) invoca mypy sin `--cache-dir`
-  y con timeout de 10s — en corridas en frío puede superar ese tiempo y el check queda mudo
-  (ni aprueba ni reporta error real), dejando pasar errores de tipo reales sin aviso. Bug
-  reportado: `vvalotto/software_limpio#70`. Mientras se corrige ahí, el hook `mypy` dedicado
-  (arriba, sobre `src/` completo, mismo comando que CI) es la fuente de verdad local para
-  tipos — bloquea el commit si hay errores reales.
+- El hook `mypy` dedicado (sobre `src/` completo, mismo comando que el CI) es la fuente de verdad local para tipos y
+  bloquea el commit. El check de tipos de CodeGuard solo advierte; quedaba mudo por un timeout
+  (`vvalotto/software_limpio#70`), corregido en `quality-agents` 0.5.0.
+- **`quality-agents` está fijado por etiqueta** (`v0.5.1` en `pyproject.toml`): cambiar de versión puede sumar
+  analizadores y mover el tope del trinquete, así que se hace al inicio de un Incremento.
 - **`ArchitectAnalyst` se corre al cierre de cada Incremento** (decisión de Víctor, 2026-12-16; reemplaza la
   exclusión de `IQ-03`), siempre con `--config pyproject.toml` y generando `coverage.json` antes
-  (`pytest --cov=src --cov-report=json`, sobre base descartable). Parte de lo que informa es ruido conocido
-  («Zone of Pain», cohesión relacional y God Package por el bug upstream
-  [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77)): el reporte lo separa de los
-  hallazgos reales. Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` no detecta
-  nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en
-  `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
+  (`pytest --cov=src --cov-report=json`, sobre base descartable). Informa, no bloquea. Hasta `BL-024` calculaba
+  `Ca = Ce = 0` ([`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77)); la 0.5.1 lo
+  corrige: los valores **no se comparan** con los de baselines anteriores y los hallazgos de distancia se leen como
+  datos reales, ya no como ruido. `LayerViolationsAnalyzer` ahora detecta, pero las capas y los contextos los hace
+  cumplir en cada PR **`import-linter`** (`uv run lint-imports`, contratos en `pyproject.toml`; violación sembrada por
+  contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
 
 ---
 

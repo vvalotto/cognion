@@ -478,7 +478,7 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=0.24.0" },
     { name = "pytest-bdd", specifier = ">=7.0.0" },
     { name = "pytest-cov", specifier = ">=6.0.0" },
-    { name = "quality-agents", git = "https://github.com/vvalotto/software_limpio" },
+    { name = "quality-agents", git = "https://github.com/vvalotto/software_limpio?tag=v0.5.1" },
     { name = "ruff", specifier = ">=0.8.0" },
     { name = "vulture", specifier = ">=2.16" },
 ]
@@ -1930,8 +1930,8 @@ wheels = [
 
 [[package]]
 name = "quality-agents"
-version = "0.4.0"
-source = { git = "https://github.com/vvalotto/software_limpio#d086e55b422a92dbca739ae8e96ce7919be7c712" }
+version = "0.5.1"
+source = { git = "https://github.com/vvalotto/software_limpio?tag=v0.5.1#8d2ef697aa3669e0fa3c9284b1d8c2458637f2cb" }
 dependencies = [
     { name = "anthropic" },
     { name = "bandit" },

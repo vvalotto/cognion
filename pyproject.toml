@@ -40,7 +40,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-quality-agents = { git = "https://github.com/vvalotto/software_limpio" }
+quality-agents = { git = "https://github.com/vvalotto/software_limpio", tag = "v0.5.1" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]
@@ -210,26 +210,26 @@ max_demeter_depth = 2
 max_wmc = 25
 max_god_object_lines = 300
 max_god_object_methods = 15
-paths = ["src"]
 
-# ArchitectAnalyst se corre al cierre de cada Incremento (decisión del 2026-12-16, reemplaza a `IQ-03`). No bloquea: parte
-# de lo que informa es ruido conocido (`software_limpio#77`) y el reporte lo separa de los hallazgos reales.
+# ArchitectAnalyst se corre al cierre de cada Incremento (decisión del 2026-12-16, reemplaza a `IQ-03`). No bloquea.
+# Desde `quality-agents` 0.5.1 mide las dependencias internas (antes `Ca = Ce = 0`, `software_limpio#77`): sus valores no
+# se comparan con los de `BL-024` ni anteriores.
 [tool.architectanalyst]
 db_path = "quality/reports/architectanalyst/history.db"
 coverage_report_path = "../coverage.json"
 
 # Formato real de LayersConfig.rules: nombre de capa -> lista de nombres de capa permitidos
-# (no globs de ruta). No detecta violaciones hoy por un bug de DependencyGraphBuilder
-# (vvalotto/software_limpio, Issue pendiente — CLAUDE.md, nota de US-ADJ-19) — se deja en el
-# formato correcto para cuando se resuelva upstream, en vez del formato inválido anterior.
+# (no globs de ruta). Detecta violaciones desde `quality-agents` 0.5.1 (`software_limpio#77`,
+# comprobado con una violación sembrada), pero solo al correr ArchitectAnalyst: en el CI las capas las hace cumplir
+# `import-linter` (abajo).
 [tool.architectanalyst.layers]
 entities = []
 use_cases = ["entities"]
 interface_adapters = ["use_cases", "entities"]
 frameworks = ["interface_adapters", "use_cases", "entities"]
 
-# Guarda de arquitectura (Issue #497, `ADR-006`, `ADR-026`): hace cumplir en el CI lo que hasta ahora solo
-# sostenía la revisión humana, porque `LayerViolationsAnalyzer` no es confiable (`software_limpio#77`).
+# Guarda de arquitectura (Issue #497, `ADR-006`, `ADR-026`): hace cumplir en el CI lo que antes solo
+# sostenía la revisión humana. Bloquea en cada PR; `LayerViolationsAnalyzer` informa al cierre del incremento.
 # Se corre con `uv run lint-imports`.
 [tool.importlinter]
 root_package = "src"

@@ -8,7 +8,8 @@ archivo que se abre sin conexión; la plantilla es `metricas_de_diseno.plantilla
 
 CBO, WMC y LCOM se calculan con los analizadores de DesignReviewer: son los números del gate. El
 acoplamiento entre paquetes sale del grafo de imports real (`grimp`, el que usa `import-linter`),
-porque ArchitectAnalyst informa `Ca = Ce = 0` (`software_limpio#77`).
+porque ArchitectAnalyst informaba `Ca = Ce = 0` hasta `quality-agents` 0.5.1 (`software_limpio#77`)
+y así la serie sigue siendo comparable.
 
 Uso:
     python scripts/metricas_de_diseno.py BL-024              mide, guarda la instantánea y el informe
