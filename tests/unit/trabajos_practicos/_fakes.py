@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from copy import deepcopy
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -10,6 +11,8 @@ from src.shared.entities.ports.reloj import Reloj
 from src.trabajos_practicos.entities.errors import ComisionConTrabajo, YaTieneGrupo
 from src.trabajos_practicos.entities.evaluacion_de_entrega import (
     EvaluacionDeEntrega,
+)
+from src.trabajos_practicos.entities.historial_de_evaluacion import (
     RenglonDeEvaluacion,
 )
 from src.trabajos_practicos.entities.grupo import Grupo, Renglon
@@ -154,7 +157,7 @@ class FakeEvaluaciones(EvaluacionRepositoryPort):
 
     def __init__(self) -> None:
         self.evaluaciones: dict[tuple[UUID, UUID], EvaluacionDeEntrega] = {}
-        self.historial: list[RenglonDeEvaluacion] = []
+        self.renglones: dict[tuple[UUID, UUID], list[RenglonDeEvaluacion]] = {}
         self.bloqueadas: list[tuple[UUID, UUID]] = []
 
     async def obtener(self, grupo_id: UUID, entrega_id: UUID) -> EvaluacionDeEntrega:
@@ -172,10 +175,14 @@ class FakeEvaluaciones(EvaluacionRepositoryPort):
             if g in grupos and e == entrega_id
         }
 
+    async def historial(self, grupo_id: UUID, entrega_id: UUID) -> list[RenglonDeEvaluacion]:
+        return list(self.renglones.get((grupo_id, entrega_id), []))
+
     async def guardar(self, evaluacion: EvaluacionDeEntrega) -> None:
-        self.historial += evaluacion.renglones
+        clave = evaluacion.grupo_id, evaluacion.entrega_id
+        self.renglones.setdefault(clave, []).extend(evaluacion.renglones)
         evaluacion.renglones.clear()
-        self.evaluaciones[evaluacion.grupo_id, evaluacion.entrega_id] = deepcopy(evaluacion)
+        self.evaluaciones[clave] = deepcopy(evaluacion)
 
 
 class FakeParticipantes(ParticipantesPort):
@@ -183,6 +190,13 @@ class FakeParticipantes(ParticipantesPort):
 
     def __init__(self) -> None:
         self.por_comision: dict[UUID, Participantes] = {}
+        self.ya_no_estan: dict[UUID, str] = {}
 
     async def de_la_comision(self, comision_id: UUID) -> Participantes:
         return self.por_comision.get(comision_id, Participantes({}, {}))
+
+    async def nombres(self, cuentas: Collection[UUID]) -> dict[UUID, str]:
+        todos = dict(self.ya_no_estan)
+        for participantes in self.por_comision.values():
+            todos |= participantes.estudiantes | participantes.docentes
+        return {cuenta: todos[cuenta] for cuenta in cuentas if cuenta in todos}

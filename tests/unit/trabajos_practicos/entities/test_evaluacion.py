@@ -13,9 +13,11 @@ from src.trabajos_practicos.entities.errors import (
 from src.trabajos_practicos.entities.evaluacion_abierta import EvaluacionAbierta
 from src.trabajos_practicos.entities.evaluacion_de_entrega import (
     EvaluacionDeEntrega,
+    Valor,
+)
+from src.trabajos_practicos.entities.historial_de_evaluacion import (
     HechoDeEvaluacion,
     RenglonDeEvaluacion,
-    Valor,
 )
 from src.trabajos_practicos.entities.grupo import Firma, Grupo
 from src.trabajos_practicos.entities.grupos_de_la_comision import GruposDeLaComision

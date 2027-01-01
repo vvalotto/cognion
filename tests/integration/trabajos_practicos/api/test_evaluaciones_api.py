@@ -59,7 +59,9 @@ async def test_el_tablero_completo(aula):
         "docentes": [{"id": aula.laura_id, "nombre": "Laura", "confirmo": False}],
         "me_toca": False,
         "estado": "sin_evaluar",
+        "confirme": False,
         "criterios_marcados": 0,
+        "nota": None,
     }
 
 
