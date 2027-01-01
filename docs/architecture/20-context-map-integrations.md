@@ -1,6 +1,6 @@
 # 20 Mapa de contexto — integraciones entre Bounded Contexts
 
-> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`) y ampliada con Trabajos Prácticos (`US-14.1.1`, 2027-01-01). Plantilla: `_plantilla-vista.md`. Reemplaza a la v0 del 2026-09-29. Columna «Patrón» revisada el 2026-11-30 contra los adaptadores.
+> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`) y ampliada con Trabajos Prácticos (`US-14.1.1` y `US-14.1.2`, 2027-01-01). Plantilla: `_plantilla-vista.md`. Reemplaza a la v0 del 2026-09-29. Columna «Patrón» revisada el 2026-11-30 contra los adaptadores.
 
 ## Propósito
 Documentar cómo colaboran los seis BC en tiempo de ejecución: quién depende de quién, por qué puerto y con qué patrón de *context mapping* de DDD.
@@ -65,7 +65,7 @@ flowchart LR
 
     tp -->|"ComisionesPort"| identidad
     tp -->|"MateriasPort"| banco
-    identidad -->|"UsoDeComisionPort"| tp
+    identidad -->|"UsoEnTrabajosPort"| tp
     banco -->|"UsoDeMateriaPort"| tp
 
     identidad -.-> shared
@@ -94,8 +94,9 @@ Línea punteada con texto: lectura de un modelo ORM ajeno (solo Analytics) o de 
 | Analytics | Banco | `PreguntaMetadatoConsultaPort` | **Modelo ORM** `PreguntaPlantillaModel` | Conformist, por datos (`ADR-026`) | `analytics/…/pregunta_metadato_…` |
 | Notificaciones | Identidad | `ComisionConsultaPort` | **Interfaz pública** `identidad.publico`, conectada desde `src/composicion/` (`US-12.4.3`) | Customer-Supplier | `composicion/adaptadores.py` (`ComisionesDesdeIdentidad`) |
 | Trabajos Prácticos | Identidad | `ComisionesPort` | **Interfaz pública** `identidad.publico` | Customer-Supplier | `trabajos_practicos/…/comisiones_port_in_process.py` |
+| Trabajos Prácticos | Identidad | `ParticipantesPort` | **Interfaz pública** `identidad.publico` | Customer-Supplier | `trabajos_practicos/…/participantes_port_in_process.py` |
 | Trabajos Prácticos | Banco | `MateriasPort` | **Interfaz pública** `banco_preguntas.publico` | Customer-Supplier | `trabajos_practicos/…/materias_port_in_process.py` |
-| Identidad | Trabajos Prácticos | `UsoDeComisionPort` | **Interfaz pública** `trabajos_practicos.publico`, conectada desde `src/composicion/` (`US-14.1.1`) | Customer-Supplier | `composicion/adaptadores.py` (`UsoDeComisionDesdeTrabajos`) |
+| Identidad | Trabajos Prácticos | `UsoEnTrabajosPort` | **Interfaz pública** `trabajos_practicos.publico`, conectada desde `src/composicion/` (`US-14.1.1`; cuentas, `US-14.1.2`) | Customer-Supplier | `composicion/adaptadores.py` (`UsoDesdeTrabajos`) |
 | Banco | Trabajos Prácticos | `UsoDeMateriaPort` | **Interfaz pública** `trabajos_practicos.publico`, conectada desde `src/composicion/` (`US-14.1.1`) | Customer-Supplier | `composicion/adaptadores.py` (`UsoDeMateriaDesdeTrabajos`) |
 
 ### Cómo se asigna el patrón

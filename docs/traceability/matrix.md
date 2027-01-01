@@ -67,8 +67,8 @@ No usar "definido" sin calificar a cuál de estos estados corresponde.
 | RF-25 | Identidad | 5-ADJ | US-ADJ-32, US-ADJ-34 (modelado); US-ADJ-41, US-ADJ-42 (backend); US-ADJ-43 (frontend); US-13.2.1 (registro sin materia, Inc. 13, validado en `BL-024`); US-13.3.4 (Inc. 13: ya no convive con el registro por invitación, que se retiró) | Validado |
 | RF-26 | Identidad | 13 | US-13.1.1 (la inscripción como registro propio, `ADR-042`), US-13.2.2 (anotarse desde «Mis materias»), US-13.2.3 (dejar la materia, cambiar de comisión, cursadas anteriores), US-13.2.4 (Mis actividades y Mi desempeño con varias comisiones), US-13.3.1 (baja de un inscripto por el docente o el administrador), US-13.3.2 (el administrador inscribe, cambia de comisión y da de baja desde la cuenta), US-13.3.3 (no se reabre ni reactiva una comisión que dejaría a alguien en dos abiertas); validada en `BL-024` (`quality/reports/uat/inc13/`) | Validado |
 | RF-27 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.1 (definir el trabajo, sus entregas, rúbricas y pesos; integrada en la rama del incremento) | Implementado |
-| RF-28 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.2 | Planificado |
-| RF-29 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.2 | Planificado |
+| RF-28 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.2 (armar los grupos, sumar, cambiar de grupo; integrada en la rama del incremento) | Implementado |
+| RF-29 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.2 (docentes de cada grupo y de una sola entrega; integrada en la rama del incremento) | Implementado |
 | RF-30 | Trabajos prácticos (`ADR-044`) | 14 | US-14.2.1 | Planificado |
 | RF-31 | Trabajos prácticos (`ADR-044`) | 14 | US-14.2.2 | Planificado |
 | RF-32 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.1 | Planificado |

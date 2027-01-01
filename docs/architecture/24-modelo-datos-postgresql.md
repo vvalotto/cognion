@@ -46,7 +46,7 @@ relacional tradicional. Actividad Evaluativa es distinto: no tiene una tabla por
 append-only, donde cada fila es un evento de dominio ya ocurrido. El aggregate se reconstruye
 en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se lee como fila.
 
-## Propiedad de las tablas (21)
+## Propiedad de las tablas (26)
 
 | Tabla | BC dueño | Quién escribe | Quién la lee de otro BC |
 |---|---|---|---|
@@ -59,9 +59,9 @@ en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se
 | `ranking_por_sesion`, `distribucion_por_pregunta` | Actividad Evaluativa | Los casos de uso del modo en vivo, en la misma transacción que el evento | Analytics (`ranking_por_sesion`) |
 | `resultado_de_cierre` | Analytics | Solo se inserta, una fila por `(comision_id, cerrada_en)`; el detalle va en JSONB, sin FK a otros BC | — |
 | `parametros_de_calculo` | Analytics | Una fila por comisión, que se reemplaza al guardar; sin FK a otros BC | — |
-| `trabajo_practico` y sus cuatro tablas (`_entrega`, `_criterio`, `_aplicacion`, `_anulacion`) | Trabajos Prácticos | Trabajos Prácticos; sin FK a otros BC | — |
+| `trabajo_practico` y sus nueve tablas (`_entrega`, `_criterio`, `_aplicacion`, `_anulacion`, `_grupo`, `_integrante`, `_grupo_docente`, `_entrega_docente`, `_historial`) | Trabajos Prácticos | Trabajos Prácticos; sin FK a otros BC | — |
 
-Notificaciones no tiene tablas. Hay 28 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
+Notificaciones no tiene tablas. Hay 29 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
 
 
 ## Cómo se sostiene el aislamiento entre BC sin frontera física

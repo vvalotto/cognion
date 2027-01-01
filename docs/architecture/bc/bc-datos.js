@@ -7820,6 +7820,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.frameworks.repositories.inscripciones_query",
+     "tabla:usuario",
+     "usa"
+    ],
+    [
      "src.identidad.frameworks.repositories.nombre_usuario_query_repository",
      "tabla:usuario",
      "usa"
@@ -8726,7 +8731,7 @@ window.BCDATA = {
     ],
     [
      "src.identidad.use_cases.eliminar_comision",
-     "src.identidad.entities.ports.uso_de_comision_port",
+     "src.identidad.entities.ports.uso_en_trabajos_port",
      "usa"
     ],
     [
@@ -8752,6 +8757,11 @@ window.BCDATA = {
     [
      "src.identidad.use_cases.eliminar_cuenta",
      "src.identidad.entities.ports.token_recuperacion_password_repository_port",
+     "usa"
+    ],
+    [
+     "src.identidad.use_cases.eliminar_cuenta",
+     "src.identidad.entities.ports.uso_en_trabajos_port",
      "usa"
     ],
     [
@@ -9972,14 +9982,14 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
-     "d": "Puerto con el que Identidad averigua si una comisión tiene un trabajo práctico (`ADR-044` §6).",
-     "file": "src/identidad/entities/ports/uso_de_comision_port.py",
+     "d": "Puerto con el que Identidad averigua qué usan los trabajos prácticos (`ADR-044` §6).",
+     "file": "src/identidad/entities/ports/uso_en_trabajos_port.py",
      "grupo": "Servicios técnicos",
-     "id": "src.identidad.entities.ports.uso_de_comision_port",
+     "id": "src.identidad.entities.ports.uso_en_trabajos_port",
      "items": [
-      "UsoDeComisionPort"
+      "UsoEnTrabajosPort"
      ],
-     "t": "UsoDeComisionPort"
+     "t": "UsoEnTrabajosPort"
     },
     {
      "col": "puertos",
@@ -10841,6 +10851,16 @@ window.BCDATA = {
     ],
     [
      "actor:web",
+     "src.trabajos_practicos.frameworks.api.grupos_router",
+     "usa"
+    ],
+    [
+     "actor:web",
+     "src.trabajos_practicos.frameworks.api.reparto_router",
+     "usa"
+    ],
+    [
+     "actor:web",
      "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
      "usa"
     ],
@@ -10848,6 +10868,36 @@ window.BCDATA = {
      "src.shared.entities.ports.reloj",
      "src.shared.frameworks.reloj",
      "implementa"
+    ],
+    [
+     "src.trabajos_practicos.entities.grupo",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "src.trabajos_practicos.entities.participantes",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.participantes",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
     ],
     [
      "src.trabajos_practicos.entities.ports.comisiones_port",
@@ -10860,8 +10910,28 @@ window.BCDATA = {
      "implementa"
     ],
     [
+     "src.trabajos_practicos.entities.ports.grupo_repository_port",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.grupo_repository_port",
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "implementa"
+    ],
+    [
      "src.trabajos_practicos.entities.ports.materias_port",
      "src.trabajos_practicos.frameworks.adapters.materias_port_in_process",
+     "implementa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.participantes_port",
+     "src.trabajos_practicos.entities.participantes",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.participantes_port",
+     "src.trabajos_practicos.frameworks.adapters.participantes_port_in_process",
      "implementa"
     ],
     [
@@ -10905,8 +10975,23 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.frameworks.adapters.fabricas",
+     "src.trabajos_practicos.frameworks.adapters.participantes_port_in_process",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.frameworks.adapters.materias_port_in_process",
      "externo:banco_preguntas:codigo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.participantes_port_in_process",
+     "externo:identidad:codigo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.participantes_port_in_process",
+     "src.trabajos_practicos.entities.participantes",
      "usa"
     ],
     [
@@ -10921,6 +11006,36 @@ window.BCDATA = {
     ],
     [
      "src.trabajos_practicos.frameworks.api.aplicaciones_router",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.grupos_router",
+     "src.trabajos_practicos.interface_adapters.controllers.grupos_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.grupos_router",
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.grupos_router",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.reparto_router",
+     "src.trabajos_practicos.interface_adapters.controllers.reparto_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.reparto_router",
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.reparto_router",
      "src.trabajos_practicos.use_cases.pedidos",
      "usa"
     ],
@@ -10942,6 +11057,41 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
      "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "tabla:trabajo_practico_entrega_docente",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "tabla:trabajo_practico_grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "tabla:trabajo_practico_grupo_docente",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "tabla:trabajo_practico_historial",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "tabla:trabajo_practico_integrante",
      "usa"
     ],
     [
@@ -10986,7 +11136,32 @@ window.BCDATA = {
     ],
     [
      "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_anulacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
      "tabla:trabajo_practico_aplicacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_entrega_docente",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_grupo_docente",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_historial",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_integrante",
      "usa"
     ],
     [
@@ -11035,6 +11210,36 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.interface_adapters.controllers.grupos_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.grupos_controller",
+     "src.trabajos_practicos.use_cases.armar_grupos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.grupos_controller",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.reparto_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.reparto_controller",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.reparto_controller",
+     "src.trabajos_practicos.use_cases.repartir_grupos",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
      "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
      "usa"
@@ -11065,6 +11270,16 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
      "src.trabajos_practicos.entities.trabajo_practico",
      "usa"
@@ -11072,6 +11287,21 @@ window.BCDATA = {
     [
      "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
      "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.armar_grupos",
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.armar_grupos",
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.armar_grupos",
+     "src.trabajos_practicos.use_cases.pedidos",
      "usa"
     ],
     [
@@ -11180,6 +11410,56 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.entities.ports.grupo_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.entities.ports.participantes_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.pedidos",
+     "src.trabajos_practicos.entities.grupo",
+     "usa"
+    ],
+    [
      "src.trabajos_practicos.use_cases.pedidos",
      "src.trabajos_practicos.entities.trabajo_practico",
      "usa"
@@ -11206,6 +11486,21 @@ window.BCDATA = {
     ],
     [
      "src.trabajos_practicos.use_cases.permisos",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.repartir_grupos",
+     "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.repartir_grupos",
+     "src.trabajos_practicos.use_cases.grupos_service",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.repartir_grupos",
      "src.trabajos_practicos.use_cases.pedidos",
      "usa"
     ],
@@ -11301,6 +11596,43 @@ window.BCDATA = {
     },
     {
      "col": "dominio",
+     "d": "Agregado `Grupo`: integrantes, docentes que lo evalúan e historial (`RF-28`, `RF-29`).",
+     "file": "src/trabajos_practicos/entities/grupo.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.grupo",
+     "items": [
+      "Hecho",
+      "Firma",
+      "Asignacion",
+      "Renglon",
+      "Grupo"
+     ],
+     "t": "Grupo"
+    },
+    {
+     "col": "dominio",
+     "d": "Los grupos de una comisión en conjunto: las reglas que un grupo solo no puede comprobar.",
+     "file": "src/trabajos_practicos/entities/grupos_de_la_comision.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.grupos_de_la_comision",
+     "items": [
+      "GruposDeLaComision"
+     ],
+     "t": "GruposDeLaComision"
+    },
+    {
+     "col": "dominio",
+     "d": "Quiénes están hoy en una comisión, según Identidad.",
+     "file": "src/trabajos_practicos/entities/participantes.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.participantes",
+     "items": [
+      "Participantes"
+     ],
+     "t": "Participantes"
+    },
+    {
+     "col": "dominio",
      "d": "Agregado `TrabajoPractico`: entregas con rúbrica, pesos y comisiones que lo usan (`RF-27`).",
      "file": "src/trabajos_practicos/entities/trabajo_practico.py",
      "grupo": "Agregado",
@@ -11337,7 +11669,16 @@ window.BCDATA = {
       "FiltroInvalido",
       "RubricaFija",
       "ComisionConTrabajo",
-      "EntregaYaAnulada"
+      "EntregaYaAnulada",
+      "GrupoNoExiste",
+      "SinEstudiantes",
+      "EstudianteNoInscripto",
+      "NoIntegraElGrupo",
+      "DocenteAjeno",
+      "SinDocentes",
+      "YaTieneGrupo",
+      "EvaluacionEmpezada",
+      "UnicoIntegrante"
      ],
      "t": "errors"
     },
@@ -11353,6 +11694,33 @@ window.BCDATA = {
       "POST /trabajos-practicos/{trabajo_id}/aplicaciones/{comision_id}/anulaciones"
      ],
      "t": "aplicaciones_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI de los grupos de una comisión y sus integrantes (`RF-28`).",
+     "file": "src/trabajos_practicos/frameworks/api/grupos_router.py",
+     "grupo": "Routers",
+     "id": "src.trabajos_practicos.frameworks.api.grupos_router",
+     "items": [
+      "GET /trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/grupos",
+      "POST /trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/grupos",
+      "POST /grupos/{grupo_id}/integrantes",
+      "POST /grupos/{grupo_id}/cambios-de-grupo"
+     ],
+     "t": "grupos_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI de quién evalúa a cada grupo (`RF-29`).",
+     "file": "src/trabajos_practicos/frameworks/api/reparto_router.py",
+     "grupo": "Routers",
+     "id": "src.trabajos_practicos.frameworks.api.reparto_router",
+     "items": [
+      "PUT /grupos/{grupo_id}/docentes",
+      "PUT /grupos/{grupo_id}/entregas/{entrega_id}/docentes",
+      "DELETE /grupos/{grupo_id}/entregas/{entrega_id}/docentes"
+     ],
+     "t": "reparto_router"
     },
     {
      "col": "entrada",
@@ -11388,7 +11756,8 @@ window.BCDATA = {
      "id": "externo:identidad:codigo",
      "items": [
       "ComisionesDeIdentidad",
-      "EstadoDeComisiones"
+      "EstadoDeComisiones",
+      "ParticipantesDeComision"
      ],
      "s": "código interno",
      "t": "BC Identidad"
@@ -11439,6 +11808,51 @@ window.BCDATA = {
      "t": "trabajo_practico_entrega"
     },
     {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_entrega_docente",
+     "items": [],
+     "s": "DocenteDeEntregaModel",
+     "t": "trabajo_practico_entrega_docente"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_grupo",
+     "items": [],
+     "s": "GrupoModel",
+     "t": "trabajo_practico_grupo"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_grupo_docente",
+     "items": [],
+     "s": "DocenteDelGrupoModel",
+     "t": "trabajo_practico_grupo_docente"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_historial",
+     "items": [],
+     "s": "HistorialModel",
+     "t": "trabajo_practico_historial"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_integrante",
+     "items": [],
+     "s": "IntegranteModel",
+     "t": "trabajo_practico_integrante"
+    },
+    {
      "col": "ia",
      "d": "Controller del uso de un trabajo práctico en las comisiones.",
      "file": "src/trabajos_practicos/interface_adapters/controllers/aplicaciones_controller.py",
@@ -11462,6 +11876,28 @@ window.BCDATA = {
     },
     {
      "col": "ia",
+     "d": "Controller de los grupos de una comisión y sus integrantes.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/grupos_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.grupos_controller",
+     "items": [
+      "GruposController"
+     ],
+     "t": "GruposController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de quién evalúa a cada grupo.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/reparto_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.reparto_controller",
+     "items": [
+      "RepartoController"
+     ],
+     "t": "RepartoController"
+    },
+    {
+     "col": "ia",
      "d": "Controller del trabajo práctico: definirlo, consultarlo y cambiarlo.",
      "file": "src/trabajos_practicos/interface_adapters/controllers/trabajos_practicos_controller.py",
      "grupo": "Controllers",
@@ -11470,6 +11906,20 @@ window.BCDATA = {
       "TrabajosPracticosController"
      ],
      "t": "TrabajosPracticosController"
+    },
+    {
+     "col": "ia",
+     "d": "Presenter de los grupos (`ADR-031`): solo muestra a quienes hoy están en la comisión.",
+     "file": "src/trabajos_practicos/interface_adapters/presenters/grupos_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.trabajos_practicos.interface_adapters.presenters.grupos_presenter",
+     "items": [
+      "PersonaSalida",
+      "DocentesDeEntregaSalida",
+      "GrupoSalida",
+      "GruposSalida"
+     ],
+     "t": "grupos_presenter"
     },
     {
      "col": "ia",
@@ -11501,6 +11951,18 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto de persistencia del agregado `Grupo`.",
+     "file": "src/trabajos_practicos/entities/ports/grupo_repository_port.py",
+     "grupo": "Repositorios",
+     "id": "src.trabajos_practicos.entities.ports.grupo_repository_port",
+     "items": [
+      "LugarDelGrupo",
+      "GrupoRepositoryPort"
+     ],
+     "t": "GrupoRepositoryPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto con el que Trabajos prácticos consulta las materias de Banco de Preguntas (`ADR-044`).",
      "file": "src/trabajos_practicos/entities/ports/materias_port.py",
      "grupo": "Hacia otros BC",
@@ -11509,6 +11971,17 @@ window.BCDATA = {
       "MateriasPort"
      ],
      "t": "MateriasPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto con el que Trabajos prácticos consulta quiénes están en una comisión (`ADR-044`).",
+     "file": "src/trabajos_practicos/entities/ports/participantes_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.trabajos_practicos.entities.ports.participantes_port",
+     "items": [
+      "ParticipantesPort"
+     ],
+     "t": "ParticipantesPort"
     },
     {
      "col": "puertos",
@@ -11556,6 +12029,17 @@ window.BCDATA = {
     },
     {
      "col": "salida",
+     "d": "Adaptador de `ParticipantesPort` — llamada in-process a Identidad por su interfaz pública.",
+     "file": "src/trabajos_practicos/frameworks/adapters/participantes_port_in_process.py",
+     "grupo": "Adaptadores a otros BC",
+     "id": "src.trabajos_practicos.frameworks.adapters.participantes_port_in_process",
+     "items": [
+      "ParticipantesPortInProcess"
+     ],
+     "t": "ParticipantesPortInProcess"
+    },
+    {
+     "col": "salida",
      "d": "Implementación del puerto `Reloj` sobre el reloj del sistema.",
      "file": "src/shared/frameworks/reloj.py",
      "grupo": "De shared/",
@@ -11564,6 +12048,17 @@ window.BCDATA = {
       "RelojDelSistema"
      ],
      "t": "RelojDelSistema"
+    },
+    {
+     "col": "salida",
+     "d": "Repositorio SQLAlchemy del agregado `Grupo` y de su historial.",
+     "file": "src/trabajos_practicos/frameworks/repositories/grupo_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.trabajos_practicos.frameworks.repositories.grupo_repository",
+     "items": [
+      "SQLAlchemyGrupoRepository"
+     ],
+     "t": "SQLAlchemyGrupoRepository"
     },
     {
      "col": "salida",
@@ -11587,12 +12082,26 @@ window.BCDATA = {
     },
     {
      "col": "salida",
-     "d": "Lecturas para la interfaz pública: qué comisiones y materias usan trabajos prácticos.",
+     "d": "Lecturas para la interfaz pública: qué comisiones, materias y cuentas usan.",
      "file": "src/trabajos_practicos/frameworks/repositories/uso_query.py",
      "grupo": "Repositorios",
      "id": "src.trabajos_practicos.frameworks.repositories.uso_query",
      "items": [],
      "t": "uso_query"
+    },
+    {
+     "col": "uc",
+     "d": "Casos de uso sobre los integrantes: consultar, armar, sumar y cambiar de grupo (`RF-28`).",
+     "file": "src/trabajos_practicos/use_cases/armar_grupos.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.armar_grupos",
+     "items": [
+      "ConsultarGruposUseCase",
+      "ArmarGrupoUseCase",
+      "SumarEstudiantesUseCase",
+      "CambiarDeGrupoUseCase"
+     ],
+     "t": "armar_grupos"
     },
     {
      "col": "uc",
@@ -11655,6 +12164,17 @@ window.BCDATA = {
     },
     {
      "col": "uc",
+     "d": "Abre los grupos de una comisión para un docente de ella y guarda lo que cambia.",
+     "file": "src/trabajos_practicos/use_cases/grupos_service.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.grupos_service",
+     "items": [
+      "GruposService"
+     ],
+     "t": "grupos_service"
+    },
+    {
+     "col": "uc",
      "d": "Lo que un docente pide sobre un trabajo práctico, en un solo objeto.",
      "file": "src/trabajos_practicos/use_cases/pedidos.py",
      "grupo": "Soporte compartido",
@@ -11662,7 +12182,12 @@ window.BCDATA = {
      "items": [
       "PedidoSobreTrabajo",
       "PedidoEnComision",
-      "PedidoDeEntrega"
+      "PedidoDeEntrega",
+      "PedidoSobreGrupo",
+      "PedidoDeArmar",
+      "PedidoDeSumar",
+      "PedidoDeCambioDeGrupo",
+      "PedidoDeDocentes"
      ],
      "t": "pedidos"
     },
@@ -11677,6 +12202,18 @@ window.BCDATA = {
       "PermisosDeTrabajo"
      ],
      "t": "permisos"
+    },
+    {
+     "col": "uc",
+     "d": "Casos de uso sobre quién evalúa a cada grupo (`RF-29`).",
+     "file": "src/trabajos_practicos/use_cases/repartir_grupos.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.repartir_grupos",
+     "items": [
+      "AsignarDocentesUseCase",
+      "QuitarCambioDeDocentesUseCase"
+     ],
+     "t": "repartir_grupos"
     },
     {
      "col": "uc",
@@ -11880,13 +12417,13 @@ window.BCDATA = {
    },
    "trabajos_practicos": {
     "capas": {
-     "entities": 5,
-     "frameworks": 11,
-     "interface_adapters": 4,
-     "use_cases": 8
+     "entities": 10,
+     "frameworks": 15,
+     "interface_adapters": 7,
+     "use_cases": 11
     },
     "persistencia": "Estado en tablas",
-    "shared": 15,
+    "shared": 16,
     "shared_usa": [
      "Base",
      "Conflicto",
@@ -12018,7 +12555,8 @@ window.BCDATA = {
   {
    "adaptadores": [
     "src/trabajos_practicos/frameworks/adapters/comisiones_port_in_process.py",
-    "src/trabajos_practicos/frameworks/adapters/fabricas.py"
+    "src/trabajos_practicos/frameworks/adapters/fabricas.py",
+    "src/trabajos_practicos/frameworks/adapters/participantes_port_in_process.py"
    ],
    "consumidor": "trabajos_practicos",
    "datos": false,
@@ -12027,11 +12565,13 @@ window.BCDATA = {
    "observado": "Customer-Supplier",
    "proveedor": "identidad",
    "puertos": [
-    "ComisionesPort"
+    "ComisionesPort",
+    "ParticipantesPort"
    ],
    "usa": [
     "ComisionesDeIdentidad (otro)",
-    "EstadoDeComisiones (otro)"
+    "EstadoDeComisiones (otro)",
+    "ParticipantesDeComision (otro)"
    ]
   },
   {
