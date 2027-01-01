@@ -15,6 +15,9 @@ from src.trabajos_practicos.frameworks.adapters.fabricas import (
     crear_adaptador_de_materias,
     crear_adaptador_de_participantes,
 )
+from src.trabajos_practicos.frameworks.repositories.evaluacion_repository import (
+    SQLAlchemyEvaluacionRepository,
+)
 from src.trabajos_practicos.frameworks.repositories.grupo_repository import (
     SQLAlchemyGrupoRepository,
 )
@@ -27,11 +30,17 @@ from src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controll
 from src.trabajos_practicos.interface_adapters.controllers.entregas_controller import (
     EntregasController,
 )
+from src.trabajos_practicos.interface_adapters.controllers.evaluaciones_controller import (
+    EvaluacionesController,
+)
 from src.trabajos_practicos.interface_adapters.controllers.grupos_controller import (
     GruposController,
 )
 from src.trabajos_practicos.interface_adapters.controllers.reparto_controller import (
     RepartoController,
+)
+from src.trabajos_practicos.interface_adapters.controllers.tablero_controller import (
+    TableroController,
 )
 from src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller import (
     TrabajosPracticosController,
@@ -43,6 +52,7 @@ from src.trabajos_practicos.use_cases.armar_grupos import (
     SumarEstudiantesUseCase,
 )
 from src.trabajos_practicos.use_cases.cambiar_trabajo_practico import CambiarTrabajoPracticoUseCase
+from src.trabajos_practicos.use_cases.consultar_tablero import ConsultarTableroUseCase
 from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
     ListarTrabajosPracticosUseCase,
     ObtenerTrabajoPracticoUseCase,
@@ -54,6 +64,13 @@ from src.trabajos_practicos.use_cases.definir_entregas import (
 )
 from src.trabajos_practicos.use_cases.definir_trabajo_practico import DefinirTrabajoPracticoUseCase
 from src.trabajos_practicos.use_cases.detalle_de_trabajo import DetalleDeTrabajoService
+from src.trabajos_practicos.use_cases.evaluaciones_service import EvaluacionesService
+from src.trabajos_practicos.use_cases.evaluar import (
+    AnotarObservacionUseCase,
+    ConfirmarEvaluacionUseCase,
+    ConsultarEvaluacionUseCase,
+    MarcarCriterioUseCase,
+)
 from src.trabajos_practicos.use_cases.grupos_service import GruposService
 from src.trabajos_practicos.use_cases.permisos import PermisosDeComision, PermisosDeTrabajo
 from src.trabajos_practicos.use_cases.repartir_grupos import (
@@ -148,6 +165,24 @@ def get_reparto_controller(session: SessionDep) -> RepartoController:
     """Arma el controller de los docentes de cada grupo con sus dependencias concretas."""
     grupos = _grupos(session)
     return RepartoController(AsignarDocentesUseCase(grupos), QuitarCambioDeDocentesUseCase(grupos))
+
+
+def get_tablero_controller(session: SessionDep) -> TableroController:
+    """Arma el controller del tablero con sus dependencias concretas."""
+    return TableroController(
+        ConsultarTableroUseCase(_grupos(session), SQLAlchemyEvaluacionRepository(session))
+    )
+
+
+def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
+    """Arma el controller de la evaluación de un docente con sus dependencias concretas."""
+    evaluaciones = EvaluacionesService(_grupos(session), SQLAlchemyEvaluacionRepository(session))
+    return EvaluacionesController(
+        ConsultarEvaluacionUseCase(evaluaciones),
+        MarcarCriterioUseCase(evaluaciones),
+        AnotarObservacionUseCase(evaluaciones),
+        ConfirmarEvaluacionUseCase(evaluaciones, SQLAlchemyTrabajoPracticoRepository(session)),
+    )
 
 
 def get_jwt_issuer() -> JWTIssuerPort:

@@ -18,6 +18,7 @@ from src.trabajos_practicos.frameworks.db.models import (
     ESTUDIANTE_UNICO,
     DocenteDeEntregaModel,
     DocenteDelGrupoModel,
+    EvaluacionDocenteModel,
     GrupoModel,
     HistorialModel,
     IntegranteModel,
@@ -67,6 +68,19 @@ class SQLAlchemyGrupoRepository(GrupoRepositoryPort):
             .order_by(GrupoModel.numero)
         )
         return [_a_entidad(modelo) for modelo in (await self._session.execute(consulta)).scalars()]
+
+    async def hay_evaluaciones_confirmadas(self, lugar: LugarDelGrupo) -> bool:
+        """Ver `GrupoRepositoryPort.hay_evaluaciones_confirmadas`."""
+        consulta = (
+            select(GrupoModel.id)
+            .join(EvaluacionDocenteModel, EvaluacionDocenteModel.grupo_id == GrupoModel.id)
+            .where(
+                GrupoModel.trabajo_id == lugar.trabajo_id,
+                GrupoModel.comision_id == lugar.comision_id,
+                EvaluacionDocenteModel.confirmada,
+            )
+        )
+        return (await self._session.execute(consulta.limit(1))).first() is not None
 
 
 def _a_modelo(grupo: Grupo) -> GrupoModel:

@@ -52,10 +52,15 @@ def presentar_grupos(grupos: GruposDeLaComision) -> GruposSalida:
     personas = grupos.participantes
     return GruposSalida(
         grupos=[_presentar_grupo(grupo, grupos) for grupo in grupos.grupos],
-        sin_grupo=_elegir(personas.estudiantes, grupos.sin_grupo()),
-        docentes=_elegir(personas.docentes, personas.docentes),
+        sin_grupo=elegir_personas(personas.estudiantes, grupos.sin_grupo()),
+        docentes=elegir_personas(personas.docentes, personas.docentes),
         evaluacion_empezada=grupos.evaluacion_empezada,
     )
+
+
+def nombrar_grupo(grupo: Grupo) -> str:
+    """Cómo se lo llama en la comisión."""
+    return f"Grupo {grupo.numero}"
 
 
 def _presentar_grupo(grupo: Grupo, grupos: GruposDeLaComision) -> GrupoSalida:
@@ -63,12 +68,12 @@ def _presentar_grupo(grupo: Grupo, grupos: GruposDeLaComision) -> GrupoSalida:
     personas = grupos.participantes
     return GrupoSalida(
         id=grupo.id,
-        nombre=f"Grupo {grupo.numero}",
-        integrantes=_elegir(personas.estudiantes, grupo.integrantes),
-        docentes=_elegir(personas.docentes, grupo.docentes),
+        nombre=nombrar_grupo(grupo),
+        integrantes=elegir_personas(personas.estudiantes, grupo.integrantes),
+        docentes=elegir_personas(personas.docentes, grupo.docentes),
         cambios_por_entrega=[
             DocentesDeEntregaSalida(
-                entrega.id, _elegir(personas.docentes, grupo.docentes_de(entrega.id))
+                entrega.id, elegir_personas(personas.docentes, grupo.docentes_de(entrega.id))
             )
             for entrega in grupos.trabajo.entregas
             if entrega.id in grupo.cambios_por_entrega
@@ -76,6 +81,6 @@ def _presentar_grupo(grupo: Grupo, grupos: GruposDeLaComision) -> GrupoSalida:
     )
 
 
-def _elegir(nombres: dict[UUID, str], ids: Collection[UUID]) -> list[PersonaSalida]:
+def elegir_personas(nombres: dict[UUID, str], ids: Collection[UUID]) -> list[PersonaSalida]:
     """Las personas con esos ids, en el orden alfabético que ya traen."""
     return [PersonaSalida(quien, nombre) for quien, nombre in nombres.items() if quien in ids]

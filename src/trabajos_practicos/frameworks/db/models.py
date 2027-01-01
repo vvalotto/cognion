@@ -15,6 +15,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     UniqueConstraint,
@@ -203,5 +204,95 @@ class HistorialModel(Base):
     hecho: Mapped[str] = mapped_column(String(50), nullable=False)
     anterior: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
     nuevo: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class EvaluacionModel(Base):
+    """Fila de `trabajo_practico_evaluacion`: la que se bloquea para evaluar a un grupo."""
+
+    __tablename__ = "trabajo_practico_evaluacion"
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_grupo.id"), primary_key=True
+    )
+    entrega_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_entrega.id"), primary_key=True
+    )
+    docentes: Mapped[list[EvaluacionDocenteModel]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class EvaluacionDocenteModel(Base):
+    """Fila de `trabajo_practico_evaluacion_docente`: lo que evaluó un docente."""
+
+    __tablename__ = "trabajo_practico_evaluacion_docente"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["grupo_id", "entrega_id"],
+            ["trabajo_practico_evaluacion.grupo_id", "trabajo_practico_evaluacion.entrega_id"],
+        ),
+    )
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    entrega_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    observacion: Mapped[str] = mapped_column(String(2000), nullable=False)
+    confirmada: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    valores: Mapped[list[ValorModel]] = relationship(cascade="all, delete-orphan", lazy="selectin")
+
+
+class ValorModel(Base):
+    """Fila de `trabajo_practico_evaluacion_valor`: cómo calificó un docente un criterio.
+
+    Se borra con su criterio: editar una rúbrica que no quedó fija borra lo marcado con ella.
+    """
+
+    __tablename__ = "trabajo_practico_evaluacion_valor"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["grupo_id", "entrega_id", "docente_id"],
+            [
+                "trabajo_practico_evaluacion_docente.grupo_id",
+                "trabajo_practico_evaluacion_docente.entrega_id",
+                "trabajo_practico_evaluacion_docente.docente_id",
+            ],
+        ),
+    )
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    entrega_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    criterio_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("trabajo_practico_criterio.id", ondelete="CASCADE"),
+        primary_key=True,
+        index=True,
+    )
+    valor: Mapped[str] = mapped_column(String(20), nullable=False)
+
+
+class HistorialDeEvaluacionModel(Base):
+    """Fila de `trabajo_practico_evaluacion_historial`. Solo se agregan."""
+
+    __tablename__ = "trabajo_practico_evaluacion_historial"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["grupo_id", "entrega_id"],
+            ["trabajo_practico_evaluacion.grupo_id", "trabajo_practico_evaluacion.entrega_id"],
+        ),
+        Index("ix_trabajo_practico_evaluacion_historial", "grupo_id", "entrega_id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    grupo_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    entrega_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    hecho: Mapped[str] = mapped_column(String(50), nullable=False)
+    criterio_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("trabajo_practico_criterio.id"), nullable=True
+    )
+    anterior: Mapped[str] = mapped_column(String(2000), nullable=False)
+    nuevo: Mapped[str] = mapped_column(String(2000), nullable=False)
     docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

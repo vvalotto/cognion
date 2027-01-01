@@ -22,8 +22,8 @@ from src.trabajos_practicos.entities.trabajo_practico import TrabajoPractico
 class GruposDeLaComision:
     """Los grupos de un trabajo práctico en una comisión, abiertos por un docente (`firma`).
 
-    Los métodos devuelven los grupos que cambiaron. `evaluacion_empezada` la completa `US-14.2.1`,
-    cuando existan las evaluaciones.
+    Los métodos que modifican devuelven los grupos que cambiaron. `evaluacion_empezada` dice si ya
+    hay una evaluación confirmada en la comisión.
     """
 
     trabajo: TrabajoPractico
@@ -43,6 +43,10 @@ class GruposDeLaComision:
     def sin_grupo(self) -> set[UUID]:
         """Los inscriptos que no figuran en ningún grupo."""
         return self.participantes.estudiantes.keys() - self._con_grupo()
+
+    def evaluadores(self, grupo: Grupo, entrega_id: UUID) -> set[UUID]:
+        """Los docentes asignados al grupo en esa entrega que siguen en la comisión."""
+        return grupo.docentes_de(entrega_id) & self.participantes.docentes.keys()
 
     def armar(self, estudiantes: Collection[UUID]) -> Grupo:
         """Arma el grupo con el número siguiente."""

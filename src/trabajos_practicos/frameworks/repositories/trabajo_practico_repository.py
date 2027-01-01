@@ -57,12 +57,17 @@ class SQLAlchemyTrabajoPracticoRepository(TrabajoPracticoRepositoryPort):
         modelo = await self._session.get(TrabajoPracticoModel, trabajo_id)
         return None if modelo is None else _a_entidad(modelo)
 
-    async def obtener_para_modificar(self, trabajo_id: UUID) -> TrabajoPractico | None:
-        """Ver `TrabajoPracticoRepositoryPort.obtener_para_modificar` (`SELECT … FOR UPDATE`)."""
+    async def obtener_para_modificar(
+        self, trabajo_id: UUID, *, compartido: bool = False
+    ) -> TrabajoPractico | None:
+        """Ver `TrabajoPracticoRepositoryPort.obtener_para_modificar`.
+
+        `SELECT … FOR UPDATE` o, si es compartido, `FOR SHARE`.
+        """
         consulta = (
             select(TrabajoPracticoModel)
             .where(TrabajoPracticoModel.id == trabajo_id)
-            .with_for_update()
+            .with_for_update(read=compartido)
             .execution_options(populate_existing=True)
         )
         modelo = (await self._session.execute(consulta)).scalar_one_or_none()

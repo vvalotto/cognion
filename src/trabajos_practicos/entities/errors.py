@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+from uuid import UUID
+
 from src.shared.entities.errors import Conflicto, NoAutorizado, NoEncontrado, ReglaViolada
 
 
@@ -206,3 +209,41 @@ class UnicoIntegrante(Conflicto):
     def __init__(self) -> None:
         """Arma el mensaje de la excepción."""
         super().__init__("Es el único integrante: un grupo tiene que tener al menos un estudiante.")
+
+
+class NoEvaluaAlGrupo(NoAutorizado):
+    """El docente no tiene asignado el grupo en esa entrega."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Este grupo lo evalúan otros docentes en esta entrega.")
+
+
+class CriteriosSinMarcar(ReglaViolada):
+    """No se confirma una evaluación con criterios sin marcar (INV-TP-08)."""
+
+    codigo = "criterios_sin_marcar"
+
+    def __init__(self, criterios: list[UUID]) -> None:
+        """Arma el mensaje y guarda cuáles faltan, en el orden de la rúbrica."""
+        cuantos = "un criterio" if len(criterios) == 1 else f"{len(criterios)} criterios"
+        super().__init__(f"Falta marcar {cuantos}.")
+        self.criterios = criterios
+
+    def detalle(self) -> dict[str, Any]:
+        """Suma los criterios que faltan."""
+        return {
+            "codigo": self.codigo,
+            "mensaje": str(self),
+            "criterios": [str(criterio) for criterio in self.criterios],
+        }
+
+
+class RubricaCambiada(Conflicto):
+    """Se marcó un criterio que la rúbrica ya no tiene."""
+
+    codigo = "rubrica_cambiada"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Cambiaron la rúbrica: hay que volver a marcar los criterios.")
