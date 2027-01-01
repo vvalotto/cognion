@@ -1,0 +1,2549 @@
+{
+  "summary": {
+    "total_files": 12,
+    "checks_executed": 10,
+    "checks_available": 10,
+    "checks_skipped": [],
+    "elapsed_seconds": 235.52,
+    "timestamp": "2027-01-01T18:43:51.078583",
+    "total_issues": 119,
+    "errors": 41,
+    "warnings": 1,
+    "infos": 77
+  },
+  "results": [
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (6/6) meets threshold (≥80.0%)",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 70.0 (grade A)",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "info",
+      "message": "✓ No unused imports detected",
+      "file": "src/app.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (7/7) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 46.3 (grade A)",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "info",
+      "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (10/10) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 59.9 (grade A)",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/entities/resumen.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (4/4) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 100.0 (grade A)",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "warning",
+      "message": "⚠ Pylint score: 7.37/10 (< 8.0). Run 'pylint resumen_router.py' for details.",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (8/8) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 44.3 (grade A)",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "info",
+      "message": "✓ No unused imports detected",
+      "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (20/20) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 100.0 (grade A)",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "info",
+      "message": "✓ No unused imports detected",
+      "file": "src/trabajos_practicos/frameworks/dependencies.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (14/14) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 48.3 (grade A)",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (5/5) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 100.0 (grade A)",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (15/15) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 44.8 (grade A)",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (13/13) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 100.0 (grade A)",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (7/7) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 61.9 (grade A)",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "error",
+      "message": "pylint execution timed out (>10s)",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "error",
+      "message": "pylint execution timed out (>5s)",
+      "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+      "line": null
+    },
+    {
+      "check": "Security",
+      "severity": "info",
+      "message": "✓ No security issues detected",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "PEP8",
+      "severity": "info",
+      "message": "✓ PEP8 compliant",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "Complexity",
+      "severity": "info",
+      "message": "✓ All functions below complexity threshold (≤10)",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "Docstrings",
+      "severity": "info",
+      "message": "✓ Docstring coverage 100.0% (12/12) meets threshold (≥80.0%)",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "DeadCode",
+      "severity": "error",
+      "message": "vulture not installed. Run: pip install vulture",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "Maintainability",
+      "severity": "info",
+      "message": "✓ Maintainability index: 67.6 (grade A)",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "Pylint",
+      "severity": "info",
+      "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "Spelling",
+      "severity": "error",
+      "message": "codespell not installed. Run: pip install codespell",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "Types",
+      "severity": "info",
+      "message": "✓ Type checking completed",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    },
+    {
+      "check": "UnusedImports",
+      "severity": "info",
+      "message": "✓ No unused imports detected",
+      "file": "src/trabajos_practicos/use_cases/finales_service.py",
+      "line": null
+    }
+  ],
+  "by_severity": {
+    "errors": [
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      }
+    ],
+    "warnings": [
+      {
+        "check": "Pylint",
+        "severity": "warning",
+        "message": "⚠ Pylint score: 7.37/10 (< 8.0). Run 'pylint resumen_router.py' for details.",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      }
+    ],
+    "infos": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (6/6) meets threshold (≥80.0%)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 70.0 (grade A)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (7/7) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 46.3 (grade A)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "info",
+        "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (10/10) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 59.9 (grade A)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (4/4) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (8/8) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 44.3 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (20/20) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (14/14) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 48.3 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (5/5) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (15/15) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 44.8 (grade A)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (13/13) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (7/7) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 61.9 (grade A)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (12/12) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 67.6 (grade A)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "info",
+        "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      }
+    ]
+  },
+  "by_module": {
+    "api/resumen_router.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (4/4) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "warning",
+        "message": "⚠ Pylint score: 7.37/10 (< 8.0). Run 'pylint resumen_router.py' for details.",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/frameworks/api/resumen_router.py",
+        "line": null
+      }
+    ],
+    "api/schemas_de_resumen.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (8/8) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 44.3 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/trabajos_practicos/frameworks/api/schemas_de_resumen.py",
+        "line": null
+      }
+    ],
+    "controllers/resumen_controller.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (5/5) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/interface_adapters/controllers/resumen_controller.py",
+        "line": null
+      }
+    ],
+    "entities/entregas_de_la_comision.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (7/7) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 46.3 (grade A)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "info",
+        "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/entities/entregas_de_la_comision.py",
+        "line": null
+      }
+    ],
+    "entities/resumen.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (10/10) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 59.9 (grade A)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/entities/resumen.py",
+        "line": null
+      }
+    ],
+    "frameworks/dependencies.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (20/20) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/trabajos_practicos/frameworks/dependencies.py",
+        "line": null
+      }
+    ],
+    "frameworks/resumen_pdf.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (14/14) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 48.3 (grade A)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/frameworks/resumen_pdf.py",
+        "line": null
+      }
+    ],
+    "presenters/resumen_presenter.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (15/15) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 44.8 (grade A)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/interface_adapters/presenters/resumen_presenter.py",
+        "line": null
+      }
+    ],
+    "src/app.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (6/6) meets threshold (≥80.0%)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 70.0 (grade A)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/app.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/app.py",
+        "line": null
+      }
+    ],
+    "use_cases/cerrar_final.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (13/13) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 100.0 (grade A)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/use_cases/cerrar_final.py",
+        "line": null
+      }
+    ],
+    "use_cases/consultar_resumen.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (7/7) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 61.9 (grade A)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "error",
+        "message": "pylint execution timed out (>10s)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "error",
+        "message": "pylint execution timed out (>5s)",
+        "file": "src/trabajos_practicos/use_cases/consultar_resumen.py",
+        "line": null
+      }
+    ],
+    "use_cases/finales_service.py": [
+      {
+        "check": "Security",
+        "severity": "info",
+        "message": "✓ No security issues detected",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "PEP8",
+        "severity": "info",
+        "message": "✓ PEP8 compliant",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Complexity",
+        "severity": "info",
+        "message": "✓ All functions below complexity threshold (≤10)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Docstrings",
+        "severity": "info",
+        "message": "✓ Docstring coverage 100.0% (12/12) meets threshold (≥80.0%)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "DeadCode",
+        "severity": "error",
+        "message": "vulture not installed. Run: pip install vulture",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Maintainability",
+        "severity": "info",
+        "message": "✓ Maintainability index: 67.6 (grade A)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Pylint",
+        "severity": "info",
+        "message": "✓ Pylint score: 10.00/10 (>= 8.0)",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Spelling",
+        "severity": "error",
+        "message": "codespell not installed. Run: pip install codespell",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "Types",
+        "severity": "info",
+        "message": "✓ Type checking completed",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      },
+      {
+        "check": "UnusedImports",
+        "severity": "info",
+        "message": "✓ No unused imports detected",
+        "file": "src/trabajos_practicos/use_cases/finales_service.py",
+        "line": null
+      }
+    ]
+  }
+}
