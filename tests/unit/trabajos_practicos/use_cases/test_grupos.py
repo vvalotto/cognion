@@ -37,7 +37,6 @@ from src.trabajos_practicos.use_cases.repartir_grupos import (
 from tests.unit.trabajos_practicos._fakes import (
     AHORA,
     FakeEvaluaciones,
-    FakeGrupos,
     FakeParticipantes,
     RelojFijo,
 )
@@ -54,7 +53,7 @@ class ConGrupos(Escenario):
     async def preparar(self):
         self.trabajo = await self.con_entrega()
         self.entrega_id = self.trabajo.entregas[0].id
-        self.grupos, self.participantes = FakeGrupos(), FakeParticipantes()
+        self.participantes = FakeParticipantes()
         self.participantes.por_comision[self.comision] = Participantes(
             {ANA: "Ana", BRUNO: "Bruno", CARLA: "Carla"}, {self.docente: "Yo"}
         )
@@ -98,8 +97,10 @@ async def test_armar_guarda_con_autor_y_fecha_y_bloquea_el_trabajo(e):
 async def test_sumar_y_cambiar_de_grupo(e):
     uno, dos = await e.armar(ANA), await e.armar(CARLA)
 
-    await SumarEstudiantesUseCase(e.servicio).execute(PedidoDeSumar(e.docente, uno.id, [BRUNO]))
-    await CambiarDeGrupoUseCase(e.servicio).execute(
+    await SumarEstudiantesUseCase(e.servicio, e.guarda).execute(
+        PedidoDeSumar(e.docente, uno.id, [BRUNO])
+    )
+    await CambiarDeGrupoUseCase(e.servicio, e.finales, e.guarda).execute(
         PedidoDeCambioDeGrupo(e.docente, uno.id, ANA, dos.id)
     )
 
@@ -151,7 +152,9 @@ async def test_lo_que_no_existe(e):
     with pytest.raises(TrabajoNoAplicado):
         await e.consultar(comision=e.comisiones.agregar(e.materia, e.docente))
     with pytest.raises(GrupoNoExiste):
-        await SumarEstudiantesUseCase(e.servicio).execute(PedidoDeSumar(e.docente, uuid4(), [ANA]))
+        await SumarEstudiantesUseCase(e.servicio, e.guarda).execute(
+            PedidoDeSumar(e.docente, uuid4(), [ANA])
+        )
 
 
 async def test_el_presenter_muestra_solo_a_quienes_estan_hoy(e):
