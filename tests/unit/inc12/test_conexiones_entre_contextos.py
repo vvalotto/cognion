@@ -10,23 +10,26 @@ from typing import Any
 
 import pytest
 
+from src.banco_preguntas.frameworks.conexiones import USO_DE_MATERIA
 from src.composicion import conectar_contextos
-from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS
+from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_DE_COMISION
 from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.shared.frameworks.conexiones import Conexion, ConexionNoRegistrada
 
 RAIZ = Path(__file__).resolve().parents[3]
-LAS_TRES = [
+LAS_CONEXIONES = [
     ("materias", MATERIAS),
     ("evaluaciones", EVALUACIONES),
     ("comisiones", COMISIONES),
+    ("uso de comisiones", USO_DE_COMISION),
+    ("uso de materias", USO_DE_MATERIA),
 ]
 
 
 @pytest.fixture
 def conexiones_vacias() -> Iterator[None]:
-    """Quita las tres conexiones y las deja registradas al terminar, como en el resto de la suite."""
-    for _, conexion in LAS_TRES:
+    """Quita las conexiones y las deja registradas al terminar, como en el resto de la suite."""
+    for _, conexion in LAS_CONEXIONES:
         conexion.desregistrar()
     yield
     conectar_contextos()
@@ -60,15 +63,19 @@ class TestConexion:
         assert conexion.obtener(None) == "segunda"  # type: ignore[arg-type]
 
 
-class TestLasTresConexiones:
-    @pytest.mark.parametrize(("nombre", "conexion"), LAS_TRES, ids=[n for n, _ in LAS_TRES])
+class TestLasConexiones:
+    @pytest.mark.parametrize(
+        ("nombre", "conexion"), LAS_CONEXIONES, ids=[n for n, _ in LAS_CONEXIONES]
+    )
     def test_sin_registrar_fallan_con_un_error_que_las_nombra(
         self, conexiones_vacias, nombre, conexion
     ):
         with pytest.raises(ConexionNoRegistrada, match=nombre):
             conexion.obtener(None)
 
-    @pytest.mark.parametrize(("nombre", "conexion"), LAS_TRES, ids=[n for n, _ in LAS_TRES])
+    @pytest.mark.parametrize(
+        ("nombre", "conexion"), LAS_CONEXIONES, ids=[n for n, _ in LAS_CONEXIONES]
+    )
     def test_conectar_contextos_las_registra(self, conexiones_vacias, nombre, conexion):
         conectar_contextos()
 
@@ -82,12 +89,13 @@ class TestLasTresConexiones:
 
 
 def test_la_aplicacion_las_registra_al_armarse():
-    """Importar `src.app` en un proceso nuevo deja las tres listas para usar, sin llamar a nada más."""
+    """Importar `src.app` en un proceso nuevo deja todas listas para usar, sin llamar a nada más."""
     codigo = (
         "import src.app\n"
-        "from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS\n"
+        "from src.banco_preguntas.frameworks.conexiones import USO_DE_MATERIA\n"
+        "from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_DE_COMISION\n"
         "from src.notificaciones.frameworks.conexiones import COMISIONES\n"
-        "for c in (MATERIAS, EVALUACIONES, COMISIONES):\n"
+        "for c in (MATERIAS, EVALUACIONES, COMISIONES, USO_DE_COMISION, USO_DE_MATERIA):\n"
         "    assert c.obtener(None) is not None\n"
         "print('conectadas')\n"
     )

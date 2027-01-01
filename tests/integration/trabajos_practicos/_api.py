@@ -1,0 +1,130 @@
+"""Apoyo para probar los trabajos prácticos contra la API y la base (`US-14.1.1`)."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from httpx import Response
+from sqlalchemy import text
+
+from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.db import unidad_de_trabajo
+from tests.integration.inc6._helpers import headers_de
+from tests.step_defs.actividad_evaluativa._eliminacion_api import limpiar as limpiar_lo_demas
+from tests.step_defs.actividad_evaluativa._eliminacion_api import pedir
+
+RUTA = "/trabajos-practicos"
+ENTREGAS = [
+    {"nombre": "Propuesta", "consigna": "El problema a resolver", "criterios": ["Claridad"]},
+    {"nombre": "Diseño", "consigna": "", "criterios": ["Cohesión", "Acoplamiento"]},
+    {"nombre": "Implementación", "consigna": "", "criterios": ["Pruebas"]},
+]
+
+
+class Catedra:
+    """Una materia con un docente; agrega comisiones y opera su trabajo práctico por la API."""
+
+    def __init__(self) -> None:
+        self.materia_id = str(uuid.uuid4())
+        self.admin_id = uuid.uuid4()
+        self.docente_id = uuid.uuid4()
+        self.docente = headers_de(self.docente_id, TipoPerfil.DOCENTE)
+
+    @staticmethod
+    async def crear(nombre: str = "Ingeniería de Software") -> Catedra:
+        """La materia y el docente, guardados."""
+        catedra = Catedra()
+        await ejecutar(
+            "INSERT INTO materia (id, nombre, activa) VALUES (:id, :nombre, true)",
+            id=catedra.materia_id,
+            nombre=f"{nombre} {catedra.materia_id[:8]}",
+        )
+        for perfil, usuario_id in (
+            ("docente", catedra.docente_id),
+            ("administrador", catedra.admin_id),
+        ):
+            await ejecutar(
+                "INSERT INTO usuario (id, nombre, email, password_hash)"
+                " VALUES (:id, :perfil, :email, 'x')",
+                id=usuario_id,
+                perfil=perfil,
+                email=f"{usuario_id}@fiuner.edu.ar",
+            )
+            await ejecutar(f"INSERT INTO {perfil} (id) VALUES (:id)", id=usuario_id)
+        return catedra
+
+    async def comision(
+        self,
+        horario: str = "Lunes 8 h",
+        *,
+        materia_id: str | None = None,
+        mia: bool = True,
+        activa: bool = True,
+        cerrada: bool = False,
+    ) -> str:
+        """Una comisión de la materia (o de otra), asignada o no al docente."""
+        comision_id = str(uuid.uuid4())
+        await ejecutar(
+            "INSERT INTO comision (id, materia_id, horario, administrador_id, activa, cerrada)"
+            " VALUES (:id, :materia, :horario, :admin, :activa, :cerrada)",
+            id=comision_id,
+            materia=materia_id or self.materia_id,
+            horario=horario,
+            admin=self.admin_id,
+            activa=activa,
+            cerrada=cerrada,
+        )
+        if mia:
+            await ejecutar(
+                "INSERT INTO comision_docentes (comision_id, docente_id) VALUES (:c, :d)",
+                c=comision_id,
+                d=self.docente_id,
+            )
+        return comision_id
+
+    async def pedir(self, metodo: str, ruta: str = "", **cuerpo: Any) -> Response:
+        """Un pedido del docente a `/trabajos-practicos…`."""
+        return await pedir(metodo, f"{RUTA}{ruta}", self.docente, json=cuerpo or None)
+
+    async def trabajo(self, comision_id: str, entregas: int = 3) -> dict[str, Any]:
+        """Define el trabajo de la comisión con las primeras `entregas` de `ENTREGAS`."""
+        respuesta = await self.pedir("POST", comision_id=comision_id, nombre="TP integrador")
+        assert respuesta.status_code == 201, respuesta.text
+        for entrega in ENTREGAS[:entregas]:
+            respuesta = await self.pedir("POST", f"/{respuesta.json()['id']}/entregas", **entrega)
+            assert respuesta.status_code == 201, respuesta.text
+        return respuesta.json()
+
+    async def ver(self, trabajo_id: str) -> dict[str, Any]:
+        """El trabajo, releído."""
+        respuesta = await self.pedir("GET", f"/{trabajo_id}")
+        assert respuesta.status_code == 200, respuesta.text
+        return respuesta.json()
+
+
+async def ejecutar(sql: str, **valores: Any) -> Any:
+    """Corre una sentencia y confirma."""
+    async with unidad_de_trabajo() as session:
+        return await session.execute(text(sql), valores)
+
+
+async def valor(sql: str, **valores: Any) -> Any:
+    """El único valor de una consulta."""
+    async with unidad_de_trabajo() as session:
+        return (await session.execute(text(sql), valores)).scalar_one_or_none()
+
+
+async def fijar_rubrica(entrega_id: str) -> None:
+    """Lo que hará la primera confirmación de una evaluación (`US-14.2.1`)."""
+    await ejecutar(
+        "UPDATE trabajo_practico_entrega SET rubrica_fija = true WHERE id = :id", id=entrega_id
+    )
+
+
+async def limpiar() -> None:
+    """Vacía los trabajos prácticos y lo que usan de otros contextos."""
+    for tabla in ("anulacion", "aplicacion", "criterio", "entrega"):
+        await ejecutar(f"DELETE FROM trabajo_practico_{tabla}")
+    await ejecutar("DELETE FROM trabajo_practico")
+    await limpiar_lo_demas()

@@ -88,6 +88,51 @@ def test_el_estado_actual_cumple_todos_los_contratos():
             "from src.identidad.frameworks.repositories import usuario_repository\n",
             "ADR-033: la composición solo importa",
         ),
+        (
+            f"src/trabajos_practicos/use_cases/{MODULO_SEMBRADO}",
+            "from src.trabajos_practicos.frameworks import dependencies\n",
+            "Capas dentro de cada BC",
+        ),
+        (
+            f"src/trabajos_practicos/use_cases/{MODULO_SEMBRADO}",
+            "from src.identidad import publico\n",
+            "Aislamiento entre BC",
+        ),
+        (
+            f"src/trabajos_practicos/frameworks/repositories/{MODULO_SEMBRADO}",
+            "from src.identidad import publico\n",
+            "ADR-030: los repositorios de Trabajos",
+        ),
+        (
+            f"src/trabajos_practicos/frameworks/adapters/{MODULO_SEMBRADO}",
+            "from src.actividad_evaluativa import publico\n",
+            "ADR-033: orden",
+        ),
+        (
+            f"src/trabajos_practicos/frameworks/adapters/{MODULO_SEMBRADO}",
+            "from src.composicion import conectar_contextos\n",
+            "ADR-033: ningún contexto importa la composición",
+        ),
+        (
+            f"src/trabajos_practicos/frameworks/api/{MODULO_SEMBRADO}",
+            "from src.trabajos_practicos.entities import errors\n",
+            "ADR-029",
+        ),
+        (
+            f"src/trabajos_practicos/frameworks/api/{MODULO_SEMBRADO}",
+            "from src.trabajos_practicos.entities import trabajo_practico\n",
+            "ADR-031",
+        ),
+        (
+            f"src/trabajos_practicos/frameworks/adapters/{MODULO_SEMBRADO}",
+            "from src.identidad.frameworks.db import models\n",
+            "ADR-026",
+        ),
+        (
+            f"src/actividad_evaluativa/frameworks/adapters/{MODULO_SEMBRADO}",
+            "from src.trabajos_practicos import publico\n",
+            "ADR-033: orden",
+        ),
     ],
     ids=[
         "capas",
@@ -98,6 +143,15 @@ def test_el_estado_actual_cumple_todos_los_contratos():
         "adr-033-orden-entre-contextos",
         "adr-033-un-contexto-importa-la-composicion",
         "adr-033-la-composicion-importa-internos",
+        "tp-capas",
+        "tp-aislamiento",
+        "tp-repositorios",
+        "tp-no-conoce-actividad-evaluativa",
+        "tp-composicion",
+        "tp-errores-en-routers",
+        "tp-entidades-en-routers",
+        "tp-modelos-orm",
+        "actividad-evaluativa-no-conoce-tp",
     ],
 )
 def test_una_violacion_sembrada_rompe_su_contrato(modulo, import_prohibido, contrato):

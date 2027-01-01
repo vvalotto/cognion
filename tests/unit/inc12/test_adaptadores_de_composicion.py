@@ -11,6 +11,8 @@ from src.composicion.adaptadores import (
     ComisionesDesdeIdentidad,
     EvaluacionesDesdeActividad,
     MateriasDesdeBanco,
+    UsoDeComisionDesdeTrabajos,
+    UsoDeMateriaDesdeTrabajos,
 )
 from src.identidad.entities.ports.materia_port import MateriaDTO
 from src.identidad.publico import ComisionPublicada, DestinatarioPublicado
@@ -47,6 +49,28 @@ class _ComisionesFalsas:
 
     async def destinatarios_de(self, comision_id: UUID) -> list[DestinatarioPublicado]:
         return self._destinatarios.get(comision_id, [])
+
+
+class _UsoFalso:
+    def __init__(self, usados: set[UUID]) -> None:
+        self._usados = usados
+
+    async def comision_tiene_trabajo(self, comision_id: UUID) -> bool:
+        return comision_id in self._usados
+
+    async def materia_tiene_trabajos(self, materia_id: UUID) -> bool:
+        return materia_id in self._usados
+
+
+class TestUsoDesdeTrabajos:
+    async def test_dice_si_la_comision_o_la_materia_tienen_trabajo(self):
+        usada = uuid4()
+        falso: Any = _UsoFalso({usada})
+
+        assert await UsoDeComisionDesdeTrabajos(falso).tiene_trabajo_practico(usada)
+        assert not await UsoDeComisionDesdeTrabajos(falso).tiene_trabajo_practico(uuid4())
+        assert await UsoDeMateriaDesdeTrabajos(falso).tiene_trabajos_practicos(usada)
+        assert not await UsoDeMateriaDesdeTrabajos(falso).tiene_trabajos_practicos(uuid4())
 
 
 class TestMateriasDesdeBanco:

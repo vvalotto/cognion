@@ -1,0 +1,114 @@
+"""Proveedores de dependencias FastAPI (DI) del BC Trabajos prácticos."""
+
+from __future__ import annotations
+
+from src.shared.entities.ports.jwt_issuer_port import JWTIssuerPort
+from src.shared.entities.tipo_perfil import TipoPerfil
+from src.shared.frameworks.cuenta_activa import get_cuenta_activa_port
+from src.shared.frameworks.db import SessionDep
+from src.shared.frameworks.reloj import RelojDelSistema
+from src.shared.frameworks.security.jwt_pyjwt import PyJWTIssuer
+from src.shared.interface_adapters.security.get_current_user import build_get_current_user
+from src.shared.interface_adapters.security.require_rol import require_rol
+from src.trabajos_practicos.frameworks.adapters.fabricas import (
+    crear_adaptador_de_comisiones,
+    crear_adaptador_de_materias,
+)
+from src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository import (
+    SQLAlchemyTrabajoPracticoRepository,
+)
+from src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller import (
+    AplicacionesController,
+)
+from src.trabajos_practicos.interface_adapters.controllers.entregas_controller import (
+    EntregasController,
+)
+from src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller import (
+    TrabajosPracticosController,
+)
+from src.trabajos_practicos.use_cases.cambiar_trabajo_practico import CambiarTrabajoPracticoUseCase
+from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
+    ListarTrabajosPracticosUseCase,
+    ObtenerTrabajoPracticoUseCase,
+)
+from src.trabajos_practicos.use_cases.definir_entregas import (
+    AgregarEntregaUseCase,
+    AnularEntregaUseCase,
+    CambiarEntregaUseCase,
+)
+from src.trabajos_practicos.use_cases.definir_trabajo_practico import DefinirTrabajoPracticoUseCase
+from src.trabajos_practicos.use_cases.detalle_de_trabajo import DetalleDeTrabajoService
+from src.trabajos_practicos.use_cases.permisos import PermisosDeComision, PermisosDeTrabajo
+from src.trabajos_practicos.use_cases.usar_en_otra_comision import (
+    AplicarAComisionUseCase,
+    CopiarTrabajoPracticoUseCase,
+)
+
+
+def _permisos_de_comision(session: SessionDep) -> PermisosDeComision:
+    """Permisos según las comisiones del docente."""
+    return PermisosDeComision(crear_adaptador_de_comisiones(session))
+
+
+def _permisos_de_trabajo(session: SessionDep) -> PermisosDeTrabajo:
+    """Permisos sobre un trabajo ya definido."""
+    return PermisosDeTrabajo(
+        SQLAlchemyTrabajoPracticoRepository(session), _permisos_de_comision(session)
+    )
+
+
+def _detalle(session: SessionDep) -> DetalleDeTrabajoService:
+    """Completa un trabajo con los datos de Banco e Identidad."""
+    return DetalleDeTrabajoService(
+        crear_adaptador_de_materias(session), crear_adaptador_de_comisiones(session)
+    )
+
+
+def get_trabajos_practicos_controller(session: SessionDep) -> TrabajosPracticosController:
+    """Arma el controller del trabajo con sus dependencias concretas."""
+    repositorio = SQLAlchemyTrabajoPracticoRepository(session)
+    permisos = _permisos_de_trabajo(session)
+    comisiones = _permisos_de_comision(session)
+    return TrabajosPracticosController(
+        DefinirTrabajoPracticoUseCase(repositorio, comisiones, RelojDelSistema()),
+        ListarTrabajosPracticosUseCase(repositorio, comisiones),
+        ObtenerTrabajoPracticoUseCase(permisos),
+        CambiarTrabajoPracticoUseCase(repositorio, permisos),
+        _detalle(session),
+    )
+
+
+def get_entregas_controller(session: SessionDep) -> EntregasController:
+    """Arma el controller de las entregas con sus dependencias concretas."""
+    repositorio = SQLAlchemyTrabajoPracticoRepository(session)
+    permisos = _permisos_de_trabajo(session)
+    return EntregasController(
+        AgregarEntregaUseCase(repositorio, permisos),
+        CambiarEntregaUseCase(repositorio, permisos),
+        _detalle(session),
+    )
+
+
+def get_aplicaciones_controller(session: SessionDep) -> AplicacionesController:
+    """Arma el controller de las comisiones del trabajo con sus dependencias concretas."""
+    repositorio = SQLAlchemyTrabajoPracticoRepository(session)
+    permisos = _permisos_de_trabajo(session)
+    reloj = RelojDelSistema()
+    return AplicacionesController(
+        AplicarAComisionUseCase(repositorio, permisos),
+        CopiarTrabajoPracticoUseCase(repositorio, permisos, reloj),
+        AnularEntregaUseCase(repositorio, permisos, reloj),
+        _detalle(session),
+    )
+
+
+def get_jwt_issuer() -> JWTIssuerPort:
+    """Provee la implementación de emisor de JWT a usar."""
+    return PyJWTIssuer()
+
+
+get_current_user = build_get_current_user(get_jwt_issuer(), get_cuenta_activa_port)
+"""Dependency FastAPI que resuelve el usuario autenticado a partir del JWT recibido."""
+
+require_docente = require_rol([TipoPerfil.DOCENTE], get_current_user)
+"""Dependency que exige rol `docente`: los trabajos prácticos los gestionan solo los docentes."""

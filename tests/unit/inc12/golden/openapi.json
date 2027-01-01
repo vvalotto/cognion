@@ -284,6 +284,55 @@
     "title": "AnotarseRequest",
     "type": "object"
    },
+   "AnularEntregaRequest": {
+    "description": "Entrega que deja de contar en la comisión.",
+    "properties": {
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entrega_id"
+    ],
+    "title": "AnularEntregaRequest",
+    "type": "object"
+   },
+   "AplicacionResponse": {
+    "description": "Una comisión donde se usa el trabajo.",
+    "properties": {
+     "abierta": {
+      "title": "Abierta",
+      "type": "boolean"
+     },
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     },
+     "entregas_anuladas": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Entregas Anuladas",
+      "type": "array"
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id",
+     "horario",
+     "abierta",
+     "entregas_anuladas"
+    ],
+    "title": "AplicacionResponse",
+    "type": "object"
+   },
    "AsignarDocenteRequest": {
     "description": "Body de la request de asignación de un docente a una comisión.",
     "properties": {
@@ -407,6 +456,35 @@
     "title": "CambiarPasswordRequest",
     "type": "object"
    },
+   "CambiarTrabajoPracticoRequest": {
+    "description": "Cambio de nombre, de pesos o de ambos; lo que no viene no cambia.",
+    "properties": {
+     "nombre": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     },
+     "pesos": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PesosSchema"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "CambiarTrabajoPracticoRequest",
+    "type": "object"
+   },
    "CargarPreguntaOpcionMultipleRequest": {
     "description": "Body de la request de carga de pregunta de opción múltiple.",
     "properties": {
@@ -506,6 +584,21 @@
      "importancia"
     ],
     "title": "CargarPreguntaVerdaderoFalsoRequest",
+    "type": "object"
+   },
+   "ComisionDestinoRequest": {
+    "description": "Comisión a la que se aplica o se copia el trabajo.",
+    "properties": {
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id"
+    ],
+    "title": "ComisionDestinoRequest",
     "type": "object"
    },
    "ComisionParaEstudianteResponse": {
@@ -1058,6 +1151,26 @@
     "title": "CrearUsuarioRequest",
     "type": "object"
    },
+   "CriterioResponse": {
+    "description": "Un criterio de la rúbrica.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "texto"
+    ],
+    "title": "CriterioResponse",
+    "type": "object"
+   },
    "CuentaDetalleResponse": {
     "description": "Detalle completo de una cuenta puntual (`US-2.2.3`).",
     "properties": {
@@ -1237,6 +1350,27 @@
      "fecha"
     ],
     "title": "CursadaAnteriorResponse",
+    "type": "object"
+   },
+   "DefinirTrabajoPracticoRequest": {
+    "description": "Datos para definir el trabajo práctico de una comisión.",
+    "properties": {
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     },
+     "nombre": {
+      "maxLength": 200,
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id",
+     "nombre"
+    ],
+    "title": "DefinirTrabajoPracticoRequest",
     "type": "object"
    },
    "DesempenoComisionFilaResponse": {
@@ -1550,6 +1684,75 @@
      }
     },
     "title": "EliminarActividadRequest",
+    "type": "object"
+   },
+   "EntregaRequest": {
+    "description": "Contenido de una entrega.",
+    "properties": {
+     "consigna": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Consigna",
+      "type": "string"
+     },
+     "criterios": {
+      "items": {
+       "maxLength": 500,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Criterios",
+      "type": "array"
+     },
+     "nombre": {
+      "maxLength": 200,
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "criterios"
+    ],
+    "title": "EntregaRequest",
+    "type": "object"
+   },
+   "EntregaResponse": {
+    "description": "Una entrega con su rúbrica.",
+    "properties": {
+     "consigna": {
+      "title": "Consigna",
+      "type": "string"
+     },
+     "criterios": {
+      "items": {
+       "$ref": "#/components/schemas/CriterioResponse"
+      },
+      "title": "Criterios",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "rubrica_fija": {
+      "title": "Rubrica Fija",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "consigna",
+     "criterios",
+     "rubrica_fija"
+    ],
+    "title": "EntregaResponse",
     "type": "object"
    },
    "ErrorImportacionResponse": {
@@ -2399,6 +2602,30 @@
      "nombre"
     ],
     "title": "ParticipanteResponse",
+    "type": "object"
+   },
+   "PesosSchema": {
+    "description": "Los pesos de la nota final, en porcentaje.",
+    "properties": {
+     "entregas": {
+      "title": "Entregas",
+      "type": "integer"
+     },
+     "material": {
+      "title": "Material",
+      "type": "integer"
+     },
+     "oral": {
+      "title": "Oral",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "entregas",
+     "oral",
+     "material"
+    ],
+    "title": "PesosSchema",
     "type": "object"
    },
    "PreguntaActualResponse": {
@@ -3432,6 +3659,91 @@
     ],
     "title": "TipoPerfil",
     "type": "string"
+   },
+   "TrabajoPracticoResponse": {
+    "description": "El trabajo práctico completo.",
+    "properties": {
+     "aplicaciones": {
+      "items": {
+       "$ref": "#/components/schemas/AplicacionResponse"
+      },
+      "title": "Aplicaciones",
+      "type": "array"
+     },
+     "entregas": {
+      "items": {
+       "$ref": "#/components/schemas/EntregaResponse"
+      },
+      "title": "Entregas",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia_id": {
+      "format": "uuid",
+      "title": "Materia Id",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "pesos": {
+      "$ref": "#/components/schemas/PesosSchema"
+     }
+    },
+    "required": [
+     "id",
+     "materia_id",
+     "materia_nombre",
+     "nombre",
+     "pesos",
+     "entregas",
+     "aplicaciones"
+    ],
+    "title": "TrabajoPracticoResponse",
+    "type": "object"
+   },
+   "TrabajoPracticoResumenResponse": {
+    "description": "Un trabajo práctico del listado.",
+    "properties": {
+     "cantidad_entregas": {
+      "title": "Cantidad Entregas",
+      "type": "integer"
+     },
+     "comisiones_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Comisiones Ids",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "cantidad_entregas",
+     "comisiones_ids"
+    ],
+    "title": "TrabajoPracticoResumenResponse",
+    "type": "object"
    },
    "UsuarioResponse": {
     "description": "Representación de un usuario devuelta por la API.",
@@ -7717,6 +8029,549 @@
     "summary": "Unirse A Sesion En Vivo",
     "tags": [
      "actividad_evaluativa_en_vivo"
+    ]
+   }
+  },
+  "/trabajos-practicos": {
+   "get": {
+    "description": "El trabajo de una comisión (o lista vacía), o los de una materia.\n\n422 si no viene uno de los dos filtros, o si vienen ambos; 403 si no le corresponde.",
+    "operationId": "listar_trabajos_practicos_trabajos_practicos_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "comision_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Comision Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "materia_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Materia Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TrabajoPracticoResumenResponse"
+         },
+         "title": "Response Listar Trabajos Practicos Trabajos Practicos Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Trabajos Practicos",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "post": {
+    "description": "Define el trabajo de una comisión, con pesos 70/20/10 y sin entregas.\n\n409 `comision_con_trabajo` si ya tiene uno; 422 si está cerrada o deshabilitada.",
+    "operationId": "definir_trabajo_practico_trabajos_practicos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DefinirTrabajoPracticoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Definir Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}": {
+   "get": {
+    "description": "El trabajo completo, para un docente de la materia.",
+    "operationId": "obtener_trabajo_practico_trabajos_practicos__trabajo_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Obtener Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "patch": {
+    "description": "Cambia el nombre, los pesos o ambos; 422 si los pesos no suman 100.",
+    "operationId": "cambiar_trabajo_practico_trabajos_practicos__trabajo_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambiarTrabajoPracticoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/aplicaciones": {
+   "post": {
+    "description": "Usa el mismo trabajo en otra comisión de la materia, a la que el docente está asignado.\n\n409 `comision_con_trabajo` si ya tiene uno; 422 si es de otra materia o no está abierta.",
+    "operationId": "aplicar_a_comision_trabajos_practicos__trabajo_id__aplicaciones_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComisionDestinoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Aplicar A Comision",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/aplicaciones/{comision_id}/anulaciones": {
+   "post": {
+    "description": "La entrega deja de contar en esa comisión; no se deshace. 409 si ya estaba anulada.",
+    "operationId": "anular_entrega_trabajos_practicos__trabajo_id__aplicaciones__comision_id__anulaciones_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnularEntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Anular Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/copias": {
+   "post": {
+    "description": "Crea un trabajo nuevo con las mismas entregas y rúbricas; devuelve la copia.",
+    "operationId": "copiar_trabajo_practico_trabajos_practicos__trabajo_id__copias_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComisionDestinoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Copiar Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/entregas": {
+   "post": {
+    "description": "Agrega una entrega al final; 422 si no tiene criterios.",
+    "operationId": "agregar_entrega_trabajos_practicos__trabajo_id__entregas_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Agregar Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/entregas/{entrega_id}": {
+   "put": {
+    "description": "Cambia una entrega en todas las comisiones; 409 `rubrica_fija` si ya se evaluó con ella.",
+    "operationId": "cambiar_entrega_trabajos_practicos__trabajo_id__entregas__entrega_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar Entrega",
+    "tags": [
+     "trabajos_practicos"
     ]
    }
   },

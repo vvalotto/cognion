@@ -1,4 +1,4 @@
-"""Adaptadores de las tres conexiones que van al revés del orden entre contextos (`ADR-033`).
+"""Adaptadores de las conexiones que van al revés del orden entre contextos (`ADR-033`).
 
 Cada uno traduce la interfaz pública del contexto proveedor al puerto del consumidor.
 """
@@ -9,6 +9,7 @@ from datetime import datetime
 from uuid import UUID
 
 from src.actividad_evaluativa.publico import EvaluacionesDeActividad, UsoDePreguntas
+from src.banco_preguntas.entities.ports.uso_de_materia_port import UsoDeMateriaPort
 from src.banco_preguntas.entities.ports.uso_de_preguntas_port import (
     ActividadQueSortea,
     SesionEnVivoSinTerminar,
@@ -20,12 +21,14 @@ from src.identidad.entities.ports.evaluacion_consulta_port import (
     TrabajoEnCurso,
 )
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
+from src.identidad.entities.ports.uso_de_comision_port import UsoDeComisionPort
 from src.identidad.publico import ComisionesDeIdentidad, CuentasDeIdentidad
 from src.notificaciones.entities.ports.comision_consulta_port import (
     ComisionConsultaPort,
     DestinatarioNotificacion,
 )
 from src.shared.entities.ports.cuenta_activa_port import CuentaActivaPort
+from src.trabajos_practicos.publico import UsoDeTrabajosPracticos
 
 
 class MateriasDesdeBanco(MateriaPort):
@@ -133,6 +136,30 @@ class UsoDePreguntasDesdeActividad(UsoDePreguntasPort):
             SesionEnVivoSinTerminar(s.creada_en)
             for s in await self._uso.sesiones_sin_terminar_con(pregunta_id)
         ]
+
+
+class UsoDeComisionDesdeTrabajos(UsoDeComisionPort):
+    """`UsoDeComisionPort` de Identidad contestado por la interfaz de Trabajos prácticos."""
+
+    def __init__(self, uso: UsoDeTrabajosPracticos) -> None:
+        """Recibe la interfaz de uso de Trabajos prácticos."""
+        self._uso = uso
+
+    async def tiene_trabajo_practico(self, comision_id: UUID) -> bool:
+        """Si la comisión tiene un trabajo práctico aplicado."""
+        return await self._uso.comision_tiene_trabajo(comision_id)
+
+
+class UsoDeMateriaDesdeTrabajos(UsoDeMateriaPort):
+    """`UsoDeMateriaPort` de Banco contestado por la interfaz de Trabajos prácticos."""
+
+    def __init__(self, uso: UsoDeTrabajosPracticos) -> None:
+        """Recibe la interfaz de uso de Trabajos prácticos."""
+        self._uso = uso
+
+    async def tiene_trabajos_practicos(self, materia_id: UUID) -> bool:
+        """Si la materia tiene algún trabajo práctico."""
+        return await self._uso.materia_tiene_trabajos(materia_id)
 
 
 class CuentaActivaDesdeIdentidad(CuentaActivaPort):
