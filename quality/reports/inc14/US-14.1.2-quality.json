@@ -1,0 +1,39 @@
+{
+  "us_id": "US-14.1.2",
+  "fecha": "2027-01-01",
+  "componente": "src/trabajos_practicos (grupos), sus conexiones con Identidad, y frontend",
+  "metricas": {
+    "pylint": 9.8,
+    "cc_maximo": 8,
+    "mi_minimo": 39.99,
+    "coverage": 98
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "cobertura": {
+    "total": 98,
+    "capas_internas": 99,
+    "frameworks": 97,
+    "trabajos_practicos": 99
+  },
+  "codeguard": {
+    "archivos_analizados": 37,
+    "reporte": "quality/reports/inc14/US-14.1.2-codeguard.json",
+    "nota": "75 errores, ninguno del código: vulture y codespell sin instalar (74) y un chequeo de imports sin terminar en el tiempo de la herramienta (1; ruff los controla y pasa). Pylint corrido directamente sobre los 37 archivos, sin las reglas de docstrings, da 9.80."
+  },
+  "designreviewer": {
+    "advertencias": 161,
+    "tope": 161,
+    "bloqueantes": 0
+  },
+  "frontend": {
+    "vitest": "1072 tests en 131 archivos",
+    "tsc": "limpio",
+    "oxlint": "sin errores ni avisos nuevos"
+  },
+  "import_linter": "13 contratos, 0 rotos"
+}
