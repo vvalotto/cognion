@@ -2,16 +2,28 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from uuid import UUID
 
 from fastapi import Depends
 
 from src.shared.entities.jwt import JWTPayload
-from src.trabajos_practicos.frameworks.api.schemas import ComisionDestinoRequest, EntregaRequest
+from src.trabajos_practicos.frameworks.api.schemas import (
+    CambioDeGrupoRequest,
+    ComisionDestinoRequest,
+    DocentesRequest,
+    EntregaRequest,
+    EstudiantesRequest,
+)
 from src.trabajos_practicos.frameworks.dependencies import require_docente
 from src.trabajos_practicos.use_cases.pedidos import (
+    PedidoDeArmar,
+    PedidoDeCambioDeGrupo,
+    PedidoDeDocentes,
     PedidoDeEntrega,
+    PedidoDeSumar,
     PedidoEnComision,
+    PedidoSobreGrupo,
     PedidoSobreTrabajo,
 )
 
@@ -44,3 +56,49 @@ def pedido_en_comision(
 ) -> PedidoEnComision:
     """Actuar sobre el trabajo en la comisión que viene en la ruta."""
     return PedidoEnComision(pedido.docente_id, pedido.trabajo_id, comision_id)
+
+
+def pedido_sobre_grupo(
+    grupo_id: UUID, usuario: JWTPayload = Depends(require_docente)
+) -> PedidoSobreGrupo:
+    """El docente autenticado, sobre el grupo de la ruta."""
+    return PedidoSobreGrupo(usuario.usuario_id, grupo_id)
+
+
+def pedido_de_armar(
+    body: EstudiantesRequest, pedido: PedidoEnComision = Depends(pedido_en_comision)
+) -> PedidoDeArmar:
+    """Armar un grupo con los estudiantes que vienen en el cuerpo."""
+    return PedidoDeArmar(
+        pedido.docente_id, pedido.trabajo_id, pedido.comision_id, body.estudiantes_ids
+    )
+
+
+def pedido_de_sumar(
+    body: EstudiantesRequest, pedido: PedidoSobreGrupo = Depends(pedido_sobre_grupo)
+) -> PedidoDeSumar:
+    """Sumar al grupo los estudiantes que vienen en el cuerpo."""
+    return PedidoDeSumar(pedido.docente_id, pedido.grupo_id, body.estudiantes_ids)
+
+
+def pedido_de_cambio_de_grupo(
+    body: CambioDeGrupoRequest, pedido: PedidoSobreGrupo = Depends(pedido_sobre_grupo)
+) -> PedidoDeCambioDeGrupo:
+    """Pasar a un integrante al grupo que viene en el cuerpo."""
+    return PedidoDeCambioDeGrupo(
+        pedido.docente_id, pedido.grupo_id, body.estudiante_id, body.grupo_destino_id
+    )
+
+
+def pedido_de_docentes(
+    body: DocentesRequest, pedido: PedidoSobreGrupo = Depends(pedido_sobre_grupo)
+) -> PedidoDeDocentes:
+    """Asignar al grupo los docentes que vienen en el cuerpo."""
+    return PedidoDeDocentes(pedido.docente_id, pedido.grupo_id, body.docentes_ids)
+
+
+def pedido_de_docentes_en_entrega(
+    entrega_id: UUID, pedido: PedidoDeDocentes = Depends(pedido_de_docentes)
+) -> PedidoDeDocentes:
+    """Como `pedido_de_docentes`, solo para la entrega de la ruta."""
+    return replace(pedido, entrega_id=entrega_id)

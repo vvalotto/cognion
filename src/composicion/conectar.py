@@ -10,11 +10,11 @@ from src.composicion.adaptadores import (
     CuentaActivaDesdeIdentidad,
     EvaluacionesDesdeActividad,
     MateriasDesdeBanco,
-    UsoDeComisionDesdeTrabajos,
     UsoDeMateriaDesdeTrabajos,
     UsoDePreguntasDesdeActividad,
+    UsoDesdeTrabajos,
 )
-from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_DE_COMISION
+from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_EN_TRABAJOS
 from src.identidad.publico import ComisionesDeIdentidad, CuentasDeIdentidad
 from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.shared.frameworks.cuenta_activa import CUENTA_ACTIVA
@@ -31,9 +31,7 @@ def conectar_contextos() -> None:
     USO_DE_PREGUNTAS.registrar(
         lambda session: UsoDePreguntasDesdeActividad(UsoDePreguntas(session))
     )
-    USO_DE_COMISION.registrar(
-        lambda session: UsoDeComisionDesdeTrabajos(UsoDeTrabajosPracticos(session))
-    )
+    USO_EN_TRABAJOS.registrar(lambda session: UsoDesdeTrabajos(UsoDeTrabajosPracticos(session)))
     USO_DE_MATERIA.registrar(
         lambda session: UsoDeMateriaDesdeTrabajos(UsoDeTrabajosPracticos(session))
     )

@@ -1,13 +1,21 @@
-"""Lecturas para la interfaz pública: qué comisiones y materias usan trabajos prácticos."""
+"""Lecturas para la interfaz pública: qué comisiones, materias y cuentas usan."""
 
 from __future__ import annotations
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.trabajos_practicos.frameworks.db.models import AplicacionModel, TrabajoPracticoModel
+from src.trabajos_practicos.frameworks.db.models import (
+    AnulacionModel,
+    AplicacionModel,
+    DocenteDeEntregaModel,
+    DocenteDelGrupoModel,
+    HistorialModel,
+    IntegranteModel,
+    TrabajoPracticoModel,
+)
 
 
 async def comision_tiene_trabajo(session: AsyncSession, comision_id: UUID) -> bool:
@@ -20,3 +28,22 @@ async def materia_tiene_trabajos(session: AsyncSession, materia_id: UUID) -> boo
     """Si la materia tiene algún trabajo práctico."""
     consulta = select(TrabajoPracticoModel.id).where(TrabajoPracticoModel.materia_id == materia_id)
     return (await session.execute(consulta.limit(1))).first() is not None
+
+
+async def cuenta_figura(session: AsyncSession, usuario_id: UUID) -> bool:
+    """Si la cuenta integra o evalúa un grupo, definió o anuló algo, o está en el historial."""
+    consultas = [
+        select(literal(1)).where(columna == usuario_id)
+        for columna in (
+            IntegranteModel.estudiante_id,
+            DocenteDelGrupoModel.docente_id,
+            DocenteDeEntregaModel.docente_id,
+            TrabajoPracticoModel.creado_por,
+            AnulacionModel.docente_id,
+            HistorialModel.docente_id,
+        )
+    ] + [
+        select(literal(1)).where(columna.contains([str(usuario_id)]))
+        for columna in (HistorialModel.anterior, HistorialModel.nuevo)
+    ]
+    return (await session.execute(union_all(*consultas).limit(1))).first() is not None

@@ -65,9 +65,7 @@ class AnularEntregaUseCase:
 
     async def execute(self, pedido: PedidoEnComision, entrega_id: UUID) -> TrabajoPractico:
         """Anula la entrega solo en esa comisión; no borra nada y no se deshace (INV-TP-17)."""
-        trabajo = await self._permisos.para_modificar(pedido)
-        trabajo.aplicacion_en(pedido.comision_id)
-        await self._permisos.exigir_destino(pedido, trabajo)
+        trabajo = await self._permisos.para_modificar_en(pedido)
         trabajo.anular_entrega(
             entrega_id, pedido.comision_id, pedido.docente_id, self._reloj.ahora()
         )

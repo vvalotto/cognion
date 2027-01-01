@@ -13,6 +13,10 @@ from src.shared.interface_adapters.security.require_rol import require_rol
 from src.trabajos_practicos.frameworks.adapters.fabricas import (
     crear_adaptador_de_comisiones,
     crear_adaptador_de_materias,
+    crear_adaptador_de_participantes,
+)
+from src.trabajos_practicos.frameworks.repositories.grupo_repository import (
+    SQLAlchemyGrupoRepository,
 )
 from src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository import (
     SQLAlchemyTrabajoPracticoRepository,
@@ -23,8 +27,20 @@ from src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controll
 from src.trabajos_practicos.interface_adapters.controllers.entregas_controller import (
     EntregasController,
 )
+from src.trabajos_practicos.interface_adapters.controllers.grupos_controller import (
+    GruposController,
+)
+from src.trabajos_practicos.interface_adapters.controllers.reparto_controller import (
+    RepartoController,
+)
 from src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller import (
     TrabajosPracticosController,
+)
+from src.trabajos_practicos.use_cases.armar_grupos import (
+    ArmarGrupoUseCase,
+    CambiarDeGrupoUseCase,
+    ConsultarGruposUseCase,
+    SumarEstudiantesUseCase,
 )
 from src.trabajos_practicos.use_cases.cambiar_trabajo_practico import CambiarTrabajoPracticoUseCase
 from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
@@ -38,7 +54,12 @@ from src.trabajos_practicos.use_cases.definir_entregas import (
 )
 from src.trabajos_practicos.use_cases.definir_trabajo_practico import DefinirTrabajoPracticoUseCase
 from src.trabajos_practicos.use_cases.detalle_de_trabajo import DetalleDeTrabajoService
+from src.trabajos_practicos.use_cases.grupos_service import GruposService
 from src.trabajos_practicos.use_cases.permisos import PermisosDeComision, PermisosDeTrabajo
+from src.trabajos_practicos.use_cases.repartir_grupos import (
+    AsignarDocentesUseCase,
+    QuitarCambioDeDocentesUseCase,
+)
 from src.trabajos_practicos.use_cases.usar_en_otra_comision import (
     AplicarAComisionUseCase,
     CopiarTrabajoPracticoUseCase,
@@ -100,6 +121,33 @@ def get_aplicaciones_controller(session: SessionDep) -> AplicacionesController:
         AnularEntregaUseCase(repositorio, permisos, reloj),
         _detalle(session),
     )
+
+
+def _grupos(session: SessionDep) -> GruposService:
+    """Abre y guarda los grupos de una comisión."""
+    return GruposService(
+        _permisos_de_trabajo(session),
+        SQLAlchemyGrupoRepository(session),
+        crear_adaptador_de_participantes(session),
+        RelojDelSistema(),
+    )
+
+
+def get_grupos_controller(session: SessionDep) -> GruposController:
+    """Arma el controller de los integrantes con sus dependencias concretas."""
+    grupos = _grupos(session)
+    return GruposController(
+        ConsultarGruposUseCase(grupos),
+        ArmarGrupoUseCase(grupos),
+        SumarEstudiantesUseCase(grupos),
+        CambiarDeGrupoUseCase(grupos),
+    )
+
+
+def get_reparto_controller(session: SessionDep) -> RepartoController:
+    """Arma el controller de los docentes de cada grupo con sus dependencias concretas."""
+    grupos = _grupos(session)
+    return RepartoController(AsignarDocentesUseCase(grupos), QuitarCambioDeDocentesUseCase(grupos))
 
 
 def get_jwt_issuer() -> JWTIssuerPort:

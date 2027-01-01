@@ -127,3 +127,82 @@ class EntregaYaAnulada(Conflicto):
     def __init__(self) -> None:
         """Arma el mensaje de la excepción."""
         super().__init__("La entrega ya está anulada en esta comisión.")
+
+
+class GrupoNoExiste(NoEncontrado):
+    """Se referenció un grupo inexistente, o de otra comisión."""
+
+    def __init__(self, grupo_id: object) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__(f"El grupo '{grupo_id}' no existe en esta comisión.")
+
+
+class SinEstudiantes(ReglaViolada):
+    """No se eligió ningún estudiante."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Elegí al menos un estudiante.")
+
+
+class EstudianteNoInscripto(ReglaViolada):
+    """Alguno de los estudiantes no está inscripto en la comisión."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Todos los estudiantes tienen que estar inscriptos en la comisión.")
+
+
+class NoIntegraElGrupo(ReglaViolada):
+    """El estudiante a cambiar no integra el grupo de origen, o el destino es el mismo."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("El estudiante tiene que integrar este grupo y pasar a otro distinto.")
+
+
+class DocenteAjeno(ReglaViolada):
+    """Alguno de los docentes no está asignado a la comisión."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Todos los docentes tienen que estar asignados a la comisión.")
+
+
+class SinDocentes(ReglaViolada):
+    """Un cambio en una sola entrega necesita al menos un docente."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Elegí al menos un docente para la entrega.")
+
+
+class YaTieneGrupo(Conflicto):
+    """Algún estudiante ya está en otro grupo (INV-TP-05)."""
+
+    codigo = "ya_tiene_grupo"
+
+    def __init__(self, nombres: list[str] | None = None) -> None:
+        """Arma el mensaje con los nombres; la base no los da."""
+        quienes = ", ".join(nombres) if nombres else "alguno de los estudiantes"
+        super().__init__(f"Ya tienen grupo: {quienes}.")
+
+
+class EvaluacionEmpezada(Conflicto):
+    """Con una evaluación confirmada no se suman estudiantes (INV-TP-06)."""
+
+    codigo = "evaluacion_empezada"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Ya hay evaluaciones confirmadas: no se pueden sumar estudiantes.")
+
+
+class UnicoIntegrante(Conflicto):
+    """El grupo se quedaría sin estudiantes."""
+
+    codigo = "unico_integrante"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Es el único integrante: un grupo tiene que tener al menos un estudiante.")

@@ -21,7 +21,7 @@ from src.identidad.entities.ports.evaluacion_consulta_port import (
     TrabajoEnCurso,
 )
 from src.identidad.entities.ports.materia_port import MateriaDTO, MateriaPort
-from src.identidad.entities.ports.uso_de_comision_port import UsoDeComisionPort
+from src.identidad.entities.ports.uso_en_trabajos_port import UsoEnTrabajosPort
 from src.identidad.publico import ComisionesDeIdentidad, CuentasDeIdentidad
 from src.notificaciones.entities.ports.comision_consulta_port import (
     ComisionConsultaPort,
@@ -138,8 +138,8 @@ class UsoDePreguntasDesdeActividad(UsoDePreguntasPort):
         ]
 
 
-class UsoDeComisionDesdeTrabajos(UsoDeComisionPort):
-    """`UsoDeComisionPort` de Identidad contestado por la interfaz de Trabajos prácticos."""
+class UsoDesdeTrabajos(UsoEnTrabajosPort):
+    """`UsoEnTrabajosPort` de Identidad contestado por la interfaz de Trabajos prácticos."""
 
     def __init__(self, uso: UsoDeTrabajosPracticos) -> None:
         """Recibe la interfaz de uso de Trabajos prácticos."""
@@ -148,6 +148,10 @@ class UsoDeComisionDesdeTrabajos(UsoDeComisionPort):
     async def tiene_trabajo_practico(self, comision_id: UUID) -> bool:
         """Si la comisión tiene un trabajo práctico aplicado."""
         return await self._uso.comision_tiene_trabajo(comision_id)
+
+    async def cuenta_figura(self, usuario_id: UUID) -> bool:
+        """Si la cuenta figura en algún trabajo práctico."""
+        return await self._uso.cuenta_figura(usuario_id)
 
 
 class UsoDeMateriaDesdeTrabajos(UsoDeMateriaPort):

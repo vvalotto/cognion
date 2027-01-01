@@ -191,6 +191,12 @@ class TrabajoPractico:
             raise EntregaYaAnulada()
         aplicacion.anulaciones.append(Anulacion(entrega.id, docente_id, ahora))
 
+    def exigir_vigente(self, entrega_id: UUID, comision_id: UUID) -> None:
+        """Levanta si la entrega no es de este trabajo o está anulada en la comisión."""
+        _buscar_entrega(self.entregas, entrega_id)
+        if self.aplicacion_en(comision_id).esta_anulada(entrega_id):
+            raise EntregaYaAnulada()
+
     def aplicacion_en(self, comision_id: UUID) -> Aplicacion:
         """La aplicación en esa comisión; levanta `TrabajoNoAplicado` si no está."""
         return _buscar_aplicacion(self.aplicaciones, comision_id)
