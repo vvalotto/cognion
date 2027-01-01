@@ -86,6 +86,23 @@ entrega, decía «Todavía no lo evalúa nadie».
 
 **Sin probar:** en un iPhone, y con el trabajo práctico y los grupos reales de Gestión de Proyectos; se usaron datos inventados.
 
+### Cierre de la Iteración 2 (2027-01-01)
+
+`US-14.2.1` y `US-14.2.2` terminadas. `RF-30` y `RF-31` quedan implementados en la rama del incremento.
+
+| Control | Resultado |
+|---|---|
+| DesignReviewer | 161 advertencias de 161, 0 bloqueantes |
+| Suite | 2337 unitarios, 878 de integración, 921 BDD, 1112 de Vitest; cobertura 98 % |
+| Planilla real de un cuatrimestre | Coinciden las 60 notas: 12 grupos por 5 entregas |
+| Navegador real, contra el backend y una base descartable | Sin errores, en ancho de celular; «Revisar», también en escritorio |
+
+**Recorrido en el navegador:** evaluar un grupo, intentar confirmar con un criterio sin marcar, confirmar, revisar, cerrar y
+reabrir. Otro docente confirmó con el diálogo de cierre abierto: no se cerró y mostró la nota nueva. Con el backend apagado, la
+pantalla avisó, no dejó confirmar y guardó todo sola cuando volvió.
+
+**Sin probar:** en un iPhone, y el tiempo que lleva evaluar un grupo (`RNF-USA-3`).
+
 ## Decidido al especificar (Víctor, 2027-01-01)
 
 Aparecieron al escribir las especificaciones: no estaban en el modelo ni en los requerimientos. De D1 a D7 son reglas del dominio y
