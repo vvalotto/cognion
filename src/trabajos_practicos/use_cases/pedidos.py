@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from uuid import UUID
 
 from src.trabajos_practicos.entities.evaluacion_de_entrega import Valor
@@ -108,3 +109,14 @@ class PedidoDeObservacion(PedidoDeEvaluacion):
     """La observación, que reemplaza a la anterior."""
 
     texto: str
+
+
+@dataclass(frozen=True)
+class PedidoDeCierre(PedidoDeEvaluacion):
+    """Cerrar la entrega con la nota que se vio en la pantalla."""
+
+    nota: str
+
+    def nota_vista(self) -> Decimal:
+        """La nota, con sus dos decimales."""
+        return Decimal(self.nota)

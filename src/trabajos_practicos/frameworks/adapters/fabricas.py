@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.banco_preguntas.publico import MateriasDeBanco
 from src.identidad.publico import (
     ComisionesDeIdentidad,
+    CuentasDeIdentidad,
     EstadoDeComisiones,
     ParticipantesDeComision,
 )
@@ -33,4 +34,4 @@ def crear_adaptador_de_materias(session: AsyncSession) -> MateriasPortInProcess:
 
 def crear_adaptador_de_participantes(session: AsyncSession) -> ParticipantesPortInProcess:
     """El adaptador hacia Identidad para saber quiénes están en una comisión."""
-    return ParticipantesPortInProcess(ParticipantesDeComision(session))
+    return ParticipantesPortInProcess(ParticipantesDeComision(session), CuentasDeIdentidad(session))

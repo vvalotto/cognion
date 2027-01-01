@@ -485,6 +485,73 @@
     "title": "CambiarTrabajoPracticoRequest",
     "type": "object"
    },
+   "CambioDeEvaluacionResponse": {
+    "description": "Un renglón del historial: qué pasó, quién, cuándo y qué nota quedó.",
+    "properties": {
+     "anterior": {
+      "title": "Anterior",
+      "type": "string"
+     },
+     "criterio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Criterio"
+     },
+     "docente": {
+      "title": "Docente",
+      "type": "string"
+     },
+     "en": {
+      "format": "date-time",
+      "title": "En",
+      "type": "string"
+     },
+     "hecho": {
+      "enum": [
+       "evaluacion_confirmada",
+       "criterio_corregido",
+       "observacion_corregida",
+       "entrega_cerrada",
+       "entrega_reabierta"
+      ],
+      "title": "Hecho",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nota"
+     },
+     "nuevo": {
+      "title": "Nuevo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "hecho",
+     "docente",
+     "en",
+     "criterio",
+     "anterior",
+     "nuevo",
+     "nota"
+    ],
+    "title": "CambioDeEvaluacionResponse",
+    "type": "object"
+   },
    "CambioDeGrupoRequest": {
     "description": "Un integrante y el grupo al que pasa.",
     "properties": {
@@ -605,6 +672,21 @@
      "importancia"
     ],
     "title": "CargarPreguntaVerdaderoFalsoRequest",
+    "type": "object"
+   },
+   "CerrarEntregaRequest": {
+    "description": "La nota que se vio en la pantalla, como la dio la API.",
+    "properties": {
+     "nota": {
+      "pattern": "^\\d{1,2}\\.\\d{2}$",
+      "title": "Nota",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nota"
+    ],
+    "title": "CerrarEntregaRequest",
     "type": "object"
    },
    "ComisionDestinoRequest": {
@@ -1227,6 +1309,38 @@
      "texto"
     ],
     "title": "CriterioResponse",
+    "type": "object"
+   },
+   "CriterioRevisadoResponse": {
+    "description": "Un criterio, su nota y lo que puso cada docente que cuenta.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nota": {
+      "$ref": "#/components/schemas/NotaResponse"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     },
+     "valores": {
+      "items": {
+       "$ref": "#/components/schemas/ValorDeDocenteResponse"
+      },
+      "title": "Valores",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "texto",
+     "nota",
+     "valores"
+    ],
+    "title": "CriterioRevisadoResponse",
     "type": "object"
    },
    "CuentaDetalleResponse": {
@@ -2379,8 +2493,12 @@
     "type": "object"
    },
    "GrupoDelTableroResponse": {
-    "description": "Un grupo y cómo va para quien consulta.",
+    "description": "Un grupo y cómo va para quien consulta; la nota, solo si su entrega está cerrada.",
     "properties": {
+     "confirme": {
+      "title": "Confirme",
+      "type": "boolean"
+     },
      "criterios_marcados": {
       "title": "Criterios Marcados",
       "type": "integer"
@@ -2399,7 +2517,9 @@
        "falta_otro_docente",
        "lista_para_cerrar",
        "sin_evaluar",
-       "con_confirmaciones"
+       "con_confirmaciones",
+       "cerrada",
+       "reabierta"
       ],
       "title": "Estado",
       "type": "string"
@@ -2423,6 +2543,16 @@
      "nombre": {
       "title": "Nombre",
       "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -2432,7 +2562,9 @@
      "docentes",
      "me_toca",
      "estado",
-     "criterios_marcados"
+     "confirme",
+     "criterios_marcados",
+     "nota"
     ],
     "title": "GrupoDelTableroResponse",
     "type": "object"
@@ -2821,6 +2953,97 @@
      "nuevo_titulo"
     ],
     "title": "ModificarTituloRequest",
+    "type": "object"
+   },
+   "NotaDeDocenteResponse": {
+    "description": "La nota de un docente que cuenta, con su observación.",
+    "properties": {
+     "docente_id": {
+      "format": "uuid",
+      "title": "Docente Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "$ref": "#/components/schemas/NotaResponse"
+     },
+     "observacion": {
+      "title": "Observacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "docente_id",
+     "nombre",
+     "nota",
+     "observacion"
+    ],
+    "title": "NotaDeDocenteResponse",
+    "type": "object"
+   },
+   "NotaResponse": {
+    "description": "Una nota con dos decimales, como texto («7.75»), y su nivel, que sale de la nota exacta.",
+    "properties": {
+     "nivel": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Nivel",
+      "type": "string"
+     },
+     "valor": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Valor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "valor",
+     "nivel"
+    ],
+    "title": "NotaResponse",
+    "type": "object"
+   },
+   "NotasDeEntregaResponse": {
+    "description": "La nota del grupo, de dónde sale y su historial, del más viejo al más nuevo.",
+    "properties": {
+     "criterios": {
+      "items": {
+       "$ref": "#/components/schemas/CriterioRevisadoResponse"
+      },
+      "title": "Criterios",
+      "type": "array"
+     },
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/NotaDeDocenteResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "historial": {
+      "items": {
+       "$ref": "#/components/schemas/CambioDeEvaluacionResponse"
+      },
+      "title": "Historial",
+      "type": "array"
+     },
+     "nota": {
+      "$ref": "#/components/schemas/NotaResponse"
+     }
+    },
+    "required": [
+     "nota",
+     "criterios",
+     "docentes",
+     "historial"
+    ],
+    "title": "NotasDeEntregaResponse",
     "type": "object"
    },
    "ObservacionRequest": {
@@ -3761,6 +3984,91 @@
     "title": "RevisionEvaluacionResponse",
     "type": "object"
    },
+   "RevisionResponse": {
+    "description": "La entrega de un grupo; `notas` es nulo si quien consulta todavía no las puede ver.",
+    "properties": {
+     "cerrada_por": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cerrada Por"
+     },
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/DocenteQueEvaluaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     },
+     "entrega_nombre": {
+      "title": "Entrega Nombre",
+      "type": "string"
+     },
+     "estado": {
+      "enum": [
+       "en_curso",
+       "cerrada",
+       "reabierta"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "grupo_id": {
+      "format": "uuid",
+      "title": "Grupo Id",
+      "type": "string"
+     },
+     "grupo_nombre": {
+      "title": "Grupo Nombre",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "me_toca": {
+      "title": "Me Toca",
+      "type": "boolean"
+     },
+     "notas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotasDeEntregaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "grupo_id",
+     "grupo_nombre",
+     "integrantes",
+     "entrega_id",
+     "entrega_nombre",
+     "estado",
+     "me_toca",
+     "docentes",
+     "cerrada_por",
+     "notas"
+    ],
+    "title": "RevisionResponse",
+    "type": "object"
+   },
    "SesionConsideradaResponse": {
     "description": "Una sesión en vivo que entró en el componente en vivo.",
     "properties": {
@@ -4239,6 +4547,31 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ValorDeDocenteResponse": {
+    "description": "Con qué calificó un docente un criterio.",
+    "properties": {
+     "docente_id": {
+      "format": "uuid",
+      "title": "Docente Id",
+      "type": "string"
+     },
+     "valor": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Valor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "docente_id",
+     "valor"
+    ],
+    "title": "ValorDeDocenteResponse",
     "type": "object"
    },
    "VistaPreviaImportacionResponse": {
@@ -6798,6 +7131,75 @@
     ]
    }
   },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/cierre": {
+   "post": {
+    "description": "Cierra con la nota que se vio. 403 `falta_tu_evaluacion`; 409 `nota_cambiada`.",
+    "operationId": "cerrar_entrega_grupos__grupo_id__entregas__entrega_id__cierre_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CerrarEntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RevisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cerrar Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
   "/grupos/{grupo_id}/entregas/{entrega_id}/docentes": {
    "delete": {
     "description": "La entrega vuelve a los docentes del grupo.",
@@ -7185,6 +7587,124 @@
      }
     ],
     "summary": "Anotar Observacion",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/reapertura": {
+   "post": {
+    "description": "Reabre para corregir; el grupo deja de ver la nota. 409 si no estaba cerrada.",
+    "operationId": "reabrir_entrega_grupos__grupo_id__entregas__entrega_id__reapertura_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RevisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reabrir Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/revision": {
+   "get": {
+    "description": "La nota y de dónde sale; hasta que se cierre, solo para quien la evalúa y ya confirmó.",
+    "operationId": "consultar_revision_grupos__grupo_id__entregas__entrega_id__revision_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RevisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Revision",
     "tags": [
      "trabajos_practicos"
     ]

@@ -70,7 +70,7 @@ class ConfirmarEvaluacionUseCase:
 
     async def execute(self, pedido: PedidoDeEvaluacion) -> EvaluacionAbierta:
         """Confirma; la primera vez deja fija la rúbrica de la entrega en todas las comisiones."""
-        abierta = await self._evaluaciones.para_confirmar(pedido)
+        abierta = await self._evaluaciones.en_exclusiva(pedido)
         ya_estaba_fija = abierta.entrega.rubrica_fija
         abierta.confirmar()
         if not ya_estaba_fija:

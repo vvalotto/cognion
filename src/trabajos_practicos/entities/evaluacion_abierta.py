@@ -29,9 +29,14 @@ class EvaluacionAbierta:
     evaluacion: EvaluacionDeEntrega
 
     @property
+    def yo(self) -> UUID:
+        """El docente que la abrió."""
+        return self.grupos.firma.docente_id
+
+    @property
     def mia(self) -> EvaluacionDeDocente:
         """Lo que evaluó quien la abrió."""
-        return self.evaluacion.de(self.grupos.firma.docente_id)
+        return self.evaluacion.de(self.yo)
 
     def evaluadores(self) -> set[UUID]:
         """Los docentes a los que les toca el grupo en esta entrega."""
@@ -39,11 +44,11 @@ class EvaluacionAbierta:
 
     def otros_evaluadores(self) -> set[UUID]:
         """Los evaluadores, sin quien la abrió."""
-        return self.evaluadores() - {self.grupos.firma.docente_id}
+        return self.evaluadores() - {self.yo}
 
     def exigir_que_me_toque(self) -> None:
         """Levanta `NoEvaluaAlGrupo` si quien la abrió no lo tiene asignado."""
-        if self.grupos.firma.docente_id not in self.evaluadores():
+        if self.yo not in self.evaluadores():
             raise NoEvaluaAlGrupo()
 
     def exigir_que_pueda_modificar(self) -> None:
@@ -65,6 +70,10 @@ class EvaluacionAbierta:
         """Confirma la de quien la abrió y deja fija la rúbrica para todos (INV-TP-03)."""
         self.evaluacion.confirmar(self._criterios(), self.grupos.firma)
         self.entrega.rubrica_fija = True
+
+    def integrantes(self) -> set[UUID]:
+        """Los estudiantes del grupo que hoy están en la comisión."""
+        return self.grupo.integrantes & self.grupos.participantes.estudiantes.keys()
 
     def _criterios(self) -> list[UUID]:
         """Los criterios de la rúbrica, en orden."""

@@ -39,6 +39,9 @@ from src.trabajos_practicos.interface_adapters.controllers.grupos_controller imp
 from src.trabajos_practicos.interface_adapters.controllers.reparto_controller import (
     RepartoController,
 )
+from src.trabajos_practicos.interface_adapters.controllers.revision_controller import (
+    RevisionController,
+)
 from src.trabajos_practicos.interface_adapters.controllers.tablero_controller import (
     TableroController,
 )
@@ -52,6 +55,11 @@ from src.trabajos_practicos.use_cases.armar_grupos import (
     SumarEstudiantesUseCase,
 )
 from src.trabajos_practicos.use_cases.cambiar_trabajo_practico import CambiarTrabajoPracticoUseCase
+from src.trabajos_practicos.use_cases.cerrar_entrega import (
+    CerrarEntregaUseCase,
+    ConsultarRevisionUseCase,
+    ReabrirEntregaUseCase,
+)
 from src.trabajos_practicos.use_cases.consultar_tablero import ConsultarTableroUseCase
 from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
     ListarTrabajosPracticosUseCase,
@@ -163,8 +171,11 @@ def get_grupos_controller(session: SessionDep) -> GruposController:
 
 def get_reparto_controller(session: SessionDep) -> RepartoController:
     """Arma el controller de los docentes de cada grupo con sus dependencias concretas."""
-    grupos = _grupos(session)
-    return RepartoController(AsignarDocentesUseCase(grupos), QuitarCambioDeDocentesUseCase(grupos))
+    grupos, evaluaciones = _grupos(session), SQLAlchemyEvaluacionRepository(session)
+    return RepartoController(
+        AsignarDocentesUseCase(grupos, evaluaciones),
+        QuitarCambioDeDocentesUseCase(grupos, evaluaciones),
+    )
 
 
 def get_tablero_controller(session: SessionDep) -> TableroController:
@@ -182,6 +193,19 @@ def get_evaluaciones_controller(session: SessionDep) -> EvaluacionesController:
         MarcarCriterioUseCase(evaluaciones),
         AnotarObservacionUseCase(evaluaciones),
         ConfirmarEvaluacionUseCase(evaluaciones, SQLAlchemyTrabajoPracticoRepository(session)),
+    )
+
+
+def get_revision_controller(session: SessionDep) -> RevisionController:
+    """Arma el controller de la nota de un grupo con sus dependencias concretas."""
+    repositorio = SQLAlchemyEvaluacionRepository(session)
+    evaluaciones = EvaluacionesService(_grupos(session), repositorio)
+    return RevisionController(
+        ConsultarRevisionUseCase(
+            evaluaciones, repositorio, crear_adaptador_de_participantes(session)
+        ),
+        CerrarEntregaUseCase(evaluaciones),
+        ReabrirEntregaUseCase(evaluaciones),
     )
 
 

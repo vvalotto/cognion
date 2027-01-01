@@ -239,6 +239,46 @@ class CriteriosSinMarcar(ReglaViolada):
         }
 
 
+class EntregaCerrada(Conflicto):
+    """La entrega de ese grupo está cerrada: para cambiarla hay que reabrirla (INV-TP-11)."""
+
+    codigo = "entrega_cerrada"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("La entrega de este grupo está cerrada: para cambiarla hay que reabrirla.")
+
+
+class EntregaNoCerrada(Conflicto):
+    """Se quiso reabrir una entrega que no está cerrada."""
+
+    codigo = "entrega_no_cerrada"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("La entrega de este grupo no está cerrada.")
+
+
+class NotaCambiada(Conflicto):
+    """La nota ya no es la que vio quien quiso cerrar."""
+
+    codigo = "nota_cambiada"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("La nota cambió mientras la revisabas. Mirala antes de cerrar.")
+
+
+class FaltaTuEvaluacion(NoAutorizado):
+    """Cierra quien ya confirmó su evaluación (INV-TP-10)."""
+
+    codigo = "falta_tu_evaluacion"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("Para cerrar la entrega, primero confirmá tu evaluación.")
+
+
 class RubricaCambiada(Conflicto):
     """Se marcó un criterio que la rúbrica ya no tiene."""
 

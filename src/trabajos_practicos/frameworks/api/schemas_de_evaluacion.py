@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
@@ -17,7 +18,16 @@ EstadoDelGrupo = Literal[
     "lista_para_cerrar",
     "sin_evaluar",
     "con_confirmaciones",
+    "cerrada",
+    "reabierta",
 ]
+
+
+class NotaResponse(BaseModel):
+    """Una nota con dos decimales, como texto («7.75»), y su nivel, que sale de la nota exacta."""
+
+    valor: Decimal
+    nivel: ValorDeCriterio
 
 
 class MarcarCriterioRequest(BaseModel):
@@ -63,7 +73,7 @@ class EvaluacionDeEntregaResponse(BaseModel):
 
 
 class GrupoDelTableroResponse(BaseModel):
-    """Un grupo y cómo va para quien consulta."""
+    """Un grupo y cómo va para quien consulta; la nota, solo si su entrega está cerrada."""
 
     id: UUID
     nombre: str
@@ -71,7 +81,9 @@ class GrupoDelTableroResponse(BaseModel):
     docentes: list[DocenteQueEvaluaResponse]
     me_toca: bool
     estado: EstadoDelGrupo
+    confirme: bool
     criterios_marcados: int
+    nota: NotaResponse | None
 
 
 class TableroResponse(BaseModel):

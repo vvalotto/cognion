@@ -5,6 +5,7 @@ from __future__ import annotations
 from src.trabajos_practicos.entities.evaluacion_abierta import EvaluacionAbierta
 from src.trabajos_practicos.entities.evaluacion_de_entrega import EvaluacionDeEntrega
 from src.trabajos_practicos.entities.grupos_de_la_comision import GruposDeLaComision
+from src.trabajos_practicos.entities.nota_del_grupo import NotaDelGrupo
 from src.trabajos_practicos.entities.ports.evaluacion_repository_port import (
     EvaluacionRepositoryPort,
 )
@@ -33,12 +34,13 @@ class EvaluacionesService:
         """
         return await self._bloquear(pedido, await self._grupos.para_evaluar(pedido))
 
-    async def para_confirmar(self, pedido: PedidoDeEvaluacion) -> EvaluacionAbierta:
-        """Como `para_modificar`, con el trabajo entero bloqueado: deja fija la rúbrica."""
+    async def en_exclusiva(self, pedido: PedidoDeEvaluacion) -> EvaluacionAbierta:
+        """Como `para_modificar`, pero nadie más toca el trabajo ni sus grupos mientras tanto."""
         return await self._bloquear(pedido, await self._grupos.del_grupo(pedido))
 
     async def guardar(self, abierta: EvaluacionAbierta) -> None:
-        """Guarda la evaluación con su historial."""
+        """Guarda la evaluación con su historial, que lleva la nota que quedó."""
+        NotaDelGrupo(abierta).asentar()
         await self._repositorio.guardar(abierta.evaluacion)
 
     async def _bloquear(
