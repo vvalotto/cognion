@@ -6,14 +6,16 @@ import pytest
 
 from src.identidad.entities.comision import Comision
 from src.identidad.entities.ports.comision_query_port import EstudianteResumen
+from src.identidad.entities.usuario import Usuario
 from src.identidad.use_cases.eliminar_comision import EliminarComisionUseCase
 from src.identidad.use_cases.eliminar_cuenta import EliminarCuentaUseCase
+from src.shared.entities.tipo_perfil import TipoPerfil
 from tests._estudiantes import estudiante_en, guardar_usuario
 from tests.unit.inc1._fakes import (
     FakeComisionQueryRepository,
     FakeComisionRepository,
     FakeEvaluacionConsultaPort,
-    FakeUsoDeComision,
+    FakeUsoEnTrabajos,
     FakeUsuarioRepository,
 )
 
@@ -27,7 +29,7 @@ class _Baja:
         self.comisiones.comisiones[self.comision.id] = self.comision
         self.query = FakeComisionQueryRepository()
         self.actividad = FakeEvaluacionConsultaPort()
-        self.uso = FakeUsoDeComision()
+        self.uso = FakeUsoEnTrabajos()
 
     async def eliminar(self) -> Comision | None:
         return await EliminarComisionUseCase(
@@ -70,7 +72,7 @@ class TestEliminarComision:
 
 
 class TestEliminarEstudianteConParticipacionEnVivo:
-    def _caso(self, usuarios, consulta):
+    def _caso(self, usuarios, consulta, uso=None):
         from tests.unit.inc1._fakes import FakeTokenRecuperacionPasswordRepository
 
         return EliminarCuentaUseCase(
@@ -78,6 +80,7 @@ class TestEliminarEstudianteConParticipacionEnVivo:
             FakeComisionQueryRepository(),
             consulta,
             FakeTokenRecuperacionPasswordRepository(),
+            uso or FakeUsoEnTrabajos(),
         )
 
     async def _estudiante(self, usuarios):
@@ -101,3 +104,16 @@ class TestEliminarEstudianteConParticipacionEnVivo:
 
         assert await self._caso(usuarios, consulta).execute(estudiante.id) is None
         assert estudiante.id not in usuarios.usuarios
+
+    @pytest.mark.historia("US-14.1.2")
+    async def test_quien_figura_en_un_trabajo_practico_queda_deshabilitado(self):
+        usuarios, uso = FakeUsuarioRepository(), FakeUsoEnTrabajos()
+        estudiante = await self._estudiante(usuarios)
+        docente = Usuario.crear("Diego", "diego@fiuner.edu.ar", "h", TipoPerfil.DOCENTE)
+        await usuarios.guardar(docente)
+        uso.cuentas |= {estudiante.id, docente.id}
+
+        for cuenta in (estudiante, docente):
+            caso = self._caso(usuarios, FakeEvaluacionConsultaPort(), uso)
+            resultado = await caso.execute(cuenta.id)
+            assert resultado is not None and resultado.deshabilitada is True

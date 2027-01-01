@@ -1,5 +1,6 @@
 """Los adaptadores de la composición traducen la interfaz del proveedor al puerto del consumidor
-(`US-12.4.3`, `ADR-033`)."""
+(`US-12.4.3`, `ADR-033`).
+"""
 
 from __future__ import annotations
 
@@ -11,8 +12,8 @@ from src.composicion.adaptadores import (
     ComisionesDesdeIdentidad,
     EvaluacionesDesdeActividad,
     MateriasDesdeBanco,
-    UsoDeComisionDesdeTrabajos,
     UsoDeMateriaDesdeTrabajos,
+    UsoDesdeTrabajos,
 )
 from src.identidad.entities.ports.materia_port import MateriaDTO
 from src.identidad.publico import ComisionPublicada, DestinatarioPublicado
@@ -61,14 +62,19 @@ class _UsoFalso:
     async def materia_tiene_trabajos(self, materia_id: UUID) -> bool:
         return materia_id in self._usados
 
+    async def cuenta_figura(self, usuario_id: UUID) -> bool:
+        return usuario_id in self._usados
+
 
 class TestUsoDesdeTrabajos:
     async def test_dice_si_la_comision_o_la_materia_tienen_trabajo(self):
         usada = uuid4()
         falso: Any = _UsoFalso({usada})
 
-        assert await UsoDeComisionDesdeTrabajos(falso).tiene_trabajo_practico(usada)
-        assert not await UsoDeComisionDesdeTrabajos(falso).tiene_trabajo_practico(uuid4())
+        assert await UsoDesdeTrabajos(falso).tiene_trabajo_practico(usada)
+        assert not await UsoDesdeTrabajos(falso).tiene_trabajo_practico(uuid4())
+        assert await UsoDesdeTrabajos(falso).cuenta_figura(usada)
+        assert not await UsoDesdeTrabajos(falso).cuenta_figura(uuid4())
         assert await UsoDeMateriaDesdeTrabajos(falso).tiene_trabajos_practicos(usada)
         assert not await UsoDeMateriaDesdeTrabajos(falso).tiene_trabajos_practicos(uuid4())
 

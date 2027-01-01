@@ -83,6 +83,25 @@ class Catedra:
             )
         return comision_id
 
+    async def estudiante(self, comision_id: str, nombre: str) -> str:
+        """Un estudiante inscripto en la comisión."""
+        return await _persona(
+            "estudiante",
+            nombre,
+            "INSERT INTO inscripcion (estudiante_id, comision_id, estado, inscripta_en)"
+            " VALUES (:id, :comision, 'activa', now())",
+            comision_id,
+        )
+
+    async def otro_docente(self, comision_id: str, nombre: str = "Otra Docente") -> str:
+        """Un docente más, asignado a la comisión."""
+        return await _persona(
+            "docente",
+            nombre,
+            "INSERT INTO comision_docentes (docente_id, comision_id) VALUES (:id, :comision)",
+            comision_id,
+        )
+
     async def pedir(self, metodo: str, ruta: str = "", **cuerpo: Any) -> Response:
         """Un pedido del docente a `/trabajos-practicos…`."""
         return await pedir(metodo, f"{RUTA}{ruta}", self.docente, json=cuerpo or None)
@@ -101,6 +120,20 @@ class Catedra:
         respuesta = await self.pedir("GET", f"/{trabajo_id}")
         assert respuesta.status_code == 200, respuesta.text
         return respuesta.json()
+
+
+async def _persona(perfil: str, nombre: str, alta: str, comision_id: str) -> str:
+    """Una cuenta con su perfil, dada de alta en la comisión."""
+    usuario_id = str(uuid.uuid4())
+    await ejecutar(
+        "INSERT INTO usuario (id, nombre, email, password_hash) VALUES (:id, :nombre, :email, 'x')",
+        id=usuario_id,
+        nombre=nombre,
+        email=f"{usuario_id}@fiuner.edu.ar",
+    )
+    await ejecutar(f"INSERT INTO {perfil} (id) VALUES (:id)", id=usuario_id)
+    await ejecutar(alta, id=usuario_id, comision=comision_id)
+    return usuario_id
 
 
 async def ejecutar(sql: str, **valores: Any) -> Any:
@@ -124,7 +157,10 @@ async def fijar_rubrica(entrega_id: str) -> None:
 
 async def limpiar() -> None:
     """Vacía los trabajos prácticos y lo que usan de otros contextos."""
-    for tabla in ("anulacion", "aplicacion", "criterio", "entrega"):
+    for tabla in (
+        *("historial", "entrega_docente", "grupo_docente", "integrante", "grupo"),
+        *("anulacion", "aplicacion", "criterio", "entrega"),
+    ):
         await ejecutar(f"DELETE FROM trabajo_practico_{tabla}")
     await ejecutar("DELETE FROM trabajo_practico")
     await limpiar_lo_demas()

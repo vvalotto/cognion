@@ -20,6 +20,7 @@ reporte; si cambia sin querer, este test lo atrapa.
 `US-13.3.3` no suma rutas ni esquemas: documenta el rechazo nuevo de reabrir y activar.
 `US-13.3.4` retira las seis rutas de las invitaciones y del registro con link, y sus ocho esquemas (77 y 102).
 `US-14.1.1` suma las siete rutas de los trabajos prácticos y sus once esquemas (84 y 113).
+`US-14.1.2` suma las cinco rutas de los grupos y de sus docentes, con siete esquemas (89 y 120).
 """
 
 from __future__ import annotations
@@ -43,5 +44,5 @@ def test_el_esquema_openapi_es_identico_a_la_instantanea() -> None:
 
 def test_la_instantanea_tiene_las_cifras_medidas() -> None:
     esperado = json.loads(INSTANTANEA.read_text(encoding="utf-8"))
-    assert len(esperado["paths"]) == 84
-    assert len(esperado["components"]["schemas"]) == 113
+    assert len(esperado["paths"]) == 89
+    assert len(esperado["components"]["schemas"]) == 120

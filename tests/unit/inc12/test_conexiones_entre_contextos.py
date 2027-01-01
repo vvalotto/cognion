@@ -12,7 +12,7 @@ import pytest
 
 from src.banco_preguntas.frameworks.conexiones import USO_DE_MATERIA
 from src.composicion import conectar_contextos
-from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_DE_COMISION
+from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_EN_TRABAJOS
 from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.shared.frameworks.conexiones import Conexion, ConexionNoRegistrada
 
@@ -21,7 +21,7 @@ LAS_CONEXIONES = [
     ("materias", MATERIAS),
     ("evaluaciones", EVALUACIONES),
     ("comisiones", COMISIONES),
-    ("uso de comisiones", USO_DE_COMISION),
+    ("uso en trabajos prácticos", USO_EN_TRABAJOS),
     ("uso de materias", USO_DE_MATERIA),
 ]
 
@@ -93,9 +93,9 @@ def test_la_aplicacion_las_registra_al_armarse():
     codigo = (
         "import src.app\n"
         "from src.banco_preguntas.frameworks.conexiones import USO_DE_MATERIA\n"
-        "from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_DE_COMISION\n"
+        "from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_EN_TRABAJOS\n"
         "from src.notificaciones.frameworks.conexiones import COMISIONES\n"
-        "for c in (MATERIAS, EVALUACIONES, COMISIONES, USO_DE_COMISION, USO_DE_MATERIA):\n"
+        "for c in (MATERIAS, EVALUACIONES, COMISIONES, USO_EN_TRABAJOS, USO_DE_MATERIA):\n"
         "    assert c.obtener(None) is not None\n"
         "print('conectadas')\n"
     )

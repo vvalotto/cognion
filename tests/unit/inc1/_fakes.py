@@ -28,7 +28,7 @@ from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.entities.ports.token_recuperacion_password_repository_port import (
     TokenRecuperacionPasswordRepositoryPort,
 )
-from src.identidad.entities.ports.uso_de_comision_port import UsoDeComisionPort
+from src.identidad.entities.ports.uso_en_trabajos_port import UsoEnTrabajosPort
 from src.identidad.entities.ports.usuario_repository_port import UsuarioRepositoryPort
 from src.identidad.entities.resultado_paginado_cuentas import ResultadoPaginadoCuentas
 from src.identidad.entities.token_recuperacion_password import TokenRecuperacionPassword
@@ -231,14 +231,18 @@ class FakeComisionQueryRepository(ComisionQueryPort):
         return bool(self.comisiones_por_materia.get(materia_id))
 
 
-class FakeUsoDeComision(UsoDeComisionPort):
-    """Comisiones con trabajo práctico, en memoria (`US-14.1.1`)."""
+class FakeUsoEnTrabajos(UsoEnTrabajosPort):
+    """Comisiones con trabajo práctico y cuentas que figuran en alguno (`US-14.1.1`, `US-14.1.2`)."""
 
     def __init__(self) -> None:
         self.con_trabajo: set[UUID] = set()
+        self.cuentas: set[UUID] = set()
 
     async def tiene_trabajo_practico(self, comision_id: UUID) -> bool:
         return comision_id in self.con_trabajo
+
+    async def cuenta_figura(self, usuario_id: UUID) -> bool:
+        return usuario_id in self.cuentas
 
 
 class FakeEvaluacionConsultaPort(EvaluacionConsultaPort):

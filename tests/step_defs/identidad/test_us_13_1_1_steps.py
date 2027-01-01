@@ -38,7 +38,7 @@ from src.shared.entities.tipo_perfil import TipoPerfil
 from src.shared.frameworks.db import unidad_de_trabajo
 from src.shared.frameworks.reloj import RelojDelSistema
 from tests.step_defs.actividad_evaluativa._eliminacion_api import limpiar
-from tests.unit.inc1._fakes import FakeEvaluacionConsultaPort, FakeMateriaPort, FakeUsoDeComision
+from tests.unit.inc1._fakes import FakeEvaluacionConsultaPort, FakeMateriaPort, FakeUsoEnTrabajos
 from tests.unit.inc9._base_descartable import BaseDescartable
 
 pytestmark = pytest.mark.historia("US-13.1.1")
@@ -369,7 +369,7 @@ def eliminar(context):
             SQLAlchemyComisionRepository(s),
             SQLAlchemyComisionQueryRepository(s),
             FakeEvaluacionConsultaPort(),
-            FakeUsoDeComision(),
+            FakeUsoEnTrabajos(),
         ).execute(context["a"])
     )
 

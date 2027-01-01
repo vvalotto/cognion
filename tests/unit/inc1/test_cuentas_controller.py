@@ -15,6 +15,7 @@ from tests.unit.inc1._fakes import (
     FakeEvaluacionConsultaPort,
     FakePasswordHasher,
     FakeTokenRecuperacionPasswordRepository,
+    FakeUsoEnTrabajos,
     FakeUsuarioRepository,
 )
 
@@ -32,6 +33,7 @@ def _armar_controller(
             FakeComisionQueryRepository(),
             FakeEvaluacionConsultaPort(),
             FakeTokenRecuperacionPasswordRepository(),
+            FakeUsoEnTrabajos(),
         ),
         ActivarCuentaUseCase(usuario_repo),
     )

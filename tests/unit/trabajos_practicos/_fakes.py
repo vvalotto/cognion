@@ -7,9 +7,16 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from src.shared.entities.ports.reloj import Reloj
-from src.trabajos_practicos.entities.errors import ComisionConTrabajo
+from src.trabajos_practicos.entities.errors import ComisionConTrabajo, YaTieneGrupo
+from src.trabajos_practicos.entities.grupo import Grupo, Renglon
+from src.trabajos_practicos.entities.participantes import Participantes
 from src.trabajos_practicos.entities.ports.comisiones_port import ComisionesPort, DatosDeComision
+from src.trabajos_practicos.entities.ports.grupo_repository_port import (
+    GrupoRepositoryPort,
+    LugarDelGrupo,
+)
 from src.trabajos_practicos.entities.ports.materias_port import MateriasPort
+from src.trabajos_practicos.entities.ports.participantes_port import ParticipantesPort
 from src.trabajos_practicos.entities.ports.trabajo_practico_repository_port import (
     TrabajoPracticoRepositoryPort,
 )
@@ -98,3 +105,41 @@ class FakeMaterias(MateriasPort):
 
     async def nombre_de(self, materia_id: UUID) -> str | None:
         return self.nombres.get(materia_id)
+
+
+class FakeGrupos(GrupoRepositoryPort):
+    """Guarda copias y junta el historial aparte; nadie figura en dos grupos de la comisión."""
+
+    def __init__(self) -> None:
+        self.grupos: dict[UUID, Grupo] = {}
+        self.historial: list[tuple[UUID, Renglon]] = []
+
+    async def guardar(self, grupo: Grupo) -> None:
+        for otro in self.grupos.values():
+            misma = otro.comision_id == grupo.comision_id and otro.id != grupo.id
+            if misma and otro.integrantes & grupo.integrantes:
+                raise YaTieneGrupo()
+        self.historial += [(grupo.id, renglon) for renglon in grupo.renglones]
+        grupo.renglones.clear()
+        self.grupos[grupo.id] = deepcopy(grupo)
+
+    async def lugar_de(self, grupo_id: UUID) -> LugarDelGrupo | None:
+        grupo = self.grupos.get(grupo_id)
+        return None if grupo is None else LugarDelGrupo(grupo.trabajo_id, grupo.comision_id)
+
+    async def listar(self, lugar: LugarDelGrupo) -> list[Grupo]:
+        return [
+            deepcopy(g)
+            for g in self.grupos.values()
+            if LugarDelGrupo(g.trabajo_id, g.comision_id) == lugar
+        ]
+
+
+class FakeParticipantes(ParticipantesPort):
+    """Los participantes de cada comisión."""
+
+    def __init__(self) -> None:
+        self.por_comision: dict[UUID, Participantes] = {}
+
+    async def de_la_comision(self, comision_id: UUID) -> Participantes:
+        return self.por_comision.get(comision_id, Participantes({}, {}))
