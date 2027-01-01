@@ -1,15 +1,20 @@
 {
   "nota": "Tope de advertencias de DesignReviewer (IQ-02). Solo baja: se actualiza con `python scripts/trinquete_designreviewer.py --bajar`. Subirlo es una decisión que se escribe acá con su motivo.",
   "fijado": "2026-12-02",
-  "total": 151,
+  "total": 161,
   "por_analizador": {
+    "ConcreteDependencyAnalyzer": 3,
     "DataClumpsAnalyzer": 30,
     "FanOutAnalyzer": 3,
+    "FatInterfaceAnalyzer": 7,
     "FeatureEnvyAnalyzer": 14,
     "LCOMAnalyzer": 11,
     "LongMethodAnalyzer": 9,
     "LongParameterListAnalyzer": 33,
     "PrimitiveObsessionAnalyzer": 51
   },
-  "subido": "2026-12-06 (US-MF-03): +2 en PrimitiveObsessionAnalyzer. `texto_de_respuesta` de las dos reglas de Banco recibe `contenido: dict`, igual que `validar`, `es_correcta` y `clave_de_histograma`; escribir la respuesta en Banco evita que Actividad Evaluativa conozca las claves del contenido (DM-05, guarda `test_guarda_de_tipos_de_pregunta`)."
+  "subido": [
+    "2026-12-06 (US-MF-03): +2 en PrimitiveObsessionAnalyzer. `texto_de_respuesta` de las dos reglas de Banco recibe `contenido: dict`, igual que `validar`, `es_correcta` y `clave_de_histograma`; escribir la respuesta en Banco evita que Actividad Evaluativa conozca las claves del contenido (DM-05, guarda `test_guarda_de_tipos_de_pregunta`).",
+    "2027-01-01 (preparación del Incremento 14, decisión D8 de Víctor): de 151 a 161 al pasar `quality-agents` de 0.4.0 a 0.5.1, que suma dos analizadores: FatInterfaceAnalyzer (7: puertos con más de 5 métodos abstractos) y ConcreteDependencyAnalyzer (3: adaptadores que instancian más de 2 dependencias concretas). El código no cambió y los demás tipos quedaron igual."
+  ]
 }
