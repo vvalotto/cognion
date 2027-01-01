@@ -764,6 +764,37 @@
     "title": "CargarPreguntaVerdaderoFalsoRequest",
     "type": "object"
    },
+   "CasilleroResponse": {
+    "description": "Un grupo en una entrega; la nota, solo si está cerrada.",
+    "properties": {
+     "estado": {
+      "enum": [
+       "sin_cerrar",
+       "en_revision",
+       "cerrada",
+       "anulada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "estado",
+     "nota"
+    ],
+    "title": "CasilleroResponse",
+    "type": "object"
+   },
    "CerrarEntregaRequest": {
     "description": "La nota que se vio en la pantalla, como la dio la API.",
     "properties": {
@@ -2035,6 +2066,31 @@
     "title": "EliminarActividadRequest",
     "type": "object"
    },
+   "EntregaDelResumenResponse": {
+    "description": "Una entrega del trabajo, en orden.",
+    "properties": {
+     "anulada": {
+      "title": "Anulada",
+      "type": "boolean"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "anulada"
+    ],
+    "title": "EntregaDelResumenResponse",
+    "type": "object"
+   },
    "EntregaRequest": {
     "description": "Contenido de una entrega.",
     "properties": {
@@ -2267,6 +2323,118 @@
      "pregunta_actual"
     ],
     "title": "EstadoSesionEnVivoResponse",
+    "type": "object"
+   },
+   "EstudianteDelResumenResponse": {
+    "description": "De dónde sale la nota final de un estudiante; puede cambiar mientras no esté cerrada.",
+    "properties": {
+     "ausente": {
+      "title": "Ausente",
+      "type": "boolean"
+     },
+     "cerrada": {
+      "title": "Cerrada",
+      "type": "boolean"
+     },
+     "entregas": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entregas"
+     },
+     "grupo_nombre": {
+      "title": "Grupo Nombre",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "nivel": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nivel"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nota"
+     },
+     "oral": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oral"
+     },
+     "oral_oculto": {
+      "title": "Oral Oculto",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "grupo_nombre",
+     "entregas",
+     "oral",
+     "oral_oculto",
+     "ausente",
+     "material",
+     "nota",
+     "nivel",
+     "cerrada"
+    ],
+    "title": "EstudianteDelResumenResponse",
     "type": "object"
    },
    "EstudianteResumenResponse": {
@@ -2750,6 +2918,47 @@
      "historial"
     ],
     "title": "FinalResponse",
+    "type": "object"
+   },
+   "GrupoDelResumenResponse": {
+    "description": "Un grupo, con un casillero por entrega en el mismo orden.",
+    "properties": {
+     "casilleros": {
+      "items": {
+       "$ref": "#/components/schemas/CasilleroResponse"
+      },
+      "title": "Casilleros",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "promedio": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promedio"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "casilleros",
+     "promedio"
+    ],
+    "title": "GrupoDelResumenResponse",
     "type": "object"
    },
    "GrupoDelTableroFinalResponse": {
@@ -3622,6 +3831,25 @@
     "title": "ParticipanteResponse",
     "type": "object"
    },
+   "PendienteResponse": {
+    "description": "Una entrega, o la nota final, y cuántos grupos tiene sin cerrar.",
+    "properties": {
+     "grupos": {
+      "title": "Grupos",
+      "type": "integer"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "grupos"
+    ],
+    "title": "PendienteResponse",
+    "type": "object"
+   },
    "PersonaResponse": {
     "description": "Un estudiante o un docente.",
     "properties": {
@@ -4357,6 +4585,69 @@
     "title": "ResumenDesempenoResponse",
     "type": "object"
    },
+   "ResumenResponse": {
+    "description": "Todas las notas de la comisión.",
+    "properties": {
+     "emitido_en": {
+      "format": "date-time",
+      "title": "Emitido En",
+      "type": "string"
+     },
+     "emitido_por": {
+      "title": "Emitido Por",
+      "type": "string"
+     },
+     "entregas": {
+      "items": {
+       "$ref": "#/components/schemas/EntregaDelResumenResponse"
+      },
+      "title": "Entregas",
+      "type": "array"
+     },
+     "estudiantes": {
+      "items": {
+       "$ref": "#/components/schemas/EstudianteDelResumenResponse"
+      },
+      "title": "Estudiantes",
+      "type": "array"
+     },
+     "grupos": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoDelResumenResponse"
+      },
+      "title": "Grupos",
+      "type": "array"
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "totales": {
+      "$ref": "#/components/schemas/TotalesResponse"
+     },
+     "trabajo_nombre": {
+      "title": "Trabajo Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "materia_nombre",
+     "horario",
+     "trabajo_nombre",
+     "emitido_por",
+     "emitido_en",
+     "totales",
+     "entregas",
+     "grupos",
+     "estudiantes"
+    ],
+    "title": "ResumenResponse",
+    "type": "object"
+   },
    "RevisionEvaluacionResponse": {
     "description": "Representación de una `RevisionEvaluacion` devuelta por la API (RF-13).",
     "properties": {
@@ -4805,6 +5096,48 @@
     ],
     "title": "TipoPerfil",
     "type": "string"
+   },
+   "TotalesResponse": {
+    "description": "Cuánto se lleva cerrado; el promedio es de las entregas cerradas.",
+    "properties": {
+     "entregas": {
+      "title": "Entregas",
+      "type": "integer"
+     },
+     "entregas_cerradas": {
+      "title": "Entregas Cerradas",
+      "type": "integer"
+     },
+     "finales_cerradas": {
+      "title": "Finales Cerradas",
+      "type": "integer"
+     },
+     "grupos": {
+      "title": "Grupos",
+      "type": "integer"
+     },
+     "promedio": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promedio"
+     }
+    },
+    "required": [
+     "entregas_cerradas",
+     "entregas",
+     "promedio",
+     "finales_cerradas",
+     "grupos"
+    ],
+    "title": "TotalesResponse",
+    "type": "object"
    },
    "TrabajoPracticoResponse": {
     "description": "El trabajo práctico completo.",
@@ -10482,6 +10815,59 @@
     ]
    }
   },
+  "/trabajos-practicos/comisiones/{comision_id}/pendientes": {
+   "get": {
+    "description": "Qué queda sin cerrar, para avisar antes de cerrar la comisión. Vacío si no falta nada.",
+    "operationId": "consultar_pendientes_trabajos_practicos_comisiones__comision_id__pendientes_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PendienteResponse"
+         },
+         "title": "Response Consultar Pendientes Trabajos Practicos Comisiones  Comision Id  Pendientes Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Pendientes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
   "/trabajos-practicos/{trabajo_id}": {
    "get": {
     "description": "El trabajo completo, para un docente de la materia.",
@@ -10969,6 +11355,120 @@
      }
     ],
     "summary": "Armar Grupo",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen": {
+   "get": {
+    "description": "Las notas de toda la comisión; las que todavía no se pueden ver no se mandan.",
+    "operationId": "consultar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResumenResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Resumen",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen.pdf": {
+   "get": {
+    "description": "Lo mismo que el resumen, en A4. El nombre del archivo viaja en `Content-Disposition`.",
+    "operationId": "descargar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Descargar Resumen",
     "tags": [
      "trabajos_practicos"
     ]
