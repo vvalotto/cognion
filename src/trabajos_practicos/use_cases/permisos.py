@@ -97,6 +97,16 @@ class PermisosDeTrabajo:
         await self.exigir_destino(pedido, trabajo)
         return trabajo
 
+    async def para_evaluar_en(self, pedido: PedidoEnComision) -> TrabajoPractico:
+        """Como `para_modificar_en`, sin hacer esperar a otros docentes que evalúan."""
+        trabajo = await self._autorizado(
+            pedido,
+            await self._repositorio.obtener_para_modificar(pedido.trabajo_id, compartido=True),
+        )
+        trabajo.aplicacion_en(pedido.comision_id)
+        await self.exigir_destino(pedido, trabajo)
+        return trabajo
+
     async def exigir_destino(self, pedido: PedidoEnComision, trabajo: TrabajoPractico) -> None:
         """La comisión del pedido es del docente, es de la misma materia y está abierta."""
         comision = await self._comisiones.comision_del_docente(

@@ -10,7 +10,7 @@ import { useAccion } from "@/lib/use-accion"
 
 import { ElegirVariosModal } from "./ElegirVariosModal"
 import { enLista } from "./nombres"
-import { Aviso, AvisoDeError, BOTON_DE_BLOQUE, Iniciales, MenuDelTrabajo } from "./piezas"
+import { Aviso, AvisoDeError, BOTON_DE_BLOQUE, MenuDelTrabajo, Pila } from "./piezas"
 import { rutaDeGrupos } from "./rutas"
 import { useGrupos } from "./use-grupos"
 
@@ -103,17 +103,6 @@ export function GruposTrabajoPractico() {
         </>
       )}
     </div>
-  )
-}
-
-function Pila({ personas }: { personas: Persona[] }) {
-  const visibles = personas.slice(0, 5)
-  return (
-    <span className="flex flex-none -space-x-2.5">
-      {visibles.map(({ id, nombre }) => (
-        <Iniciales key={id} nombre={nombre} />
-      ))}
-    </span>
   )
 }
 

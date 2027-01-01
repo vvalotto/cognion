@@ -15,12 +15,19 @@ from src.trabajos_practicos.frameworks.api.schemas import (
     EntregaRequest,
     EstudiantesRequest,
 )
+from src.trabajos_practicos.frameworks.api.schemas_de_evaluacion import (
+    MarcarCriterioRequest,
+    ObservacionRequest,
+)
 from src.trabajos_practicos.frameworks.dependencies import require_docente
 from src.trabajos_practicos.use_cases.pedidos import (
     PedidoDeArmar,
     PedidoDeCambioDeGrupo,
     PedidoDeDocentes,
     PedidoDeEntrega,
+    PedidoDeEvaluacion,
+    PedidoDeMarca,
+    PedidoDeObservacion,
     PedidoDeSumar,
     PedidoEnComision,
     PedidoSobreGrupo,
@@ -102,3 +109,28 @@ def pedido_de_docentes_en_entrega(
 ) -> PedidoDeDocentes:
     """Como `pedido_de_docentes`, solo para la entrega de la ruta."""
     return replace(pedido, entrega_id=entrega_id)
+
+
+def pedido_de_evaluacion(
+    entrega_id: UUID, pedido: PedidoSobreGrupo = Depends(pedido_sobre_grupo)
+) -> PedidoDeEvaluacion:
+    """La evaluación del docente autenticado, del grupo y la entrega de la ruta."""
+    return PedidoDeEvaluacion(pedido.docente_id, pedido.grupo_id, entrega_id)
+
+
+def pedido_de_marca(
+    criterio_id: UUID,
+    body: MarcarCriterioRequest,
+    pedido: PedidoDeEvaluacion = Depends(pedido_de_evaluacion),
+) -> PedidoDeMarca:
+    """Marcar el criterio de la ruta con el valor que viene en el cuerpo."""
+    return PedidoDeMarca(
+        pedido.docente_id, pedido.grupo_id, pedido.entrega_id, criterio_id, body.valor
+    )
+
+
+def pedido_de_observacion(
+    body: ObservacionRequest, pedido: PedidoDeEvaluacion = Depends(pedido_de_evaluacion)
+) -> PedidoDeObservacion:
+    """Guardar la observación que viene en el cuerpo."""
+    return PedidoDeObservacion(pedido.docente_id, pedido.grupo_id, pedido.entrega_id, body.texto)

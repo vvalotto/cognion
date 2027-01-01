@@ -1,4 +1,4 @@
-import { Outlet } from "react-router"
+import { Outlet, useMatch } from "react-router"
 
 import { AppNav } from "@/components/AppNav"
 import { Footer } from "@/components/Footer"
@@ -6,10 +6,13 @@ import { Logo } from "@/components/Logo"
 import { TopStrip } from "@/components/TopStrip"
 import { UserMenu } from "@/components/UserMenu"
 import { getSession, obtenerNombre } from "@/lib/session"
+import { PATRON_DE_EVALUAR } from "@/pages/trabajos-practicos/rutas"
 
 /** Layout de las pantallas post-login — header de aplicación con marca + usuario autenticado. */
 export function AppLayout() {
   const session = getSession()
+  // Evaluar va sin menú ni pie: se usa desde el celular y tiene su propia barra abajo (`RF-30`).
+  const pantallaLimpia = useMatch(PATRON_DE_EVALUAR) !== null
   const nombre = session ? obtenerNombre() : null
 
   return (
@@ -22,11 +25,11 @@ export function AppLayout() {
         </div>
         {session && <UserMenu nombre={nombre} rol={session.rol} />}
       </header>
-      {session && <AppNav rol={session.rol} />}
+      {session && !pantallaLimpia && <AppNav rol={session.rol} />}
       <main className="mx-auto w-full max-w-3xl flex-1 p-6">
         <Outlet />
       </main>
-      <Footer />
+      {!pantallaLimpia && <Footer />}
     </div>
   )
 }

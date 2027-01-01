@@ -2,10 +2,12 @@ import { render } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 
 import { EntregaTrabajoPractico } from "./EntregaTrabajoPractico"
+import { EvaluarTrabajoPractico } from "./EvaluarTrabajoPractico"
 import { GrupoTrabajoPractico } from "./GrupoTrabajoPractico"
 import { GruposTrabajoPractico } from "./GruposTrabajoPractico"
 import { InicioTrabajoPractico } from "./InicioTrabajoPractico"
 import { RubricasTrabajoPractico } from "./RubricasTrabajoPractico"
+import { PATRON_DE_EVALUAR } from "./rutas"
 
 /** Monta las pantallas de trabajos prácticos con sus rutas; devuelve el router para ver dónde quedó. */
 export function montarEn(ruta: string) {
@@ -15,6 +17,7 @@ export function montarEn(ruta: string) {
       { path: "/trabajos-practicos", element: <InicioTrabajoPractico /> },
       { path: `${base}/grupos`, element: <GruposTrabajoPractico /> },
       { path: `${base}/grupos/:grupoId`, element: <GrupoTrabajoPractico /> },
+      { path: PATRON_DE_EVALUAR, element: <EvaluarTrabajoPractico /> },
       { path: `${base}/rubricas`, element: <RubricasTrabajoPractico /> },
       { path: `${base}/entregas/nueva`, element: <EntregaTrabajoPractico /> },
       { path: `${base}/entregas/:entregaId`, element: <EntregaTrabajoPractico /> },

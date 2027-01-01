@@ -1,12 +1,42 @@
-import { cleanup, screen } from "@testing-library/react"
+import { cleanup, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { montarEn } from "./_montar"
-import { comision, COMISIONES, error, MATERIAS, servidorDePrueba, trabajo } from "./_servidor-de-prueba"
+import {
+  comision,
+  COMISIONES,
+  enTablero,
+  error,
+  MATERIAS,
+  OTRO,
+  servidorDePrueba,
+  trabajo,
+  YO,
+} from "./_servidor-de-prueba"
 
 const RESUMEN = { id: "t1", nombre: "TP integrador", cantidad_entregas: 3, comisiones_ids: ["c1"] }
+const TABLERO = (entrega: string) =>
+  `GET /trabajos-practicos/t1/comisiones/c1/entregas/${entrega}/tablero`
+const tablero = (entrega_id: string, ...grupos: ReturnType<typeof enTablero>[]) => ({
+  entrega_id,
+  grupos,
+})
+const CONFIRME = [
+  { ...YO, confirmo: true },
+  { ...OTRO, confirmo: false },
+]
 const BASE = {
+  "GET /trabajos-practicos/t1": trabajo(),
+  [TABLERO("e1")]: tablero("e1", enTablero(1, { estado: "lista_para_cerrar" })),
+  [TABLERO("e2")]: tablero(
+    "e2",
+    enTablero(1),
+    enTablero(2, { estado: "falta_otro_docente", docentes: CONFIRME }),
+    enTablero(3, { estado: "a_medias", criterios_marcados: 1 }),
+    enTablero(4, { me_toca: false, estado: "sin_evaluar" }),
+    enTablero(5, { me_toca: false, estado: "con_confirmaciones", docentes: CONFIRME }),
+  ),
   "GET /materias": MATERIAS,
   "GET /materias/m1/comisiones": COMISIONES,
   "GET /trabajos-practicos?comision_id=c1": [RESUMEN],
@@ -21,15 +51,110 @@ describe("InicioTrabajoPractico", () => {
     vi.unstubAllGlobals()
   })
 
-  it("muestra el trabajo de la comisión y lleva a sus rúbricas", async () => {
+  it("abre la primera entrega con grupos sin evaluar y destaca el próximo", async () => {
     servidorDePrueba(BASE)
     montarEn("/trabajos-practicos")
 
-    expect(await screen.findByRole("heading", { name: "TP integrador" })).toBeInTheDocument()
-    expect(screen.getByText("3 entregas")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Rúbricas" })).toHaveAttribute(
+    expect(await screen.findByRole("heading", { name: "Cronograma" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "2. Cronograma" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByText("Evaluaste 1 de 3 grupos")).toBeInTheDocument()
+    const sigue = within(screen.getByRole("region", { name: "Sigue" }))
+    expect(sigue.getByRole("heading", { name: "Grupo 1" })).toBeInTheDocument()
+    expect(sigue.getByRole("link", { name: "Evaluar" })).toHaveAttribute(
       "href",
-      "/trabajos-practicos/t1/comisiones/c1/rubricas",
+      "/trabajos-practicos/t1/comisiones/c1/grupos/g1/entregas/e2/evaluacion",
+    )
+  })
+
+  it("muestra el estado de los demás grupos, propios y de otros docentes", async () => {
+    servidorDePrueba(BASE)
+    montarEn("/trabajos-practicos?comision=c1&entrega=e2")
+
+    const otros = await screen.findByRole("heading", { name: "Tus otros grupos" })
+    const propios = within(otros.nextElementSibling as HTMLElement).getAllByRole("listitem")
+    expect(propios[0]).toHaveTextContent("Grupo 3 · 1 de 1 criterios")
+    expect(propios[1]).toHaveTextContent("Grupo 2 · Falta Martín")
+    expect(within(propios[1]).getByRole("link")).toBeInTheDocument()
+    expect(screen.getByText("Grupos de otros docentes (2)")).toBeInTheDocument()
+    expect(screen.getByText("· Sin evaluar")).toBeInTheDocument()
+    expect(screen.getByText("· Confirmaron 1 de 2")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /Grupo 4/ })).not.toBeInTheDocument()
+  })
+
+  it("si ya empezó con el próximo, ofrece seguir evaluando", async () => {
+    servidorDePrueba({
+      ...BASE,
+      [TABLERO("e2")]: tablero("e2", enTablero(1, { estado: "a_medias", criterios_marcados: 1 })),
+    })
+    montarEn("/trabajos-practicos?comision=c1&entrega=e2")
+
+    expect(await screen.findByRole("link", { name: "Seguir evaluando" })).toBeInTheDocument()
+    expect(screen.getByText("Sigue · 1 de 1 criterios")).toBeInTheDocument()
+  })
+
+  it("sin nada por evaluar abre la última vigente y lo dice", async () => {
+    servidorDePrueba({
+      ...BASE,
+      [TABLERO("e2")]: tablero("e2", enTablero(1, { estado: "lista_para_cerrar" })),
+    })
+    montarEn("/trabajos-practicos")
+
+    expect(await screen.findByText("Evaluaste a todos tus grupos")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Cronograma" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Tus grupos" })).toBeInTheDocument()
+    expect(screen.getByText("· Lista para cerrar")).toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "Sigue" })).not.toBeInTheDocument()
+  })
+
+  it("cambia de entrega con las pestañas; la anulada lo dice y no pide su tablero", async () => {
+    servidorDePrueba(BASE)
+    const router = montarEn("/trabajos-practicos")
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole("link", { name: "3. Riesgos" }))
+
+    expect(await screen.findByText(/está anulada en esta comisión/)).toBeInTheDocument()
+    expect(router.state.location.search).toBe("?comision=c1&entrega=e3")
+  })
+
+  it("en una comisión cerrada queda solo para consultar", async () => {
+    servidorDePrueba({
+      ...BASE,
+      "GET /materias/m1/comisiones": [comision("c1", "Jueves 16:00", true)],
+    })
+    montarEn("/trabajos-practicos?comision=c1&entrega=e2")
+
+    expect(await screen.findByText(/queda solo para consultar/)).toBeInTheDocument()
+    expect(await screen.findByText("· Sin empezar")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /Grupo \d/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "Sigue" })).not.toBeInTheDocument()
+  })
+
+  it("dice qué falta si no hay grupos, no le toca ninguno o no hay entregas", async () => {
+    servidorDePrueba({
+      ...BASE,
+      [TABLERO("e1")]: tablero("e1"),
+      [TABLERO("e2")]: tablero("e2", enTablero(1, { me_toca: false, estado: "sin_evaluar" })),
+    })
+    montarEn("/trabajos-practicos?comision=c1&entrega=e1")
+    expect(await screen.findByText(/Todavía no hay grupos armados/)).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole("link", { name: "2. Cronograma" }))
+    expect(
+      await screen.findByText("No tenés grupos asignados en esta entrega."),
+    ).toBeInTheDocument()
+    cleanup()
+
+    servidorDePrueba({ ...BASE, "GET /trabajos-practicos/t1": trabajo({ entregas: [] }) })
+    montarEn("/trabajos-practicos")
+    expect(await screen.findByText(/todavía no tiene entregas/)).toBeInTheDocument()
+  })
+
+  it("avisa si no se pudo cargar el tablero", async () => {
+    servidorDePrueba({ ...BASE, [TABLERO("e2")]: error(500, "falla") })
+    montarEn("/trabajos-practicos")
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se pudo cargar el trabajo práctico.",
     )
   })
 

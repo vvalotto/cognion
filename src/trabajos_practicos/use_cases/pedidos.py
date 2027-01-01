@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from uuid import UUID
 
+from src.trabajos_practicos.entities.evaluacion_de_entrega import Valor
 from src.trabajos_practicos.entities.grupo import Asignacion
 from src.trabajos_practicos.entities.trabajo_practico import ContenidoDeEntrega
 
@@ -81,3 +82,29 @@ class PedidoDeDocentes(PedidoSobreGrupo):
     def asignacion(self) -> Asignacion:
         """La asignación validada; levanta si es de una entrega y no trae docentes."""
         return Asignacion.crear(self.docentes, self.entrega_id)
+
+
+@dataclass(frozen=True)
+class PedidoDeEvaluacion(PedidoSobreGrupo):
+    """Quién evalúa, a qué grupo y en qué entrega."""
+
+    entrega_id: UUID
+
+
+@dataclass(frozen=True)
+class PedidoDeMarca(PedidoDeEvaluacion):
+    """Con qué valor se marca un criterio."""
+
+    criterio_id: UUID
+    valor: str
+
+    def marca(self) -> tuple[UUID, Valor]:
+        """El criterio y su valor."""
+        return self.criterio_id, Valor(self.valor)
+
+
+@dataclass(frozen=True)
+class PedidoDeObservacion(PedidoDeEvaluacion):
+    """La observación, que reemplaza a la anterior."""
+
+    texto: str

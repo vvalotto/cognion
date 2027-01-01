@@ -16,6 +16,10 @@ Ver principios generales y aislamiento cross-BC en `24-modelo-datos-postgresql.m
 | `trabajo_practico_grupo_docente` | Docentes que evalúan al grupo |
 | `trabajo_practico_entrega_docente` | Docentes que lo evalúan solo en una entrega, en lugar de los del grupo |
 | `trabajo_practico_historial` | Qué cambió en un grupo, con el valor anterior y el nuevo, quién y cuándo. Solo se agrega |
+| `trabajo_practico_evaluacion` | Raíz del agregado `EvaluacionDeEntrega`: un grupo en una entrega. Su fila se bloquea para evaluar |
+| `trabajo_practico_evaluacion_docente` | La evaluación de cada docente: su observación y si la confirmó |
+| `trabajo_practico_evaluacion_valor` | Con qué calificó un docente cada criterio |
+| `trabajo_practico_evaluacion_historial` | Confirmaciones y correcciones posteriores, con el valor anterior y el nuevo, quién y cuándo. Solo se agrega |
 
 ## Diagrama ER
 
@@ -32,6 +36,12 @@ erDiagram
     TRABAJO_PRACTICO_GRUPO ||--o{ TRABAJO_PRACTICO_ENTREGA_DOCENTE : "lo evalua en una entrega"
     TRABAJO_PRACTICO_ENTREGA ||--o{ TRABAJO_PRACTICO_ENTREGA_DOCENTE : "con otros docentes"
     TRABAJO_PRACTICO_GRUPO ||--o{ TRABAJO_PRACTICO_HISTORIAL : registra
+    TRABAJO_PRACTICO_GRUPO ||--o{ TRABAJO_PRACTICO_EVALUACION : "se evalua en"
+    TRABAJO_PRACTICO_ENTREGA ||--o{ TRABAJO_PRACTICO_EVALUACION : "de cada grupo"
+    TRABAJO_PRACTICO_EVALUACION ||--o{ TRABAJO_PRACTICO_EVALUACION_DOCENTE : "de cada docente"
+    TRABAJO_PRACTICO_EVALUACION_DOCENTE ||--o{ TRABAJO_PRACTICO_EVALUACION_VALOR : marca
+    TRABAJO_PRACTICO_CRITERIO ||--o{ TRABAJO_PRACTICO_EVALUACION_VALOR : "calificado con"
+    TRABAJO_PRACTICO_EVALUACION ||--o{ TRABAJO_PRACTICO_EVALUACION_HISTORIAL : registra
 
     TRABAJO_PRACTICO {
         uuid id PK
@@ -98,6 +108,35 @@ erDiagram
         uuid docente_id "de Identidad, sin FK"
         datetime en
     }
+    TRABAJO_PRACTICO_EVALUACION {
+        uuid grupo_id "PK, FK"
+        uuid entrega_id "PK, FK"
+    }
+    TRABAJO_PRACTICO_EVALUACION_DOCENTE {
+        uuid grupo_id "PK, FK"
+        uuid entrega_id "PK, FK"
+        uuid docente_id "PK, de Identidad, sin FK"
+        string observacion
+        bool confirmada
+    }
+    TRABAJO_PRACTICO_EVALUACION_VALOR {
+        uuid grupo_id "PK, FK"
+        uuid entrega_id "PK, FK"
+        uuid docente_id "PK, FK"
+        uuid criterio_id "PK, FK en cascada"
+        string valor
+    }
+    TRABAJO_PRACTICO_EVALUACION_HISTORIAL {
+        bigint id PK
+        uuid grupo_id FK
+        uuid entrega_id FK
+        string hecho
+        uuid criterio_id "FK, opcional"
+        string anterior
+        string nuevo
+        uuid docente_id "de Identidad, sin FK"
+        datetime en
+    }
 ```
 
 ## Notas de implementación
@@ -108,6 +147,8 @@ erDiagram
   porque quien se cambia a otra comisión sigue figurando en su grupo anterior.
 - Los identificadores de otros contextos no tienen clave foránea (`ADR-044`). Que no apunten a algo borrado lo cuida la
   eliminación: una comisión o una materia con trabajo práctico se deshabilita en vez de borrarse, y también la cuenta de quien figure en uno.
+- `trabajo_practico_evaluacion_valor` se borra en cascada con su criterio: así, editar una rúbrica que no quedó fija borra lo
+  marcado con los criterios que cambiaron. Con la rúbrica fija los criterios no se borran, y el historial los referencia sin cascada.
 - Que los pesos sumen 100 lo valida el dominio, no el esquema.
 
 ## Fuente de verdad

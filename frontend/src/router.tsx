@@ -76,10 +76,12 @@ import { SalaEsperaDocente } from "@/pages/actividad-evaluativa/SalaEsperaDocent
 import { CancelarSesionEnVivo } from "@/pages/actividad-evaluativa/CancelarSesionEnVivo"
 import { SesionEnVivoEstudiante } from "@/pages/actividad-evaluativa/SesionEnVivoEstudiante"
 import { EntregaTrabajoPractico } from "@/pages/trabajos-practicos/EntregaTrabajoPractico"
+import { EvaluarTrabajoPractico } from "@/pages/trabajos-practicos/EvaluarTrabajoPractico"
 import { GrupoTrabajoPractico } from "@/pages/trabajos-practicos/GrupoTrabajoPractico"
 import { GruposTrabajoPractico } from "@/pages/trabajos-practicos/GruposTrabajoPractico"
 import { InicioTrabajoPractico } from "@/pages/trabajos-practicos/InicioTrabajoPractico"
 import { RubricasTrabajoPractico } from "@/pages/trabajos-practicos/RubricasTrabajoPractico"
+import { PATRON_DE_EVALUAR } from "@/pages/trabajos-practicos/rutas"
 
 /**
  * Router de la aplicación (React Router v7, modo data).
@@ -277,6 +279,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="docente">
             <GrupoTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: PATRON_DE_EVALUAR,
+        element: (
+          <RequireRole rol="docente">
+            <EvaluarTrabajoPractico />
           </RequireRole>
         ),
       },

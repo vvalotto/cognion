@@ -23,8 +23,14 @@ class TrabajoPracticoRepositoryPort(ABC):
         """Busca un trabajo por id, o `None` si no existe."""
 
     @abstractmethod
-    async def obtener_para_modificar(self, trabajo_id: UUID) -> TrabajoPractico | None:
-        """Como `obtener`, pero espera y bloquea a otro que lo esté modificando."""
+    async def obtener_para_modificar(
+        self, trabajo_id: UUID, *, compartido: bool = False
+    ) -> TrabajoPractico | None:
+        """Como `obtener`, pero espera y bloquea a otro que lo esté modificando.
+
+        Con `compartido` no cambia el trabajo, solo impide que otro lo cambie: varios que lo piden
+        así no se esperan entre sí.
+        """
 
     @abstractmethod
     async def obtener_de_la_comision(self, comision_id: UUID) -> TrabajoPractico | None:

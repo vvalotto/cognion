@@ -37,3 +37,7 @@ class GrupoRepositoryPort(ABC):
     @abstractmethod
     async def listar(self, lugar: LugarDelGrupo) -> list[Grupo]:
         """Los grupos de una comisión, por número."""
+
+    @abstractmethod
+    async def hay_evaluaciones_confirmadas(self, lugar: LugarDelGrupo) -> bool:
+        """Si algún docente confirmó una evaluación de alguno de sus grupos (INV-TP-06)."""

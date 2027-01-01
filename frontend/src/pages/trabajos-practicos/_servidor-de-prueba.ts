@@ -1,5 +1,6 @@
 import { vi } from "vitest"
 
+import type { Evaluacion, GrupoDelTablero } from "@/lib/evaluaciones-api"
 import type { Grupo, Grupos } from "@/lib/grupos-api"
 import type { TrabajoPractico } from "@/lib/trabajos-practicos-api"
 
@@ -122,4 +123,43 @@ export function grupos(cambios: Partial<Grupos> = {}): Grupos {
 export function conGrupo1(cambios: Partial<Grupo>, otros: Partial<Grupos> = {}): Grupos {
   const todos = grupos(otros)
   return { ...todos, grupos: [{ ...todos.grupos[0], ...cambios }, ...todos.grupos.slice(1)] }
+}
+
+/** La evaluación de `YO` al Grupo 1 en la primera entrega, sin nada marcado. */
+export function evaluacion(cambios: Partial<Evaluacion> = {}): Evaluacion {
+  return {
+    grupo_id: "g1",
+    grupo_nombre: "Grupo 1",
+    integrantes: [ANA, BRUNO],
+    entrega_id: "e1",
+    entrega_nombre: "Acta de constitución",
+    criterios: [
+      { id: "k1", texto: "Objetivos claros", valor: null },
+      { id: "k2", texto: "Interesados", valor: null },
+    ],
+    observacion: "",
+    confirmada: false,
+    otros_docentes: [{ ...OTRO, confirmo: false }],
+    ...cambios,
+  }
+}
+
+/** Un grupo del tablero: le toca a `YO`, sin empezar. */
+export function enTablero(
+  numero: number,
+  cambios: Partial<GrupoDelTablero> = {},
+): GrupoDelTablero {
+  return {
+    id: `g${numero}`,
+    nombre: `Grupo ${numero}`,
+    integrantes: [persona(`s${numero}`, `Estudiante ${numero}`)],
+    docentes: [
+      { ...YO, confirmo: false },
+      { ...OTRO, confirmo: false },
+    ],
+    me_toca: true,
+    estado: "sin_empezar",
+    criterios_marcados: 0,
+    ...cambios,
+  }
 }

@@ -122,6 +122,107 @@ class Catedra:
         return respuesta.json()
 
 
+class Aula:
+    """Una entrega con dos criterios y dos grupos: uno lo evalúan `yo` y Laura; el otro, Laura."""
+
+    catedra: Catedra
+    comision: str
+    trabajo: dict[str, Any]
+    entrega: str
+    criterios: dict[str, str]
+    ana: str
+    bruno: str
+    carla: str
+    grupo: str
+    ajeno: str
+    laura_id: str
+
+    @staticmethod
+    async def crear() -> Aula:
+        """Todo preparado, sin nada evaluado."""
+        aula = Aula()
+        aula.catedra = await Catedra.crear()
+        aula.comision = await aula.catedra.comision()
+        aula.trabajo = await aula.catedra.trabajo(aula.comision, entregas=2)
+        entrega = aula.trabajo["entregas"][1]
+        aula.entrega = entrega["id"]
+        aula.criterios = {c["texto"]: c["id"] for c in entrega["criterios"]}
+        aula.ana, aula.bruno, aula.carla = [
+            await aula.catedra.estudiante(aula.comision, n) for n in ("Ana", "Bruno", "Carla")
+        ]
+        aula.laura_id = await aula.catedra.otro_docente(aula.comision, "Laura")
+        aula.grupo = await aula.armar(aula.ana, docentes=[aula.mi_id, aula.laura_id])
+        aula.ajeno = await aula.armar(aula.bruno, docentes=[aula.laura_id])
+        return aula
+
+    @property
+    def mi_id(self) -> str:
+        """El docente de la cátedra."""
+        return str(self.catedra.docente_id)
+
+    @property
+    def yo(self) -> dict[str, str]:
+        """Las credenciales del docente de la cátedra."""
+        return self.catedra.docente
+
+    @property
+    def laura(self) -> dict[str, str]:
+        """Las credenciales de la otra docente."""
+        return headers_de(uuid.UUID(self.laura_id), TipoPerfil.DOCENTE)
+
+    @property
+    def ruta_grupos(self) -> str:
+        """Los grupos de la comisión."""
+        return f"{RUTA}/{self.trabajo['id']}/comisiones/{self.comision}/grupos"
+
+    @property
+    def ruta_tablero(self) -> str:
+        """El tablero de la entrega."""
+        base = f"{RUTA}/{self.trabajo['id']}/comisiones/{self.comision}"
+        return f"{base}/entregas/{self.entrega}/tablero"
+
+    async def armar(self, *estudiantes: str, docentes: list[str]) -> str:
+        """Un grupo con sus docentes; devuelve su id."""
+        cuerpo = {"estudiantes_ids": list(estudiantes)}
+        respuesta = await pedir("POST", self.ruta_grupos, self.yo, json=cuerpo)
+        assert respuesta.status_code == 201, respuesta.text
+        grupo: str = respuesta.json()["grupos"][-1]["id"]
+        cuerpo = {"docentes_ids": docentes}
+        respuesta = await pedir("PUT", f"/grupos/{grupo}/docentes", self.yo, json=cuerpo)
+        assert respuesta.status_code == 200, respuesta.text
+        return grupo
+
+    async def evaluar(
+        self,
+        metodo: str,
+        ruta: str = "",
+        cuerpo: dict[str, Any] | None = None,
+        *,
+        quien: dict[str, str] | None = None,
+        grupo: str | None = None,
+    ) -> Response:
+        """Un pedido a la evaluación de un grupo en la entrega."""
+        base = f"/grupos/{grupo or self.grupo}/entregas/{self.entrega}/evaluacion"
+        return await pedir(metodo, f"{base}{ruta}", quien or self.yo, json=cuerpo)
+
+    async def marcar_todo(
+        self, *valores: str, quien: dict[str, str] | None = None, grupo: str | None = None
+    ) -> None:
+        """Marca los criterios con esos valores, en orden; con uno solo, todos iguales."""
+        for i, criterio in enumerate(self.criterios.values()):
+            cuerpo = {"valor": valores[i % len(valores)]}
+            respuesta = await self.evaluar(
+                "PUT", f"/criterios/{criterio}", cuerpo, quien=quien, grupo=grupo
+            )
+            assert respuesta.status_code == 200, respuesta.text
+
+    async def editar_rubrica(self) -> Response:
+        """Cambia los criterios de la entrega, como Laura."""
+        cuerpo = {"nombre": "Diseño", "consigna": "", "criterios": ["Otro", "Y otro"]}
+        ruta = f"{RUTA}/{self.trabajo['id']}/entregas/{self.entrega}"
+        return await pedir("PUT", ruta, self.laura, json=cuerpo)
+
+
 async def _persona(perfil: str, nombre: str, alta: str, comision_id: str) -> str:
     """Una cuenta con su perfil, dada de alta en la comisión."""
     usuario_id = str(uuid.uuid4())
@@ -158,6 +259,7 @@ async def fijar_rubrica(entrega_id: str) -> None:
 async def limpiar() -> None:
     """Vacía los trabajos prácticos y lo que usan de otros contextos."""
     for tabla in (
+        *("evaluacion_historial", "evaluacion_valor", "evaluacion_docente", "evaluacion"),
         *("historial", "entrega_docente", "grupo_docente", "integrante", "grupo"),
         *("anulacion", "aplicacion", "criterio", "entrega"),
     ):

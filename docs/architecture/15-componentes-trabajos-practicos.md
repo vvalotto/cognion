@@ -1,6 +1,6 @@
 # 15 Componentes — Trabajos Prácticos (C4 nivel 3)
 
-> Vista escrita con el código de `US-14.1.1` y `US-14.1.2` (Incremento 14, 2027-01-01, sin baseline todavía). Crece con cada historia del incremento: por ahora cubre la definición del trabajo y los grupos, no la evaluación. Plantilla: `_plantilla-vista.md`.
+> Vista escrita con el código de `US-14.1.1`, `US-14.1.2` y `US-14.2.1` (Incremento 14, 2027-01-01, sin baseline todavía). Crece con cada historia del incremento: por ahora cubre la definición del trabajo, los grupos y la evaluación de cada docente, no el cálculo de la nota ni el cierre. Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 Mostrar cómo está armado por dentro el BC Trabajos Prácticos: capas, casos de uso, puertos, tablas y rutas.
@@ -9,7 +9,7 @@ Mostrar cómo está armado por dentro el BC Trabajos Prácticos: capas, casos de
 **Mantenedor** (dónde tocar para cambiar una regla del trabajo práctico) y **materia** (un BC agregado a un sistema en uso sin que los demás lo conozcan).
 
 ## Para leer esta vista
-Hay dos agregados. `TrabajoPractico` reúne entregas, criterios, pesos y las comisiones donde se aplica; `Grupo`, sus integrantes y los docentes que lo evalúan. Todo cambio, también de un grupo, bloquea la fila del trabajo: las reglas entre grupos («un solo grupo», la numeración) se comprueban con todos a la vista, en `GruposDeLaComision`. Los cambios de un grupo quedan en un historial que solo se agrega. El modelo de dominio y sus invariantes están en `docs/design/domain/BC-trabajos-practicos-modelo.md`.
+Hay tres agregados. `TrabajoPractico` reúne entregas, criterios, pesos y las comisiones donde se aplica; `Grupo`, sus integrantes y los docentes que lo evalúan; `EvaluacionDeEntrega`, lo que marcó cada docente de un grupo en una entrega. Todo cambio, también de un grupo, bloquea la fila del trabajo: las reglas entre grupos («un solo grupo», la numeración) se comprueban con todos a la vista, en `GruposDeLaComision`. Marcar un criterio toma el trabajo en modo compartido y bloquea la fila de esa evaluación: dos docentes evalúan a la vez sin pisarse, pero nadie cambia la rúbrica ni el reparto en el medio. Confirmar sí bloquea el trabajo, porque deja fija la rúbrica. Los cambios de un grupo y las correcciones a una evaluación confirmada quedan en historiales que solo se agregan. El modelo de dominio y sus invariantes están en `docs/design/domain/BC-trabajos-practicos-modelo.md`.
 
 ## Alcance
 Estructura interna, API y dependencias. Las tablas están en `24d-modelo-datos-trabajos-practicos.md`.
@@ -26,29 +26,35 @@ flowchart TB
         ad["adapters/
         comisiones · materias · participantes"]
         repo["repositories/
-        trabajo_practico · grupo · uso_query"]
-        db["db/models.py (10 tablas)"]
+        trabajo_practico · grupo
+        evaluacion · uso_query"]
+        db["db/models.py (14 tablas)"]
         pub["publico.py
         UsoDeTrabajosPracticos"]
     end
     subgraph ia["interface_adapters"]
         ctl["controllers/
         trabajos · entregas · aplicaciones
-        grupos · reparto"]
+        grupos · reparto
+        evaluaciones · tablero"]
         pre["presenters/"]
     end
     subgraph uc["use_cases"]
         u["consultar · definir · cambiar
         entregas · usar en otra comisión
-        armar y repartir grupos"]
-        per["permisos · GruposService"]
+        armar y repartir grupos
+        evaluar · tablero"]
+        per["permisos · GruposService
+        EvaluacionesService"]
     end
     subgraph en["entities"]
         e["TrabajoPractico
         Entrega · Criterio · Pesos
         Aplicacion · Anulacion
-        Grupo · GruposDeLaComision"]
-        p["ports/ (5)"]
+        Grupo · GruposDeLaComision
+        EvaluacionDeEntrega
+        EvaluacionAbierta · Tablero"]
+        p["ports/ (6)"]
     end
     comp["src/composicion"]
     otros["BC Identidad
@@ -72,12 +78,16 @@ flowchart TB
 | entities | `TrabajoPractico`, `Entrega`, `Criterio`, `Pesos`, `Aplicacion`, `Anulacion` | Reglas del trabajo: pesos que suman 100, rúbrica fija, un trabajo por comisión, copia y anulación | `entities/trabajo_practico.py` |
 | entities | `Grupo`, `Asignacion`, `Renglon` | Integrantes, docentes del grupo y de una sola entrega, y qué cambió | `entities/grupo.py` |
 | entities | `GruposDeLaComision`, `Participantes` | Reglas entre los grupos de una comisión y quienes la cursan hoy | `entities/grupos_de_la_comision.py`, `participantes.py` |
-| entities/ports | `TrabajoPracticoRepositoryPort`, `GrupoRepositoryPort`, `ComisionesPort`, `ParticipantesPort`, `MateriasPort` | Contratos hacia la persistencia, Identidad y Banco | `entities/ports/` |
+| entities | `EvaluacionDeEntrega`, `EvaluacionDeDocente`, `RenglonDeEvaluacion` | Lo que marcó y anotó cada docente, si confirmó y qué corrigió después | `entities/evaluacion_de_entrega.py` |
+| entities | `EvaluacionAbierta`, `Tablero` | Las reglas que miran la rúbrica y el reparto: a quién le toca, entrega anulada, criterio que ya no existe; y el estado de cada grupo | `entities/evaluacion_abierta.py`, `tablero.py` |
+| entities/ports | `TrabajoPracticoRepositoryPort`, `GrupoRepositoryPort`, `EvaluacionRepositoryPort`, `ComisionesPort`, `ParticipantesPort`, `MateriasPort` | Contratos hacia la persistencia, Identidad y Banco | `entities/ports/` |
 | use_cases | `PermisosDeComision`, `PermisosDeTrabajo` | Quién consulta (docente con una comisión en la materia), quién modifica (docente de una comisión donde se aplica) y si admite cambios | `use_cases/permisos.py` |
 | use_cases | `GruposService` | Abre los grupos para un docente de la comisión, con autor y hora, y los guarda | `use_cases/grupos_service.py` |
+| use_cases | `EvaluacionesService` | Abre la evaluación de un grupo, con los bloqueos en orden: primero el trabajo, después la evaluación | `use_cases/evaluaciones_service.py` |
+| use_cases | Consultar, marcar, anotar, confirmar y ver el tablero | Una operación por caso de uso | `use_cases/evaluar.py`, `consultar_tablero.py` |
 | use_cases | Armar, sumar, cambiar de grupo, asignar docentes | Una operación por caso de uso; devuelven todos los grupos | `use_cases/armar_grupos.py`, `repartir_grupos.py` |
 | use_cases | Consultar, definir, cambiar, entregas, aplicar, copiar y anular | Una operación por caso de uso | `use_cases/` |
-| interface_adapters | Cinco controllers y dos presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`) | `interface_adapters/` |
+| interface_adapters | Siete controllers y cuatro presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`). El de la evaluación deja afuera los valores y las observaciones de los demás docentes | `interface_adapters/` |
 | frameworks | Repositorios SQL | Guardan cada agregado entero; traducen las restricciones únicas a `comision_con_trabajo` y `ya_tiene_grupo` | `frameworks/repositories/` |
 | (raíz del BC) | `publico.py`: `UsoDeTrabajosPracticos` | Dice si una comisión o una materia tiene trabajo práctico, y si una cuenta figura en alguno | `publico.py` |
 
@@ -96,6 +106,10 @@ Todas bajo `/api` y solo para el Docente.
 | `POST /grupos/{id}/integrantes`, `POST …/cambios-de-grupo` | Suma estudiantes; pasa a uno a otro grupo |
 | `PUT /grupos/{id}/docentes` | Quiénes lo evalúan |
 | `PUT`, `DELETE /grupos/{id}/entregas/{entrega_id}/docentes` | Quiénes evalúan solo esa entrega |
+| `GET /trabajos-practicos/{id}/comisiones/{comision_id}/entregas/{entrega_id}/tablero` | Los grupos de una entrega, cuáles le tocan a quien consulta y en qué está cada uno |
+| `GET /grupos/{id}/entregas/{entrega_id}/evaluacion` | La rúbrica con lo que marcó quien consulta y quiénes confirmaron |
+| `PUT …/evaluacion/criterios/{criterio_id}`, `PUT …/evaluacion/observacion` | Marca un criterio; guarda la observación. Se pueden repetir |
+| `POST …/evaluacion/confirmacion` | Da por terminada la evaluación de quien consulta |
 
 ## Relaciones con otros BC
 
@@ -113,7 +127,9 @@ Todas bajo `/api` y solo para el Docente.
 ## Restricciones y calidad
 - Dos pedidos simultáneos no dejan dos trabajos en una comisión: lo impide una restricción única.
 - Un estudiante figura en un solo grupo de la comisión: lo sostiene otra restricción única. Quien se da de baja sigue figurando pero no se muestra, y si vuelve, vuelve a su grupo.
-- Una entrega con la rúbrica fija no se modifica. La marca se respeta desde ahora; la pone la primera evaluación confirmada, que llega en `US-14.2.1`.
+- Una entrega con la rúbrica fija no se modifica. La marca la pone la primera evaluación confirmada, en cualquier comisión.
+- Ninguna respuesta trae lo que marcó o anotó otro docente (`RNF-SEG-3`).
+- Editar una rúbrica que no quedó fija borra lo marcado con los criterios que cambiaron.
 
 ## Cómo verificar esta vista contra el código
 - Estructura: `ls src/trabajos_practicos/{entities,entities/ports,use_cases,interface_adapters,frameworks}`.

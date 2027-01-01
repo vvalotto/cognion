@@ -197,6 +197,10 @@ class TrabajoPractico:
         if self.aplicacion_en(comision_id).esta_anulada(entrega_id):
             raise EntregaYaAnulada()
 
+    def entrega(self, entrega_id: UUID) -> Entrega:
+        """La entrega con ese id; levanta `EntregaNoExiste` si no es de este trabajo."""
+        return _buscar_entrega(self.entregas, entrega_id)
+
     def aplicacion_en(self, comision_id: UUID) -> Aplicacion:
         """La aplicación en esa comisión; levanta `TrabajoNoAplicado` si no está."""
         return _buscar_aplicacion(self.aplicaciones, comision_id)

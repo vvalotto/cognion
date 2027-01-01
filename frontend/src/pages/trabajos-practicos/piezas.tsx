@@ -1,10 +1,10 @@
-import { ListChecks, Users, type LucideIcon } from "lucide-react"
+import { ClipboardCheck, ListChecks, Users, type LucideIcon } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "react-router"
 
 import { cn } from "@/lib/utils"
 
-import { rutaDeGrupos, rutaDeRubricas } from "./rutas"
+import { rutaDeGrupos, rutaDeInicio, rutaDeRubricas } from "./rutas"
 
 /** Botón de bloque de 46 px: se toca con el pulgar (`wireframes-trabajos-practicos.md` §1). */
 export const BOTON_DE_BLOQUE = "mt-2.5 h-auto min-h-[46px] w-full gap-2 px-4 text-[15px] font-semibold"
@@ -17,6 +17,7 @@ const TONOS = {
   azul: "bg-[#dcebf7] text-[#145683]",
   verde: "bg-[#dcefe3] text-[#14532d]",
   rojo: "bg-[#fde3e3] text-[#991b1b]",
+  ambar: "bg-[#fbe9c9] text-[#7a5210]",
 }
 export type Tono = keyof typeof TONOS
 
@@ -116,12 +117,41 @@ export function Iniciales({ nombre, docente = false }: { nombre: string; docente
   )
 }
 
+/** Las iniciales de un grupo, una encima de otra. */
+export function Pila({ personas }: { personas: { id: string; nombre: string }[] }) {
+  return (
+    <span className="flex flex-none -space-x-2.5">
+      {personas.slice(0, 5).map(({ id, nombre }) => (
+        <Iniciales key={id} nombre={nombre} />
+      ))}
+    </span>
+  )
+}
+
+/** Cuánto se lleva hecho. Es un dibujo: el texto con los números va siempre al lado. */
+export function BarraDeAvance({ hechos, total }: { hechos: number; total: number }) {
+  return (
+    <div aria-hidden="true" className="h-2 overflow-hidden rounded bg-[#dfe6eb]">
+      <span
+        className="block h-full rounded bg-primary transition-[width]"
+        style={{ width: `${total === 0 ? 0 : (hechos / total) * 100}%` }}
+      />
+    </div>
+  )
+}
+
 const SECCIONES = [
+  {
+    clave: "evaluar",
+    nombre: "Evaluar",
+    icono: ClipboardCheck,
+    ruta: (_trabajoId: string, comisionId: string) => rutaDeInicio(comisionId),
+  },
   { clave: "grupos", nombre: "Grupos", icono: Users, ruta: rutaDeGrupos },
   { clave: "rubricas", nombre: "Rúbricas", icono: ListChecks, ruta: rutaDeRubricas },
 ] as const
 
-/** Menú del trabajo práctico. Muestra solo lo que ya funciona: «Evaluar» y «Resumen» se suman con sus historias. */
+/** Menú del trabajo práctico. Muestra solo lo que ya funciona: «Resumen» se suma con su historia. */
 export function MenuDelTrabajo({
   trabajoId,
   comisionId,

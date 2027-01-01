@@ -42,28 +42,41 @@ class GruposService:
 
     async def del_grupo(self, pedido: PedidoSobreGrupo) -> GruposDeLaComision:
         """Como `para_modificar`, a partir de uno de sus grupos."""
-        grupo_id = pedido.grupo_id
-        lugar = await self._repositorio.lugar_de(grupo_id)
-        if lugar is None:
-            raise GrupoNoExiste(grupo_id)
-        return await self.para_modificar(
-            PedidoEnComision(pedido.docente_id, lugar.trabajo_id, lugar.comision_id)
-        )
+        return await self.para_modificar(await self._en_su_comision(pedido))
+
+    async def para_evaluar(self, pedido: PedidoSobreGrupo) -> GruposDeLaComision:
+        """Como `del_grupo`, pero otros docentes pueden evaluar al mismo tiempo."""
+        en_comision = await self._en_su_comision(pedido)
+        return await self._reunir(en_comision, await self._permisos.para_evaluar_en(en_comision))
+
+    async def para_consultar_uno(self, pedido: PedidoSobreGrupo) -> GruposDeLaComision:
+        """Como `para_consultar`, a partir de uno de sus grupos."""
+        return await self.para_consultar(await self._en_su_comision(pedido))
 
     async def guardar(self, *grupos: Grupo) -> None:
         """Guarda los grupos en ese orden."""
         for grupo in grupos:
             await self._repositorio.guardar(grupo)
 
+    async def _en_su_comision(self, pedido: PedidoSobreGrupo) -> PedidoEnComision:
+        """El pedido, en la comisión del grupo; levanta `GrupoNoExiste` si no hay tal grupo."""
+        grupo_id = pedido.grupo_id
+        lugar = await self._repositorio.lugar_de(grupo_id)
+        if lugar is None:
+            raise GrupoNoExiste(grupo_id)
+        return PedidoEnComision(pedido.docente_id, lugar.trabajo_id, lugar.comision_id)
+
     async def _reunir(
         self, pedido: PedidoEnComision, trabajo: TrabajoPractico
     ) -> GruposDeLaComision:
         """Busca los grupos y los participantes de la comisión."""
         comision_id = pedido.comision_id
+        lugar = LugarDelGrupo(trabajo.id, comision_id)
         return GruposDeLaComision(
             trabajo=trabajo,
             comision_id=comision_id,
             participantes=await self._participantes.de_la_comision(comision_id),
-            grupos=await self._repositorio.listar(LugarDelGrupo(trabajo.id, comision_id)),
+            grupos=await self._repositorio.listar(lugar),
             firma=Firma(pedido.docente_id, self._reloj.ahora()),
+            evaluacion_empezada=await self._repositorio.hay_evaluaciones_confirmadas(lugar),
         )
