@@ -69,6 +69,23 @@ pantalla, para poder probarla entera.
 
 Dependencias: cada historia necesita la anterior, salvo `US-14.3.3`, que necesita `US-14.3.1` y no `US-14.3.2`.
 
+### Cierre de la Iteración 1 (2027-01-01)
+
+`US-14.1.1` y `US-14.1.2` terminadas. `RF-27` a `RF-29` quedan implementados en la rama del incremento.
+
+| Control | Resultado |
+|---|---|
+| DesignReviewer | 161 advertencias de 161, 0 bloqueantes |
+| Suite | 2276 unitarios, 858 de integración, 890 BDD, 1072 de Vitest; cobertura 98 % |
+| Navegador real, contra el backend y una base descartable | Sin errores, en ancho de celular; una comisión cerrada, en ancho de escritorio |
+
+**Recorrido en el navegador:** definir el trabajo, cargar dos entregas con su rúbrica, cambiar pesos, aplicarlo a otra comisión,
+copiarlo y anular una entrega; armar dos grupos, sumar un estudiante, cambiar a otro de grupo, asignar docentes y cambiarlos en
+una entrega; y ver un grupo de una comisión cerrada. Se ajustó un texto: un grupo sin docentes, pero con un cambio en una
+entrega, decía «Todavía no lo evalúa nadie».
+
+**Sin probar:** en un iPhone, y con el trabajo práctico y los grupos reales de Gestión de Proyectos; se usaron datos inventados.
+
 ## Decidido al especificar (Víctor, 2027-01-01)
 
 Aparecieron al escribir las especificaciones: no estaban en el modelo ni en los requerimientos. De D1 a D7 son reglas del dominio y
