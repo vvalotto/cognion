@@ -1,6 +1,6 @@
 # 15 Componentes — Trabajos Prácticos (C4 nivel 3)
 
-> Vista escrita con el código de `US-14.1.1`, `US-14.1.2`, `US-14.2.1` y `US-14.2.2` (Incremento 14, 2027-01-01, sin baseline todavía). Crece con cada historia del incremento: por ahora cubre la definición del trabajo, los grupos, la evaluación de cada docente y la nota de cada entrega, no la nota final. Plantilla: `_plantilla-vista.md`.
+> Vista escrita con el código de `US-14.1.1`, `US-14.1.2`, `US-14.2.1`, `US-14.2.2` y `US-14.3.1` (Incremento 14, 2027-01-01, sin baseline todavía). Crece con cada historia del incremento: por ahora cubre la definición del trabajo, los grupos, la evaluación de cada docente, la nota de cada entrega y la nota final; no el resumen ni lo que ve el estudiante. Plantilla: `_plantilla-vista.md`.
 
 ## Propósito
 Mostrar cómo está armado por dentro el BC Trabajos Prácticos: capas, casos de uso, puertos, tablas y rutas.
@@ -9,7 +9,7 @@ Mostrar cómo está armado por dentro el BC Trabajos Prácticos: capas, casos de
 **Mantenedor** (dónde tocar para cambiar una regla del trabajo práctico) y **materia** (un BC agregado a un sistema en uso sin que los demás lo conozcan).
 
 ## Para leer esta vista
-Hay tres agregados. `TrabajoPractico` reúne entregas, criterios, pesos y las comisiones donde se aplica; `Grupo`, sus integrantes y los docentes que lo evalúan; `EvaluacionDeEntrega`, lo que marcó cada docente de un grupo en una entrega. Todo cambio, también de un grupo, bloquea la fila del trabajo: las reglas entre grupos («un solo grupo», la numeración) se comprueban con todos a la vista, en `GruposDeLaComision`. Marcar un criterio toma el trabajo en modo compartido y bloquea la fila de esa evaluación: dos docentes evalúan a la vez sin pisarse, pero nadie cambia la rúbrica ni el reparto en el medio. Confirmar sí bloquea el trabajo, porque deja fija la rúbrica. Los cambios de un grupo y las correcciones a una evaluación confirmada quedan en historiales que solo se agregan. El modelo de dominio y sus invariantes están en `docs/design/domain/BC-trabajos-practicos-modelo.md`.
+Hay cuatro agregados. `TrabajoPractico` reúne entregas, criterios, pesos y las comisiones donde se aplica; `Grupo`, sus integrantes y los docentes que lo evalúan; `EvaluacionDeEntrega`, lo que marcó cada docente de un grupo en una entrega; `EvaluacionFinal`, el material de un grupo y el oral de cada integrante. Todo cambio, también de un grupo, bloquea la fila del trabajo: las reglas entre grupos («un solo grupo», la numeración) se comprueban con todos a la vista, en `GruposDeLaComision`. Marcar un criterio toma el trabajo en modo compartido y bloquea la fila de esa evaluación: dos docentes evalúan a la vez sin pisarse, pero nadie cambia la rúbrica ni el reparto en el medio. Con la evaluación final pasa lo mismo: cargar un oral no hace esperar a nadie, cerrar sí. Confirmar sí bloquea el trabajo, porque deja fija la rúbrica. Los cambios de un grupo y las correcciones a una evaluación confirmada quedan en historiales que solo se agregan. El modelo de dominio y sus invariantes están en `docs/design/domain/BC-trabajos-practicos-modelo.md`.
 
 ## Alcance
 Estructura interna, API y dependencias. Las tablas están en `24d-modelo-datos-trabajos-practicos.md`.
@@ -27,8 +27,8 @@ flowchart TB
         comisiones · materias · participantes"]
         repo["repositories/
         trabajo_practico · grupo
-        evaluacion · uso_query"]
-        db["db/models.py (15 tablas)"]
+        evaluacion · final · uso_query"]
+        db["db/models.py (19 tablas)"]
         pub["publico.py
         UsoDeTrabajosPracticos"]
     end
@@ -37,7 +37,7 @@ flowchart TB
         trabajos · entregas · aplicaciones
         grupos · reparto
         evaluaciones · tablero
-        revision"]
+        revision · final"]
         pre["presenters/"]
     end
     subgraph uc["use_cases"]
@@ -45,9 +45,11 @@ flowchart TB
         entregas · usar en otra comisión
         armar y repartir grupos
         evaluar · tablero
-        revisar · cerrar · reabrir"]
+        revisar · cerrar · reabrir
+        evaluar y cerrar la final"]
         per["permisos · GruposService
-        EvaluacionesService"]
+        EvaluacionesService · FinalesService
+        GuardaDeNotaFinal"]
     end
     subgraph en["entities"]
         e["TrabajoPractico
@@ -56,8 +58,10 @@ flowchart TB
         Grupo · GruposDeLaComision
         EvaluacionDeEntrega
         EvaluacionAbierta · Tablero
-        NotaDelGrupo · Revision"]
-        p["ports/ (6)"]
+        NotaDelGrupo · Revision
+        EvaluacionFinal · FinalDelGrupo
+        DocenteDeFinal"]
+        p["ports/ (8)"]
     end
     comp["src/composicion"]
     otros["BC Identidad
@@ -85,16 +89,23 @@ flowchart TB
 | entities | `RenglonDeEvaluacion`, `Revision` | El historial, desde la primera confirmación, y lo que se mira para decidir el cierre | `entities/historial_de_evaluacion.py`, `revision.py` |
 | entities | Funciones de `notas` | El cálculo, con fracciones: nota del docente, de la entrega y del criterio, nivel, redondeo, y cuál le cuenta a un estudiante | `entities/notas.py` |
 | entities | `NotaDelGrupo` | Qué docentes hacen la nota, quién la ve, cerrarla y reabrirla | `entities/nota_del_grupo.py` |
+| entities | `EvaluacionFinal`, `RenglonFinal` | El material, los orales, las ausencias y las notas guardadas al cerrar, con su historial | `entities/evaluacion_final.py` |
+| entities | `EntregasDeLaComision` | Qué nota le cuenta a cada estudiante en cada entrega, aunque sea de un grupo anterior, y cuáles le faltan | `entities/entregas_de_la_comision.py` |
+| entities | `calcular_final` | Cuánto aporta cada parte, el total, el nivel y la nota entera; o qué falta | `entities/calculo_final.py` |
+| entities | `FinalDelGrupo`, `DocenteDeFinal`, `RevisionFinal` | La nota de cada integrante; qué ve, qué carga y cuándo cierra un docente; qué parte del historial se le muestra | `entities/final_del_grupo.py`, `docente_de_final.py`, `revision_final.py` |
 | entities | `EvaluacionAbierta`, `Tablero` | Las reglas que miran la rúbrica y el reparto: a quién le toca, entrega anulada, criterio que ya no existe; y el estado de cada grupo | `entities/evaluacion_abierta.py`, `tablero.py` |
-| entities/ports | `TrabajoPracticoRepositoryPort`, `GrupoRepositoryPort`, `EvaluacionRepositoryPort`, `ComisionesPort`, `ParticipantesPort`, `MateriasPort` | Contratos hacia la persistencia, Identidad y Banco | `entities/ports/` |
+| entities/ports | `TrabajoPracticoRepositoryPort`, `GrupoRepositoryPort`, `EvaluacionRepositoryPort`, `TodasLasEvaluacionesPort`, `FinalRepositoryPort`, `ComisionesPort`, `ParticipantesPort`, `MateriasPort` | Contratos hacia la persistencia, Identidad y Banco | `entities/ports/` |
 | use_cases | `PermisosDeComision`, `PermisosDeTrabajo` | Quién consulta (docente con una comisión en la materia), quién modifica (docente de una comisión donde se aplica) y si admite cambios | `use_cases/permisos.py` |
 | use_cases | `GruposService` | Abre los grupos para un docente de la comisión, con autor y hora, y los guarda | `use_cases/grupos_service.py` |
 | use_cases | `EvaluacionesService` | Abre la evaluación de un grupo, con los bloqueos en orden: primero el trabajo, después la evaluación | `use_cases/evaluaciones_service.py` |
 | use_cases | Consultar, marcar, anotar, confirmar y ver el tablero | Una operación por caso de uso | `use_cases/evaluar.py`, `consultar_tablero.py` |
 | use_cases | Revisar, cerrar y reabrir | El cierre bloquea el trabajo y la evaluación, y compara la nota con la que vio el docente | `use_cases/cerrar_entrega.py` |
+| use_cases | `FinalesService` | Abre la evaluación final con las entregas de toda la comisión; primero bloquea el trabajo, después la fila de la final | `use_cases/finales_service.py` |
+| use_cases | Cargar el material, los orales y las ausencias; revisar, cerrar y reabrir la final | Una operación por caso de uso; al cerrar se comparan las notas con las que vio el docente | `use_cases/evaluar_final.py`, `cerrar_final.py` |
+| use_cases | `GuardaDeNotaFinal` | Con una nota final cerrada no cambian los pesos, las entregas que cuentan, los grupos ni las notas de las que sale | `use_cases/guarda_de_nota_final.py` |
 | use_cases | Armar, sumar, cambiar de grupo, asignar docentes | Una operación por caso de uso; devuelven todos los grupos | `use_cases/armar_grupos.py`, `repartir_grupos.py` |
 | use_cases | Consultar, definir, cambiar, entregas, aplicar, copiar y anular | Una operación por caso de uso | `use_cases/` |
-| interface_adapters | Ocho controllers y seis presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`). El de la evaluación deja afuera los valores y las observaciones de los demás docentes | `interface_adapters/` |
+| interface_adapters | Diez controllers y siete presenters | Delegan en los casos de uso y arman las salidas (`ADR-031`). El de la evaluación deja afuera los valores y las observaciones de los demás docentes | `interface_adapters/` |
 | frameworks | Repositorios SQL | Guardan cada agregado entero; traducen las restricciones únicas a `comision_con_trabajo` y `ya_tiene_grupo` | `frameworks/repositories/` |
 | (raíz del BC) | `publico.py`: `UsoDeTrabajosPracticos` | Dice si una comisión o una materia tiene trabajo práctico, y si una cuenta figura en alguno | `publico.py` |
 
@@ -119,6 +130,11 @@ Todas bajo `/api` y solo para el Docente.
 | `POST …/evaluacion/confirmacion` | Da por terminada la evaluación de quien consulta |
 | `GET /grupos/{id}/entregas/{entrega_id}/revision` | La nota, de dónde sale y el historial; sin notas para quien todavía no las puede ver |
 | `POST …/cierre`, `POST …/reapertura` | Da por buena la nota que se vio; permite volver a corregir |
+| `GET /trabajos-practicos/{id}/comisiones/{comision_id}/final/tablero` | Cómo va la nota final de cada grupo y a cuántos les falta algo |
+| `GET /grupos/{id}/final` | El material, el oral y la nota de cada integrante, y el historial; sin lo que quien consulta todavía no puede ver |
+| `PUT …/final/material`, `PUT …/final/orales/{estudiante_id}` | Califica el material; pone la nota del oral de quien consulta |
+| `PUT`, `DELETE …/final/ausencias/{estudiante_id}` | Marca que no se presentó al oral; lo deshace |
+| `POST …/final/cierre`, `POST …/final/reapertura` | Da por buenas las notas que se vieron; permite volver a corregir |
 
 ## Relaciones con otros BC
 
@@ -139,6 +155,8 @@ Todas bajo `/api` y solo para el Docente.
 - Una entrega con la rúbrica fija no se modifica. La marca la pone la primera evaluación confirmada, en cualquier comisión.
 - Antes del cierre, lo que marcó o anotó otro docente solo lo ve quien ya confirmó la suya (`RNF-SEG-3`).
 - Una entrega cerrada no se modifica sin reabrirla, ni cambia de docentes. Al volver a cerrar se conservan los integrantes y el orden del primer cierre.
+- El oral que puso otro docente, y la nota que sale de él, se ven después de poner el propio o al cerrar.
+- Con la nota final de un grupo cerrada no cambia nada de lo que depende: el rechazo dice qué grupo hay que reabrir.
 - La nota se calcula siempre en el servidor y sin punto flotante (`RNF-EXAC-1`); viaja redondeada y con su nivel.
 - Editar una rúbrica que no quedó fija borra lo marcado con los criterios que cambiaron.
 

@@ -36,7 +36,7 @@ de cómo colaboran en runtime (eso vive en `20-context-map-integrations.md`).
 | **Actividad Evaluativa** | Core Domain | Implementado (antes "Sesiones", ver `ADR-015`) — RF-11/RF-11b/RF-12/RF-13 (período abierto) `Validado`; RF-08/RF-09/RF-10 (modo en vivo, agregado hermano `ActividadEvaluativaPeriodoAbierto`/`ActividadEvaluativaEnVivo`) `Validado` | Incremento 3 (período abierto); Incremento 6 + 6-ADJ (modo en vivo) |
 | **Analytics** | Supporting | Implementado — RF-15 a RF-17 y RF-20 a RF-23 `Validado`; RF-18 `Planificado` | Incremento 4; ampliado en 5-ADJ, 6-ADJ |
 | **Notificaciones** | Generic | Implementado — RF-14 `Validado`, primer BC puramente reactivo (sin aggregate ni persistencia propia) | Incremento 5 |
-| **Trabajos Prácticos** | Supporting | En construcción (`ADR-044`) — RF-27 a RF-31 `Implementado` en la rama del incremento; RF-32 a RF-34 `Planificado` | Incremento 14 |
+| **Trabajos Prácticos** | Supporting | En construcción (`ADR-044`) — RF-27 a RF-32 `Implementado` en la rama del incremento, y RF-33 en parte; RF-34 `Planificado` | Incremento 14 |
 
 Estado de madurez por RF: ver `docs/traceability/matrix.md` (fuente de verdad de trazabilidad —
 esta tabla resume el estado del BC como módulo, no reemplaza la matriz).
@@ -105,7 +105,7 @@ Evaluativa (`ADR-006`) y desde Identidad (recuperación de contraseña), no cons
 
 **Responsabilidad:** evaluación de trabajos prácticos por grupos con rúbricas y varios docentes (RF-27 a
 RF-34). Hoy cubre la definición (entregas, criterios, pesos de la nota y comisiones donde se usa), los grupos con su
-reparto entre docentes, la evaluación de cada docente y la nota de cada entrega, con su cierre.
+reparto entre docentes, la evaluación de cada docente, la nota de cada entrega y la nota final, con sus cierres.
 
 **Lenguaje ubicuo:** TrabajoPractico, Entrega, Rúbrica, Criterio, Peso, Aplicación, Anulación, Grupo, Evaluación,
 Confirmación, Nota, Cierre, Reapertura.
