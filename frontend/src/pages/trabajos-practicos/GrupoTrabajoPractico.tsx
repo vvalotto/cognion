@@ -308,7 +308,7 @@ function Docentes({ grupo, grupos, editable, onCambio }: ParteProps) {
         </fieldset>
       </Card>
       <p className="mt-2 text-[13px] text-muted-foreground">
-        {asignados.length === 0 ? "Todavía no lo evalúa nadie." : "Vale para todas las entregas."}
+        {asignados.length === 0 ? "Todavía no tiene docentes asignados." : "Vale para todas las entregas."}
       </p>
       <AvisoDeError mensaje={error} />
     </>

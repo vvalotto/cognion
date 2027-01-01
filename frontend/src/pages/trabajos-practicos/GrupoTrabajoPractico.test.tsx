@@ -104,7 +104,7 @@ describe("GrupoTrabajoPractico", () => {
       await vi.waitFor(() => expect(screen.getByRole("checkbox", { name: nombre })).not.toBeChecked())
     }
 
-    expect(screen.getByText("Todavía no lo evalúa nadie.")).toBeInTheDocument()
+    expect(screen.getByText("Todavía no tiene docentes asignados.")).toBeInTheDocument()
     expect(escrituras.map(({ body }) => body)).toEqual([
       { docentes_ids: ["d1", "d2"] },
       { docentes_ids: ["d1"] },
