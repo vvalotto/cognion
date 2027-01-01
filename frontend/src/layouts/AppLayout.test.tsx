@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { AppLayout } from "@/layouts/AppLayout"
 import { clearSession, setSession } from "@/lib/session"
 
-function renderAppLayout() {
+function renderAppLayout(ruta = "/") {
   return render(
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={[ruta]}>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route index element={<p>contenido</p>} />
+          <Route path="*" element={<p>contenido</p>} />
         </Route>
       </Routes>
     </MemoryRouter>
@@ -46,6 +46,18 @@ describe("AppLayout (integración)", () => {
     renderAppLayout()
 
     expect(screen.getByText("contenido")).toBeInTheDocument()
+  })
+
+  it("en la pantalla de evaluar un trabajo práctico no muestra el menú ni el pie", () => {
+    setSession({ token: "t", rol: "docente" })
+    renderAppLayout("/trabajos-practicos")
+    expect(screen.getByRole("navigation")).toBeInTheDocument()
+    cleanup()
+
+    renderAppLayout("/trabajos-practicos/t1/comisiones/c1/grupos/g1/entregas/e1/evaluacion")
+    expect(screen.getByText("contenido")).toBeInTheDocument()
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument()
+    expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument()
   })
 
   it("muestra la marca institucional y la barra superior", () => {

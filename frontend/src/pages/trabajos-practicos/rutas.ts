@@ -1,6 +1,25 @@
 const base = (trabajoId: string, comisionId: string) =>
   `/trabajos-practicos/${trabajoId}/comisiones/${comisionId}`
 
+/** Inicio de la comisión: lo que hay para evaluar, en una entrega o en la que siga. */
+export function rutaDeInicio(comisionId: string, entregaId?: string) {
+  const comision = `/trabajos-practicos?comision=${comisionId}`
+  return entregaId ? `${comision}&entrega=${entregaId}` : comision
+}
+
+/** La pantalla «Evaluar»: es la única sin menús (`AppLayout`). */
+export const PATRON_DE_EVALUAR =
+  "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos/:grupoId/entregas/:entregaId/evaluacion"
+
+export function rutaDeEvaluar(
+  trabajoId: string,
+  comisionId: string,
+  grupoId: string,
+  entregaId: string,
+) {
+  return `${base(trabajoId, comisionId)}/grupos/${grupoId}/entregas/${entregaId}/evaluacion`
+}
+
 /** Dirección de «Rúbricas» de un trabajo, visto desde una comisión. */
 export function rutaDeRubricas(trabajoId: string, comisionId: string) {
   return `${base(trabajoId, comisionId)}/rubricas`

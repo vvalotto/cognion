@@ -1,6 +1,16 @@
-import { ChevronRight, Copy, ListChecks, Lock, Plus } from "lucide-react"
-import { useCallback, useState } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import {
+  Ban,
+  ChevronRight,
+  Copy,
+  ListChecks,
+  Lock,
+  Pencil,
+  Play,
+  Plus,
+  Users,
+} from "lucide-react"
+import { useCallback, useState, type ReactNode } from "react"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
 import { ConfirmarModal } from "@/components/ConfirmarModal"
@@ -9,36 +19,74 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
+import type { GrupoDelTablero } from "@/lib/evaluaciones-api"
 import {
   copiarTrabajo,
   definirTrabajo,
   listarComisionesDelDocente,
   listarTrabajosDeComision,
   listarTrabajosDeMateria,
+  obtenerTrabajo,
   type ComisionDelDocente,
+  type Entrega,
   type TrabajoPractico,
 } from "@/lib/trabajos-practicos-api"
 import { useAccion } from "@/lib/use-accion"
 import { useConsulta } from "@/lib/use-consulta"
+import { cn } from "@/lib/utils"
 
 import { ElegirModal } from "./ElegirModal"
 import {
+  describirEstado,
+  elegirEntrega,
+  porEvaluar,
+  type EntregaElegida,
+  type EstadoDescripto,
+} from "./entregas-por-evaluar"
+import { enLista } from "./nombres"
+import {
   Aviso,
   AvisoDeError,
+  BarraDeAvance,
   BOTON_DE_BLOQUE,
   CAMPO,
   MenuDelTrabajo,
+  Pila,
   Redondel,
+  Titulo,
 } from "./piezas"
-import { rutaDeRubricas } from "./rutas"
+import { rutaDeEvaluar, rutaDeGrupos, rutaDeInicio, rutaDeRubricas } from "./rutas"
 
-/** Entrada a los trabajos prácticos del Docente: elige la comisión y define, copia o abre el trabajo. */
+const ENLACE = "font-semibold text-primary underline underline-offset-2"
+
+/**
+ * Entrada a los trabajos prácticos del Docente: elige la comisión y, según tenga o no un trabajo, muestra lo
+ * que hay para evaluar o deja definir o copiar uno.
+ */
 export function InicioTrabajoPractico() {
   const [parametros, setParametros] = useSearchParams()
   const { datos: comisiones, error } = useConsulta(listarComisionesDelDocente)
   const comision =
     comisiones?.find((una) => una.id === parametros.get("comision")) ?? comisiones?.[0] ?? null
 
+  if (comision)
+    return (
+      <InicioDeLaComision comision={comision} entregaPedida={parametros.get("entrega")}>
+        <Select
+          aria-label="Comisión"
+          className={CAMPO}
+          value={comision.id}
+          onChange={(e) => setParametros({ comision: e.target.value }, { replace: true })}
+        >
+          {comisiones?.map((una) => (
+            <option key={una.id} value={una.id}>
+              {una.materiaNombre} · {una.horario}
+              {una.cerrada ? " (cerrada)" : ""}
+            </option>
+          ))}
+        </Select>
+      </InicioDeLaComision>
+    )
   return (
     <div>
       <Breadcrumb grande items={[{ label: "Trabajos prácticos" }]} />
@@ -49,59 +97,289 @@ export function InicioTrabajoPractico() {
       {comisiones?.length === 0 && (
         <Aviso tono="gris">Todavía no tenés comisiones asignadas. Las asigna el administrador.</Aviso>
       )}
-      {comision && (
-        <>
-          <Select
-            aria-label="Comisión"
-            className={CAMPO}
-            value={comision.id}
-            onChange={(e) => setParametros({ comision: e.target.value }, { replace: true })}
-          >
-            {comisiones?.map((una) => (
-              <option key={una.id} value={una.id}>
-                {una.materiaNombre} · {una.horario}
-                {una.cerrada ? " (cerrada)" : ""}
-              </option>
-            ))}
-          </Select>
-          <TrabajoDeLaComision key={comision.id} comision={comision} />
-        </>
-      )}
     </div>
   )
 }
 
-function TrabajoDeLaComision({ comision }: { comision: ComisionDelDocente }) {
-  const { datos: trabajos, error } = useConsulta(
-    useCallback((signal: AbortSignal) => listarTrabajosDeComision(comision.id, signal), [comision.id]),
+/** `children` es el selector de comisión, que va entre la ruta y el menú. */
+function InicioDeLaComision({
+  comision,
+  entregaPedida,
+  children,
+}: {
+  comision: ComisionDelDocente
+  entregaPedida: string | null
+  children: ReactNode
+}) {
+  const aviso = (useLocation().state as { aviso?: string } | null)?.aviso
+  const { datos, error } = useConsulta(
+    useCallback(
+      async (signal: AbortSignal) => {
+        const [resumen] = await listarTrabajosDeComision(comision.id, signal)
+        return { trabajo: resumen ? await obtenerTrabajo(resumen.id, signal) : null }
+      },
+      [comision.id],
+    ),
   )
+  const trabajo = datos?.trabajo
+  const { datos: vista, error: errorDelTablero } = useConsulta(
+    useCallback(
+      (signal: AbortSignal) =>
+        trabajo && trabajo.entregas.length > 0
+          ? elegirEntrega(trabajo, comision.id, entregaPedida, signal)
+          : null,
+      [trabajo, comision.id, entregaPedida],
+    ),
+  )
+  const fallo = error !== null || errorDelTablero !== null
 
-  if (error !== null) return <AvisoDeError mensaje="No se pudo cargar el trabajo práctico." />
-  if (trabajos === null) return <p className="mt-4 text-sm text-muted-foreground">Cargando…</p>
-  const trabajo = trabajos[0]
-  if (!trabajo) return <SinTrabajo comision={comision} />
+  return (
+    <div>
+      <Breadcrumb
+        grande
+        items={
+          vista
+            ? [
+                { label: "Trabajos prácticos", to: rutaDeInicio(comision.id) },
+                { label: vista.entrega.nombre },
+              ]
+            : [{ label: "Trabajos prácticos" }]
+        }
+      />
+      {children}
+      {trabajo && (
+        <MenuDelTrabajo trabajoId={trabajo.id} comisionId={comision.id} actual="evaluar" />
+      )}
+      {aviso && (
+        <Aviso tono="verde" role="status">
+          {aviso}
+        </Aviso>
+      )}
+      {fallo && <AvisoDeError mensaje="No se pudo cargar el trabajo práctico." />}
+      {datos && !trabajo && <SinTrabajo comision={comision} />}
+      {trabajo?.entregas.length === 0 && (
+        <Aviso tono="gris" icono={ListChecks}>
+          «{trabajo.nombre}» todavía no tiene entregas.{" "}
+          <Link className={ENLACE} to={rutaDeRubricas(trabajo.id, comision.id)}>
+            Agregá la primera en Rúbricas
+          </Link>
+          .
+        </Aviso>
+      )}
+      {trabajo && trabajo.entregas.length > 0 && !fallo && (
+        <>
+          {comision.cerrada && (
+            <Aviso icono={Lock}>
+              La comisión está cerrada: el trabajo práctico queda solo para consultar.
+            </Aviso>
+          )}
+          <PestanasDeEntregas
+            entregas={trabajo.entregas}
+            comisionId={comision.id}
+            actual={vista?.entrega.id ?? entregaPedida}
+          />
+          {vista ? (
+            <GruposDeLaEntrega trabajo={trabajo} comision={comision} {...vista} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Cargando…</p>
+          )}
+        </>
+      )}
+      {!datos && !fallo && <p className="mt-4 text-sm text-muted-foreground">Cargando…</p>}
+    </div>
+  )
+}
 
-  const cantidad = trabajo.cantidad_entregas
+function PestanasDeEntregas({
+  entregas,
+  comisionId,
+  actual,
+}: {
+  entregas: Entrega[]
+  comisionId: string
+  actual: string | null
+}) {
+  return (
+    <nav aria-label="Entregas" className="-mx-6 mb-3.5 flex gap-1.5 overflow-x-auto px-6 py-0.5">
+      {entregas.map(({ id, nombre }, indice) => (
+        <Link
+          key={id}
+          replace
+          to={rutaDeInicio(comisionId, id)}
+          aria-current={id === actual ? "page" : undefined}
+          className={cn(
+            "inline-flex min-h-11 flex-none items-center rounded-full border px-3.5 text-sm",
+            id === actual
+              ? "border-primary bg-primary font-semibold text-primary-foreground"
+              : "border-[#c6ced5] bg-card hover:bg-muted",
+          )}
+        >
+          {indice + 1}. {nombre}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+/** Lo que hay para evaluar en una entrega: el avance, el próximo grupo y los demás (`RF-30`). */
+function GruposDeLaEntrega({
+  trabajo,
+  comision,
+  entrega,
+  tablero,
+}: { trabajo: TrabajoPractico; comision: ComisionDelDocente } & EntregaElegida) {
+  const tarjeta = (grupo: GrupoDelTablero) => (
+    <TarjetaDeGrupo
+      key={grupo.id}
+      grupo={grupo}
+      estado={describirEstado(grupo, entrega.criterios.length)}
+      destino={
+        grupo.me_toca && !comision.cerrada
+          ? rutaDeEvaluar(trabajo.id, comision.id, grupo.id, entrega.id)
+          : undefined
+      }
+    />
+  )
+  const mios = tablero?.grupos.filter(({ me_toca }) => me_toca) ?? []
+  const ajenos = tablero?.grupos.filter(({ me_toca }) => !me_toca) ?? []
+  const evaluados = mios.filter((grupo) => !porEvaluar(grupo)).length
+  const sigue = comision.cerrada ? undefined : mios.find(porEvaluar)
+  const resto = mios
+    .filter((grupo) => grupo !== sigue)
+    .sort((uno, otro) => Number(porEvaluar(otro)) - Number(porEvaluar(uno)))
+
   return (
     <>
-      <MenuDelTrabajo trabajoId={trabajo.id} comisionId={comision.id} />
-      <Link to={rutaDeRubricas(trabajo.id, comision.id)} className="block">
-        <Card className="flex items-center gap-3 p-3.5 hover:bg-muted">
-          <Redondel tono="azul">
-            <ListChecks />
-          </Redondel>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-semibold">{trabajo.nombre}</h1>
-            <p className="text-[13px] text-muted-foreground">
-              {cantidad === 0
-                ? "Todavía no tiene entregas"
-                : `${cantidad} ${cantidad === 1 ? "entrega" : "entregas"}`}
-            </p>
-          </div>
-          <ChevronRight aria-hidden="true" className="size-4 flex-none" />
+      <h1 className="text-[21px] font-semibold">{entrega.nombre}</h1>
+      {!tablero && (
+        <Aviso icono={Ban}>
+          Esta entrega está anulada en esta comisión: no cuenta para la nota. Lo que ya se evaluó se
+          conserva.
+        </Aviso>
+      )}
+      {tablero?.grupos.length === 0 && (
+        <Aviso tono="gris" icono={Users}>
+          Todavía no hay grupos armados.{" "}
+          <Link className={ENLACE} to={rutaDeGrupos(trabajo.id, comision.id)}>
+            Armalos en Grupos
+          </Link>
+          .
+        </Aviso>
+      )}
+      {ajenos.length > 0 && mios.length === 0 && (
+        <p className="mb-3.5 text-sm text-muted-foreground">
+          No tenés grupos asignados en esta entrega.
+        </p>
+      )}
+      {mios.length > 0 && (
+        <>
+          <p className="my-1.5 flex justify-between gap-2.5 text-[13px] text-muted-foreground">
+            <span>
+              {evaluados === mios.length
+                ? "Evaluaste a todos tus grupos"
+                : `Evaluaste ${evaluados} de ${mios.length} grupos`}
+            </span>
+            <span>{Math.round((evaluados / mios.length) * 100)} %</span>
+          </p>
+          <BarraDeAvance hechos={evaluados} total={mios.length} />
+        </>
+      )}
+      {sigue && (
+        <Sigue
+          grupo={sigue}
+          estado={describirEstado(sigue, entrega.criterios.length).texto}
+          destino={rutaDeEvaluar(trabajo.id, comision.id, sigue.id, entrega.id)}
+        />
+      )}
+      {resto.length > 0 && (
+        <>
+          <Titulo>{sigue ? "Tus otros grupos" : "Tus grupos"}</Titulo>
+          <ul className="flex flex-col gap-2.5">{resto.map(tarjeta)}</ul>
+        </>
+      )}
+      {ajenos.length > 0 && (
+        <Card className="mt-2.5 p-0">
+          <details>
+            <summary className="flex min-h-[52px] cursor-pointer items-center gap-1.5 px-3.5 text-sm font-semibold">
+              <Users aria-hidden="true" className="size-4" />
+              Grupos de otros docentes ({ajenos.length})
+            </summary>
+            <ul className="flex flex-col gap-2.5 px-3.5 pb-3.5">{ajenos.map(tarjeta)}</ul>
+          </details>
         </Card>
-      </Link>
+      )}
     </>
+  )
+}
+
+/** El próximo grupo a evaluar, destacado. */
+function Sigue({
+  grupo,
+  estado,
+  destino,
+}: {
+  grupo: GrupoDelTablero
+  estado: string
+  destino: string
+}) {
+  const empezado = grupo.estado === "a_medias"
+  const Icono = empezado ? Pencil : Play
+  return (
+    <section
+      aria-label="Sigue"
+      className="my-3.5 rounded-[14px] bg-[#145683] p-4 text-white [&_p]:text-[13px] [&_p]:text-[#d6e7f3]"
+    >
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p>Sigue{empezado && ` · ${estado}`}</p>
+          <h2 className="my-0.5 text-[22px] font-bold">{grupo.nombre}</h2>
+          <p>{enLista(grupo.integrantes)}</p>
+        </div>
+        <Pila personas={grupo.integrantes} />
+      </div>
+      <Link
+        to={destino}
+        className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-white text-[15px] font-semibold text-[#145683] hover:bg-[#e7f1f9]"
+      >
+        <Icono aria-hidden="true" className="size-5" />
+        {empezado ? "Seguir evaluando" : "Evaluar"}
+      </Link>
+    </section>
+  )
+}
+
+function TarjetaDeGrupo({
+  grupo,
+  estado: { texto, tono, icono: Icono },
+  destino,
+}: {
+  grupo: GrupoDelTablero
+  estado: EstadoDescripto
+  destino?: string
+}) {
+  const contenido = (
+    <Card className={cn("flex min-h-16 items-center gap-3 p-3.5", destino && "hover:bg-muted")}>
+      <Redondel tono={tono}>
+        <Icono />
+      </Redondel>
+      <span className="min-w-0 flex-1">
+        <b className="font-semibold">{grupo.nombre}</b>{" "}
+        <span className="text-[13px] text-muted-foreground">· {texto}</span>
+        <span className="block text-[13px] text-muted-foreground">{enLista(grupo.integrantes)}</span>
+      </span>
+      {destino && <ChevronRight aria-hidden="true" className="size-4 flex-none" />}
+    </Card>
+  )
+  return (
+    <li>
+      {destino ? (
+        <Link to={destino} className="block">
+          {contenido}
+        </Link>
+      ) : (
+        contenido
+      )}
+    </li>
   )
 }
 
