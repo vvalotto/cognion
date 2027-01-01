@@ -247,6 +247,50 @@ class Aula:
         """La ruta de algo de un grupo en la entrega."""
         return f"/grupos/{grupo or self.grupo}/entregas/{self.entrega}/{que}"
 
+    async def final(
+        self,
+        metodo: str = "GET",
+        ruta: str = "",
+        cuerpo: dict[str, Any] | None = None,
+        *,
+        quien: dict[str, str] | None = None,
+        grupo: str | None = None,
+    ) -> Response:
+        """Un pedido a la evaluación final de un grupo."""
+        base = f"/grupos/{grupo or self.grupo}/final"
+        return await pedir(metodo, f"{base}{ruta}", quien or self.yo, json=cuerpo)
+
+    async def cargar(
+        self, metodo: str, ruta: str, cuerpo: dict[str, Any] | None = None, **opciones: Any
+    ) -> dict[str, Any]:
+        """Como `final`, para lo que tiene que salir bien."""
+        respuesta = await self.final(metodo, ruta, cuerpo, **opciones)
+        assert respuesta.status_code == 200, respuesta.text
+        visto: dict[str, Any] = respuesta.json()
+        return visto
+
+    async def dejar_una_entrega(self) -> None:
+        """Anula «Propuesta»: queda solo la entrega que se evalúa."""
+        ruta = f"/{self.trabajo['id']}/aplicaciones/{self.comision}/anulaciones"
+        otra = self.trabajo["entregas"][0]["id"]
+        respuesta = await self.catedra.pedir("POST", ruta, entrega_id=otra)
+        assert respuesta.status_code < 300, respuesta.text
+
+    async def completar_final(
+        self, oral: int = 8, material: str = "superado", nota: str = "7.00"
+    ) -> dict[str, Any]:
+        """Cierra la entrega con 7,00 y carga el material y el oral de Ana."""
+        await self.dejar_una_entrega()
+        await self.confirmar_con("alcanzado")
+        assert (await self.cerrar(nota)).status_code == 200
+        await self.cargar("PUT", "/material", {"valor": material})
+        return await self.cargar("PUT", f"/orales/{self.ana}", {"nota": oral})
+
+    async def cerrar_final(self, **notas: int) -> Response:
+        """Cierra con las notas que se vieron, por nombre del estudiante en minúscula."""
+        vistas = {getattr(self, nombre): nota for nombre, nota in notas.items()}
+        return await self.final("POST", "/cierre", {"notas": vistas})
+
     async def anular(self) -> None:
         """Anula la entrega en la comisión."""
         ruta = f"/{self.trabajo['id']}/aplicaciones/{self.comision}/anulaciones"
@@ -296,6 +340,7 @@ async def fijar_rubrica(entrega_id: str) -> None:
 async def limpiar() -> None:
     """Vacía los trabajos prácticos y lo que usan de otros contextos."""
     for tabla in (
+        *("final_historial", "final_oral", "final_estudiante", "final"),
         *("evaluacion_historial", "evaluacion_integrante", "evaluacion_valor"),
         *("evaluacion_docente", "evaluacion"),
         *("historial", "entrega_docente", "grupo_docente", "integrante", "grupo"),

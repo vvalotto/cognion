@@ -17,6 +17,10 @@ from src.trabajos_practicos.frameworks.adapters.fabricas import (
 )
 from src.trabajos_practicos.frameworks.repositories.evaluacion_repository import (
     SQLAlchemyEvaluacionRepository,
+    SQLAlchemyTodasLasEvaluaciones,
+)
+from src.trabajos_practicos.frameworks.repositories.final_repository import (
+    SQLAlchemyFinalRepository,
 )
 from src.trabajos_practicos.frameworks.repositories.grupo_repository import (
     SQLAlchemyGrupoRepository,
@@ -33,6 +37,10 @@ from src.trabajos_practicos.interface_adapters.controllers.entregas_controller i
 from src.trabajos_practicos.interface_adapters.controllers.evaluaciones_controller import (
     EvaluacionesController,
 )
+from src.trabajos_practicos.interface_adapters.controllers.final_controller import (
+    CargaFinalController,
+    FinalController,
+)
 from src.trabajos_practicos.interface_adapters.controllers.grupos_controller import (
     GruposController,
 )
@@ -48,6 +56,7 @@ from src.trabajos_practicos.interface_adapters.controllers.tablero_controller im
 from src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller import (
     TrabajosPracticosController,
 )
+from src.trabajos_practicos.use_cases.anular_entrega import AnularEntregaUseCase
 from src.trabajos_practicos.use_cases.armar_grupos import (
     ArmarGrupoUseCase,
     CambiarDeGrupoUseCase,
@@ -60,6 +69,12 @@ from src.trabajos_practicos.use_cases.cerrar_entrega import (
     ConsultarRevisionUseCase,
     ReabrirEntregaUseCase,
 )
+from src.trabajos_practicos.use_cases.cerrar_final import (
+    CerrarFinalUseCase,
+    ConsultarFinalUseCase,
+    ConsultarTableroFinalUseCase,
+    ReabrirFinalUseCase,
+)
 from src.trabajos_practicos.use_cases.consultar_tablero import ConsultarTableroUseCase
 from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
     ListarTrabajosPracticosUseCase,
@@ -67,7 +82,6 @@ from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
 )
 from src.trabajos_practicos.use_cases.definir_entregas import (
     AgregarEntregaUseCase,
-    AnularEntregaUseCase,
     CambiarEntregaUseCase,
 )
 from src.trabajos_practicos.use_cases.definir_trabajo_practico import DefinirTrabajoPracticoUseCase
@@ -79,7 +93,14 @@ from src.trabajos_practicos.use_cases.evaluar import (
     ConsultarEvaluacionUseCase,
     MarcarCriterioUseCase,
 )
+from src.trabajos_practicos.use_cases.evaluar_final import (
+    EvaluarMaterialUseCase,
+    MarcarAusenciaUseCase,
+    PonerOralUseCase,
+)
+from src.trabajos_practicos.use_cases.finales_service import FinalesService
 from src.trabajos_practicos.use_cases.grupos_service import GruposService
+from src.trabajos_practicos.use_cases.guarda_de_nota_final import GuardaDeNotaFinal
 from src.trabajos_practicos.use_cases.permisos import PermisosDeComision, PermisosDeTrabajo
 from src.trabajos_practicos.use_cases.repartir_grupos import (
     AsignarDocentesUseCase,
@@ -110,6 +131,13 @@ def _detalle(session: SessionDep) -> DetalleDeTrabajoService:
     )
 
 
+def _guarda(session: SessionDep) -> GuardaDeNotaFinal:
+    """Impide lo que afecte una nota final cerrada."""
+    return GuardaDeNotaFinal(
+        SQLAlchemyFinalRepository(session), crear_adaptador_de_comisiones(session)
+    )
+
+
 def get_trabajos_practicos_controller(session: SessionDep) -> TrabajosPracticosController:
     """Arma el controller del trabajo con sus dependencias concretas."""
     repositorio = SQLAlchemyTrabajoPracticoRepository(session)
@@ -119,7 +147,7 @@ def get_trabajos_practicos_controller(session: SessionDep) -> TrabajosPracticosC
         DefinirTrabajoPracticoUseCase(repositorio, comisiones, RelojDelSistema()),
         ListarTrabajosPracticosUseCase(repositorio, comisiones),
         ObtenerTrabajoPracticoUseCase(permisos),
-        CambiarTrabajoPracticoUseCase(repositorio, permisos),
+        CambiarTrabajoPracticoUseCase(repositorio, permisos, _guarda(session)),
         _detalle(session),
     )
 
@@ -129,7 +157,7 @@ def get_entregas_controller(session: SessionDep) -> EntregasController:
     repositorio = SQLAlchemyTrabajoPracticoRepository(session)
     permisos = _permisos_de_trabajo(session)
     return EntregasController(
-        AgregarEntregaUseCase(repositorio, permisos),
+        AgregarEntregaUseCase(repositorio, permisos, _guarda(session)),
         CambiarEntregaUseCase(repositorio, permisos),
         _detalle(session),
     )
@@ -143,7 +171,7 @@ def get_aplicaciones_controller(session: SessionDep) -> AplicacionesController:
     return AplicacionesController(
         AplicarAComisionUseCase(repositorio, permisos),
         CopiarTrabajoPracticoUseCase(repositorio, permisos, reloj),
-        AnularEntregaUseCase(repositorio, permisos, reloj),
+        AnularEntregaUseCase(repositorio, permisos, _guarda(session), reloj),
         _detalle(session),
     )
 
@@ -160,12 +188,12 @@ def _grupos(session: SessionDep) -> GruposService:
 
 def get_grupos_controller(session: SessionDep) -> GruposController:
     """Arma el controller de los integrantes con sus dependencias concretas."""
-    grupos = _grupos(session)
+    grupos, guarda = _grupos(session), _guarda(session)
     return GruposController(
         ConsultarGruposUseCase(grupos),
         ArmarGrupoUseCase(grupos),
-        SumarEstudiantesUseCase(grupos),
-        CambiarDeGrupoUseCase(grupos),
+        SumarEstudiantesUseCase(grupos, guarda),
+        CambiarDeGrupoUseCase(grupos, SQLAlchemyFinalRepository(session), guarda),
     )
 
 
@@ -205,7 +233,47 @@ def get_revision_controller(session: SessionDep) -> RevisionController:
             evaluaciones, repositorio, crear_adaptador_de_participantes(session)
         ),
         CerrarEntregaUseCase(evaluaciones),
-        ReabrirEntregaUseCase(evaluaciones),
+        ReabrirEntregaUseCase(evaluaciones, repositorio, _guarda(session)),
+    )
+
+
+def _finales(session: SessionDep) -> FinalesService:
+    """Abre y guarda las evaluaciones finales."""
+    return FinalesService(
+        _grupos(session),
+        SQLAlchemyTodasLasEvaluaciones(session),
+        SQLAlchemyFinalRepository(session),
+    )
+
+
+def _consultar_final(session: SessionDep) -> ConsultarFinalUseCase:
+    """La evaluación final de un grupo con su historial."""
+    return ConsultarFinalUseCase(
+        _finales(session),
+        SQLAlchemyFinalRepository(session),
+        crear_adaptador_de_participantes(session),
+    )
+
+
+def get_final_controller(session: SessionDep) -> FinalController:
+    """Arma el controller de la nota final con sus dependencias concretas."""
+    finales = _finales(session)
+    return FinalController(
+        _consultar_final(session),
+        ConsultarTableroFinalUseCase(finales),
+        CerrarFinalUseCase(finales),
+        ReabrirFinalUseCase(finales),
+    )
+
+
+def get_carga_final_controller(session: SessionDep) -> CargaFinalController:
+    """Arma el controller que carga la entrega final con sus dependencias concretas."""
+    finales = _finales(session)
+    return CargaFinalController(
+        _consultar_final(session),
+        EvaluarMaterialUseCase(finales),
+        PonerOralUseCase(finales),
+        MarcarAusenciaUseCase(finales),
     )
 
 

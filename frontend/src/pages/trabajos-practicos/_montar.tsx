@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from "react-router"
 
 import { EntregaTrabajoPractico } from "./EntregaTrabajoPractico"
 import { EvaluarTrabajoPractico } from "./EvaluarTrabajoPractico"
+import { FinalTrabajoPractico } from "./FinalTrabajoPractico"
 import { GrupoTrabajoPractico } from "./GrupoTrabajoPractico"
 import { GruposTrabajoPractico } from "./GruposTrabajoPractico"
 import { InicioTrabajoPractico } from "./InicioTrabajoPractico"
@@ -18,6 +19,7 @@ export function montarEn(ruta: string) {
       { path: "/trabajos-practicos", element: <InicioTrabajoPractico /> },
       { path: `${base}/grupos`, element: <GruposTrabajoPractico /> },
       { path: `${base}/grupos/:grupoId`, element: <GrupoTrabajoPractico /> },
+      { path: `${base}/grupos/:grupoId/final`, element: <FinalTrabajoPractico /> },
       { path: PATRON_DE_EVALUAR, element: <EvaluarTrabajoPractico /> },
       {
         path: `${base}/grupos/:grupoId/entregas/:entregaId/revision`,

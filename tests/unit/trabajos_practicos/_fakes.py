@@ -12,6 +12,7 @@ from src.trabajos_practicos.entities.errors import ComisionConTrabajo, YaTieneGr
 from src.trabajos_practicos.entities.evaluacion_de_entrega import (
     EvaluacionDeEntrega,
 )
+from src.trabajos_practicos.entities.evaluacion_final import EvaluacionFinal, RenglonFinal
 from src.trabajos_practicos.entities.grupo import Grupo, Renglon
 from src.trabajos_practicos.entities.historial_de_evaluacion import (
     RenglonDeEvaluacion,
@@ -21,12 +22,19 @@ from src.trabajos_practicos.entities.ports.comisiones_port import ComisionesPort
 from src.trabajos_practicos.entities.ports.evaluacion_repository_port import (
     EvaluacionRepositoryPort,
 )
+from src.trabajos_practicos.entities.ports.final_repository_port import (
+    FinalRepositoryPort,
+    GrupoConFinalCerrada,
+)
 from src.trabajos_practicos.entities.ports.grupo_repository_port import (
     GrupoRepositoryPort,
     LugarDelGrupo,
 )
 from src.trabajos_practicos.entities.ports.materias_port import MateriasPort
 from src.trabajos_practicos.entities.ports.participantes_port import ParticipantesPort
+from src.trabajos_practicos.entities.ports.todas_las_evaluaciones_port import (
+    TodasLasEvaluacionesPort,
+)
 from src.trabajos_practicos.entities.ports.trabajo_practico_repository_port import (
     TrabajoPracticoRepositoryPort,
 )
@@ -152,7 +160,7 @@ class FakeGrupos(GrupoRepositoryPort):
         return self.evaluaciones_confirmadas
 
 
-class FakeEvaluaciones(EvaluacionRepositoryPort):
+class FakeEvaluaciones(EvaluacionRepositoryPort, TodasLasEvaluacionesPort):
     """Guarda copias y junta el historial aparte."""
 
     def __init__(self) -> None:
@@ -175,6 +183,9 @@ class FakeEvaluaciones(EvaluacionRepositoryPort):
             if g in grupos and e == entrega_id
         }
 
+    async def de_los_grupos(self, grupos: Collection[UUID]) -> list[EvaluacionDeEntrega]:
+        return [deepcopy(e) for (g, _), e in self.evaluaciones.items() if g in grupos]
+
     async def historial(self, grupo_id: UUID, entrega_id: UUID) -> list[RenglonDeEvaluacion]:
         return list(self.renglones.get((grupo_id, entrega_id), []))
 
@@ -183,6 +194,38 @@ class FakeEvaluaciones(EvaluacionRepositoryPort):
         self.renglones.setdefault(clave, []).extend(evaluacion.renglones)
         evaluacion.renglones.clear()
         self.evaluaciones[clave] = deepcopy(evaluacion)
+
+
+class FakeFinales(FinalRepositoryPort):
+    """Guarda copias y junta el historial aparte."""
+
+    def __init__(self, grupos: FakeGrupos) -> None:
+        self._grupos = grupos
+        self.finales: dict[UUID, EvaluacionFinal] = {}
+        self.renglones: dict[UUID, list[RenglonFinal]] = {}
+        self.bloqueadas: list[UUID] = []
+
+    async def listar(self, grupos: Collection[UUID]) -> dict[UUID, EvaluacionFinal]:
+        return {g: deepcopy(self.finales.get(g, EvaluacionFinal(g))) for g in grupos}
+
+    async def obtener_para_modificar(self, grupo_id: UUID) -> EvaluacionFinal:
+        self.bloqueadas.append(grupo_id)
+        return (await self.listar([grupo_id]))[grupo_id]
+
+    async def cerradas(self, trabajo_id: UUID) -> list[GrupoConFinalCerrada]:
+        return [
+            GrupoConFinalCerrada(g.id, g.numero, g.comision_id)
+            for g in self._grupos.grupos.values()
+            if g.trabajo_id == trabajo_id and g.id in self.finales and self.finales[g.id].cerrada
+        ]
+
+    async def historial(self, grupo_id: UUID) -> list[RenglonFinal]:
+        return list(self.renglones.get(grupo_id, []))
+
+    async def guardar(self, final: EvaluacionFinal) -> None:
+        self.renglones.setdefault(final.grupo_id, []).extend(final.renglones)
+        final.renglones.clear()
+        self.finales[final.grupo_id] = deepcopy(final)
 
 
 class FakeParticipantes(ParticipantesPort):

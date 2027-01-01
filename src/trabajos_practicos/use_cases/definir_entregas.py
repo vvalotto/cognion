@@ -1,15 +1,15 @@
-"""Casos de uso sobre las entregas: agregar, cambiar y anular en una comisión."""
+"""Casos de uso sobre las entregas: agregar y cambiar."""
 
 from __future__ import annotations
 
 from uuid import UUID
 
-from src.shared.entities.ports.reloj import Reloj
 from src.trabajos_practicos.entities.ports.trabajo_practico_repository_port import (
     TrabajoPracticoRepositoryPort,
 )
 from src.trabajos_practicos.entities.trabajo_practico import TrabajoPractico
-from src.trabajos_practicos.use_cases.pedidos import PedidoDeEntrega, PedidoEnComision
+from src.trabajos_practicos.use_cases.guarda_de_nota_final import GuardaDeNotaFinal
+from src.trabajos_practicos.use_cases.pedidos import PedidoDeEntrega
 from src.trabajos_practicos.use_cases.permisos import PermisosDeTrabajo
 
 
@@ -17,15 +17,20 @@ class AgregarEntregaUseCase:
     """Agrega una entrega al final del trabajo."""
 
     def __init__(
-        self, repositorio: TrabajoPracticoRepositoryPort, permisos: PermisosDeTrabajo
+        self,
+        repositorio: TrabajoPracticoRepositoryPort,
+        permisos: PermisosDeTrabajo,
+        guarda: GuardaDeNotaFinal,
     ) -> None:
-        """Recibe el repositorio y los permisos."""
+        """Recibe el repositorio, los permisos y la guarda de las notas finales."""
         self._repositorio = repositorio
         self._permisos = permisos
+        self._guarda = guarda
 
     async def execute(self, pedido: PedidoDeEntrega) -> TrabajoPractico:
-        """Agrega la entrega y devuelve el trabajo."""
+        """La agrega; levanta `NotaFinalCerrada` si algún grupo del trabajo ya la tiene."""
         trabajo = await self._permisos.para_editar(pedido)
+        await self._guarda.exigir_ninguna(trabajo.id)
         trabajo.agregar_entrega(pedido.contenido())
         await self._repositorio.guardar(trabajo)
         return trabajo
@@ -45,29 +50,5 @@ class CambiarEntregaUseCase:
         """Cambia la entrega; levanta `RubricaFija` si ya se evaluó con ella."""
         trabajo = await self._permisos.para_editar(pedido)
         trabajo.cambiar_entrega(entrega_id, pedido.contenido())
-        await self._repositorio.guardar(trabajo)
-        return trabajo
-
-
-class AnularEntregaUseCase:
-    """Una entrega deja de contar en una comisión."""
-
-    def __init__(
-        self,
-        repositorio: TrabajoPracticoRepositoryPort,
-        permisos: PermisosDeTrabajo,
-        reloj: Reloj,
-    ) -> None:
-        """Recibe el repositorio, los permisos y el reloj."""
-        self._repositorio = repositorio
-        self._permisos = permisos
-        self._reloj = reloj
-
-    async def execute(self, pedido: PedidoEnComision, entrega_id: UUID) -> TrabajoPractico:
-        """Anula la entrega solo en esa comisión; no borra nada y no se deshace (INV-TP-17)."""
-        trabajo = await self._permisos.para_modificar_en(pedido)
-        trabajo.anular_entrega(
-            entrega_id, pedido.comision_id, pedido.docente_id, self._reloj.ahora()
-        )
         await self._repositorio.guardar(trabajo)
         return trabajo

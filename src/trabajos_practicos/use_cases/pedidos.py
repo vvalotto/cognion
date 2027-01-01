@@ -120,3 +120,37 @@ class PedidoDeCierre(PedidoDeEvaluacion):
     def nota_vista(self) -> Decimal:
         """La nota, con sus dos decimales."""
         return Decimal(self.nota)
+
+
+@dataclass(frozen=True)
+class PedidoDeMaterial(PedidoSobreGrupo):
+    """Con qué valor se califica el material del grupo."""
+
+    valor: str
+
+    def calificacion(self) -> Valor:
+        """El valor."""
+        return Valor(self.valor)
+
+
+@dataclass(frozen=True)
+class PedidoDeOral(PedidoSobreGrupo):
+    """Qué nota le pone quien pide al oral de un estudiante."""
+
+    estudiante_id: UUID
+    nota: int
+
+
+@dataclass(frozen=True)
+class PedidoDeAusencia(PedidoSobreGrupo):
+    """Si un estudiante faltó al oral."""
+
+    estudiante_id: UUID
+    ausente: bool
+
+
+@dataclass(frozen=True)
+class PedidoDeCierreFinal(PedidoSobreGrupo):
+    """Cerrar la nota final con las que se vieron en la pantalla, por estudiante."""
+
+    notas: dict[UUID, int]

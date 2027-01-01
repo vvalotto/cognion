@@ -71,8 +71,8 @@ No usar "definido" sin calificar a cuál de estos estados corresponde.
 | RF-29 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.2 (docentes de cada grupo y de una sola entrega; integrada en la rama del incremento) | Implementado |
 | RF-30 | Trabajos prácticos (`ADR-044`) | 14 | US-14.2.1 (evaluar por criterios, observación, confirmar, tablero; integrada en la rama del incremento) | Implementado |
 | RF-31 | Trabajos prácticos (`ADR-044`) | 14 | US-14.2.2 (cálculo, revisión, cierre, reapertura e historial; integrada en la rama del incremento) | Implementado |
-| RF-32 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.1 | Planificado |
-| RF-33 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.1, US-14.3.2 | Planificado |
+| RF-32 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.1 (oral, material y ausencias; integrada en la rama del incremento) | Implementado |
+| RF-33 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.1 (nota final, cierre y reapertura; integrada en la rama del incremento), US-14.3.2 | Especificado |
 | RF-34 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.3 | Planificado |
 
 > **Sin RF asignado.** `US-MF-04a` (`Mejoras v1.2.0`: el docente cierra y reabre una comisión; Identidad, Actividad Evaluativa y Notificaciones; spec `docs/specs/mejoras-v1.2.0/US-MF-04a.md`; validada en `BL-020`) nace de un pedido del 2026-11-11 y no corresponde a ningún `RF` de `RF_v1`. Lo mismo `US-MF-04b` (resultado final por estudiante de una comisión cerrada y reporte en PDF; Analytics; [`ADR-038`](../adr/ADR-038-resultado-final-de-comision-y-politica-de-calculo.md); spec `docs/specs/mejoras-v1.2.0/US-MF-04b.md`; validada en `BL-020`) y `US-MF-04c` (el docente configura por comisión los parámetros de ese cálculo, con vista previa; Analytics; spec `docs/specs/mejoras-v1.2.0/US-MF-04c.md`; validada en `BL-020`).

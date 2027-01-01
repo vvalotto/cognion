@@ -23,6 +23,7 @@ reporte; si cambia sin querer, este test lo atrapa.
 `US-14.1.2` suma las cinco rutas de los grupos y de sus docentes, con siete esquemas (89 y 120).
 `US-14.2.1` suma el tablero y las cuatro operaciones de la evaluación, con siete esquemas (94 y 127).
 `US-14.2.2` suma la revisión, el cierre y la reapertura, con ocho esquemas (97 y 135).
+`US-14.3.1` suma las siete rutas de la entrega final y la nota final, con diez esquemas (104 y 145).
 """
 
 from __future__ import annotations
@@ -46,5 +47,5 @@ def test_el_esquema_openapi_es_identico_a_la_instantanea() -> None:
 
 def test_la_instantanea_tiene_las_cifras_medidas() -> None:
     esperado = json.loads(INSTANTANEA.read_text(encoding="utf-8"))
-    assert len(esperado["paths"]) == 97
-    assert len(esperado["components"]["schemas"]) == 135
+    assert len(esperado["paths"]) == 104
+    assert len(esperado["components"]["schemas"]) == 145

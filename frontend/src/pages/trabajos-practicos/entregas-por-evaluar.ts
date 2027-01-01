@@ -1,6 +1,7 @@
 import { Circle, Clock, Lock, LockOpen, Pencil, RotateCcw, type LucideIcon } from "lucide-react"
 
 import { obtenerTablero, type GrupoDelTablero, type Tablero } from "@/lib/evaluaciones-api"
+import type { GrupoDelTableroFinal } from "@/lib/final-api"
 import type { Entrega, TrabajoPractico } from "@/lib/trabajos-practicos-api"
 
 import { enLista, nombreDePila } from "./nombres"
@@ -96,5 +97,23 @@ export function describirEstado(grupo: GrupoDelTablero, criterios: number): Esta
         tono: "gris",
         icono: Clock,
       }
+  }
+}
+
+/** Cómo se dice el estado de la nota final de un grupo. */
+export function describirEstadoFinal({ estado, pendientes }: GrupoDelTableroFinal): EstadoDescripto {
+  switch (estado) {
+    case "con_pendientes":
+      return {
+        texto: `${pendientes} pendiente${pendientes > 1 ? "s" : ""}`,
+        tono: "gris",
+        icono: Clock,
+      }
+    case "lista_para_cerrar":
+      return { texto: "Lista para cerrar", tono: "azul", icono: LockOpen }
+    case "cerrada":
+      return { texto: "Cerrada", tono: "verde", icono: Lock }
+    case "reabierta":
+      return { texto: "Reabierta", tono: "ambar", icono: RotateCcw }
   }
 }

@@ -13,7 +13,9 @@ from src.trabajos_practicos.frameworks.db.models import (
     DocenteDeEntregaModel,
     DocenteDelGrupoModel,
     EvaluacionDocenteModel,
+    FinalEstudianteModel,
     HistorialDeEvaluacionModel,
+    HistorialFinalModel,
     HistorialModel,
     IntegranteAlCierreModel,
     IntegranteModel,
@@ -47,6 +49,9 @@ async def cuenta_figura(session: AsyncSession, usuario_id: UUID) -> bool:
             TrabajoPracticoModel.creado_por,
             AnulacionModel.docente_id,
             HistorialModel.docente_id,
+            FinalEstudianteModel.estudiante_id,
+            HistorialFinalModel.estudiante_id,
+            HistorialFinalModel.docente_id,
         )
     ] + [
         select(literal(1)).where(columna.contains([str(usuario_id)]))

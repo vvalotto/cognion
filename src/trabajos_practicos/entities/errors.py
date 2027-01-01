@@ -287,3 +287,60 @@ class RubricaCambiada(Conflicto):
     def __init__(self) -> None:
         """Arma el mensaje de la excepción."""
         super().__init__("Cambiaron la rúbrica: hay que volver a marcar los criterios.")
+
+
+class NotaOralInvalida(ReglaViolada):
+    """El oral se califica con un entero de 1 a 10."""
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("La nota del oral es un número entero de 1 a 10.")
+
+
+class EstudianteNoIntegra(NoEncontrado):
+    """El estudiante no integra el grupo."""
+
+    def __init__(self, estudiante_id: object) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__(f"El estudiante '{estudiante_id}' no integra este grupo.")
+
+
+class NotaFinalCerrada(Conflicto):
+    """Con una nota final cerrada no cambia nada que la afecte (INV-TP-19 e INV-TP-20)."""
+
+    codigo = "nota_final_cerrada"
+
+    def __init__(self, grupos: list[str]) -> None:
+        """Arma el mensaje con los grupos que hay que reabrir."""
+        super().__init__(f"Primero hay que reabrir la nota final de: {', '.join(grupos)}.")
+
+
+class NotaFinalNoCerrada(Conflicto):
+    """Se quiso reabrir una nota final que no está cerrada."""
+
+    codigo = "nota_final_no_cerrada"
+
+    def __init__(self) -> None:
+        """Arma el mensaje de la excepción."""
+        super().__init__("La nota final de este grupo no está cerrada.")
+
+
+class NotasPendientes(Conflicto):
+    """No se cierra la nota final si a algún integrante le falta algo (INV-TP-13)."""
+
+    codigo = "notas_pendientes"
+
+    def __init__(self, faltas: dict[str, list[str]]) -> None:
+        """Arma el mensaje con el nombre de cada uno y guarda qué le falta."""
+        super().__init__(f"Falta completar la nota final de: {', '.join(faltas)}.")
+        self.faltas = faltas
+
+    def detalle(self) -> dict[str, Any]:
+        """Suma qué le falta a cada estudiante."""
+        return {
+            "codigo": self.codigo,
+            "mensaje": str(self),
+            "pendientes": [
+                {"estudiante": nombre, "falta": falta} for nombre, falta in self.faltas.items()
+            ],
+        }

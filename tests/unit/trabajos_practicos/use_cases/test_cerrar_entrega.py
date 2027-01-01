@@ -59,7 +59,7 @@ class ConCierres(ConEvaluaciones):
 
     async def reabrir(self, docente=None):
         pedido = PedidoDeEvaluacion(*self._clave(docente, None))
-        await ReabrirEntregaUseCase(self.abrir).execute(pedido)
+        await ReabrirEntregaUseCase(self.abrir, self.evaluaciones, self.guarda).execute(pedido)
 
     async def revisar(self, docente=None, grupo=None):
         revision = await ConsultarRevisionUseCase(

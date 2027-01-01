@@ -436,6 +436,39 @@
     "title": "AutoregistroResponse",
     "type": "object"
    },
+   "CalculoFinalResponse": {
+    "description": "Cuánto aporta cada parte y el total sin redondear a entero, como texto («7.85»).",
+    "properties": {
+     "entregas": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Entregas",
+      "type": "string"
+     },
+     "material": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Material",
+      "type": "string"
+     },
+     "oral": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Oral",
+      "type": "string"
+     },
+     "total": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Total",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entregas",
+     "oral",
+     "material",
+     "total"
+    ],
+    "title": "CalculoFinalResponse",
+    "type": "object"
+   },
    "CambiarPasswordRequest": {
     "description": "Body de la request de cambio de la propia contraseña (`US-2.2.5`).",
     "properties": {
@@ -573,6 +606,63 @@
     "title": "CambioDeGrupoRequest",
     "type": "object"
    },
+   "CambioFinalResponse": {
+    "description": "Un renglón del historial: qué pasó, quién y cuándo.",
+    "properties": {
+     "anterior": {
+      "title": "Anterior",
+      "type": "string"
+     },
+     "docente": {
+      "title": "Docente",
+      "type": "string"
+     },
+     "en": {
+      "format": "date-time",
+      "title": "En",
+      "type": "string"
+     },
+     "estudiante": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estudiante"
+     },
+     "hecho": {
+      "enum": [
+       "material_evaluado",
+       "oral_puesto",
+       "ausencia_marcada",
+       "ausencia_quitada",
+       "estudiante_recibido",
+       "nota_guardada",
+       "final_cerrada",
+       "final_reabierta"
+      ],
+      "title": "Hecho",
+      "type": "string"
+     },
+     "nuevo": {
+      "title": "Nuevo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "hecho",
+     "docente",
+     "en",
+     "estudiante",
+     "anterior",
+     "nuevo"
+    ],
+    "title": "CambioFinalResponse",
+    "type": "object"
+   },
    "CargarPreguntaOpcionMultipleRequest": {
     "description": "Body de la request de carga de pregunta de opción múltiple.",
     "properties": {
@@ -687,6 +777,26 @@
      "nota"
     ],
     "title": "CerrarEntregaRequest",
+    "type": "object"
+   },
+   "CerrarFinalRequest": {
+    "description": "Las notas finales que se vieron en la pantalla, por estudiante.",
+    "properties": {
+     "notas": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "format": "uuid"
+      },
+      "title": "Notas",
+      "type": "object"
+     }
+    },
+    "required": [
+     "notas"
+    ],
+    "title": "CerrarFinalRequest",
     "type": "object"
    },
    "ComisionDestinoRequest": {
@@ -2492,6 +2602,205 @@
     "title": "FilaDeResultadoResponse",
     "type": "object"
    },
+   "FinalDeEstudianteResponse": {
+    "description": "Un integrante: su oral, qué le falta y, si ya se puede ver, su nota.",
+    "properties": {
+     "ausente": {
+      "title": "Ausente",
+      "type": "boolean"
+     },
+     "falta": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Falta",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mi_oral": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mi Oral"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaFinalResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nota_oculta": {
+      "title": "Nota Oculta",
+      "type": "boolean"
+     },
+     "otros_orales": {
+      "items": {
+       "$ref": "#/components/schemas/OralDeDocenteResponse"
+      },
+      "title": "Otros Orales",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "ausente",
+     "mi_oral",
+     "otros_orales",
+     "falta",
+     "nota",
+     "nota_oculta"
+    ],
+    "title": "FinalDeEstudianteResponse",
+    "type": "object"
+   },
+   "FinalResponse": {
+    "description": "La evaluación final de un grupo.",
+    "properties": {
+     "cerrada_por": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cerrada Por"
+     },
+     "estado": {
+      "enum": [
+       "con_pendientes",
+       "lista_para_cerrar",
+       "cerrada",
+       "reabierta"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "estudiantes": {
+      "items": {
+       "$ref": "#/components/schemas/FinalDeEstudianteResponse"
+      },
+      "title": "Estudiantes",
+      "type": "array"
+     },
+     "grupo_id": {
+      "format": "uuid",
+      "title": "Grupo Id",
+      "type": "string"
+     },
+     "grupo_nombre": {
+      "title": "Grupo Nombre",
+      "type": "string"
+     },
+     "historial": {
+      "items": {
+       "$ref": "#/components/schemas/CambioFinalResponse"
+      },
+      "title": "Historial",
+      "type": "array"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "me_toca": {
+      "title": "Me Toca",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "grupo_id",
+     "grupo_nombre",
+     "estado",
+     "me_toca",
+     "material",
+     "cerrada_por",
+     "estudiantes",
+     "historial"
+    ],
+    "title": "FinalResponse",
+    "type": "object"
+   },
+   "GrupoDelTableroFinalResponse": {
+    "description": "Cómo va la nota final de un grupo.",
+    "properties": {
+     "estado": {
+      "enum": [
+       "con_pendientes",
+       "lista_para_cerrar",
+       "cerrada",
+       "reabierta"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "me_toca": {
+      "title": "Me Toca",
+      "type": "boolean"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "pendientes": {
+      "title": "Pendientes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "integrantes",
+     "me_toca",
+     "estado",
+     "pendientes"
+    ],
+    "title": "GrupoDelTableroFinalResponse",
+    "type": "object"
+   },
    "GrupoDelTableroResponse": {
     "description": "Un grupo y cómo va para quien consulta; la nota, solo si su entrega está cerrada.",
     "properties": {
@@ -2926,6 +3235,25 @@
     "title": "MateriaResponse",
     "type": "object"
    },
+   "MaterialRequest": {
+    "description": "Con qué se califica el material del grupo.",
+    "properties": {
+     "valor": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Valor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "valor"
+    ],
+    "title": "MaterialRequest",
+    "type": "object"
+   },
    "ModificarPeriodoDisponibilidadRequest": {
     "description": "Body de la request de modificación del período de disponibilidad (US-3.3.1, RF-11b).",
     "properties": {
@@ -2982,6 +3310,41 @@
      "observacion"
     ],
     "title": "NotaDeDocenteResponse",
+    "type": "object"
+   },
+   "NotaFinalResponse": {
+    "description": "La nota final; sin cálculo si faltó al oral.",
+    "properties": {
+     "calculo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CalculoFinalResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nivel": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Nivel",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "valor",
+     "nivel",
+     "calculo"
+    ],
+    "title": "NotaFinalResponse",
     "type": "object"
    },
    "NotaResponse": {
@@ -3099,6 +3462,54 @@
      "es_correcta"
     ],
     "title": "OpcionSchema",
+    "type": "object"
+   },
+   "OralDeDocenteResponse": {
+    "description": "Un docente que puso su nota; nula si quien consulta todavía no la puede ver.",
+    "properties": {
+     "docente_id": {
+      "format": "uuid",
+      "title": "Docente Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nota"
+     }
+    },
+    "required": [
+     "docente_id",
+     "nombre",
+     "nota"
+    ],
+    "title": "OralDeDocenteResponse",
+    "type": "object"
+   },
+   "OralRequest": {
+    "description": "La nota del oral.",
+    "properties": {
+     "nota": {
+      "maximum": 10.0,
+      "minimum": 1.0,
+      "title": "Nota",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "nota"
+    ],
+    "title": "OralRequest",
     "type": "object"
    },
    "ParNuevoResponse": {
@@ -7710,6 +8121,407 @@
     ]
    }
   },
+  "/grupos/{grupo_id}/final": {
+   "get": {
+    "description": "Material, oral, qué falta y notas; las que todavía no se pueden ver no se mandan.",
+    "operationId": "consultar_final_grupos__grupo_id__final_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Final",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/ausencias/{estudiante_id}": {
+   "delete": {
+    "description": "Quita la ausencia; vuelve su cálculo.",
+    "operationId": "quitar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "estudiante_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Estudiante Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Quitar Ausencia",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "put": {
+    "description": "Marca que el estudiante faltó al oral: su nota final es 4.",
+    "operationId": "marcar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "estudiante_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Estudiante Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Marcar Ausencia",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/cierre": {
+   "post": {
+    "description": "Cierra con las notas que se vieron. 409 `notas_pendientes` o `nota_cambiada`.",
+    "operationId": "cerrar_final_grupos__grupo_id__final_cierre_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CerrarFinalRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cerrar Final",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/material": {
+   "put": {
+    "description": "Califica el material del grupo. 409 `nota_final_cerrada`.",
+    "operationId": "evaluar_material_grupos__grupo_id__final_material_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Evaluar Material",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/orales/{estudiante_id}": {
+   "put": {
+    "description": "Pone la nota de quien consulta. 404 si el estudiante no integra el grupo.",
+    "operationId": "poner_oral_grupos__grupo_id__final_orales__estudiante_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "estudiante_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Estudiante Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OralRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Poner Oral",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/reapertura": {
+   "post": {
+    "description": "Reabre para corregir; los estudiantes dejan de ver su nota. 409 si no estaba cerrada.",
+    "operationId": "reabrir_final_grupos__grupo_id__final_reapertura_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reabrir Final",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
   "/grupos/{grupo_id}/integrantes": {
    "post": {
     "description": "Suma estudiantes sin grupo a uno ya armado, con los mismos errores que al armarlo.",
@@ -9968,6 +10780,69 @@
      }
     ],
     "summary": "Consultar Tablero",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/final/tablero": {
+   "get": {
+    "description": "Cómo va la nota final de cada grupo de la comisión.",
+    "operationId": "consultar_tablero_final_trabajos_practicos__trabajo_id__comisiones__comision_id__final_tablero_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/GrupoDelTableroFinalResponse"
+         },
+         "title": "Response Consultar Tablero Final Trabajos Practicos  Trabajo Id  Comisiones  Comision Id  Final Tablero Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Tablero Final",
     "tags": [
      "trabajos_practicos"
     ]

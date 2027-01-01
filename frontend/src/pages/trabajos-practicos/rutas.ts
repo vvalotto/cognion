@@ -7,6 +7,14 @@ export function rutaDeInicio(comisionId: string, entregaId?: string) {
   return entregaId ? `${comision}&entrega=${entregaId}` : comision
 }
 
+/** La pestaña «Entrega final» del inicio, en el lugar del id de una entrega. */
+export const ENTREGA_FINAL = "final"
+
+/** El oral de cada estudiante, el material y la nota final de un grupo. */
+export function rutaDeFinal(trabajoId: string, comisionId: string, grupoId: string) {
+  return `${base(trabajoId, comisionId)}/grupos/${grupoId}/final`
+}
+
 /** La pantalla «Evaluar»: es la única sin menús (`AppLayout`). */
 export const PATRON_DE_EVALUAR =
   "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos/:grupoId/entregas/:entregaId/evaluacion"

@@ -20,6 +20,7 @@ from src.trabajos_practicos.entities.errors import (
     TrabajoPracticoNoExiste,
 )
 from src.trabajos_practicos.entities.trabajo_practico import Pesos
+from src.trabajos_practicos.use_cases.anular_entrega import AnularEntregaUseCase
 from src.trabajos_practicos.use_cases.cambiar_trabajo_practico import CambiarTrabajoPracticoUseCase
 from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
     ListarTrabajosPracticosUseCase,
@@ -27,11 +28,11 @@ from src.trabajos_practicos.use_cases.consultar_trabajos_practicos import (
 )
 from src.trabajos_practicos.use_cases.definir_entregas import (
     AgregarEntregaUseCase,
-    AnularEntregaUseCase,
     CambiarEntregaUseCase,
 )
 from src.trabajos_practicos.use_cases.definir_trabajo_practico import DefinirTrabajoPracticoUseCase
 from src.trabajos_practicos.use_cases.detalle_de_trabajo import DetalleDeTrabajoService
+from src.trabajos_practicos.use_cases.guarda_de_nota_final import GuardaDeNotaFinal
 from src.trabajos_practicos.use_cases.pedidos import (
     PedidoDeEntrega,
     PedidoEnComision,
@@ -45,6 +46,8 @@ from src.trabajos_practicos.use_cases.usar_en_otra_comision import (
 from tests.unit.trabajos_practicos._fakes import (
     AHORA,
     FakeComisiones,
+    FakeFinales,
+    FakeGrupos,
     FakeMaterias,
     FakeTrabajos,
     RelojFijo,
@@ -60,6 +63,9 @@ class Escenario:
         self.repo, self.comisiones = FakeTrabajos(), FakeComisiones()
         self.de_comision = PermisosDeComision(self.comisiones)
         self.permisos = PermisosDeTrabajo(self.repo, self.de_comision)
+        self.grupos = FakeGrupos()
+        self.finales = FakeFinales(self.grupos)
+        self.guarda = GuardaDeNotaFinal(self.finales, self.comisiones)
         self.materia, self.docente = uuid4(), uuid4()
         self.comision = self.comisiones.agregar(self.materia, self.docente)
 
@@ -69,7 +75,7 @@ class Escenario:
 
     async def con_entrega(self):
         trabajo = await self.definir()
-        return await AgregarEntregaUseCase(self.repo, self.permisos).execute(
+        return await AgregarEntregaUseCase(self.repo, self.permisos, self.guarda).execute(
             self.entrega(trabajo.id)
         )
 
@@ -168,7 +174,7 @@ class TestObtener:
 
 class TestCambiar:
     def caso(self, e):
-        return CambiarTrabajoPracticoUseCase(e.repo, e.permisos)
+        return CambiarTrabajoPracticoUseCase(e.repo, e.permisos, e.guarda)
 
     async def test_cambia_solo_lo_que_viene(self, e):
         trabajo = await e.definir()
@@ -217,7 +223,9 @@ class TestEntregas:
         trabajo = await e.definir()
 
         with pytest.raises(RubricaInvalida):
-            await AgregarEntregaUseCase(e.repo, e.permisos).execute(e.entrega(trabajo.id, []))
+            await AgregarEntregaUseCase(e.repo, e.permisos, e.guarda).execute(
+                e.entrega(trabajo.id, [])
+            )
 
         assert e.repo.trabajos[trabajo.id].entregas == []
 
@@ -225,14 +233,14 @@ class TestEntregas:
         trabajo = await e.definir()
 
         with pytest.raises(DocenteNoEsDeLaMateria):
-            await AgregarEntregaUseCase(e.repo, e.permisos).execute(
+            await AgregarEntregaUseCase(e.repo, e.permisos, e.guarda).execute(
                 e.entrega(trabajo.id, docente=uuid4())
             )
 
 
 class TestAnular:
     def caso(self, e):
-        return AnularEntregaUseCase(e.repo, e.permisos, RelojFijo())
+        return AnularEntregaUseCase(e.repo, e.permisos, e.guarda, RelojFijo())
 
     async def test_guarda_quien_y_cuando(self, e):
         trabajo = await e.con_entrega()
