@@ -7,6 +7,7 @@ import { FinalTrabajoPractico } from "./FinalTrabajoPractico"
 import { GrupoTrabajoPractico } from "./GrupoTrabajoPractico"
 import { GruposTrabajoPractico } from "./GruposTrabajoPractico"
 import { InicioTrabajoPractico } from "./InicioTrabajoPractico"
+import { ResumenTrabajoPractico } from "./ResumenTrabajoPractico"
 import { RevisarTrabajoPractico } from "./RevisarTrabajoPractico"
 import { RubricasTrabajoPractico } from "./RubricasTrabajoPractico"
 import { PATRON_DE_EVALUAR } from "./rutas"
@@ -25,6 +26,7 @@ export function montarEn(ruta: string) {
         path: `${base}/grupos/:grupoId/entregas/:entregaId/revision`,
         element: <RevisarTrabajoPractico />,
       },
+      { path: `${base}/resumen`, element: <ResumenTrabajoPractico /> },
       { path: `${base}/rubricas`, element: <RubricasTrabajoPractico /> },
       { path: `${base}/entregas/nueva`, element: <EntregaTrabajoPractico /> },
       { path: `${base}/entregas/:entregaId`, element: <EntregaTrabajoPractico /> },

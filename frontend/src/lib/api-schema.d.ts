@@ -2043,6 +2043,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trabajos-practicos/comisiones/{comision_id}/pendientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Pendientes
+         * @description Qué queda sin cerrar, para avisar antes de cerrar la comisión. Vacío si no falta nada.
+         */
+        get: operations["consultar_pendientes_trabajos_practicos_comisiones__comision_id__pendientes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trabajos-practicos/{trabajo_id}": {
         parameters: {
             query?: never;
@@ -2169,6 +2189,46 @@ export interface paths {
          *     409 `ya_tiene_grupo` si alguno está en otro; 409 `evaluacion_empezada` si ya hay evaluaciones.
          */
         post: operations["armar_grupo_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Resumen
+         * @description Las notas de toda la comisión; las que todavía no se pueden ver no se mandan.
+         */
+        get: operations["consultar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Descargar Resumen
+         * @description Lo mismo que el resumen, en A4. El nombre del archivo viaja en `Content-Disposition`.
+         */
+        get: operations["descargar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_pdf_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2741,6 +2801,18 @@ export interface components {
             texto: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * CasilleroResponse
+         * @description Un grupo en una entrega; la nota, solo si está cerrada.
+         */
+        CasilleroResponse: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "sin_cerrar" | "en_revision" | "cerrada" | "anulada";
+            nota: components["schemas"]["NotaResponse"] | null;
         };
         /**
          * CerrarEntregaRequest
@@ -3344,6 +3416,21 @@ export interface components {
             avisar_estudiantes: boolean;
         };
         /**
+         * EntregaDelResumenResponse
+         * @description Una entrega del trabajo, en orden.
+         */
+        EntregaDelResumenResponse: {
+            /** Anulada */
+            anulada: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
          * EntregaRequest
          * @description Contenido de una entrega.
          */
@@ -3437,6 +3524,37 @@ export interface components {
             total_participantes: number;
             /** Ya Respondio */
             ya_respondio?: boolean | null;
+        };
+        /**
+         * EstudianteDelResumenResponse
+         * @description De dónde sale la nota final de un estudiante; puede cambiar mientras no esté cerrada.
+         */
+        EstudianteDelResumenResponse: {
+            /** Ausente */
+            ausente: boolean;
+            /** Cerrada */
+            cerrada: boolean;
+            /** Entregas */
+            entregas: string | null;
+            /** Grupo Nombre */
+            grupo_nombre: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Material */
+            material: ("insuficiente" | "alcanzado" | "superado") | null;
+            /** Nivel */
+            nivel: ("insuficiente" | "alcanzado" | "superado") | null;
+            /** Nombre */
+            nombre: string;
+            /** Nota */
+            nota: number | null;
+            /** Oral */
+            oral: string | null;
+            /** Oral Oculto */
+            oral_oculto: boolean;
         };
         /**
          * EstudianteResumenResponse
@@ -3665,6 +3783,23 @@ export interface components {
             material: ("insuficiente" | "alcanzado" | "superado") | null;
             /** Me Toca */
             me_toca: boolean;
+        };
+        /**
+         * GrupoDelResumenResponse
+         * @description Un grupo, con un casillero por entrega en el mismo orden.
+         */
+        GrupoDelResumenResponse: {
+            /** Casilleros */
+            casilleros: components["schemas"]["CasilleroResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Promedio */
+            promedio: string | null;
         };
         /**
          * GrupoDelTableroFinalResponse
@@ -4130,6 +4265,16 @@ export interface components {
             unido_en: string;
         };
         /**
+         * PendienteResponse
+         * @description Una entrega, o la nota final, y cuántos grupos tiene sin cerrar.
+         */
+        PendienteResponse: {
+            /** Grupos */
+            grupos: number;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
          * PersonaResponse
          * @description Un estudiante o un docente.
          */
@@ -4505,6 +4650,32 @@ export interface components {
             total_incorrectas: number;
         };
         /**
+         * ResumenResponse
+         * @description Todas las notas de la comisión.
+         */
+        ResumenResponse: {
+            /**
+             * Emitido En
+             * Format: date-time
+             */
+            emitido_en: string;
+            /** Emitido Por */
+            emitido_por: string;
+            /** Entregas */
+            entregas: components["schemas"]["EntregaDelResumenResponse"][];
+            /** Estudiantes */
+            estudiantes: components["schemas"]["EstudianteDelResumenResponse"][];
+            /** Grupos */
+            grupos: components["schemas"]["GrupoDelResumenResponse"][];
+            /** Horario */
+            horario: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            totales: components["schemas"]["TotalesResponse"];
+            /** Trabajo Nombre */
+            trabajo_nombre: string;
+        };
+        /**
          * RevisionEvaluacionResponse
          * @description Representación de una `RevisionEvaluacion` devuelta por la API (RF-13).
          */
@@ -4728,6 +4899,22 @@ export interface components {
          * @enum {string}
          */
         TipoPerfil: "administrador" | "docente" | "estudiante";
+        /**
+         * TotalesResponse
+         * @description Cuánto se lleva cerrado; el promedio es de las entregas cerradas.
+         */
+        TotalesResponse: {
+            /** Entregas */
+            entregas: number;
+            /** Entregas Cerradas */
+            entregas_cerradas: number;
+            /** Finales Cerradas */
+            finales_cerradas: number;
+            /** Grupos */
+            grupos: number;
+            /** Promedio */
+            promedio: string | null;
+        };
         /**
          * TrabajoPracticoResponse
          * @description El trabajo práctico completo.
@@ -8089,6 +8276,37 @@ export interface operations {
             };
         };
     };
+    consultar_pendientes_trabajos_practicos_comisiones__comision_id__pendientes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendienteResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     obtener_trabajo_practico_trabajos_practicos__trabajo_id__get: {
         parameters: {
             query?: never;
@@ -8346,6 +8564,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descargar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */

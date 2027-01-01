@@ -1,10 +1,10 @@
-import { ClipboardCheck, ListChecks, Users, type LucideIcon } from "lucide-react"
+import { ClipboardCheck, ListChecks, Table2, Users, type LucideIcon } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "react-router"
 
 import { cn } from "@/lib/utils"
 
-import { rutaDeGrupos, rutaDeInicio, rutaDeRubricas } from "./rutas"
+import { rutaDeGrupos, rutaDeInicio, rutaDeResumen, rutaDeRubricas } from "./rutas"
 
 /** Botón de bloque de 46 px: se toca con el pulgar (`wireframes-trabajos-practicos.md` §1). */
 export const BOTON_DE_BLOQUE = "mt-2.5 h-auto min-h-[46px] w-full gap-2 px-4 text-[15px] font-semibold"
@@ -148,10 +148,11 @@ const SECCIONES = [
     ruta: (_trabajoId: string, comisionId: string) => rutaDeInicio(comisionId),
   },
   { clave: "grupos", nombre: "Grupos", icono: Users, ruta: rutaDeGrupos },
+  { clave: "resumen", nombre: "Resumen", icono: Table2, ruta: rutaDeResumen },
   { clave: "rubricas", nombre: "Rúbricas", icono: ListChecks, ruta: rutaDeRubricas },
 ] as const
 
-/** Menú del trabajo práctico. Muestra solo lo que ya funciona: «Resumen» se suma con su historia. */
+/** Menú del trabajo práctico, igual en todas sus pantallas. */
 export function MenuDelTrabajo({
   trabajoId,
   comisionId,
