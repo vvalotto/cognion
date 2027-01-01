@@ -41,6 +41,7 @@ import {
   CAMPO,
   MenuDelTrabajo,
   Redondel,
+  Titulo,
   type Tono,
 } from "./piezas"
 import { rutaDeRubricas } from "./rutas"
@@ -110,10 +111,6 @@ export function RubricasTrabajoPractico() {
       )}
     </div>
   )
-}
-
-function Titulo({ children }: { children: ReactNode }) {
-  return <h2 className="mt-6 mb-2.5 flex items-center gap-1.5 text-[15px] font-semibold">{children}</h2>
 }
 
 interface ParteProps {

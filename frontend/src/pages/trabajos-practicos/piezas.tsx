@@ -1,10 +1,10 @@
-import { ListChecks, type LucideIcon } from "lucide-react"
+import { ListChecks, Users, type LucideIcon } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "react-router"
 
 import { cn } from "@/lib/utils"
 
-import { rutaDeRubricas } from "./rutas"
+import { rutaDeGrupos, rutaDeRubricas } from "./rutas"
 
 /** Botón de bloque de 46 px: se toca con el pulgar (`wireframes-trabajos-practicos.md` §1). */
 export const BOTON_DE_BLOQUE = "mt-2.5 h-auto min-h-[46px] w-full gap-2 px-4 text-[15px] font-semibold"
@@ -68,6 +68,11 @@ export function Aviso({
   )
 }
 
+/** Título de una sección de la pantalla. */
+export function Titulo({ children }: { children: ReactNode }) {
+  return <h2 className="mt-6 mb-2.5 flex items-center gap-1.5 text-[15px] font-semibold">{children}</h2>
+}
+
 /** Un rechazo del servidor; no muestra nada si no hay. */
 export function AvisoDeError({ mensaje }: { mensaje: string | null }) {
   return mensaje ? (
@@ -90,10 +95,33 @@ export function AreaDeTexto({ className, ...props }: ComponentProps<"textarea">)
   )
 }
 
-/**
- * Menú del trabajo práctico. Muestra solo lo que ya funciona: «Evaluar», «Grupos» y «Resumen» se suman con
- * sus historias.
- */
+/** Las iniciales de alguien en un círculo; su nombre va siempre escrito al lado. */
+export function Iniciales({ nombre, docente = false }: { nombre: string; docente?: boolean }) {
+  const letras = nombre
+    .split(/\s+/)
+    .map((palabra) => palabra.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex size-[38px] flex-none items-center justify-center rounded-full border-2 border-card text-[13px] font-bold",
+        docente ? TONOS.gris : TONOS.azul,
+      )}
+    >
+      {letras}
+    </span>
+  )
+}
+
+const SECCIONES = [
+  { clave: "grupos", nombre: "Grupos", icono: Users, ruta: rutaDeGrupos },
+  { clave: "rubricas", nombre: "Rúbricas", icono: ListChecks, ruta: rutaDeRubricas },
+] as const
+
+/** Menú del trabajo práctico. Muestra solo lo que ya funciona: «Evaluar» y «Resumen» se suman con sus historias. */
 export function MenuDelTrabajo({
   trabajoId,
   comisionId,
@@ -101,25 +129,29 @@ export function MenuDelTrabajo({
 }: {
   trabajoId: string
   comisionId: string
-  actual?: "rubricas"
+  actual?: (typeof SECCIONES)[number]["clave"]
 }) {
-  const activo = actual === "rubricas"
   return (
     <nav
       aria-label="Trabajo práctico"
       className="my-3 grid auto-cols-fr grid-flow-col overflow-hidden rounded-xl border border-border bg-card"
     >
-      <Link
-        to={rutaDeRubricas(trabajoId, comisionId)}
-        aria-current={activo ? "page" : undefined}
-        className={cn(
-          "flex min-h-[58px] flex-col items-center justify-center gap-1 text-[12.5px]",
-          activo ? "bg-primary/10 font-bold text-primary" : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <ListChecks aria-hidden="true" className="size-5" />
-        Rúbricas
-      </Link>
+      {SECCIONES.map(({ clave, nombre, icono: Icono, ruta }) => (
+        <Link
+          key={clave}
+          to={ruta(trabajoId, comisionId)}
+          aria-current={actual === clave ? "page" : undefined}
+          className={cn(
+            "flex min-h-[58px] flex-col items-center justify-center gap-1 text-[12.5px]",
+            actual === clave
+              ? "bg-primary/10 font-bold text-primary"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <Icono aria-hidden="true" className="size-5" />
+          {nombre}
+        </Link>
+      ))}
     </nav>
   )
 }

@@ -76,6 +76,8 @@ import { SalaEsperaDocente } from "@/pages/actividad-evaluativa/SalaEsperaDocent
 import { CancelarSesionEnVivo } from "@/pages/actividad-evaluativa/CancelarSesionEnVivo"
 import { SesionEnVivoEstudiante } from "@/pages/actividad-evaluativa/SesionEnVivoEstudiante"
 import { EntregaTrabajoPractico } from "@/pages/trabajos-practicos/EntregaTrabajoPractico"
+import { GrupoTrabajoPractico } from "@/pages/trabajos-practicos/GrupoTrabajoPractico"
+import { GruposTrabajoPractico } from "@/pages/trabajos-practicos/GruposTrabajoPractico"
 import { InicioTrabajoPractico } from "@/pages/trabajos-practicos/InicioTrabajoPractico"
 import { RubricasTrabajoPractico } from "@/pages/trabajos-practicos/RubricasTrabajoPractico"
 
@@ -259,6 +261,22 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="docente">
             <InicioTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos",
+        element: (
+          <RequireRole rol="docente">
+            <GruposTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos/:grupoId",
+        element: (
+          <RequireRole rol="docente">
+            <GrupoTrabajoPractico />
           </RequireRole>
         ),
       },
