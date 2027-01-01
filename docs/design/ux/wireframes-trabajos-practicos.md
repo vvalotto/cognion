@@ -52,7 +52,7 @@ La maqueta también pone íconos en el menú general. Eso cambia toda la aplicac
 | Revisar (`revisar`) | La nota sobre una escala de 4 a 10 con los cortes de cada nivel, quién falta, tabla de criterios por docente coloreada por valor, observaciones, historial | «Corregir lo mío», «Cerrar y mostrar al grupo», «Reabrir la entrega», «Evaluar {siguiente grupo}» | 31 |
 | Entrega final (`final`) | Material del grupo; por estudiante, oral de 1 a 10, ausencia y su nota, con una barra que muestra cuánto aporta cada parte | «Cerrar y mostrar a los estudiantes», «Reabrir la nota final» | 32, 33 |
 | Resumen (`resumen`) | Entregas cerradas, promedio y finales cerradas; grupos por entregas, coloreado por nivel; nota final por estudiante | «Exportar a PDF» | 33 |
-| Grupos (`grupos`, `grupo`) | Estudiantes sin grupo, destacados; integrantes de cada grupo con sus iniciales, y sus docentes | «Armar un grupo», «Cambiar de grupo», asignar docentes, cambiarlos en una entrega | 28, 29 |
+| Grupos (`grupos`, `grupo`) | Estudiantes sin grupo, destacados; integrantes de cada grupo con sus iniciales, y sus docentes | «Armar un grupo», «Sumar estudiantes» a uno ya armado, «Cambiar de grupo», asignar docentes, cambiarlos en una entrega | 28, 29 |
 | Rúbricas (`definir`, `entrega`) | Entregas como línea de tiempo de la cursada (fija, editable o anulada), criterios, pesos y comisiones donde se usa | Agregar o editar una entrega, anularla en la comisión, aplicar a otra comisión, copiar | 27 |
 | Sin trabajo práctico | «Esta comisión no tiene un trabajo práctico» | «Definir trabajo práctico», «Copiar uno anterior» | 27 |
 
@@ -88,8 +88,10 @@ observaciones, qué puso cada docente ni el oral de sus compañeros (`RF-34`).
 | Reabrir una entrega | El grupo pasa a ver «En revisión»; queda registrado quién y cuándo | «Reabrir» |
 | No se presentó al oral | La nota final queda en 4, Insuficiente, sin importar el resto | «Marcar ausente» (rojo) |
 | Cerrar la nota final | La nota de cada estudiante. No se habilita con notas pendientes | «Cerrar y mostrar» |
+| Sumar estudiantes | Los de la comisión que no tienen grupo. Solo sin evaluaciones confirmadas | «Sumar» |
 | Cambiar de grupo | Conserva las notas que tuvo | «Cambiar de grupo» |
-| Anular una entrega | Deja de contar en esta comisión; lo evaluado no se borra | «Anular entrega» (rojo) |
+| Anular una entrega | Deja de contar en esta comisión; lo evaluado no se borra. No se puede deshacer | «Anular entrega» (rojo) |
+| La nota final está cerrada | Aparece al reabrir una entrega, anular o agregar una, cambiar pesos o cambiar de grupo. Dice qué grupo hay que reabrir primero | Solo «Entendido» |
 | Cerrar la comisión (pantalla actual) | Se suma lo que queda sin terminar. No impide cerrar | «Cerrar comisión» (rojo) |
 
 ## 6. Aprobado por Víctor (2027-01-01)
@@ -100,6 +102,8 @@ observaciones, qué puso cada docente ni el oral de sus compañeros (`RF-34`).
    pierden y tiene que volver a marcar.
 4. La maqueta mide cuánto se tarda en evaluar un grupo. **Sigue abierto el tiempo máximo:** no se registró un valor.
 5. Íconos en el menú general para toda la aplicación, no solo dentro de Trabajos prácticos.
+
+El mismo día se agregaron «Sumar estudiantes» y las reglas D1 a D7 del [plan](../../plans/inc14/inc14-trabajos-practicos-plan.md).
 
 Se revisó en tamaño de iPhone en el navegador; no hay registro de la prueba en el iPhone real.
 

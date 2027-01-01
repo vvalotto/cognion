@@ -1,6 +1,6 @@
 # Incremento 14 — Evaluación de trabajos prácticos: plan
 
-> Estado documental: **plan definitivo, a la espera de la aprobación de Víctor** (2027-01-01).
+> Estado documental: **vigente — plan definitivo aprobado por Víctor** (2027-01-01).
 > Milestone: [Incremento 14](https://github.com/vvalotto/cognion/milestone/26).
 > Versión objetivo: `v1.4.0`, baseline `BL-025`.
 > Base: [descubrimiento](../../requirements/inc14-trabajos-practicos-descubrimiento.md) y
@@ -33,7 +33,7 @@ Según `docs/plans/WORKFLOW-DESARROLLO.md`. Cada paso lo aprueba Víctor antes d
 | 3. Modelo de dominio | Hecho: aprobado por Víctor (2026-12-31) | [El mismo documento](../../design/domain/BC-trabajos-practicos-modelo.md), §4, §5 y §7 |
 | 4. Contexto acotado | Hecho: aprobado por Víctor (2026-12-31) | [`ADR-044`](../../adr/ADR-044-contexto-trabajos-practicos.md) |
 | 5. Maquetas | Hecho: aprobado por Víctor (2027-01-01). Sin registrar: la prueba en el iPhone real y el tiempo máximo para evaluar un grupo | [Wireframes](../../design/ux/wireframes-trabajos-practicos.md) y [prototipo](../../design/ux/prototipos/trabajos-practicos.html) |
-| 6. Plan definitivo | Propuesto (2027-01-01): historias revisadas, especificaciones, Milestone e Issues. Falta aprobar las especificaciones y «Por decidir» | Este plan y [`docs/specs/inc14/`](../../specs/inc14/) |
+| 6. Plan definitivo | Hecho: aprobado por Víctor (2027-01-01), con las especificaciones y las decisiones D1 a D8 | Este plan y [`docs/specs/inc14/`](../../specs/inc14/) |
 
 ## Preparación técnica, antes de la primera historia
 
@@ -65,16 +65,16 @@ pantalla, para poder probarla entera.
 
 Dependencias: cada historia necesita la anterior, salvo `US-14.3.3`, que necesita `US-14.3.1` y no `US-14.3.2`.
 
-## Por decidir
+## Decidido al especificar (Víctor, 2027-01-01)
 
-Aparecieron al escribir las especificaciones. No estaban en el modelo ni en los requerimientos. Cada una tiene una propuesta; **rige
-recién cuando Víctor la apruebe**.
+Aparecieron al escribir las especificaciones: no estaban en el modelo ni en los requerimientos. De D1 a D7 son reglas del dominio y
+están también en el [modelo](../../design/domain/BC-trabajos-practicos-modelo.md) §8.
 
-| # | Pregunta | Propuesta | Historia |
+| # | Pregunta | Decisión | Historia |
 |---|---|---|---|
 | D1 | ¿Cuántos trabajos prácticos puede tener una comisión? | Uno | `US-14.1.1` |
 | D2 | ¿Se puede deshacer la anulación de una entrega? | No en esta versión; el diálogo lo advierte | `US-14.1.1` |
-| D3 | ¿Cómo entra a un grupo ya armado alguien que quedó sin grupo? | Con «Sumar estudiantes», mientras no haya evaluaciones confirmadas. Hay que agregarlo a la maqueta | `US-14.1.2` |
+| D3 | ¿Cómo entra a un grupo ya armado alguien que quedó sin grupo? | Con «Sumar estudiantes», mientras no haya evaluaciones confirmadas | `US-14.1.2` |
 | D4 | Si se quita a un docente que ya evaluó, ¿cuenta lo suyo? | No cuenta en las entregas sin cerrar; las cerradas no cambian. Su evaluación no se borra | `US-14.1.2` |
 | D5 | ¿Se reabre una entrega con la nota final ya cerrada? | Sí, reabriendo primero la nota final | `US-14.2.2`, `US-14.3.1` |
 | D6 | ¿Se cambian pesos, entregas o grupos con una nota final cerrada? | No; hay que reabrirla | `US-14.3.1` |

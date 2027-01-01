@@ -249,3 +249,21 @@ aunque falte un docente.
 
 El nombre del contexto, las conexiones (§5) y cómo se guarda el historial los decide
 [`ADR-044`](../../adr/ADR-044-contexto-trabajos-practicos.md).
+
+---
+
+## 8. Reglas agregadas al especificar (Víctor, 2027-01-01)
+
+Salieron al escribir las [especificaciones](../../specs/inc14/); los números son los del
+[plan](../../plans/inc14/inc14-trabajos-practicos-plan.md). Los diagramas del event storming no las incluyen.
+
+- **INV-TP-16** (D1): una comisión tiene un solo trabajo práctico. Lo asegura una restricción única en la base.
+- **INV-TP-17** (D2): una entrega anulada no se reactiva en esta versión.
+- **INV-TP-18** (D4): la evaluación de un docente que ya no está asignado se conserva, pero no cuenta mientras la entrega no esté
+  cerrada. Al cerrar queda registrado qué docentes contaron, y eso ya no cambia.
+- **INV-TP-19** (D5): no se reabre una entrega que le cuenta a un estudiante con la nota final cerrada. Primero se reabre la final.
+- **INV-TP-20** (D6): con una nota final cerrada no se cambian los pesos ni se agregan entregas a ese trabajo, no se anulan
+  entregas en esa comisión y no se cambia de grupo a nadie desde o hacia ese grupo.
+- **D3:** comando nuevo `SumarEstudiantes`, del agregado `Grupo`, con el evento `EstudiantesSumados`. Se rechaza en los mismos casos que
+  `ArmarGrupo`.
+- **D7:** quien dejó la comisión no ve sus notas en Cognión. Se conservan y las ven los docentes.
