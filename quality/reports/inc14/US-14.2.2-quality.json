@@ -1,0 +1,39 @@
+{
+  "us_id": "US-14.2.2",
+  "fecha": "2027-01-01",
+  "componente": "src/trabajos_practicos (notas, cierre y revisión) y frontend",
+  "metricas": {
+    "pylint": 9.77,
+    "cc_maximo": 7,
+    "mi_minimo": 38.13,
+    "coverage": 98
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "cobertura": {
+    "total": 98,
+    "capas_internas": 99,
+    "frameworks": 97,
+    "trabajos_practicos": 99
+  },
+  "codeguard": {
+    "archivos_analizados": 30,
+    "reporte": "quality/reports/inc14/US-14.2.2-codeguard.json",
+    "nota": "65 errores, ninguno del código: vulture y codespell sin instalar (60) y chequeos sin terminar en el tiempo de la herramienta (5). 3 avisos de puntaje de pylint por docstrings. Pylint corrido directamente sobre los 30 archivos, sin esas reglas, da 9.77."
+  },
+  "designreviewer": {
+    "advertencias": 161,
+    "tope": 161,
+    "bloqueantes": 0
+  },
+  "frontend": {
+    "vitest": "1112 tests en 134 archivos",
+    "tsc": "limpio",
+    "oxlint": "sin errores ni avisos nuevos"
+  },
+  "import_linter": "13 contratos, 0 rotos"
+}

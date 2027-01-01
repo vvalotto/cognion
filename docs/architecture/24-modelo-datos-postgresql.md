@@ -59,7 +59,7 @@ en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se
 | `ranking_por_sesion`, `distribucion_por_pregunta` | Actividad Evaluativa | Los casos de uso del modo en vivo, en la misma transacción que el evento | Analytics (`ranking_por_sesion`) |
 | `resultado_de_cierre` | Analytics | Solo se inserta, una fila por `(comision_id, cerrada_en)`; el detalle va en JSONB, sin FK a otros BC | — |
 | `parametros_de_calculo` | Analytics | Una fila por comisión, que se reemplaza al guardar; sin FK a otros BC | — |
-| `trabajo_practico` y sus trece tablas (`_entrega`, `_criterio`, `_aplicacion`, `_anulacion`, `_grupo`, `_integrante`, `_grupo_docente`, `_entrega_docente`, `_historial`, `_evaluacion`, `_evaluacion_docente`, `_evaluacion_valor`, `_evaluacion_historial`) | Trabajos Prácticos | Trabajos Prácticos; sin FK a otros BC | — |
+| `trabajo_practico` y sus catorce tablas (`_entrega`, `_criterio`, `_aplicacion`, `_anulacion`, `_grupo`, `_integrante`, `_grupo_docente`, `_entrega_docente`, `_historial`, `_evaluacion`, `_evaluacion_docente`, `_evaluacion_valor`, `_evaluacion_integrante`, `_evaluacion_historial`) | Trabajos Prácticos | Trabajos Prácticos; sin FK a otros BC | — |
 
 Notificaciones no tiene tablas. Hay 29 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
 

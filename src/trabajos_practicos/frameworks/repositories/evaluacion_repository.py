@@ -9,10 +9,16 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.trabajos_practicos.entities.evaluacion_de_entrega import (
+    Cierre,
+    EstadoDeEntrega,
     EvaluacionDeDocente,
     EvaluacionDeEntrega,
-    RenglonDeEvaluacion,
     Valor,
+)
+from src.trabajos_practicos.entities.grupo import Firma
+from src.trabajos_practicos.entities.historial_de_evaluacion import (
+    HechoDeEvaluacion,
+    RenglonDeEvaluacion,
 )
 from src.trabajos_practicos.entities.ports.evaluacion_repository_port import (
     EvaluacionRepositoryPort,
@@ -21,6 +27,7 @@ from src.trabajos_practicos.frameworks.db.models import (
     EvaluacionDocenteModel,
     EvaluacionModel,
     HistorialDeEvaluacionModel,
+    IntegranteAlCierreModel,
     ValorModel,
 )
 
@@ -44,7 +51,7 @@ class SQLAlchemyEvaluacionRepository(EvaluacionRepositoryPort):
         """
         await self._session.execute(
             insert(EvaluacionModel)
-            .values(grupo_id=grupo_id, entrega_id=entrega_id)
+            .values(grupo_id=grupo_id, entrega_id=entrega_id, estado=EstadoDeEntrega.EN_CURSO.value)
             .on_conflict_do_nothing()
         )
         consulta = (
@@ -63,6 +70,18 @@ class SQLAlchemyEvaluacionRepository(EvaluacionRepositoryPort):
         modelos = (await self._session.execute(consulta)).scalars()
         return {modelo.grupo_id: _a_entidad(modelo) for modelo in modelos}
 
+    async def historial(self, grupo_id: UUID, entrega_id: UUID) -> list[RenglonDeEvaluacion]:
+        """Ver `EvaluacionRepositoryPort.historial`."""
+        consulta = (
+            select(HistorialDeEvaluacionModel)
+            .where(
+                HistorialDeEvaluacionModel.grupo_id == grupo_id,
+                HistorialDeEvaluacionModel.entrega_id == entrega_id,
+            )
+            .order_by(HistorialDeEvaluacionModel.id)
+        )
+        return [_a_renglon(m) for m in (await self._session.execute(consulta)).scalars()]
+
     async def guardar(self, evaluacion: EvaluacionDeEntrega) -> None:
         """Ver `EvaluacionRepositoryPort.guardar`."""
         await self._session.merge(_a_modelo(evaluacion))
@@ -75,14 +94,22 @@ class SQLAlchemyEvaluacionRepository(EvaluacionRepositoryPort):
 def _a_modelo(evaluacion: EvaluacionDeEntrega) -> EvaluacionModel:
     """Arma las filas del agregado."""
     clave = {"grupo_id": evaluacion.grupo_id, "entrega_id": evaluacion.entrega_id}
+    cierre = evaluacion.cierre
     return EvaluacionModel(
         **clave,
+        estado=evaluacion.estado.value,
+        primer_cierre_en=cierre.en if cierre else None,
+        integrantes=[
+            IntegranteAlCierreModel(**clave, estudiante_id=estudiante_id)
+            for estudiante_id in (cierre.integrantes if cierre else ())
+        ],
         docentes=[
             EvaluacionDocenteModel(
                 **clave,
                 docente_id=docente_id,
                 observacion=suya.observacion,
                 confirmada=suya.confirmada,
+                conto_al_cerrar=cierre is not None and docente_id in cierre.docentes,
                 valores=[
                     ValorModel(
                         **clave, docente_id=docente_id, criterio_id=criterio_id, valor=valor.value
@@ -106,6 +133,7 @@ def _renglon_a_modelo(
         criterio_id=renglon.criterio_id,
         anterior=renglon.anterior,
         nuevo=renglon.nuevo,
+        nota=renglon.nota,
         docente_id=renglon.firma.docente_id,
         en=renglon.firma.en,
     )
@@ -124,4 +152,29 @@ def _a_entidad(modelo: EvaluacionModel) -> EvaluacionDeEntrega:
             )
             for fila in modelo.docentes
         },
+        estado=EstadoDeEntrega(modelo.estado),
+        cierre=_a_cierre(modelo),
+    )
+
+
+def _a_cierre(modelo: EvaluacionModel) -> Cierre | None:
+    """El cierre, si alguna vez se cerró."""
+    if modelo.primer_cierre_en is None:
+        return None
+    return Cierre(
+        en=modelo.primer_cierre_en,
+        integrantes=frozenset(fila.estudiante_id for fila in modelo.integrantes),
+        docentes=frozenset(fila.docente_id for fila in modelo.docentes if fila.conto_al_cerrar),
+    )
+
+
+def _a_renglon(modelo: HistorialDeEvaluacionModel) -> RenglonDeEvaluacion:
+    """Reconstruye un renglón del historial."""
+    return RenglonDeEvaluacion(
+        hecho=HechoDeEvaluacion(modelo.hecho),
+        firma=Firma(modelo.docente_id, modelo.en),
+        anterior=modelo.anterior,
+        nuevo=modelo.nuevo,
+        criterio_id=modelo.criterio_id,
+        nota=modelo.nota,
     )

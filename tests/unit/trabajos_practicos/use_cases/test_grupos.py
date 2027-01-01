@@ -36,6 +36,7 @@ from src.trabajos_practicos.use_cases.repartir_grupos import (
 )
 from tests.unit.trabajos_practicos._fakes import (
     AHORA,
+    FakeEvaluaciones,
     FakeGrupos,
     FakeParticipantes,
     RelojFijo,
@@ -57,6 +58,7 @@ class ConGrupos(Escenario):
         self.participantes.por_comision[self.comision] = Participantes(
             {ANA: "Ana", BRUNO: "Bruno", CARLA: "Carla"}, {self.docente: "Yo"}
         )
+        self.evaluaciones = FakeEvaluaciones()
         self.servicio = GruposService(self.permisos, self.grupos, self.participantes, RelojFijo())
         return self
 
@@ -107,13 +109,13 @@ async def test_sumar_y_cambiar_de_grupo(e):
 
 async def test_asignar_docentes_y_quitar_el_cambio(e):
     grupo = await e.armar(ANA)
-    asignar = AsignarDocentesUseCase(e.servicio)
+    asignar = AsignarDocentesUseCase(e.servicio, e.evaluaciones)
 
     await asignar.execute(PedidoDeDocentes(e.docente, grupo.id, [e.docente]))
     await asignar.execute(PedidoDeDocentes(e.docente, grupo.id, [e.docente], e.entrega_id))
     assert e.grupos.grupos[grupo.id].cambios_por_entrega == {e.entrega_id: {e.docente}}
 
-    await QuitarCambioDeDocentesUseCase(e.servicio).execute(
+    await QuitarCambioDeDocentesUseCase(e.servicio, e.evaluaciones).execute(
         PedidoSobreGrupo(e.docente, grupo.id), e.entrega_id
     )
     assert e.grupos.grupos[grupo.id].cambios_por_entrega == {}
@@ -131,7 +133,9 @@ async def test_solo_los_docentes_de_esa_comision(e):
     with pytest.raises(DocenteNoEsDeLaComision):
         await e.armar(BRUNO, docente=otro)
     with pytest.raises(DocenteNoEsDeLaComision):
-        await AsignarDocentesUseCase(e.servicio).execute(PedidoDeDocentes(otro, grupo.id, []))
+        await AsignarDocentesUseCase(e.servicio, e.evaluaciones).execute(
+            PedidoDeDocentes(otro, grupo.id, [])
+        )
 
 
 async def test_la_comision_cerrada_se_consulta_y_no_se_cambia(e):
@@ -152,7 +156,7 @@ async def test_lo_que_no_existe(e):
 
 async def test_el_presenter_muestra_solo_a_quienes_estan_hoy(e):
     grupo = await e.armar(ANA, BRUNO)
-    await AsignarDocentesUseCase(e.servicio).execute(
+    await AsignarDocentesUseCase(e.servicio, e.evaluaciones).execute(
         PedidoDeDocentes(e.docente, grupo.id, [e.docente], e.entrega_id)
     )
     e.participantes.por_comision[e.comision] = Participantes(

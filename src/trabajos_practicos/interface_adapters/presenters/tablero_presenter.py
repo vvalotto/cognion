@@ -1,4 +1,4 @@
-"""Presenter del tablero: el estado de cada grupo, sin notas ni valores (`RF-30`)."""
+"""Presenter del tablero: el estado de cada grupo, con su nota solo si está cerrada."""
 
 from __future__ import annotations
 
@@ -16,11 +16,15 @@ from src.trabajos_practicos.interface_adapters.presenters.grupos_presenter impor
     PersonaSalida,
     nombrar_grupo,
 )
+from src.trabajos_practicos.interface_adapters.presenters.notas_presenter import (
+    NotaSalida,
+    presentar_nota,
+)
 
 
 @dataclass(frozen=True)
 class GrupoDelTableroSalida:
-    """Un grupo y cómo va para quien consulta."""
+    """Un grupo y cómo va para quien consulta; `nota` solo si su entrega está cerrada."""
 
     id: UUID
     nombre: str
@@ -28,7 +32,9 @@ class GrupoDelTableroSalida:
     docentes: list[DocenteQueEvaluaSalida]
     me_toca: bool
     estado: str
+    confirme: bool
     criterios_marcados: int
+    nota: NotaSalida | None
 
 
 @dataclass(frozen=True)
@@ -49,7 +55,7 @@ def presentar_tablero(tablero: Tablero) -> TableroSalida:
 
 def _presentar_grupo(grupo: Grupo, tablero: Tablero) -> GrupoDelTableroSalida:
     """Arma un grupo del tablero."""
-    personas = tablero.grupos.participantes
+    personas, nota = tablero.grupos.participantes, tablero.nota_de(grupo)
     return GrupoDelTableroSalida(
         id=grupo.id,
         nombre=nombrar_grupo(grupo),
@@ -59,5 +65,7 @@ def _presentar_grupo(grupo: Grupo, tablero: Tablero) -> GrupoDelTableroSalida:
         ),
         me_toca=tablero.me_toca(grupo),
         estado=tablero.estado_de(grupo),
+        confirme=tablero.confirme(grupo),
         criterios_marcados=tablero.marcados(grupo),
+        nota=None if nota is None else presentar_nota(nota),
     )

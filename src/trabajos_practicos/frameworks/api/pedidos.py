@@ -19,10 +19,12 @@ from src.trabajos_practicos.frameworks.api.schemas_de_evaluacion import (
     MarcarCriterioRequest,
     ObservacionRequest,
 )
+from src.trabajos_practicos.frameworks.api.schemas_de_revision import CerrarEntregaRequest
 from src.trabajos_practicos.frameworks.dependencies import require_docente
 from src.trabajos_practicos.use_cases.pedidos import (
     PedidoDeArmar,
     PedidoDeCambioDeGrupo,
+    PedidoDeCierre,
     PedidoDeDocentes,
     PedidoDeEntrega,
     PedidoDeEvaluacion,
@@ -134,3 +136,10 @@ def pedido_de_observacion(
 ) -> PedidoDeObservacion:
     """Guardar la observación que viene en el cuerpo."""
     return PedidoDeObservacion(pedido.docente_id, pedido.grupo_id, pedido.entrega_id, body.texto)
+
+
+def pedido_de_cierre(
+    body: CerrarEntregaRequest, pedido: PedidoDeEvaluacion = Depends(pedido_de_evaluacion)
+) -> PedidoDeCierre:
+    """Cerrar con la nota que viene en el cuerpo."""
+    return PedidoDeCierre(pedido.docente_id, pedido.grupo_id, pedido.entrega_id, body.nota)

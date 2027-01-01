@@ -5,7 +5,12 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from uuid import UUID
 
-from src.trabajos_practicos.entities.evaluacion_de_entrega import EvaluacionDeEntrega
+from src.trabajos_practicos.entities.evaluacion_de_entrega import (
+    EvaluacionDeEntrega,
+)
+from src.trabajos_practicos.entities.historial_de_evaluacion import (
+    RenglonDeEvaluacion,
+)
 
 
 class EvaluacionRepositoryPort(ABC):
@@ -22,6 +27,10 @@ class EvaluacionRepositoryPort(ABC):
     @abstractmethod
     async def listar(self, grupos: list[UUID], entrega_id: UUID) -> dict[UUID, EvaluacionDeEntrega]:
         """Las que existen de esos grupos en una entrega, por grupo."""
+
+    @abstractmethod
+    async def historial(self, grupo_id: UUID, entrega_id: UUID) -> list[RenglonDeEvaluacion]:
+        """Qué cambió en una evaluación, en orden."""
 
     @abstractmethod
     async def guardar(self, evaluacion: EvaluacionDeEntrega) -> None:

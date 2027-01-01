@@ -285,8 +285,9 @@ def laura_confirmo(ctx):
 @then("ninguna respuesta trae sus valores, su observación ni su nota")
 def sin_lo_de_laura(ctx):
     todo = json.dumps([r.json() for r in ctx["respuestas"]], ensure_ascii=False)
-    for prohibido in ("superado", ctx["secreto"], "nota"):
+    for prohibido in ("superado", ctx["secreto"]):
         assert prohibido not in todo
+    assert {g["nota"] for g in ctx["respuestas"][1].json()["grupos"]} == {None}
 
 
 HISTORIAL = (

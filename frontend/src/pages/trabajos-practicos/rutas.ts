@@ -20,6 +20,16 @@ export function rutaDeEvaluar(
   return `${base(trabajoId, comisionId)}/grupos/${grupoId}/entregas/${entregaId}/evaluacion`
 }
 
+/** La nota de un grupo en una entrega, para revisarla y cerrarla. */
+export function rutaDeRevisar(
+  trabajoId: string,
+  comisionId: string,
+  grupoId: string,
+  entregaId: string,
+) {
+  return `${base(trabajoId, comisionId)}/grupos/${grupoId}/entregas/${entregaId}/revision`
+}
+
 /** Dirección de «Rúbricas» de un trabajo, visto desde una comisión. */
 export function rutaDeRubricas(trabajoId: string, comisionId: string) {
   return `${base(trabajoId, comisionId)}/rubricas`

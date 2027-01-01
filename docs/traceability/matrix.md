@@ -70,7 +70,7 @@ No usar "definido" sin calificar a cuál de estos estados corresponde.
 | RF-28 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.2 (armar los grupos, sumar, cambiar de grupo; integrada en la rama del incremento) | Implementado |
 | RF-29 | Trabajos prácticos (`ADR-044`) | 14 | US-14.1.2 (docentes de cada grupo y de una sola entrega; integrada en la rama del incremento) | Implementado |
 | RF-30 | Trabajos prácticos (`ADR-044`) | 14 | US-14.2.1 (evaluar por criterios, observación, confirmar, tablero; integrada en la rama del incremento) | Implementado |
-| RF-31 | Trabajos prácticos (`ADR-044`) | 14 | US-14.2.2 | Planificado |
+| RF-31 | Trabajos prácticos (`ADR-044`) | 14 | US-14.2.2 (cálculo, revisión, cierre, reapertura e historial; integrada en la rama del incremento) | Implementado |
 | RF-32 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.1 | Planificado |
 | RF-33 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.1, US-14.3.2 | Planificado |
 | RF-34 | Trabajos prácticos (`ADR-044`) | 14 | US-14.3.3 | Planificado |

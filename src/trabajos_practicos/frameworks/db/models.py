@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
@@ -17,6 +18,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    Numeric,
     String,
     UniqueConstraint,
 )
@@ -219,8 +221,33 @@ class EvaluacionModel(Base):
     entrega_id: Mapped[uuid.UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("trabajo_practico_entrega.id"), primary_key=True
     )
+    estado: Mapped[str] = mapped_column(String(20), nullable=False)
+    primer_cierre_en: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     docentes: Mapped[list[EvaluacionDocenteModel]] = relationship(
         cascade="all, delete-orphan", lazy="selectin"
+    )
+    integrantes: Mapped[list[IntegranteAlCierreModel]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class IntegranteAlCierreModel(Base):
+    """Fila de `trabajo_practico_evaluacion_integrante`: para quién vale la nota."""
+
+    __tablename__ = "trabajo_practico_evaluacion_integrante"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["grupo_id", "entrega_id"],
+            ["trabajo_practico_evaluacion.grupo_id", "trabajo_practico_evaluacion.entrega_id"],
+        ),
+    )
+
+    grupo_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    entrega_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    estudiante_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, index=True
     )
 
 
@@ -240,6 +267,7 @@ class EvaluacionDocenteModel(Base):
     docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
     observacion: Mapped[str] = mapped_column(String(2000), nullable=False)
     confirmada: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    conto_al_cerrar: Mapped[bool] = mapped_column(Boolean, nullable=False)
     valores: Mapped[list[ValorModel]] = relationship(cascade="all, delete-orphan", lazy="selectin")
 
 
@@ -294,5 +322,6 @@ class HistorialDeEvaluacionModel(Base):
     )
     anterior: Mapped[str] = mapped_column(String(2000), nullable=False)
     nuevo: Mapped[str] = mapped_column(String(2000), nullable=False)
+    nota: Mapped[Decimal | None] = mapped_column(Numeric(4, 2), nullable=True)
     docente_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

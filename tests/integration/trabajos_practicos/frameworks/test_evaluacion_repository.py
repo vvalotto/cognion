@@ -8,8 +8,14 @@ import uuid
 import pytest
 
 from src.shared.frameworks.db import unidad_de_trabajo
-from src.trabajos_practicos.entities.evaluacion_de_entrega import Valor
+from src.trabajos_practicos.entities.evaluacion_de_entrega import (
+    Cierre,
+    Valor,
+)
 from src.trabajos_practicos.entities.grupo import Firma
+from src.trabajos_practicos.entities.historial_de_evaluacion import (
+    HechoDeEvaluacion,
+)
 from src.trabajos_practicos.frameworks.repositories.evaluacion_repository import (
     SQLAlchemyEvaluacionRepository,
 )
@@ -112,3 +118,33 @@ async def test_quien_evaluo_figura_en_un_trabajo_practico(aula):
     async with unidad_de_trabajo() as session:
         assert await UsoDeTrabajosPracticos(session).cuenta_figura(docente)
         assert not await UsoDeTrabajosPracticos(session).cuenta_figura(uuid.uuid4())
+
+
+@pytest.mark.historia("US-14.2.2")
+async def test_el_cierre_va_y_vuelve_con_su_historial(aula):
+    uno, dos, reabre, estudiante = (uuid.uuid4() for _ in range(4))
+    await _marcar(aula, uno)
+    await _marcar(aula, dos)
+    cierre = Cierre(AHORA, frozenset({estudiante}), frozenset({uno}))
+
+    async with unidad_de_trabajo() as session:
+        repositorio = SQLAlchemyEvaluacionRepository(session)
+        evaluacion = await repositorio.obtener_para_modificar(*_clave(aula))
+        evaluacion.cerrar(cierre, Firma(uno, AHORA))
+        await repositorio.guardar(evaluacion)
+    assert (await _leer(aula)) == evaluacion
+    assert evaluacion.cierre == cierre
+
+    async with unidad_de_trabajo() as session:
+        repositorio = SQLAlchemyEvaluacionRepository(session)
+        evaluacion = await repositorio.obtener_para_modificar(*_clave(aula))
+        evaluacion.reabrir(Firma(reabre, AHORA))
+        await repositorio.guardar(evaluacion)
+        historial = await repositorio.historial(*_clave(aula))
+        assert [(r.hecho, r.firma.docente_id) for r in historial] == [
+            (HechoDeEvaluacion.ENTREGA_CERRADA, uno),
+            (HechoDeEvaluacion.ENTREGA_REABIERTA, reabre),
+        ]
+        uso = UsoDeTrabajosPracticos(session)
+        assert await uso.cuenta_figura(estudiante) and await uso.cuenta_figura(reabre)
+    assert (await _leer(aula)).cierre == cierre

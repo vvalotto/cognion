@@ -22,17 +22,19 @@ const tablero = (entrega_id: string, ...grupos: ReturnType<typeof enTablero>[]) 
   entrega_id,
   grupos,
 })
+const EN_E2 = (grupo: string, que: string) =>
+  `/trabajos-practicos/t1/comisiones/c1/grupos/${grupo}/entregas/e2/${que}`
 const CONFIRME = [
   { ...YO, confirmo: true },
   { ...OTRO, confirmo: false },
 ]
 const BASE = {
   "GET /trabajos-practicos/t1": trabajo(),
-  [TABLERO("e1")]: tablero("e1", enTablero(1, { estado: "lista_para_cerrar" })),
+  [TABLERO("e1")]: tablero("e1", enTablero(1, { estado: "lista_para_cerrar", confirme: true })),
   [TABLERO("e2")]: tablero(
     "e2",
     enTablero(1),
-    enTablero(2, { estado: "falta_otro_docente", docentes: CONFIRME }),
+    enTablero(2, { estado: "falta_otro_docente", confirme: true, docentes: CONFIRME }),
     enTablero(3, { estado: "a_medias", criterios_marcados: 1 }),
     enTablero(4, { me_toca: false, estado: "sin_evaluar" }),
     enTablero(5, { me_toca: false, estado: "con_confirmaciones", docentes: CONFIRME }),
@@ -74,11 +76,15 @@ describe("InicioTrabajoPractico", () => {
     const propios = within(otros.nextElementSibling as HTMLElement).getAllByRole("listitem")
     expect(propios[0]).toHaveTextContent("Grupo 3 · 1 de 1 criterios")
     expect(propios[1]).toHaveTextContent("Grupo 2 · Falta Martín")
-    expect(within(propios[1]).getByRole("link")).toBeInTheDocument()
+    expect(within(propios[0]).getByRole("link")).toHaveAttribute("href", EN_E2("g3", "evaluacion"))
+    expect(within(propios[1]).getByRole("link")).toHaveAttribute("href", EN_E2("g2", "revision"))
     expect(screen.getByText("Grupos de otros docentes (2)")).toBeInTheDocument()
     expect(screen.getByText("· Sin evaluar")).toBeInTheDocument()
     expect(screen.getByText("· Confirmaron 1 de 2")).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: /Grupo 4/ })).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Grupo 4/ })).toHaveAttribute(
+      "href",
+      EN_E2("g4", "revision"),
+    )
   })
 
   it("si ya empezó con el próximo, ofrece seguir evaluando", async () => {
@@ -92,18 +98,44 @@ describe("InicioTrabajoPractico", () => {
     expect(screen.getByText("Sigue · 1 de 1 criterios")).toBeInTheDocument()
   })
 
-  it("sin nada por evaluar abre la última vigente y lo dice", async () => {
+  it("sin nada por evaluar abre la última vigente y ofrece cerrar la que está lista", async () => {
     servidorDePrueba({
       ...BASE,
-      [TABLERO("e2")]: tablero("e2", enTablero(1, { estado: "lista_para_cerrar" })),
+      [TABLERO("e2")]: tablero("e2", enTablero(1, { estado: "lista_para_cerrar", confirme: true })),
     })
     montarEn("/trabajos-practicos")
 
     expect(await screen.findByText("Evaluaste a todos tus grupos")).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Cronograma" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Tus grupos" })).toBeInTheDocument()
-    expect(screen.getByText("· Lista para cerrar")).toBeInTheDocument()
-    expect(screen.queryByRole("region", { name: "Sigue" })).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Revisar y cerrar" })).toHaveAttribute(
+      "href",
+      EN_E2("g1", "revision"),
+    )
+  })
+
+  it("muestra las cerradas al final y con su nota, y las reabiertas", async () => {
+    const todos = CONFIRME.map((docente) => ({ ...docente, confirmo: true }))
+    servidorDePrueba({
+      ...BASE,
+      [TABLERO("e2")]: tablero(
+        "e2",
+        enTablero(1, { estado: "cerrada", nota: { valor: "7.75", nivel: "alcanzado" } }),
+        enTablero(2, { estado: "falta_otro_docente", confirme: true, docentes: CONFIRME }),
+        enTablero(3, { estado: "reabierta", confirme: true, docentes: CONFIRME }),
+        enTablero(4, { estado: "reabierta", confirme: true, docentes: todos }),
+      ),
+    })
+    montarEn("/trabajos-practicos?comision=c1&entrega=e2")
+
+    const sigue = within(await screen.findByRole("region", { name: "Sigue" }))
+    expect(sigue.getByRole("heading", { name: "Grupo 4" })).toBeInTheDocument()
+    const otros = screen.getByRole("heading", { name: "Tus otros grupos" })
+    const propios = within(otros.nextElementSibling as HTMLElement).getAllByRole("listitem")
+    expect(propios.map((uno) => uno.textContent)).toEqual([
+      expect.stringContaining("Grupo 2 · Falta Martín"),
+      expect.stringContaining("Grupo 3 · Reabierta"),
+      expect.stringMatching(/Grupo 1 · Cerrada.*7,75/),
+    ])
   })
 
   it("cambia de entrega con las pestañas; la anulada lo dice y no pide su tablero", async () => {
@@ -126,7 +158,10 @@ describe("InicioTrabajoPractico", () => {
 
     expect(await screen.findByText(/queda solo para consultar/)).toBeInTheDocument()
     expect(await screen.findByText("· Sin empezar")).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: /Grupo \d/ })).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Grupo 1/ })).toHaveAttribute(
+      "href",
+      EN_E2("g1", "revision"),
+    )
     expect(screen.queryByRole("region", { name: "Sigue" })).not.toBeInTheDocument()
   })
 

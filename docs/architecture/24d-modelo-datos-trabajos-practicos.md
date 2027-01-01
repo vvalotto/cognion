@@ -16,10 +16,11 @@ Ver principios generales y aislamiento cross-BC en `24-modelo-datos-postgresql.m
 | `trabajo_practico_grupo_docente` | Docentes que evalúan al grupo |
 | `trabajo_practico_entrega_docente` | Docentes que lo evalúan solo en una entrega, en lugar de los del grupo |
 | `trabajo_practico_historial` | Qué cambió en un grupo, con el valor anterior y el nuevo, quién y cuándo. Solo se agrega |
-| `trabajo_practico_evaluacion` | Raíz del agregado `EvaluacionDeEntrega`: un grupo en una entrega. Su fila se bloquea para evaluar |
-| `trabajo_practico_evaluacion_docente` | La evaluación de cada docente: su observación y si la confirmó |
+| `trabajo_practico_evaluacion` | Raíz del agregado `EvaluacionDeEntrega`: un grupo en una entrega. Su fila se bloquea para evaluar. Tiene el estado y la fecha del primer cierre |
+| `trabajo_practico_evaluacion_docente` | La evaluación de cada docente: su observación, si la confirmó y si contó en el último cierre |
+| `trabajo_practico_evaluacion_integrante` | Quiénes integraban el grupo en el primer cierre: para ellos vale la nota |
 | `trabajo_practico_evaluacion_valor` | Con qué calificó un docente cada criterio |
-| `trabajo_practico_evaluacion_historial` | Confirmaciones y correcciones posteriores, con el valor anterior y el nuevo, quién y cuándo. Solo se agrega |
+| `trabajo_practico_evaluacion_historial` | Confirmaciones, correcciones, cierres y reaperturas, con el valor anterior y el nuevo, la nota que quedó, quién y cuándo. Solo se agrega |
 
 ## Diagrama ER
 
@@ -41,6 +42,7 @@ erDiagram
     TRABAJO_PRACTICO_EVALUACION ||--o{ TRABAJO_PRACTICO_EVALUACION_DOCENTE : "de cada docente"
     TRABAJO_PRACTICO_EVALUACION_DOCENTE ||--o{ TRABAJO_PRACTICO_EVALUACION_VALOR : marca
     TRABAJO_PRACTICO_CRITERIO ||--o{ TRABAJO_PRACTICO_EVALUACION_VALOR : "calificado con"
+    TRABAJO_PRACTICO_EVALUACION ||--o{ TRABAJO_PRACTICO_EVALUACION_INTEGRANTE : "se cerro con"
     TRABAJO_PRACTICO_EVALUACION ||--o{ TRABAJO_PRACTICO_EVALUACION_HISTORIAL : registra
 
     TRABAJO_PRACTICO {
@@ -111,6 +113,8 @@ erDiagram
     TRABAJO_PRACTICO_EVALUACION {
         uuid grupo_id "PK, FK"
         uuid entrega_id "PK, FK"
+        string estado
+        datetime primer_cierre_en "opcional"
     }
     TRABAJO_PRACTICO_EVALUACION_DOCENTE {
         uuid grupo_id "PK, FK"
@@ -118,6 +122,12 @@ erDiagram
         uuid docente_id "PK, de Identidad, sin FK"
         string observacion
         bool confirmada
+        bool conto_al_cerrar
+    }
+    TRABAJO_PRACTICO_EVALUACION_INTEGRANTE {
+        uuid grupo_id "PK, FK"
+        uuid entrega_id "PK, FK"
+        uuid estudiante_id "PK, de Identidad, sin FK"
     }
     TRABAJO_PRACTICO_EVALUACION_VALOR {
         uuid grupo_id "PK, FK"
@@ -134,6 +144,7 @@ erDiagram
         uuid criterio_id "FK, opcional"
         string anterior
         string nuevo
+        decimal nota "opcional"
         uuid docente_id "de Identidad, sin FK"
         datetime en
     }
@@ -147,6 +158,7 @@ erDiagram
   porque quien se cambia a otra comisión sigue figurando en su grupo anterior.
 - Los identificadores de otros contextos no tienen clave foránea (`ADR-044`). Que no apunten a algo borrado lo cuida la
   eliminación: una comisión o una materia con trabajo práctico se deshabilita en vez de borrarse, y también la cuenta de quien figure en uno.
+- El orden de los cierres sale de la fecha del primero: al cerrar, el trabajo está bloqueado.
 - `trabajo_practico_evaluacion_valor` se borra en cascada con su criterio: así, editar una rúbrica que no quedó fija borra lo
   marcado con los criterios que cambiaron. Con la rúbrica fija los criterios no se borran, y el historial los referencia sin cascada.
 - Que los pesos sumen 100 lo valida el dominio, no el esquema.

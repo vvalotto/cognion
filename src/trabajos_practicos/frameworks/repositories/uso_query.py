@@ -13,7 +13,9 @@ from src.trabajos_practicos.frameworks.db.models import (
     DocenteDeEntregaModel,
     DocenteDelGrupoModel,
     EvaluacionDocenteModel,
+    HistorialDeEvaluacionModel,
     HistorialModel,
+    IntegranteAlCierreModel,
     IntegranteModel,
     TrabajoPracticoModel,
 )
@@ -40,6 +42,8 @@ async def cuenta_figura(session: AsyncSession, usuario_id: UUID) -> bool:
             DocenteDelGrupoModel.docente_id,
             DocenteDeEntregaModel.docente_id,
             EvaluacionDocenteModel.docente_id,
+            HistorialDeEvaluacionModel.docente_id,
+            IntegranteAlCierreModel.estudiante_id,
             TrabajoPracticoModel.creado_por,
             AnulacionModel.docente_id,
             HistorialModel.docente_id,

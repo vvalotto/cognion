@@ -202,7 +202,7 @@ class Aula:
         grupo: str | None = None,
     ) -> Response:
         """Un pedido a la evaluación de un grupo en la entrega."""
-        base = f"/grupos/{grupo or self.grupo}/entregas/{self.entrega}/evaluacion"
+        base = self._de_la_entrega("evaluacion", grupo)
         return await pedir(metodo, f"{base}{ruta}", quien or self.yo, json=cuerpo)
 
     async def marcar_todo(
@@ -215,6 +215,43 @@ class Aula:
                 "PUT", f"/criterios/{criterio}", cuerpo, quien=quien, grupo=grupo
             )
             assert respuesta.status_code == 200, respuesta.text
+
+    async def confirmar_con(
+        self, *valores: str, quien: dict[str, str] | None = None, grupo: str | None = None
+    ) -> None:
+        """Marca los criterios y confirma."""
+        await self.marcar_todo(*valores, quien=quien, grupo=grupo)
+        respuesta = await self.evaluar("POST", "/confirmacion", quien=quien, grupo=grupo)
+        assert respuesta.status_code == 200, respuesta.text
+
+    async def revisar(
+        self, *, quien: dict[str, str] | None = None, grupo: str | None = None
+    ) -> Response:
+        """La nota de un grupo en la entrega."""
+        return await pedir("GET", self._de_la_entrega("revision", grupo), quien or self.yo)
+
+    async def cerrar(
+        self, nota: str, *, quien: dict[str, str] | None = None, grupo: str | None = None
+    ) -> Response:
+        """Cierra con la nota que se vio."""
+        ruta = self._de_la_entrega("cierre", grupo)
+        return await pedir("POST", ruta, quien or self.yo, json={"nota": nota})
+
+    async def reabrir(
+        self, *, quien: dict[str, str] | None = None, grupo: str | None = None
+    ) -> Response:
+        """Reabre la entrega de un grupo."""
+        return await pedir("POST", self._de_la_entrega("reapertura", grupo), quien or self.yo)
+
+    def _de_la_entrega(self, que: str, grupo: str | None) -> str:
+        """La ruta de algo de un grupo en la entrega."""
+        return f"/grupos/{grupo or self.grupo}/entregas/{self.entrega}/{que}"
+
+    async def anular(self) -> None:
+        """Anula la entrega en la comisión."""
+        ruta = f"/{self.trabajo['id']}/aplicaciones/{self.comision}/anulaciones"
+        respuesta = await self.catedra.pedir("POST", ruta, entrega_id=self.entrega)
+        assert respuesta.status_code < 300, respuesta.text
 
     async def editar_rubrica(self) -> Response:
         """Cambia los criterios de la entrega, como Laura."""
@@ -259,7 +296,8 @@ async def fijar_rubrica(entrega_id: str) -> None:
 async def limpiar() -> None:
     """Vacía los trabajos prácticos y lo que usan de otros contextos."""
     for tabla in (
-        *("evaluacion_historial", "evaluacion_valor", "evaluacion_docente", "evaluacion"),
+        *("evaluacion_historial", "evaluacion_integrante", "evaluacion_valor"),
+        *("evaluacion_docente", "evaluacion"),
         *("historial", "entrega_docente", "grupo_docente", "integrante", "grupo"),
         *("anulacion", "aplicacion", "criterio", "entrega"),
     ):

@@ -13,8 +13,10 @@ from src.trabajos_practicos.entities.errors import (
     NoEvaluaAlGrupo,
     RubricaCambiada,
 )
-from src.trabajos_practicos.entities.evaluacion_de_entrega import HechoDeEvaluacion
 from src.trabajos_practicos.entities.grupo import Firma
+from src.trabajos_practicos.entities.historial_de_evaluacion import (
+    HechoDeEvaluacion,
+)
 from src.trabajos_practicos.interface_adapters.presenters.evaluacion_presenter import (
     presentar_evaluacion,
 )
@@ -37,7 +39,7 @@ from src.trabajos_practicos.use_cases.pedidos import (
     PedidoEnComision,
 )
 from src.trabajos_practicos.use_cases.repartir_grupos import AsignarDocentesUseCase
-from tests.unit.trabajos_practicos._fakes import AHORA, FakeEvaluaciones
+from tests.unit.trabajos_practicos._fakes import AHORA
 from tests.unit.trabajos_practicos.use_cases.test_grupos import ANA, BRUNO, ConGrupos
 
 pytestmark = pytest.mark.historia("US-14.2.1")
@@ -52,11 +54,10 @@ class ConEvaluaciones(ConGrupos):
         self.comisiones.asignados.add((self.otra, self.comision))
         self.participantes.por_comision[self.comision].docentes[self.otra] = "Otra"
         self.grupo, self.ajeno = await self.armar(ANA), await self.armar(BRUNO)
-        await AsignarDocentesUseCase(self.servicio).execute(
+        await AsignarDocentesUseCase(self.servicio, self.evaluaciones).execute(
             PedidoDeDocentes(self.docente, self.grupo.id, [self.docente, self.otra])
         )
         self.criterios = [c.id for c in self.trabajo.entregas[0].criterios]
-        self.evaluaciones = FakeEvaluaciones()
         self.abrir = EvaluacionesService(self.servicio, self.evaluaciones)
         self.repo.bloqueados.clear()
         return self
@@ -110,7 +111,7 @@ async def test_confirmar_bloquea_el_trabajo_y_guarda_la_rubrica_fija(e):
 
     assert e.repo.bloqueados == [e.trabajo.id]
     assert e.repo.trabajos[e.trabajo.id].entregas[0].rubrica_fija
-    [renglon] = e.evaluaciones.historial
+    [renglon] = e.evaluaciones.renglones[e.grupo.id, e.entrega_id]
     assert renglon.hecho == HechoDeEvaluacion.EVALUACION_CONFIRMADA
     assert renglon.firma == Firma(e.docente, AHORA)
 
