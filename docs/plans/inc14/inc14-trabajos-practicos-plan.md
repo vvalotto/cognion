@@ -1,6 +1,7 @@
 # Incremento 14 — Evaluación de trabajos prácticos: plan
 
-> Estado documental: **propuesta para revisión de Víctor** (2026-12-31). Sin Issues ni Milestone creados.
+> Estado documental: **plan definitivo, a la espera de la aprobación de Víctor** (2027-01-01).
+> Milestone: [Incremento 14](https://github.com/vvalotto/cognion/milestone/26).
 > Versión objetivo: `v1.4.0`, baseline `BL-025`.
 > Base: [descubrimiento](../../requirements/inc14-trabajos-practicos-descubrimiento.md) y
 > [requerimientos](../../rf/inc14-trabajos-practicos-requerimientos.md) (`RF-27` a `RF-34`, aprobados).
@@ -32,22 +33,53 @@ Según `docs/plans/WORKFLOW-DESARROLLO.md`. Cada paso lo aprueba Víctor antes d
 | 3. Modelo de dominio | Hecho: aprobado por Víctor (2026-12-31) | [El mismo documento](../../design/domain/BC-trabajos-practicos-modelo.md), §4, §5 y §7 |
 | 4. Contexto acotado | Hecho: aprobado por Víctor (2026-12-31) | [`ADR-044`](../../adr/ADR-044-contexto-trabajos-practicos.md) |
 | 5. Maquetas | Hecho: aprobado por Víctor (2027-01-01). Sin registrar: la prueba en el iPhone real y el tiempo máximo para evaluar un grupo | [Wireframes](../../design/ux/wireframes-trabajos-practicos.md) y [prototipo](../../design/ux/prototipos/trabajos-practicos.html) |
-| 6. Plan definitivo | Historias revisadas, especificaciones, Milestone e Issues | Este plan y `docs/specs/inc14/` |
+| 6. Plan definitivo | Propuesto (2027-01-01): historias revisadas, especificaciones, Milestone e Issues. Falta aprobar las especificaciones y «Por decidir» | Este plan y [`docs/specs/inc14/`](../../specs/inc14/) |
 
-Además, antes de la primera historia: actualizar `quality-agents` a `0.5.1` y calibrar umbrales, como se decidió para el
-inicio de este incremento.
+## Preparación técnica, antes de la primera historia
 
-## Iteraciones de desarrollo (preliminares)
+Un solo PR a la rama del incremento, sin historia ni Issue propios:
 
-Se revisan en el paso 6 de la Iteración 0.
+1. Subir `feature/inc-14-trabajos-practicos` a GitHub y extenderle el CI (`.github/workflows/ci.yml`: hoy solo `develop`).
+2. Actualizar `quality-agents` a `0.5.1`, fijado por etiqueta, y calibrar los umbrales **[D8]**.
+3. Corregir lo que describe como vigente el defecto de ArchitectAnalyst que esa versión arregla (`CLAUDE.md`, comentarios de `pyproject.toml`).
+
+## Iteraciones de desarrollo
+
+Al revisarlas contra el modelo, la maqueta y el código, **se mantienen las 7 historias y su orden**. Cada una incluye backend y
+pantalla, para poder probarla entera.
 
 | Iteración | Historias, en orden | Qué se prueba al cierre |
 |---|---|---|
-| 1. Preparar | `US-14.1.1` definir el TP, sus entregas y rúbricas, y copiarlo (`RF-27`) · `US-14.1.2` armar grupos y repartirlos entre docentes (`RF-28`, `RF-29`) | Cargar el TP de Gestión de Proyectos con sus grupos |
-| 2. Evaluar | `US-14.2.1` evaluar una entrega desde el celular (`RF-30`) · `US-14.2.2` calcular, cerrar y reabrir (`RF-31`) | Dos docentes evalúan un grupo, cada uno en su celular, y la nota coincide con la planilla |
-| 3. Resultados | `US-14.3.1` entrega final y nota final (`RF-32`, `RF-33`) · `US-14.3.2` resumen de la comisión y PDF (`RF-33`) · `US-14.3.3` lo que ve el estudiante (`RF-34`) | Una cursada completa, comparada con la planilla con notas reales |
+| 1. Preparar | [#850](https://github.com/vvalotto/cognion/issues/850) [`US-14.1.1`](../../specs/inc14/US-14.1.1.md) definir el trabajo, sus entregas y rúbricas, y copiarlo (`RF-27`) · [#851](https://github.com/vvalotto/cognion/issues/851) [`US-14.1.2`](../../specs/inc14/US-14.1.2.md) armar grupos y repartirlos entre docentes (`RF-28`, `RF-29`) | Cargar el trabajo práctico de Gestión de Proyectos con sus grupos |
+| 2. Evaluar | [#852](https://github.com/vvalotto/cognion/issues/852) [`US-14.2.1`](../../specs/inc14/US-14.2.1.md) evaluar desde el celular (`RF-30`) · [#853](https://github.com/vvalotto/cognion/issues/853) [`US-14.2.2`](../../specs/inc14/US-14.2.2.md) calcular, cerrar y reabrir (`RF-31`) | Dos docentes evalúan un grupo, cada uno en su celular, y la nota coincide con la planilla |
+| 3. Resultados | [#854](https://github.com/vvalotto/cognion/issues/854) [`US-14.3.1`](../../specs/inc14/US-14.3.1.md) entrega final y nota final (`RF-32`, `RF-33`) · [#855](https://github.com/vvalotto/cognion/issues/855) [`US-14.3.2`](../../specs/inc14/US-14.3.2.md) resumen, PDF y aviso al cerrar la comisión (`RF-33`) · [#856](https://github.com/vvalotto/cognion/issues/856) [`US-14.3.3`](../../specs/inc14/US-14.3.3.md) lo que ve el estudiante (`RF-34`) | Una cursada completa, comparada con la planilla con notas reales |
 
-Son 7 historias. Cada una incluye backend y pantalla, para poder probarla entera.
+**Lo que no tenía historia y quedó ubicado**
+
+| Tema | Dónde |
+|---|---|
+| Alta del contexto nuevo en los contratos de arquitectura (`ADR-044`) | `US-14.1.1` |
+| Deshabilitar en vez de borrar: comisiones y materias / cuentas | `US-14.1.1` / `US-14.1.2` |
+| Íconos en el menú general | `US-14.1.1` |
+| Avisar qué falta evaluar al cerrar la comisión | `US-14.3.2` |
+
+Dependencias: cada historia necesita la anterior, salvo `US-14.3.3`, que necesita `US-14.3.1` y no `US-14.3.2`.
+
+## Por decidir
+
+Aparecieron al escribir las especificaciones. No estaban en el modelo ni en los requerimientos. Cada una tiene una propuesta; **rige
+recién cuando Víctor la apruebe**.
+
+| # | Pregunta | Propuesta | Historia |
+|---|---|---|---|
+| D1 | ¿Cuántos trabajos prácticos puede tener una comisión? | Uno | `US-14.1.1` |
+| D2 | ¿Se puede deshacer la anulación de una entrega? | No en esta versión; el diálogo lo advierte | `US-14.1.1` |
+| D3 | ¿Cómo entra a un grupo ya armado alguien que quedó sin grupo? | Con «Sumar estudiantes», mientras no haya evaluaciones confirmadas. Hay que agregarlo a la maqueta | `US-14.1.2` |
+| D4 | Si se quita a un docente que ya evaluó, ¿cuenta lo suyo? | No cuenta en las entregas sin cerrar; las cerradas no cambian. Su evaluación no se borra | `US-14.1.2` |
+| D5 | ¿Se reabre una entrega con la nota final ya cerrada? | Sí, reabriendo primero la nota final | `US-14.2.2`, `US-14.3.1` |
+| D6 | ¿Se cambian pesos, entregas o grupos con una nota final cerrada? | No; hay que reabrirla | `US-14.3.1` |
+| D7 | ¿Ve sus notas quien dejó la comisión? | No las ve en Cognión; se conservan y las ven los docentes | `US-14.3.3` |
+| D8 | `quality-agents` `0.5.1` suma 10 advertencias de análisis nuevos (151 → 161). ¿Se sube el tope? | Sí, a 161, con el motivo anotado. El código no empeora: se mide más | Preparación |
 
 ## Resuelto en el diseño
 
