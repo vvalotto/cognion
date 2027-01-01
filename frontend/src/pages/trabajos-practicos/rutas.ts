@@ -47,3 +47,8 @@ export function rutaDeRubricas(trabajoId: string, comisionId: string) {
 export function rutaDeGrupos(trabajoId: string, comisionId: string) {
   return `${base(trabajoId, comisionId)}/grupos`
 }
+
+/** Dirección de «Resumen» de una comisión. */
+export function rutaDeResumen(trabajoId: string, comisionId: string) {
+  return `${base(trabajoId, comisionId)}/resumen`
+}

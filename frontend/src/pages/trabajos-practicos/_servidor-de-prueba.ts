@@ -3,6 +3,7 @@ import { vi } from "vitest"
 import type { Evaluacion, GrupoDelTablero } from "@/lib/evaluaciones-api"
 import type { Final, FinalDeEstudiante } from "@/lib/final-api"
 import type { Grupo, Grupos } from "@/lib/grupos-api"
+import type { EstudianteDelResumen, Resumen } from "@/lib/resumen-api"
 import type { Revision } from "@/lib/revision-api"
 import type { TrabajoPractico } from "@/lib/trabajos-practicos-api"
 
@@ -248,6 +249,59 @@ export function final(cambios: Partial<Final> = {}): Final {
     cerrada_por: null,
     estudiantes: [finalDe(), finalDe(BRUNO)],
     historial: [],
+    ...cambios,
+  }
+}
+
+export const delResumen = (cambios: Partial<EstudianteDelResumen> = {}): EstudianteDelResumen => ({
+  ...ANA,
+  grupo_nombre: "Grupo 1",
+  entregas: "7.75",
+  oral: "8.00",
+  oral_oculto: false,
+  ausente: false,
+  material: "superado",
+  nota: 8,
+  nivel: "alcanzado",
+  cerrada: true,
+  ...cambios,
+})
+
+/** Tres entregas, la última anulada; el Grupo 1 con una cerrada y el Grupo 2 en revisión. */
+export function resumen(cambios: Partial<Resumen> = {}): Resumen {
+  const anulada = { estado: "anulada", nota: null } as const
+  const sinCerrar = { estado: "sin_cerrar", nota: null } as const
+  return {
+    materia_nombre: "Gestión de Proyectos",
+    horario: "Jueves 16:00",
+    trabajo_nombre: "TP integrador",
+    emitido_por: "Yo",
+    emitido_en: "2026-11-10T18:20:00Z",
+    totales: { entregas_cerradas: 1, entregas: 4, promedio: "7.75", finales_cerradas: 1, grupos: 2 },
+    entregas: [
+      { id: "e1", nombre: "Acta", anulada: false },
+      { id: "e2", nombre: "Cronograma", anulada: false },
+      { id: "e3", nombre: "Riesgos", anulada: true },
+    ],
+    grupos: [
+      {
+        id: "g1",
+        nombre: "Grupo 1",
+        casilleros: [
+          { estado: "cerrada", nota: { valor: "7.75", nivel: "alcanzado" } },
+          sinCerrar,
+          anulada,
+        ],
+        promedio: "7.75",
+      },
+      {
+        id: "g2",
+        nombre: "Grupo 2",
+        casilleros: [{ estado: "en_revision", nota: null }, sinCerrar, anulada],
+        promedio: null,
+      },
+    ],
+    estudiantes: [delResumen()],
     ...cambios,
   }
 }
