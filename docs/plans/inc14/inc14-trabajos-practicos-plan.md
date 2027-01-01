@@ -43,6 +43,10 @@ Un solo PR a la rama del incremento, sin historia ni Issue propios:
 2. Actualizar `quality-agents` a `0.5.1`, fijado por etiqueta, y calibrar los umbrales **[D8]**.
 3. Corregir lo que describe como vigente el defecto de ArchitectAnalyst que esa versión arregla (`CLAUDE.md`, comentarios de `pyproject.toml`).
 
+Hecha el 2027-01-01. Medido con la 0.5.1: 161 advertencias (las 10 nuevas son de los dos analizadores que suma la
+versión) y 0 bloqueantes; los umbrales existentes quedan como están. Las specs `US-ADJ-13` y `US-ADJ-19` no se tocaron:
+son evidencia de su fecha.
+
 ## Iteraciones de desarrollo
 
 Al revisarlas contra el modelo, la maqueta y el código, **se mantienen las 7 historias y su orden**. Cada una incluye backend y

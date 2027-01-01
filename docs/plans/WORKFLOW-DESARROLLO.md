@@ -398,10 +398,10 @@ trazabilidad cambia sus filas y la línea de última baseline, sin acumular entr
 encabezado; `docs/historial/ESTADO-HISTORICO.md` está congelado.
 
 **ArchitectAnalyst se corre al cierre de cada Incremento** (decisión de Víctor, 2026-12-16; reemplaza la
-exclusión de `IQ-03`). Informa, no bloquea. Sus métricas de distancia, inestabilidad y cohesión dependen
-de un bug upstream (`software_limpio#77`): el reporte
-(`quality/reports/architectanalyst/BL-NNN-arquitectura.md`) separa ese ruido conocido de los hallazgos
-reales. Las capas y los contextos los hace cumplir `import-linter` en cada PR, la cobertura la exige el
+exclusión de `IQ-03`). Informa, no bloquea. Hasta `BL-024` sus métricas de distancia, inestabilidad
+y cohesión estaban afectadas por un bug (`software_limpio#77`), corregido en `quality-agents` 0.5.1: desde `BL-025` son
+datos reales y no se comparan con los anteriores. El reporte queda en
+`quality/reports/architectanalyst/BL-NNN-arquitectura.md`. Las capas y los contextos los hace cumplir `import-linter` en cada PR, la cobertura la exige el
 CI y las advertencias de diseño las limita el trinquete (`IQ-02`).
 
 ---

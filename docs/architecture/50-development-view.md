@@ -56,7 +56,7 @@ El detalle de cada cruce está en `20-context-map-integrations.md`.
 | Momento | Control | Bloquea |
 |---|---|---|
 | **Commit** (`.githooks/pre-commit`) | `black`, `isort`, `ruff`, `mypy` sobre todo `src/`, `CodeGuard` | `mypy`, sí; `CodeGuard`, no (solo advierte) |
-| **Push** (`.githooks/pre-push`) | `DesignReviewer` sobre `src/` con `--config pyproject.toml` | Sí, si hay CRITICAL (acoplamiento `max_cbo = 10`, `max_wmc = 25`, objetos Dios) |
+| **Push** (`.githooks/pre-push`) | `DesignReviewer` sobre `src/` con `--config pyproject.toml` | Sí, si hay CRITICAL (acoplamiento `max_cbo = 12`, `max_wmc = 25`, objetos Dios) |
 | **CI** (`.github/workflows/ci.yml`) | `Lint backend` (ruff, mypy, import-linter), `Lint frontend` (oxlint, `tsc`, vitest), `Tests` (pytest con PostgreSQL 16), `DesignReviewer` | Sí: los cuatro son obligatorios en `develop` |
 | **CI, guardas de deuda** (dentro de `Tests`: `tests/unit/inc12/test_guardas_con_excepciones.py`) | Listas exactas de excepciones: `commit()` solo en la unidad de trabajo y el event store (eran 21; `US-12.2.1`), los 3 casos de uso que escriben y después levantan un error, 136 `raise HTTPException` en routers, la ubicación de los repositorios (todos en `frameworks/repositories/`) y los `ignore_imports` de import-linter. Si una crece, el test falla; si baja, obliga a actualizar la lista | Sí, dentro de `Tests` (`IM-03`, `IM-02`, `CA-01`) |
 | **CI, E2E** (job `E2E (Playwright)`) | Los circuitos de la sesión en vivo en Chrome real, con el backend y el frontend en modo desarrollo | Visible, no obligatorio hasta que se agregue a la protección de la rama (`VT-02`) |
@@ -69,13 +69,13 @@ El detalle de cada cruce está en `20-context-map-integrations.md`.
 Notas operativas:
 - El hook de push **no se activa solo al clonar**: `git config core.hooksPath .githooks`.
 - El único control que mide **acoplamiento** es `DesignReviewer`; un controlador o caso de uso cerca de `CBO = 12` puede fallar recién al hacer push.
-- El "Zone of Pain" de `ArchitectAnalyst` es un falso positivo aceptado (`US-ADJ-13`/`19`); `LayerViolationsAnalyzer` no es confiable, por eso la regla de capas la hace cumplir `import-linter`.
+- Los valores de `ArchitectAnalyst` anteriores a `quality-agents` 0.5.1 (hasta `BL-024`) no se comparan con los actuales: la herramienta no veía las dependencias internas (`software_limpio#77`). La regla de capas la hace cumplir `import-linter`.
 - Los tests de integración y BDD **vacían la base** a la que apunte `DATABASE_URL`: usar siempre una base descartable, migrada a `head`.
 - La cobertura se exige: `fail_under = 90` para el total, más los dos umbrales por capa del CI (tabla de arriba).
 
 ## 4. Integración continua
 
-`ci.yml` corre en cada `push` a `develop` y en cada PR hacia `develop`. Un job inicial, **`Alcance del cambio`**, decide si el PR toca solo documentación que ningún test lee (`scripts/ci/alcance_cambio.sh`); en ese caso los cuatro checks obligatorios se saltean, y GitHub los cuenta como aprobados. Todo lo demás, y siempre un `push`, corre completo. La rama `develop` exige PR y que esté al día con la base (`strict`); el job `Tests` es el más largo (alrededor de 25 minutos).
+`ci.yml` corre en cada `push` a `develop` y en cada PR hacia `develop`; mientras dure el Incremento 14, también en su rama de integración, `feature/inc-14-trabajos-practicos`. Un job inicial, **`Alcance del cambio`**, decide si el PR toca solo documentación que ningún test lee (`scripts/ci/alcance_cambio.sh`); en ese caso los cuatro checks obligatorios se saltean, y GitHub los cuenta como aprobados. Todo lo demás, y siempre un `push`, corre completo. La rama `develop` exige PR y que esté al día con la base (`strict`); el job `Tests` es el más largo (alrededor de 25 minutos).
 
 `imagen-smoke.yml` construye la imagen y levanta `deploy/` solo cuando cambia algo que puede romperla (`Dockerfile`, `deploy/`, `pyproject.toml`, `uv.lock`), en ramas distintas de `develop` y `main`.
 

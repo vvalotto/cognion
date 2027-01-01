@@ -74,17 +74,13 @@ Notificaciones no tiene tablas. Hay 23 migraciones en `migrations/versions/`; `a
 3. **Cada BC arma su propio composition root.** `frameworks/dependencies.py` de cada BC
    importa de `shared/`, nunca de otro BC directamente.
 
-## Por qué `ArchitectAnalyst` no ve esto como un problema (ni lo detectaría bien si lo fuera)
+## Qué dice `ArchitectAnalyst` de este modelo
 
-La "Zone of Pain" que reporta `ArchitectAnalyst` en cada cierre de baseline (un CRITICAL por
-paquete raíz de BC) es un **falso positivo aceptado permanentemente**, con causa raíz
-documentada en `US-ADJ-13` y corregida en `US-ADJ-19`: un bug de `DependencyGraphBuilder`
-(`vvalotto/software_limpio#77`) deja `Ca=Ce=0` para *todos* los módulos del proyecto, no solo
-entre BC, porque no normaliza el prefijo `src.` de los imports reales (`from src.<bc>...`).
-Con eso, la métrica de distancia colapsa y marca CRITICAL en cualquier paquete de baja
-abstracción — sin relación real con el acoplamiento de este modelo de datos. El detalle
-completo vive en `CLAUDE.md` §Quality gates y en `docs/specs/ajustes/US-ADJ-13.md` /
-`US-ADJ-19.md`. Mismo bug explica por qué `LayerViolationsAnalyzer` nunca reporta nada: por eso la regla de capas y el aislamiento entre BC los hace cumplir **`import-linter`** en el CI (`uv run lint-imports`, Incremento 9), no ese chequeo.
+`ArchitectAnalyst` mide dependencias entre paquetes de Python, no entre tablas: no ve el acoplamiento que describe este
+documento. Hasta `BL-024`, además, un bug (`vvalotto/software_limpio#77`) dejaba `Ca=Ce=0` en todos los módulos, y la
+"Zone of Pain" que marcaba en cada cierre era un falso positivo (`US-ADJ-13`, `US-ADJ-19`). `quality-agents` 0.5.1 lo
+corrige: desde `BL-025` los valores son reales y no se comparan con los anteriores. La regla de capas y el aislamiento
+entre BC los hace cumplir **`import-linter`** en el CI (`uv run lint-imports`, Incremento 9).
 
 ## Fuente de verdad
 
