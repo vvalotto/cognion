@@ -7,7 +7,8 @@ existen, cómo se relacionan y — sobre todo — cómo se sostiene el aislamien
 Contexts (BC) cuando la base de datos física **no** impone esa frontera.
 
 No repite el detalle de entidades por BC — eso vive en `24a-modelo-datos-identidad.md`,
-`24b-modelo-datos-banco-preguntas.md` y `24c-modelo-datos-actividad-evaluativa.md`. Tampoco
+`24b-modelo-datos-banco-preguntas.md`, `24c-modelo-datos-actividad-evaluativa.md` y
+`24d-modelo-datos-trabajos-practicos.md`. Tampoco
 repite el modelado de dominio (agregados, invariantes, eventos) — eso vive en
 `docs/design/domain/BC-<nombre>-modelo.md`. Este documento es la vista de *persistencia*.
 
@@ -35,6 +36,7 @@ de otro BC.
 | Identidad | Relacional clásico | `24a-modelo-datos-identidad.md` |
 | Banco de Preguntas | Relacional clásico | `24b-modelo-datos-banco-preguntas.md` |
 | Actividad Evaluativa | Event Sourcing + CQRS (`ADR-002`) | `24c-modelo-datos-actividad-evaluativa.md` |
+| Trabajos Prácticos | Relacional clásico (`ADR-044`) | `24d-modelo-datos-trabajos-practicos.md` |
 | Notificaciones | Sin persistencia propia — BC reactivo puro | — |
 | Analytics | Calcula al consultar a partir de `events`, los read models de Actividad Evaluativa y los metadatos del Banco (`ADR-026`); guarda una sola tabla de fotos inmutables (`ADR-038`) | Abajo |
 
@@ -44,20 +46,22 @@ relacional tradicional. Actividad Evaluativa es distinto: no tiene una tabla por
 append-only, donde cada fila es un evento de dominio ya ocurrido. El aggregate se reconstruye
 en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se lee como fila.
 
-## Propiedad de las tablas (15)
+## Propiedad de las tablas (21)
 
 | Tabla | BC dueño | Quién escribe | Quién la lee de otro BC |
 |---|---|---|---|
 | `usuario`, `administrador`, `docente`, `estudiante` | Identidad | Identidad | Los demás BC, por los gateways de Identidad |
 | `comision`, `comision_docentes` | Identidad | Identidad | Banco, Actividad Evaluativa, Analytics y Notificaciones, por gateways |
+| `inscripcion` | Identidad | Identidad (`ADR-042`) | Por la interfaz pública de Identidad |
 | `token_recuperacion_password` | Identidad | Identidad | — |
 | `materia`, `banco`, `pregunta_plantilla` | Banco de Preguntas | Banco | Identidad y Actividad Evaluativa (casos de uso y gateways); Analytics lee `pregunta_plantilla` por su modelo ORM (`ADR-026`) |
 | `events` | Actividad Evaluativa | Solo `SQLAlchemyEventStore` (se agrega, nunca se modifica ni se borra) | Analytics (modelo ORM, `ADR-026`) |
 | `ranking_por_sesion`, `distribucion_por_pregunta` | Actividad Evaluativa | Los casos de uso del modo en vivo, en la misma transacción que el evento | Analytics (`ranking_por_sesion`) |
 | `resultado_de_cierre` | Analytics | Solo se inserta, una fila por `(comision_id, cerrada_en)`; el detalle va en JSONB, sin FK a otros BC | — |
 | `parametros_de_calculo` | Analytics | Una fila por comisión, que se reemplaza al guardar; sin FK a otros BC | — |
+| `trabajo_practico` y sus cuatro tablas (`_entrega`, `_criterio`, `_aplicacion`, `_anulacion`) | Trabajos Prácticos | Trabajos Prácticos; sin FK a otros BC | — |
 
-Notificaciones no tiene tablas. Hay 23 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
+Notificaciones no tiene tablas. Hay 28 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
 
 
 ## Cómo se sostiene el aislamiento entre BC sin frontera física

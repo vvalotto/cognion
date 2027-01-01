@@ -6262,6 +6262,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.banco_preguntas.use_cases.eliminar_materia",
+     "src.banco_preguntas.entities.ports.uso_de_materia_port",
+     "usa"
+    ],
+    [
      "src.banco_preguntas.use_cases.eliminar_pregunta",
      "src.banco_preguntas.entities.errors",
      "usa"
@@ -6956,6 +6961,17 @@ window.BCDATA = {
       "PreguntaRepositoryPort"
      ],
      "t": "PreguntaRepositoryPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto con el que Banco averigua si una materia tiene trabajos prácticos (`ADR-044` §6).",
+     "file": "src/banco_preguntas/entities/ports/uso_de_materia_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.banco_preguntas.entities.ports.uso_de_materia_port",
+     "items": [
+      "UsoDeMateriaPort"
+     ],
+     "t": "UsoDeMateriaPort"
     },
     {
      "col": "puertos",
@@ -8709,6 +8725,11 @@ window.BCDATA = {
      "usa"
     ],
     [
+     "src.identidad.use_cases.eliminar_comision",
+     "src.identidad.entities.ports.uso_de_comision_port",
+     "usa"
+    ],
+    [
      "src.identidad.use_cases.eliminar_cuenta",
      "src.identidad.entities.bloqueo_cuenta",
      "usa"
@@ -9951,6 +9972,17 @@ window.BCDATA = {
     },
     {
      "col": "puertos",
+     "d": "Puerto con el que Identidad averigua si una comisión tiene un trabajo práctico (`ADR-044` §6).",
+     "file": "src/identidad/entities/ports/uso_de_comision_port.py",
+     "grupo": "Servicios técnicos",
+     "id": "src.identidad.entities.ports.uso_de_comision_port",
+     "items": [
+      "UsoDeComisionPort"
+     ],
+     "t": "UsoDeComisionPort"
+    },
+    {
+     "col": "puertos",
      "d": "Puerto de persistencia de `Usuario`, implementado en interface_adapters/frameworks.",
      "file": "src/identidad/entities/ports/usuario_repository_port.py",
      "grupo": "Repositorios",
@@ -10798,6 +10830,886 @@ window.BCDATA = {
     ]
    ],
    "vista_doc": "14-componentes-notificaciones.md"
+  },
+  "trabajos_practicos": {
+   "adr": "ADR-001 (Clean Architecture por BC) · ADR-028 · ADR-030 · ADR-044",
+   "aristas": [
+    [
+     "actor:web",
+     "src.trabajos_practicos.frameworks.api.aplicaciones_router",
+     "usa"
+    ],
+    [
+     "actor:web",
+     "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
+     "usa"
+    ],
+    [
+     "src.shared.entities.ports.reloj",
+     "src.shared.frameworks.reloj",
+     "implementa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.comisiones_port",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.comisiones_port",
+     "src.trabajos_practicos.frameworks.adapters.comisiones_port_in_process",
+     "implementa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.materias_port",
+     "src.trabajos_practicos.frameworks.adapters.materias_port_in_process",
+     "implementa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "implementa"
+    ],
+    [
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.comisiones_port_in_process",
+     "externo:identidad:codigo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.fabricas",
+     "externo:banco_preguntas:codigo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.fabricas",
+     "externo:identidad:codigo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.fabricas",
+     "src.trabajos_practicos.frameworks.adapters.comisiones_port_in_process",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.fabricas",
+     "src.trabajos_practicos.frameworks.adapters.materias_port_in_process",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.adapters.materias_port_in_process",
+     "externo:banco_preguntas:codigo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.aplicaciones_router",
+     "src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.aplicaciones_router",
+     "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.aplicaciones_router",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
+     "src.trabajos_practicos.interface_adapters.controllers.entregas_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
+     "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
+     "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "tabla:trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "tabla:trabajo_practico_anulacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "tabla:trabajo_practico_aplicacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "tabla:trabajo_practico_criterio",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "tabla:trabajo_practico_entrega",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "tabla:trabajo_practico_aplicacion",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller",
+     "src.trabajos_practicos.use_cases.definir_entregas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller",
+     "src.trabajos_practicos.use_cases.usar_en_otra_comision",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.entregas_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.entregas_controller",
+     "src.trabajos_practicos.use_cases.definir_entregas",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.entregas_controller",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.entregas_controller",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "src.trabajos_practicos.use_cases.cambiar_trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "src.trabajos_practicos.use_cases.consultar_trabajos_practicos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "src.trabajos_practicos.use_cases.definir_trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cambiar_trabajo_practico",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cambiar_trabajo_practico",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cambiar_trabajo_practico",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.cambiar_trabajo_practico",
+     "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_trabajos_practicos",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_trabajos_practicos",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_trabajos_practicos",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_trabajos_practicos",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.consultar_trabajos_practicos",
+     "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_entregas",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_entregas",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_entregas",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_entregas",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_entregas",
+     "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_trabajo_practico",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_trabajo_practico",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_trabajo_practico",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.definir_trabajo_practico",
+     "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "src.trabajos_practicos.entities.ports.comisiones_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "src.trabajos_practicos.entities.ports.materias_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.pedidos",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.permisos",
+     "src.trabajos_practicos.entities.errors",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.permisos",
+     "src.trabajos_practicos.entities.ports.comisiones_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.permisos",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.permisos",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.permisos",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.usar_en_otra_comision",
+     "src.shared.entities.ports.reloj",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.usar_en_otra_comision",
+     "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.usar_en_otra_comision",
+     "src.trabajos_practicos.entities.trabajo_practico",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.usar_en_otra_comision",
+     "src.trabajos_practicos.use_cases.pedidos",
+     "usa"
+    ],
+    [
+     "src.trabajos_practicos.use_cases.usar_en_otra_comision",
+     "src.trabajos_practicos.use_cases.permisos",
+     "usa"
+    ]
+   ],
+   "cadenas": [
+    {
+     "pasos": [
+      {
+       "capa": "fw",
+       "t": "Router"
+      },
+      {
+       "capa": "ia",
+       "t": "Controller"
+      },
+      {
+       "capa": "uc",
+       "t": "Caso de uso"
+      },
+      {
+       "capa": "ent",
+       "t": "Agregado"
+      },
+      {
+       "capa": "ent",
+       "t": "Puerto"
+      },
+      {
+       "capa": "fw",
+       "t": "Repositorio"
+      },
+      {
+       "capa": "ext",
+       "t": "Tablas"
+      }
+     ],
+     "rotulo": "Pedido"
+    }
+   ],
+   "desviaciones": [],
+   "grupos": {
+    "dominio": [
+     "Errores",
+     "Agregado"
+    ],
+    "puertos": [
+     "Repositorios",
+     "Hacia otros BC",
+     "De shared/"
+    ],
+    "uc": [
+     "Consultas",
+     "Autorización",
+     "Soporte compartido",
+     "Comandos"
+    ]
+   },
+   "identificada": "Clean Architecture",
+   "nodos": [
+    {
+     "col": "actores",
+     "d": "La aplicación web que consume la API del BC.",
+     "grupo": "Usuarios",
+     "id": "actor:web",
+     "items": [],
+     "s": "HTTP con JWT",
+     "t": "Frontend React"
+    },
+    {
+     "col": "dominio",
+     "d": "Agregado `TrabajoPractico`: entregas con rúbrica, pesos y comisiones que lo usan (`RF-27`).",
+     "file": "src/trabajos_practicos/entities/trabajo_practico.py",
+     "grupo": "Agregado",
+     "id": "src.trabajos_practicos.entities.trabajo_practico",
+     "items": [
+      "Pesos",
+      "Criterio",
+      "ContenidoDeEntrega",
+      "Entrega",
+      "Anulacion",
+      "Aplicacion",
+      "TrabajoPractico"
+     ],
+     "t": "TrabajoPractico"
+    },
+    {
+     "col": "dominio",
+     "d": "Errores de dominio del BC Trabajos prácticos.",
+     "file": "src/trabajos_practicos/entities/errors.py",
+     "grupo": "Errores",
+     "id": "src.trabajos_practicos.entities.errors",
+     "items": [
+      "TrabajoPracticoNoExiste",
+      "EntregaNoExiste",
+      "ComisionNoExiste",
+      "TrabajoNoAplicado",
+      "DocenteNoEsDeLaMateria",
+      "DocenteNoEsDeLaComision",
+      "PesosInvalidos",
+      "NombreVacio",
+      "RubricaInvalida",
+      "ComisionDeOtraMateria",
+      "ComisionNoAdmiteCambios",
+      "FiltroInvalido",
+      "RubricaFija",
+      "ComisionConTrabajo",
+      "EntregaYaAnulada"
+     ],
+     "t": "errors"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI del uso de un trabajo práctico en las comisiones (`RF-27`).",
+     "file": "src/trabajos_practicos/frameworks/api/aplicaciones_router.py",
+     "grupo": "Routers",
+     "id": "src.trabajos_practicos.frameworks.api.aplicaciones_router",
+     "items": [
+      "POST /trabajos-practicos/{trabajo_id}/aplicaciones",
+      "POST /trabajos-practicos/{trabajo_id}/copias",
+      "POST /trabajos-practicos/{trabajo_id}/aplicaciones/{comision_id}/anulaciones"
+     ],
+     "t": "aplicaciones_router"
+    },
+    {
+     "col": "entrada",
+     "d": "Router FastAPI del trabajo práctico y sus entregas (`RF-27`).",
+     "file": "src/trabajos_practicos/frameworks/api/trabajos_practicos_router.py",
+     "grupo": "Routers",
+     "id": "src.trabajos_practicos.frameworks.api.trabajos_practicos_router",
+     "items": [
+      "GET /trabajos-practicos",
+      "POST /trabajos-practicos",
+      "GET /trabajos-practicos/{trabajo_id}",
+      "PATCH /trabajos-practicos/{trabajo_id}",
+      "POST /trabajos-practicos/{trabajo_id}/entregas",
+      "PUT /trabajos-practicos/{trabajo_id}/entregas/{entrega_id}"
+     ],
+     "t": "trabajos_practicos_router"
+    },
+    {
+     "col": "externos",
+     "d": "Se accede a internos del proveedor: no publica una interfaz propia (AC-01).",
+     "grupo": "Otros BC",
+     "id": "externo:banco_preguntas:codigo",
+     "items": [
+      "MateriasDeBanco"
+     ],
+     "s": "código interno",
+     "t": "BC Banco de Preguntas"
+    },
+    {
+     "col": "externos",
+     "d": "Se accede a internos del proveedor: no publica una interfaz propia (AC-01).",
+     "grupo": "Otros BC",
+     "id": "externo:identidad:codigo",
+     "items": [
+      "ComisionesDeIdentidad",
+      "EstadoDeComisiones"
+     ],
+     "s": "código interno",
+     "t": "BC Identidad"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico",
+     "items": [],
+     "s": "TrabajoPracticoModel",
+     "t": "trabajo_practico"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_anulacion",
+     "items": [],
+     "s": "AnulacionModel",
+     "t": "trabajo_practico_anulacion"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_aplicacion",
+     "items": [],
+     "s": "AplicacionModel",
+     "t": "trabajo_practico_aplicacion"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_criterio",
+     "items": [],
+     "s": "CriterioModel",
+     "t": "trabajo_practico_criterio"
+    },
+    {
+     "col": "externos",
+     "d": "Tabla propia del BC, definida en src/trabajos_practicos/frameworks/db/models.py.",
+     "grupo": "Tablas PostgreSQL",
+     "id": "tabla:trabajo_practico_entrega",
+     "items": [],
+     "s": "EntregaModel",
+     "t": "trabajo_practico_entrega"
+    },
+    {
+     "col": "ia",
+     "d": "Controller del uso de un trabajo práctico en las comisiones.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/aplicaciones_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.aplicaciones_controller",
+     "items": [
+      "AplicacionesController"
+     ],
+     "t": "AplicacionesController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller de las entregas de un trabajo práctico.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/entregas_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.entregas_controller",
+     "items": [
+      "EntregasController"
+     ],
+     "t": "EntregasController"
+    },
+    {
+     "col": "ia",
+     "d": "Controller del trabajo práctico: definirlo, consultarlo y cambiarlo.",
+     "file": "src/trabajos_practicos/interface_adapters/controllers/trabajos_practicos_controller.py",
+     "grupo": "Controllers",
+     "id": "src.trabajos_practicos.interface_adapters.controllers.trabajos_practicos_controller",
+     "items": [
+      "TrabajosPracticosController"
+     ],
+     "t": "TrabajosPracticosController"
+    },
+    {
+     "col": "ia",
+     "d": "Presenter de Trabajos prácticos (`ADR-031`): entidades -> tipos de salida de la API.",
+     "file": "src/trabajos_practicos/interface_adapters/presenters/trabajo_practico_presenter.py",
+     "grupo": "Presenters",
+     "id": "src.trabajos_practicos.interface_adapters.presenters.trabajo_practico_presenter",
+     "items": [
+      "PesosSalida",
+      "CriterioSalida",
+      "EntregaSalida",
+      "AplicacionSalida",
+      "TrabajoPracticoSalida",
+      "TrabajoPracticoResumenSalida"
+     ],
+     "t": "trabajo_practico_presenter"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto con el que Trabajos prácticos consulta las comisiones de Identidad (`ADR-044`).",
+     "file": "src/trabajos_practicos/entities/ports/comisiones_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.trabajos_practicos.entities.ports.comisiones_port",
+     "items": [
+      "DatosDeComision",
+      "ComisionesPort"
+     ],
+     "t": "ComisionesPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto con el que Trabajos prácticos consulta las materias de Banco de Preguntas (`ADR-044`).",
+     "file": "src/trabajos_practicos/entities/ports/materias_port.py",
+     "grupo": "Hacia otros BC",
+     "id": "src.trabajos_practicos.entities.ports.materias_port",
+     "items": [
+      "MateriasPort"
+     ],
+     "t": "MateriasPort"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto del reloj: la hora de un hecho se toma una sola vez y se pasa al dominio (`ADR-002`).",
+     "file": "src/shared/entities/ports/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.entities.ports.reloj",
+     "items": [
+      "Reloj"
+     ],
+     "t": "Reloj"
+    },
+    {
+     "col": "puertos",
+     "d": "Puerto de persistencia del agregado `TrabajoPractico`.",
+     "file": "src/trabajos_practicos/entities/ports/trabajo_practico_repository_port.py",
+     "grupo": "Repositorios",
+     "id": "src.trabajos_practicos.entities.ports.trabajo_practico_repository_port",
+     "items": [
+      "TrabajoPracticoRepositoryPort"
+     ],
+     "t": "TrabajoPracticoRepositoryPort"
+    },
+    {
+     "col": "salida",
+     "d": "Adaptador de `ComisionesPort` — llamada in-process a Identidad por su interfaz pública.",
+     "file": "src/trabajos_practicos/frameworks/adapters/comisiones_port_in_process.py",
+     "grupo": "Adaptadores a otros BC",
+     "id": "src.trabajos_practicos.frameworks.adapters.comisiones_port_in_process",
+     "items": [
+      "ComisionesPortInProcess"
+     ],
+     "t": "ComisionesPortInProcess"
+    },
+    {
+     "col": "salida",
+     "d": "Adaptador de `MateriasPort` — llamada in-process a Banco por su interfaz pública.",
+     "file": "src/trabajos_practicos/frameworks/adapters/materias_port_in_process.py",
+     "grupo": "Adaptadores a otros BC",
+     "id": "src.trabajos_practicos.frameworks.adapters.materias_port_in_process",
+     "items": [
+      "MateriasPortInProcess"
+     ],
+     "t": "MateriasPortInProcess"
+    },
+    {
+     "col": "salida",
+     "d": "Implementación del puerto `Reloj` sobre el reloj del sistema.",
+     "file": "src/shared/frameworks/reloj.py",
+     "grupo": "De shared/",
+     "id": "src.shared.frameworks.reloj",
+     "items": [
+      "RelojDelSistema"
+     ],
+     "t": "RelojDelSistema"
+    },
+    {
+     "col": "salida",
+     "d": "Repositorio SQLAlchemy del agregado `TrabajoPractico`.",
+     "file": "src/trabajos_practicos/frameworks/repositories/trabajo_practico_repository.py",
+     "grupo": "Repositorios",
+     "id": "src.trabajos_practicos.frameworks.repositories.trabajo_practico_repository",
+     "items": [
+      "SQLAlchemyTrabajoPracticoRepository"
+     ],
+     "t": "SQLAlchemyTrabajoPracticoRepository"
+    },
+    {
+     "col": "salida",
+     "d": "Arma los adaptadores hacia otros contextos sobre una sesión.",
+     "file": "src/trabajos_practicos/frameworks/adapters/fabricas.py",
+     "grupo": "Infraestructura",
+     "id": "src.trabajos_practicos.frameworks.adapters.fabricas",
+     "items": [],
+     "t": "fabricas"
+    },
+    {
+     "col": "salida",
+     "d": "Lecturas para la interfaz pública: qué comisiones y materias usan trabajos prácticos.",
+     "file": "src/trabajos_practicos/frameworks/repositories/uso_query.py",
+     "grupo": "Repositorios",
+     "id": "src.trabajos_practicos.frameworks.repositories.uso_query",
+     "items": [],
+     "t": "uso_query"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: cambiar el nombre y los pesos de un trabajo práctico.",
+     "file": "src/trabajos_practicos/use_cases/cambiar_trabajo_practico.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.cambiar_trabajo_practico",
+     "items": [
+      "CambiarTrabajoPracticoUseCase"
+     ],
+     "t": "cambiar_trabajo_practico"
+    },
+    {
+     "col": "uc",
+     "d": "Casos de uso de consulta: el listado y el detalle de los trabajos prácticos.",
+     "file": "src/trabajos_practicos/use_cases/consultar_trabajos_practicos.py",
+     "grupo": "Consultas",
+     "id": "src.trabajos_practicos.use_cases.consultar_trabajos_practicos",
+     "items": [
+      "ListarTrabajosPracticosUseCase",
+      "ObtenerTrabajoPracticoUseCase"
+     ],
+     "t": "consultar_trabajos_practicos"
+    },
+    {
+     "col": "uc",
+     "d": "Casos de uso sobre las entregas: agregar, cambiar y anular en una comisión.",
+     "file": "src/trabajos_practicos/use_cases/definir_entregas.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.definir_entregas",
+     "items": [
+      "AgregarEntregaUseCase",
+      "CambiarEntregaUseCase",
+      "AnularEntregaUseCase"
+     ],
+     "t": "definir_entregas"
+    },
+    {
+     "col": "uc",
+     "d": "Caso de uso: definir el trabajo práctico de una comisión.",
+     "file": "src/trabajos_practicos/use_cases/definir_trabajo_practico.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.definir_trabajo_practico",
+     "items": [
+      "DefinirTrabajoPracticoUseCase"
+     ],
+     "t": "definir_trabajo_practico"
+    },
+    {
+     "col": "uc",
+     "d": "Completa un trabajo práctico con los datos de otros contextos que muestra la pantalla.",
+     "file": "src/trabajos_practicos/use_cases/detalle_de_trabajo.py",
+     "grupo": "Soporte compartido",
+     "id": "src.trabajos_practicos.use_cases.detalle_de_trabajo",
+     "items": [
+      "DetalleDeTrabajo",
+      "DetalleDeTrabajoService"
+     ],
+     "t": "detalle_de_trabajo"
+    },
+    {
+     "col": "uc",
+     "d": "Lo que un docente pide sobre un trabajo práctico, en un solo objeto.",
+     "file": "src/trabajos_practicos/use_cases/pedidos.py",
+     "grupo": "Soporte compartido",
+     "id": "src.trabajos_practicos.use_cases.pedidos",
+     "items": [
+      "PedidoSobreTrabajo",
+      "PedidoEnComision",
+      "PedidoDeEntrega"
+     ],
+     "t": "pedidos"
+    },
+    {
+     "col": "uc",
+     "d": "Quién puede consultar o cambiar un trabajo práctico, y cuándo (`US-14.1.1` §B).",
+     "file": "src/trabajos_practicos/use_cases/permisos.py",
+     "grupo": "Autorización",
+     "id": "src.trabajos_practicos.use_cases.permisos",
+     "items": [
+      "PermisosDeComision",
+      "PermisosDeTrabajo"
+     ],
+     "t": "permisos"
+    },
+    {
+     "col": "uc",
+     "d": "Casos de uso para llevar un trabajo práctico a otra comisión: el mismo, o una copia.",
+     "file": "src/trabajos_practicos/use_cases/usar_en_otra_comision.py",
+     "grupo": "Comandos",
+     "id": "src.trabajos_practicos.use_cases.usar_en_otra_comision",
+     "items": [
+      "AplicarAComisionUseCase",
+      "CopiarTrabajoPracticoUseCase"
+     ],
+     "t": "usar_en_otra_comision"
+    }
+   ],
+   "nombre": "Trabajos Prácticos",
+   "patron": "Estado + repositorios",
+   "resumen": "Trabajos prácticos por comisión: entregas, rúbricas y pesos de la nota.",
+   "tipo": "Supporting",
+   "veredictos": [
+    [
+     "Sí",
+     "Cuatro capas completas; el repositorio y los otros BC, detrás de puertos."
+    ],
+    [
+     "No",
+     "Hay capas, pero la persistencia no está debajo del dominio: el dominio define puertos y frameworks los implementa (inversión de dependencia)."
+    ],
+    [
+     "No",
+     "Guarda el estado en tablas y no emite eventos (ADR-044)."
+    ]
+   ],
+   "vista_doc": "15-componentes-trabajos-practicos.md"
   }
  },
  "estilos": [
@@ -10891,7 +11803,7 @@ window.BCDATA = {
    },
    "banco_preguntas": {
     "capas": {
-     "entities": 17,
+     "entities": 18,
      "frameworks": 14,
      "interface_adapters": 11,
      "use_cases": 15
@@ -10919,7 +11831,7 @@ window.BCDATA = {
    },
    "identidad": {
     "capas": {
-     "entities": 26,
+     "entities": 27,
      "frameworks": 37,
      "interface_adapters": 16,
      "use_cases": 42
@@ -10965,6 +11877,34 @@ window.BCDATA = {
      "obtener_despachador"
     ],
     "sigla": "—"
+   },
+   "trabajos_practicos": {
+    "capas": {
+     "entities": 5,
+     "frameworks": 11,
+     "interface_adapters": 4,
+     "use_cases": 8
+    },
+    "persistencia": "Estado en tablas",
+    "shared": 15,
+    "shared_usa": [
+     "Base",
+     "Conflicto",
+     "JWTIssuerPort",
+     "JWTPayload",
+     "NoAutorizado",
+     "NoEncontrado",
+     "PyJWTIssuer",
+     "ReglaViolada",
+     "Reloj",
+     "RelojDelSistema",
+     "SessionDep",
+     "TipoPerfil",
+     "build_get_current_user",
+     "get_cuenta_activa_port",
+     "require_rol"
+    ],
+    "sigla": "CRUD"
    }
   },
   "shared": {
@@ -10976,6 +11916,7 @@ window.BCDATA = {
  },
  "orden": [
   "actividad_evaluativa",
+  "trabajos_practicos",
   "identidad",
   "banco_preguntas",
   "analytics",
@@ -11072,6 +12013,43 @@ window.BCDATA = {
    ],
    "usa": [
     "AvisosDeNotificaciones (otro)"
+   ]
+  },
+  {
+   "adaptadores": [
+    "src/trabajos_practicos/frameworks/adapters/comisiones_port_in_process.py",
+    "src/trabajos_practicos/frameworks/adapters/fabricas.py"
+   ],
+   "consumidor": "trabajos_practicos",
+   "datos": false,
+   "declarado": "Customer-Supplier",
+   "nota": "Pregunta por el estado y los docentes de una comisión: cruzan ids, horarios y booleanos.",
+   "observado": "Customer-Supplier",
+   "proveedor": "identidad",
+   "puertos": [
+    "ComisionesPort"
+   ],
+   "usa": [
+    "ComisionesDeIdentidad (otro)",
+    "EstadoDeComisiones (otro)"
+   ]
+  },
+  {
+   "adaptadores": [
+    "src/trabajos_practicos/frameworks/adapters/fabricas.py",
+    "src/trabajos_practicos/frameworks/adapters/materias_port_in_process.py"
+   ],
+   "consumidor": "trabajos_practicos",
+   "datos": false,
+   "declarado": "Customer-Supplier",
+   "nota": "Pide el nombre de la materia.",
+   "observado": "Customer-Supplier",
+   "proveedor": "banco_preguntas",
+   "puertos": [
+    "MateriasPort"
+   ],
+   "usa": [
+    "MateriasDeBanco (otro)"
    ]
   },
   {

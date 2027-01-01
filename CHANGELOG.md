@@ -9,6 +9,13 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+### Added
+- **Definir el trabajo práctico de una comisión** (`US-14.1.1`, RF-27, `ADR-044`, **con migración**: cinco tablas nuevas, sin tocar las existentes). Entrada nueva «Trabajos prácticos» en el menú del docente: entregas en orden con su rúbrica, pesos de la nota (entregas, oral y material), aplicar el mismo trabajo a otra comisión de la materia, copiarlo para otra cursada y anular una entrega en una sola comisión. Siete rutas nuevas bajo `/trabajos-practicos`. Todavía no se arman grupos ni se evalúa.
+
+### Changed
+- **Íconos en el menú general** de los tres perfiles, siempre junto a su texto (`US-14.1.1`).
+- **Una comisión o una materia con trabajo práctico se deshabilita en vez de borrarse** (`US-14.1.1`).
+
 ## [1.3.0] - 2026-12-21
 
 Un estudiante, con una sola cuenta, cursa varias materias a la vez (Incremento 13, `RF-26`), más dos correcciones de la revisión técnica.
