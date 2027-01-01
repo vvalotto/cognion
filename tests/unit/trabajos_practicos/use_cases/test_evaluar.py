@@ -13,10 +13,10 @@ from src.trabajos_practicos.entities.errors import (
     NoEvaluaAlGrupo,
     RubricaCambiada,
 )
+from src.trabajos_practicos.entities.grupo import Firma
 from src.trabajos_practicos.entities.historial_de_evaluacion import (
     HechoDeEvaluacion,
 )
-from src.trabajos_practicos.entities.grupo import Firma
 from src.trabajos_practicos.interface_adapters.presenters.evaluacion_presenter import (
     presentar_evaluacion,
 )

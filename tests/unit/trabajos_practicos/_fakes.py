@@ -12,10 +12,10 @@ from src.trabajos_practicos.entities.errors import ComisionConTrabajo, YaTieneGr
 from src.trabajos_practicos.entities.evaluacion_de_entrega import (
     EvaluacionDeEntrega,
 )
+from src.trabajos_practicos.entities.grupo import Grupo, Renglon
 from src.trabajos_practicos.entities.historial_de_evaluacion import (
     RenglonDeEvaluacion,
 )
-from src.trabajos_practicos.entities.grupo import Grupo, Renglon
 from src.trabajos_practicos.entities.participantes import Participantes
 from src.trabajos_practicos.entities.ports.comisiones_port import ComisionesPort, DatosDeComision
 from src.trabajos_practicos.entities.ports.evaluacion_repository_port import (

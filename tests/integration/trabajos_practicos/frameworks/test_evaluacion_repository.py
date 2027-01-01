@@ -12,10 +12,10 @@ from src.trabajos_practicos.entities.evaluacion_de_entrega import (
     Cierre,
     Valor,
 )
+from src.trabajos_practicos.entities.grupo import Firma
 from src.trabajos_practicos.entities.historial_de_evaluacion import (
     HechoDeEvaluacion,
 )
-from src.trabajos_practicos.entities.grupo import Firma
 from src.trabajos_practicos.frameworks.repositories.evaluacion_repository import (
     SQLAlchemyEvaluacionRepository,
 )
