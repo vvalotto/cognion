@@ -33,3 +33,4 @@ La proyección en clase: tiene su propio diseño para leerse de lejos.
 
 - Las pantallas que no están en el prototipo (unas 80): a qué patrón corresponde cada una y cuáles necesitan maqueta propia.
 - Cuántas filas se muestran por página en el banco, que con tarjetas ocupa más alto.
+- Una comisión sin trabajo práctico: decir ahí mismo que los grupos se arman después de definirlo. Víctor no encontró el camino a Grupos (2027-01-02).
