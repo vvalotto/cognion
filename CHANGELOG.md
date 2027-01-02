@@ -9,7 +9,14 @@ Versionado: [Semantic Versioning](https://semver.org/lang/es/)
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-02
+
+Los docentes evalúan trabajos prácticos por grupos, con rúbricas y desde el celular, y cada estudiante ve las notas de su grupo (Incremento 14, `RF-27` a `RF-34`).
+
+**Antes de actualizar:** hacé un respaldo. Hay **cinco migraciones**; solo agregan tablas.
+
 ### Added
+- **Se entra a los trabajos prácticos desde el inicio y por la materia.** Tarjeta nueva en los inicios del docente y del estudiante. El docente elige la materia y después la comisión; el estudiante ve sus trabajos agrupados por materia.
 - **El estudiante ve las notas de su grupo** (`US-14.3.3`, RF-34, `ADR-044`, sin migraciones). Entrada nueva «Trabajos prácticos» en su menú: su grupo, las entregas con su consigna y su rúbrica, la nota de cada entrega y de cada criterio, el promedio y la nota final con su cálculo. Una nota aparece recién cuando un docente la cierra; si la reabre, dice «En revisión». No recibe observaciones, qué puso cada docente, el historial ni el oral de sus compañeros. Dos operaciones nuevas bajo `/mis-trabajos-practicos`.
 - **Resumen de la comisión, su PDF y el aviso al cerrar** (`US-14.3.2`, RF-33, `ADR-044`, sin migraciones). Sección nueva «Resumen» del trabajo práctico: la nota de cada grupo en cada entrega con el color de su nivel, el promedio, y de dónde sale la nota final de cada estudiante. Lo que no está cerrado se muestra como «sin cerrar» o «en revisión», sin nota. Se descarga en PDF con los mismos valores. Al cerrar una comisión, el diálogo dice cuántos grupos quedan sin cerrar en cada entrega y en la nota final; se puede cerrar igual. Tres operaciones nuevas: `resumen`, `resumen.pdf` y `pendientes`.
 - **Evaluar la entrega final y cerrar la nota final** (`US-14.3.1`, RF-32 y RF-33, `ADR-044`, **con migración**: cuatro tablas nuevas, sin tocar las existentes). Pestaña nueva «Entrega final»: el material del grupo, el oral de cada estudiante de 1 a 10 y quién no se presentó, que queda en 4. Cognión calcula la nota de cada uno con los pesos del trabajo y muestra cuánto aporta cada parte, o dice qué falta. El oral que puso otro docente se ve después de poner el propio. Al cerrar se guardan las notas; si alguna cambió mientras se revisaba, no se cierra. Con la nota final cerrada no cambian los pesos, las entregas, los grupos ni las notas de entregas de las que sale: primero hay que reabrirla, y el mensaje dice cuál. Ocho operaciones nuevas bajo `/grupos/{id}/final` y `/trabajos-practicos/…/final/tablero`.

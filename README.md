@@ -9,6 +9,7 @@ Cognión es una aplicación web de evaluación de conocimiento inspirada en la d
 - **Sesión en vivo:** el docente conduce una sesión en clase, pregunta por pregunta; los alumnos responden desde el celular y ven el ranking.
 - **Período abierto:** una actividad evaluativa con apertura y cierre, que cada alumno resuelve por su cuenta.
 - **Banco de preguntas** por materia (verdadero/falso y opción múltiple), con importación desde un archivo JSON.
+- **Trabajos prácticos por grupos:** rúbricas por entrega, varios docentes por grupo, evaluación desde el celular y nota final con oral y material; cada estudiante ve las notas de su grupo.
 - **Cierre de comisión** con el resultado final de cada estudiante, criterio configurable y reporte en PDF.
 - **Constancia en PDF** de la evaluación finalizada, para el estudiante.
 - **Cuentas y roles:** administrador, docente y estudiante, con alta por autoregistro y alta directa del administrador; el estudiante se anota en sus materias desde «Mis materias».
@@ -16,7 +17,7 @@ Cognión es una aplicación web de evaluación de conocimiento inspirada en la d
 
 ## Estado
 
-**Versión `1.3.0`** (ver [`CHANGELOG.md`](CHANGELOG.md)). La matriz de trazabilidad dice qué está validado ([`docs/traceability/matrix.md`](docs/traceability/matrix.md)). Quedan sin implementar los KPIs históricos.
+**Versión `1.4.0`** (ver [`CHANGELOG.md`](CHANGELOG.md)). La matriz de trazabilidad dice qué está validado ([`docs/traceability/matrix.md`](docs/traceability/matrix.md)). Quedan sin implementar los KPIs históricos.
 
 ## Instalación
 
@@ -34,7 +35,7 @@ La guía única es [`docs/INSTALACION.md`](docs/INSTALACION.md). Hay tres camino
 
 ## Arquitectura
 
-Monolito modular con Clean Architecture dentro de cada contexto (Identidad, Banco de Preguntas, Actividad Evaluativa, Notificaciones y Analytics). Las reglas de dependencia las verifica `import-linter` en el CI.
+Monolito modular con Clean Architecture dentro de cada contexto (Identidad, Banco de Preguntas, Actividad Evaluativa, Trabajos prácticos, Notificaciones y Analytics). Las reglas de dependencia las verifica `import-linter` en el CI.
 
 - Descripción vigente, contrastada con el código de la `1.0.0`: [`docs/architecture/`](docs/architecture/README.md).
 - Decisiones y su porqué: [`docs/adr/`](docs/adr/).

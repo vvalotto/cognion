@@ -1,6 +1,6 @@
 # Incremento 14 — Evaluación de trabajos prácticos: plan
 
-> Estado documental: **vigente — plan definitivo aprobado por Víctor** (2027-01-01).
+> Estado documental: **cerrado en `BL-025`** (2027-01-02); plan definitivo aprobado por Víctor (2027-01-01).
 > Milestone: [Incremento 14](https://github.com/vvalotto/cognion/milestone/26).
 > Versión objetivo: `v1.4.0`, baseline `BL-025`.
 > Base: [descubrimiento](../../requirements/inc14-trabajos-practicos-descubrimiento.md) y
@@ -120,6 +120,13 @@ comisión con lo pendiente; las notas como estudiante, con todo cerrado y sin ni
 cerrada se rechazó y dijo qué grupo reabrir. Se corrigieron cuatro detalles de presentación.
 
 **Sin probar:** en un iPhone, y el tiempo que lleva evaluar un grupo (`RNF-USA-3`).
+
+### Cierre del incremento (2027-01-02)
+
+UAT sin hallazgos 🔴 ([reporte](../../../quality/reports/uat/inc14/report.md)) y
+[ArchitectAnalyst](../../../quality/reports/architectanalyst/BL-025-arquitectura.md) sin críticos nuevos. De la revisión de Víctor salieron
+tres pedidos de pantalla: la tarjeta en los inicios y la entrada por materias, hechos acá; y llevar esta estética al resto de la
+aplicación, que va en un incremento propio con su [maqueta aprobada](../../design/ux/wireframes-estetica-general.md).
 
 ## Decidido al especificar (Víctor, 2027-01-01)
 
