@@ -6,7 +6,7 @@
 | Fecha apertura | 2026-12-31 |
 | Fecha cierre | 2027-01-02 |
 | Git tag inicial | `v1.3.0` (`BL-024`) |
-| Git tag cierre | `v1.4.0` (sin publicar) |
+| Git tag cierre | `v1.4.0` |
 | Milestone | [Incremento 14](https://github.com/vvalotto/cognion/milestone/26) (7 Issues cerrados, 0 abiertos) |
 | Estado | ✅ Completado, con los límites de *No verificado* |
 | DoD | [Plan](../../docs/plans/inc14/inc14-trabajos-practicos-plan.md): tres iteraciones integradas; suite, contratos y guardas en verde; UAT sin hallazgos 🔴; documentación viva al día |
@@ -63,7 +63,7 @@ Capa 1, Capa 2 (HTTP, 81/81) sobre una copia migrada de una base de `v1.3.0`, y 
 
 ## Revisión funcional
 
-Víctor la empezó el 2027-01-02 sobre una instalación local. Pidió tres cambios de pantalla: dos están en esta versión; el tercero, llevar la estética de trabajos prácticos a toda la aplicación, va en un incremento propio (`docs/design/ux/wireframes-estetica-general.md`).
+Víctor la empezó el 2027-01-02 sobre una instalación local. Pidió tres cambios de pantalla: dos están en esta versión; el tercero, llevar la estética de trabajos prácticos a toda la aplicación, va en un incremento propio (`docs/design/ux/wireframes-estetica-general.md`). Dos dudas más al usarla, sin cambios en esta versión: el grupo que sigue aparece solo en el recuadro azul y no en la lista (decidió dejarlo así), y una comisión sin trabajo práctico no dice que los grupos se arman después de definirlo (anotado para ese incremento).
 
 ## Retrospectiva
 
@@ -73,3 +73,7 @@ Víctor la empezó el 2027-01-02 sobre una instalación local. Pidió tres cambi
 ## No verificado
 
 Evaluar en un iPhone y el tiempo que lleva cada grupo (`RNF-USA-3`, queda en Implementado); el trabajo práctico y los grupos reales de Gestión de Proyectos; uso en una clase; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; migración de una base grande.
+
+## Publicación (2027-01-02)
+
+PR [#865](https://github.com/vvalotto/cognion/pull/865) a `develop`, con su CI en verde; PR [#866](https://github.com/vvalotto/cognion/pull/866) a `main` (`f680ae5a`), mergeado sin esperar su CI, con el OK de Víctor, porque el contenido es el mismo que ya había pasado. Tag `v1.4.0`. CD del tag en verde: imagen `ghcr.io/vvalotto/cognion:v1.4.0` y [release](https://github.com/vvalotto/cognion/releases/tag/v1.4.0) con `cognion-1.4.0-instalacion.tar.gz`. La imagen publicada no se instaló en ningún servidor.
