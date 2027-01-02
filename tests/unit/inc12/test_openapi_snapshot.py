@@ -19,6 +19,13 @@ reporte; si cambia sin querer, este test lo atrapa.
 `US-13.3.2` suma las tres rutas del administrador sobre las inscripciones de una cuenta (83 y 110).
 `US-13.3.3` no suma rutas ni esquemas: documenta el rechazo nuevo de reabrir y activar.
 `US-13.3.4` retira las seis rutas de las invitaciones y del registro con link, y sus ocho esquemas (77 y 102).
+`US-14.1.1` suma las siete rutas de los trabajos prácticos y sus once esquemas (84 y 113).
+`US-14.1.2` suma las cinco rutas de los grupos y de sus docentes, con siete esquemas (89 y 120).
+`US-14.2.1` suma el tablero y las cuatro operaciones de la evaluación, con siete esquemas (94 y 127).
+`US-14.2.2` suma la revisión, el cierre y la reapertura, con ocho esquemas (97 y 135).
+`US-14.3.1` suma las siete rutas de la entrega final y la nota final, con diez esquemas (104 y 145).
+`US-14.3.2` suma el resumen, su PDF y los pendientes, con siete esquemas (107 y 152).
+`US-14.3.3` suma las dos rutas del estudiante, con siete esquemas (109 y 159).
 """
 
 from __future__ import annotations
@@ -42,5 +49,5 @@ def test_el_esquema_openapi_es_identico_a_la_instantanea() -> None:
 
 def test_la_instantanea_tiene_las_cifras_medidas() -> None:
     esperado = json.loads(INSTANTANEA.read_text(encoding="utf-8"))
-    assert len(esperado["paths"]) == 77
-    assert len(esperado["components"]["schemas"]) == 102
+    assert len(esperado["paths"]) == 109
+    assert len(esperado["components"]["schemas"]) == 159

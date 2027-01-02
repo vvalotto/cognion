@@ -10,8 +10,8 @@ profundizar en cada uno.
 
 Incluye:
 
-- el catálogo completo de los 5 BC identificados en `ARQ_v1.md`, con su responsabilidad y
-  fronteras a alto nivel;
+- el catálogo completo de los 6 BC (los 5 identificados en `ARQ_v1.md` y Trabajos Prácticos,
+  `ADR-044`), con su responsabilidad y fronteras a alto nivel;
 - la clasificación estratégica DDD (Core / Supporting / Generic) de cada uno;
 - el lenguaje ubicuo propio de cada BC.
 
@@ -36,6 +36,7 @@ de cómo colaboran en runtime (eso vive en `20-context-map-integrations.md`).
 | **Actividad Evaluativa** | Core Domain | Implementado (antes "Sesiones", ver `ADR-015`) — RF-11/RF-11b/RF-12/RF-13 (período abierto) `Validado`; RF-08/RF-09/RF-10 (modo en vivo, agregado hermano `ActividadEvaluativaPeriodoAbierto`/`ActividadEvaluativaEnVivo`) `Validado` | Incremento 3 (período abierto); Incremento 6 + 6-ADJ (modo en vivo) |
 | **Analytics** | Supporting | Implementado — RF-15 a RF-17 y RF-20 a RF-23 `Validado`; RF-18 `Planificado` | Incremento 4; ampliado en 5-ADJ, 6-ADJ |
 | **Notificaciones** | Generic | Implementado — RF-14 `Validado`, primer BC puramente reactivo (sin aggregate ni persistencia propia) | Incremento 5 |
+| **Trabajos Prácticos** | Supporting | Implementado (`ADR-044`) — RF-27 a RF-34 `Validado` | Incremento 14 |
 
 Estado de madurez por RF: ver `docs/traceability/matrix.md` (fuente de verdad de trazabilidad —
 esta tabla resume el estado del BC como módulo, no reemplaza la matriz).
@@ -100,9 +101,23 @@ Evaluativa (`ADR-006`) y desde Identidad (recuperación de contraseña), no cons
 **Nota:** Identidad envía el correo de recuperación por `notificaciones.publico`; el envío es el de
 `shared/frameworks/smtp.py` (`ADR-023`).
 
+### Trabajos Prácticos
+
+**Responsabilidad:** evaluación de trabajos prácticos por grupos con rúbricas y varios docentes (RF-27 a
+RF-34). Hoy cubre la definición (entregas, criterios, pesos de la nota y comisiones donde se usa), los grupos con su
+reparto entre docentes, la evaluación de cada docente, la nota de cada entrega y la nota final, con sus cierres, el
+resumen de la comisión con su PDF y lo que ve cada estudiante.
+
+**Lenguaje ubicuo:** TrabajoPractico, Entrega, Rúbrica, Criterio, Peso, Aplicación, Anulación, Grupo, Evaluación,
+Confirmación, Nota, Cierre, Reapertura.
+
+**Frontera:** está al mismo nivel que Actividad Evaluativa y ninguno conoce al otro. Consulta comisiones e inscripciones a
+Identidad y materias a Banco; esos dos le preguntan, a través de `src/composicion/`, si hay un trabajo
+práctico antes de borrar una comisión o una materia.
+
 ## Regla de comunicación entre BCs
 
-Ningún BC importa código de otro fuera de `frameworks/adapters/`. Toda comunicación cruza por puertos definidos en `entities/ports/` del BC consumidor, y su implementación es un adaptador en `frameworks/adapters/`. Las capas dentro de cada BC (`entities ← use_cases ← interface_adapters ← frameworks`) y este aislamiento **los hace cumplir `import-linter` en el CI** (`uv run lint-imports`, 12 contratos en `pyproject.toml`); el detalle está en `20-context-map-integrations.md`.
+Ningún BC importa código de otro fuera de `frameworks/adapters/`. Toda comunicación cruza por puertos definidos en `entities/ports/` del BC consumidor, y su implementación es un adaptador en `frameworks/adapters/`. Las capas dentro de cada BC (`entities ← use_cases ← interface_adapters ← frameworks`) y este aislamiento **los hace cumplir `import-linter` en el CI** (`uv run lint-imports`, 13 contratos en `pyproject.toml`); el detalle está en `20-context-map-integrations.md`.
 
 Excepciones documentadas:
 - Actividad Evaluativa → Notificaciones por llamada directa a sus casos de uso (`ADR-006`).
@@ -113,4 +128,4 @@ Excepciones documentadas:
 
 ## Siguiente paso
 
-El detalle de cada BC por dentro está en `10` a `14-componentes-<bc>.md`; las relaciones entre ellos, en `20-context-map-integrations.md`; el modelo de dominio, en `docs/design/domain/`.
+El detalle de cada BC por dentro está en `10` a `15-componentes-<bc>.md`; las relaciones entre ellos, en `20-context-map-integrations.md`; el modelo de dominio, en `docs/design/domain/`.

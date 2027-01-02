@@ -1,9 +1,20 @@
+import {
+  BookOpen,
+  ChartColumn,
+  ClipboardCheck,
+  House,
+  NotebookPen,
+  Users,
+  type LucideIcon,
+} from "lucide-react"
 import { Link, useLocation } from "react-router"
 
 import type { Rol } from "@/lib/session"
 
 interface ItemNav {
   label: string
+  /** Acompaña al texto, nunca lo reemplaza (`wireframes-trabajos-practicos.md` §6). */
+  icono: LucideIcon
   to: string
   /** Otras rutas en las que este ítem se resalta (ej. las Comisiones cuelgan de Materias). */
   tambienActivoEn?: string[]
@@ -11,22 +22,24 @@ interface ItemNav {
 
 const ITEMS_POR_ROL: Record<Rol, ItemNav[]> = {
   docente: [
-    { label: "Inicio", to: "/" },
-    { label: "Banco de Preguntas", to: "/materias" },
-    { label: "Actividades", to: "/actividad-evaluativa/materias" },
-    { label: "Reportes", to: "/analytics" },
+    { label: "Inicio", icono: House, to: "/" },
+    { label: "Banco de Preguntas", icono: BookOpen, to: "/materias" },
+    { label: "Actividades", icono: NotebookPen, to: "/actividad-evaluativa/materias" },
+    { label: "Trabajos prácticos", icono: ClipboardCheck, to: "/trabajos-practicos" },
+    { label: "Reportes", icono: ChartColumn, to: "/analytics" },
   ],
   estudiante: [
-    { label: "Inicio", to: "/" },
-    { label: "Mis materias", to: "/mis-materias" },
-    { label: "Mis Actividades", to: "/mis-actividades" },
-    { label: "Mi Desempeño", to: "/analytics/mi-desempeno" },
+    { label: "Inicio", icono: House, to: "/" },
+    { label: "Mis materias", icono: BookOpen, to: "/mis-materias" },
+    { label: "Mis Actividades", icono: NotebookPen, to: "/mis-actividades" },
+    { label: "Trabajos prácticos", icono: ClipboardCheck, to: "/mis-trabajos-practicos" },
+    { label: "Mi Desempeño", icono: ChartColumn, to: "/analytics/mi-desempeno" },
   ],
   administrador: [
-    { label: "Inicio", to: "/" },
+    { label: "Inicio", icono: House, to: "/" },
     // Las Comisiones se gestionan desde el detalle de cada Materia (revisión manual 2026-09-26).
-    { label: "Materias", to: "/materias", tambienActivoEn: ["/comisiones"] },
-    { label: "Cuentas", to: "/cuentas" },
+    { label: "Materias", icono: BookOpen, to: "/materias", tambienActivoEn: ["/comisiones"] },
+    { label: "Cuentas", icono: Users, to: "/cuentas" },
   ],
 }
 
@@ -56,10 +69,11 @@ export function AppNav({ rol }: { rol: Rol }) {
             aria-current={activo ? "page" : undefined}
             className={
               activo
-                ? "border-b-2 border-primary px-3.5 py-3 text-[13px] font-bold text-primary"
-                : "border-b-2 border-transparent px-3.5 py-3 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+                ? "inline-flex items-center gap-1.5 border-b-2 border-primary px-3.5 py-3 text-[13px] font-bold text-primary"
+                : "inline-flex items-center gap-1.5 border-b-2 border-transparent px-3.5 py-3 text-[13px] font-medium text-muted-foreground hover:text-foreground"
             }
           >
+            <item.icono aria-hidden="true" className="size-4 flex-none" />
             {item.label}
           </Link>
         )

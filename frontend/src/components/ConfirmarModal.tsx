@@ -11,6 +11,10 @@ interface ConfirmarModalProps {
   ocupado?: boolean
   /** Sin acción que confirmar: el diálogo solo informa y se cierra con «Entendido». */
   soloAviso?: boolean
+  /** Falta elegir o completar algo dentro del diálogo. */
+  confirmarDeshabilitado?: boolean
+  /** Botones de 44 px, para pantallas que se usan desde el celular. */
+  botonesGrandes?: boolean
   onConfirmar: () => void
   onCancelar: () => void
 }
@@ -26,10 +30,13 @@ export function ConfirmarModal({
   variante = "normal",
   ocupado = false,
   soloAviso = false,
+  confirmarDeshabilitado = false,
+  botonesGrandes = false,
   onConfirmar,
   onCancelar,
 }: ConfirmarModalProps) {
   const idTitulo = useId()
+  const altoDeBoton = botonesGrandes ? "h-11 px-4" : undefined
   const cancelarRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
@@ -59,14 +66,22 @@ export function ConfirmarModal({
         </h2>
         <div className="mt-2 text-sm">{children}</div>
         <div className="mt-4 flex justify-end gap-2">
-          <Button type="button" variant="outline" ref={cancelarRef} disabled={ocupado} onClick={onCancelar}>
+          <Button
+            type="button"
+            variant="outline"
+            className={altoDeBoton}
+            ref={cancelarRef}
+            disabled={ocupado}
+            onClick={onCancelar}
+          >
             {soloAviso ? "Entendido" : "Cancelar"}
           </Button>
           {!soloAviso && (
             <Button
               type="button"
               variant={variante === "peligro" ? "destructive-solid" : "default"}
-              disabled={ocupado}
+              className={altoDeBoton}
+              disabled={ocupado || confirmarDeshabilitado}
               onClick={onConfirmar}
             >
               {etiquetaConfirmar}

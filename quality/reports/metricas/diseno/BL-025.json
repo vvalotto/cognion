@@ -1,0 +1,565 @@
+{
+  "tamano": {
+    "archivos": 579,
+    "sloc": 25906,
+    "clases": 1057
+  },
+  "complejidad": {
+    "funciones": 2153,
+    "max": 10,
+    "mediana": 1,
+    "p90": 4,
+    "promedio": 1.77,
+    "conteo": {
+      "1": 1382,
+      "2": 358,
+      "3": 190,
+      "4": 93,
+      "5": 64,
+      "6": 33,
+      "7": 13,
+      "8": 10,
+      "9": 8,
+      "10": 2
+    },
+    "rangos": {
+      "A": 2087,
+      "B": 66
+    },
+    "mayores": [
+      [
+        10,
+        "src.analytics.frameworks.adapters.sesion_en_vivo_desempeno_consulta_port_in_process:_sesiones_finalizadas"
+      ],
+      [
+        10,
+        "src.trabajos_practicos.entities.docente_de_final:DocenteDeFinal.cerrar"
+      ],
+      [
+        9,
+        "src.actividad_evaluativa.use_cases.iniciar_evaluacion:IniciarEvaluacionUseCase.execute"
+      ],
+      [
+        9,
+        "src.analytics.use_cases.obtener_completitud_por_actividad:_resumen_de"
+      ],
+      [
+        9,
+        "src.banco_preguntas.frameworks.api.lectura_de_importacion:_leer_pregunta"
+      ]
+    ]
+  },
+  "mantenibilidad": {
+    "min": 38.1,
+    "mediana": 100.0,
+    "rangos": {
+      "A": 579
+    },
+    "menores": [
+      [
+        38.1,
+        "src.trabajos_practicos.interface_adapters.presenters.revision_presenter"
+      ],
+      [
+        38.8,
+        "src.trabajos_practicos.entities.errors"
+      ],
+      [
+        40.0,
+        "src.identidad.publico"
+      ],
+      [
+        40.8,
+        "src.banco_preguntas.interface_adapters.importadores.json_importador"
+      ],
+      [
+        41.5,
+        "src.actividad_evaluativa.interface_adapters.presenters.sesion_en_vivo_presenter"
+      ]
+    ]
+  },
+  "clases": {
+    "wmc": {
+      "max": 25,
+      "mediana": 1,
+      "p90": 6,
+      "conteo": {
+        "0": 498,
+        "1": 172,
+        "2": 93,
+        "3": 75,
+        "4": 44,
+        "5": 45,
+        "6": 27,
+        "7": 23,
+        "8": 8,
+        "9": 10,
+        "10": 8,
+        "11": 8,
+        "12": 7,
+        "13": 5,
+        "14": 8,
+        "15": 5,
+        "16": 4,
+        "17": 1,
+        "18": 2,
+        "19": 4,
+        "20": 1,
+        "21": 1,
+        "22": 2,
+        "23": 2,
+        "24": 3,
+        "25": 1
+      },
+      "mayores": [
+        [
+          25,
+          "src.analytics.frameworks.adapters.evaluacion_desempeno_consulta_port_in_process:EvaluacionDesempenoConsultaPortInProcess"
+        ],
+        [
+          24,
+          "src.identidad.entities.usuario:Usuario"
+        ],
+        [
+          24,
+          "src.identidad.frameworks.repositories.usuario_repository:SQLAlchemyUsuarioRepository"
+        ],
+        [
+          24,
+          "src.identidad.publico:ComisionesDeIdentidad"
+        ],
+        [
+          23,
+          "src.trabajos_practicos.entities.docente_de_final:DocenteDeFinal"
+        ]
+      ]
+    },
+    "cbo": {
+      "max": 12,
+      "mediana": 2,
+      "p90": 7,
+      "conteo": {
+        "0": 59,
+        "1": 278,
+        "2": 232,
+        "3": 152,
+        "4": 76,
+        "5": 79,
+        "6": 53,
+        "7": 42,
+        "8": 30,
+        "9": 27,
+        "10": 12,
+        "11": 7,
+        "12": 10
+      },
+      "mayores": [
+        [
+          12,
+          "src.actividad_evaluativa.entities.actividad_evaluativa_periodo_abierto:ActividadEvaluativaPeriodoAbierto"
+        ],
+        [
+          12,
+          "src.actividad_evaluativa.entities.evaluacion:Evaluacion"
+        ],
+        [
+          12,
+          "src.actividad_evaluativa.use_cases.cerrar_pregunta_actual:CerrarPreguntaActualUseCase"
+        ],
+        [
+          12,
+          "src.actividad_evaluativa.use_cases.iniciar_evaluacion:IniciarEvaluacionUseCase"
+        ],
+        [
+          12,
+          "src.actividad_evaluativa.use_cases.iniciar_sesion_en_vivo:IniciarSesionEnVivoUseCase"
+        ]
+      ]
+    },
+    "lcom": {
+      "max": 5,
+      "mediana": 0,
+      "p90": 1,
+      "conteo": {
+        "0": 726,
+        "1": 320,
+        "2": 9,
+        "3": 1,
+        "5": 1
+      },
+      "mayores": [
+        [
+          5,
+          "src.identidad.entities.usuario:Usuario"
+        ],
+        [
+          3,
+          "src.settings:Settings"
+        ],
+        [
+          2,
+          "src.actividad_evaluativa.entities.actividad_evaluativa_en_vivo:ActividadEvaluativaEnVivo"
+        ],
+        [
+          2,
+          "src.actividad_evaluativa.entities.evaluacion:Evaluacion"
+        ],
+        [
+          2,
+          "src.actividad_evaluativa.frameworks.repositories.actividad_query_repository:SQLAlchemyActividadQueryRepository"
+        ]
+      ]
+    },
+    "dit": {
+      "max": 4,
+      "mediana": 1,
+      "p90": 4,
+      "conteo": {
+        "1": 537,
+        "2": 267,
+        "3": 109,
+        "4": 144
+      },
+      "mayores": [
+        [
+          4,
+          "src.actividad_evaluativa.entities.errors:ActividadConEvaluaciones"
+        ],
+        [
+          4,
+          "src.actividad_evaluativa.entities.errors:ActividadNoExiste"
+        ],
+        [
+          4,
+          "src.actividad_evaluativa.entities.errors:ActividadSinPreguntasSuficientes"
+        ],
+        [
+          4,
+          "src.actividad_evaluativa.entities.errors:ActividadYaCerrada"
+        ],
+        [
+          4,
+          "src.actividad_evaluativa.entities.errors:CantidadIntentosInvalida"
+        ]
+      ]
+    }
+  },
+  "acoplamiento": {
+    "paquetes": {
+      "actividad_evaluativa.entities": {
+        "ca": 5,
+        "ce": 1,
+        "i": 0.17,
+        "a": 0.14,
+        "d": 0.69
+      },
+      "actividad_evaluativa.frameworks": {
+        "ca": 3,
+        "ce": 10,
+        "i": 0.77,
+        "a": 0.0,
+        "d": 0.23
+      },
+      "actividad_evaluativa.interface_adapters": {
+        "ca": 1,
+        "ce": 3,
+        "i": 0.75,
+        "a": 0.0,
+        "d": 0.25
+      },
+      "actividad_evaluativa.publico": {
+        "ca": 1,
+        "ce": 2,
+        "i": 0.67,
+        "a": 0.0,
+        "d": 0.33
+      },
+      "actividad_evaluativa.use_cases": {
+        "ca": 2,
+        "ce": 2,
+        "i": 0.5,
+        "a": 0.0,
+        "d": 0.5
+      },
+      "analytics.entities": {
+        "ca": 3,
+        "ce": 1,
+        "i": 0.25,
+        "a": 0.24,
+        "d": 0.51
+      },
+      "analytics.frameworks": {
+        "ca": 1,
+        "ce": 11,
+        "i": 0.92,
+        "a": 0.0,
+        "d": 0.08
+      },
+      "analytics.interface_adapters": {
+        "ca": 1,
+        "ce": 2,
+        "i": 0.67,
+        "a": 0.0,
+        "d": 0.33
+      },
+      "analytics.use_cases": {
+        "ca": 2,
+        "ce": 2,
+        "i": 0.5,
+        "a": 0.0,
+        "d": 0.5
+      },
+      "app": {
+        "ca": 1,
+        "ce": 8,
+        "i": 0.89,
+        "a": null,
+        "d": null
+      },
+      "banco_preguntas.entities": {
+        "ca": 5,
+        "ce": 1,
+        "i": 0.17,
+        "a": 0.14,
+        "d": 0.69
+      },
+      "banco_preguntas.frameworks": {
+        "ca": 4,
+        "ce": 7,
+        "i": 0.64,
+        "a": 0.0,
+        "d": 0.36
+      },
+      "banco_preguntas.interface_adapters": {
+        "ca": 1,
+        "ce": 2,
+        "i": 0.67,
+        "a": 0.0,
+        "d": 0.33
+      },
+      "banco_preguntas.publico": {
+        "ca": 4,
+        "ce": 3,
+        "i": 0.43,
+        "a": 0.0,
+        "d": 0.57
+      },
+      "banco_preguntas.use_cases": {
+        "ca": 2,
+        "ce": 1,
+        "i": 0.33,
+        "a": 0.0,
+        "d": 0.67
+      },
+      "composicion": {
+        "ca": 1,
+        "ce": 12,
+        "i": 0.92,
+        "a": 0.0,
+        "d": 0.08
+      },
+      "identidad.entities": {
+        "ca": 4,
+        "ce": 1,
+        "i": 0.2,
+        "a": 0.21,
+        "d": 0.59
+      },
+      "identidad.frameworks": {
+        "ca": 3,
+        "ce": 8,
+        "i": 0.73,
+        "a": 0.0,
+        "d": 0.27
+      },
+      "identidad.interface_adapters": {
+        "ca": 1,
+        "ce": 3,
+        "i": 0.75,
+        "a": 0.0,
+        "d": 0.25
+      },
+      "identidad.publico": {
+        "ca": 5,
+        "ce": 2,
+        "i": 0.29,
+        "a": 0.0,
+        "d": 0.71
+      },
+      "identidad.use_cases": {
+        "ca": 2,
+        "ce": 2,
+        "i": 0.5,
+        "a": 0.0,
+        "d": 0.5
+      },
+      "notificaciones.entities": {
+        "ca": 4,
+        "ce": 1,
+        "i": 0.2,
+        "a": 0.4,
+        "d": 0.4
+      },
+      "notificaciones.frameworks": {
+        "ca": 2,
+        "ce": 2,
+        "i": 0.5,
+        "a": 0.0,
+        "d": 0.5
+      },
+      "notificaciones.interface_adapters": {
+        "ca": 0,
+        "ce": 0,
+        "i": null,
+        "a": null,
+        "d": null
+      },
+      "notificaciones.publico": {
+        "ca": 2,
+        "ce": 3,
+        "i": 0.6,
+        "a": 0.0,
+        "d": 0.4
+      },
+      "notificaciones.use_cases": {
+        "ca": 1,
+        "ce": 1,
+        "i": 0.5,
+        "a": 0.0,
+        "d": 0.5
+      },
+      "servidor": {
+        "ca": 0,
+        "ce": 1,
+        "i": 1.0,
+        "a": 0.0,
+        "d": 0.0
+      },
+      "settings": {
+        "ca": 4,
+        "ce": 0,
+        "i": 0.0,
+        "a": 0.0,
+        "d": 1.0
+      },
+      "shared.entities": {
+        "ca": 22,
+        "ce": 0,
+        "i": 0.0,
+        "a": 0.21,
+        "d": 0.79
+      },
+      "shared.frameworks": {
+        "ca": 8,
+        "ce": 2,
+        "i": 0.2,
+        "a": 0.0,
+        "d": 0.8
+      },
+      "shared.interface_adapters": {
+        "ca": 5,
+        "ce": 1,
+        "i": 0.17,
+        "a": null,
+        "d": null
+      },
+      "trabajos_practicos.entities": {
+        "ca": 3,
+        "ce": 1,
+        "i": 0.25,
+        "a": 0.1,
+        "d": 0.65
+      },
+      "trabajos_practicos.frameworks": {
+        "ca": 2,
+        "ce": 8,
+        "i": 0.8,
+        "a": 0.0,
+        "d": 0.2
+      },
+      "trabajos_practicos.interface_adapters": {
+        "ca": 1,
+        "ce": 2,
+        "i": 0.67,
+        "a": 0.0,
+        "d": 0.33
+      },
+      "trabajos_practicos.publico": {
+        "ca": 1,
+        "ce": 1,
+        "i": 0.5,
+        "a": 0.0,
+        "d": 0.5
+      },
+      "trabajos_practicos.use_cases": {
+        "ca": 2,
+        "ce": 2,
+        "i": 0.5,
+        "a": 0.0,
+        "d": 0.5
+      }
+    },
+    "contextos": {
+      "actividad_evaluativa": [
+        "banco_preguntas",
+        "identidad",
+        "notificaciones",
+        "settings",
+        "shared"
+      ],
+      "analytics": [
+        "actividad_evaluativa",
+        "banco_preguntas",
+        "identidad",
+        "shared"
+      ],
+      "banco_preguntas": [
+        "identidad",
+        "shared"
+      ],
+      "identidad": [
+        "notificaciones",
+        "settings",
+        "shared"
+      ],
+      "notificaciones": [
+        "shared"
+      ],
+      "shared": [
+        "settings"
+      ],
+      "trabajos_practicos": [
+        "banco_preguntas",
+        "identidad",
+        "shared"
+      ]
+    },
+    "ciclos": {
+      "modulos": [],
+      "paquetes": [],
+      "contextos": []
+    }
+  },
+  "arquitectura": {
+    "casos_de_uso": 129,
+    "entidades": 149,
+    "puertos": 62,
+    "adaptadores": 22,
+    "repositorios": 29,
+    "violaciones_de_capas": [],
+    "pureza_del_dominio": 100.0,
+    "dominio_con_terceros": []
+  },
+  "verificacion": {
+    "cobertura": {
+      "fecha": "2027-01-02",
+      "total": 98.49,
+      "entities": 99.98,
+      "use_cases": 98.89,
+      "interface_adapters": 98.86,
+      "frameworks": 97.19
+    },
+    "sloc_tests": 76180,
+    "tests_por_codigo": 2.94
+  }
+}

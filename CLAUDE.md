@@ -23,13 +23,13 @@ Documentos de definición (no se modifican retroactivamente):
 
 > La historia del proyecto está solo en las baselines (`.cm/baselines/BL-NNN-*.md`); evidencia por US en `docs/reports/incN/`. `docs/historial/ESTADO-HISTORICO.md` quedó congelado. Qué documentación es viva y cuál es evidencia: `docs/inventario/DOCUMENTATION-MAP.md` §5.
 
-**Última baseline: `BL-024` (2026-12-21, tag `v1.3.0`, publicada)** — Incremento 13, un estudiante en varias materias (`docs/plans/inc13/plan.md`), cerrado: inscripción como registro propio (`ADR-042`, `RF-26`), «Mis materias», baja e inscripción por docente y administrador, y retiro de las invitaciones (`ADR-043`, `RF-01` retirado; dos migraciones). Suite 3829 tests, cobertura 98.14 %, 1025 de Vitest, 12 contratos de `import-linter`; UAT sin hallazgos 🔴 (`quality/reports/uat/inc13/`). **Revisión funcional de Víctor (2026-12-22):** sin hallazgos, instalación local con iPhone e iPad (alcance en `BL-024`). **No verificado:** servidor con dominio, certificado y firewall (Issue #624; destino previsto: un servidor de la Facultad), envío real de correo, uso en una clase. Antes: `BL-023` (`v1.2.3`), `BL-022`, `BL-021`, `BL-020` (`v1.2.0`), `BL-019` (`v1.1.0`, Incremento 12, declarada estable).
+**Última baseline: `BL-025` (2027-01-02, `v1.4.0`, sin publicar)** — Incremento 14, evaluación de trabajos prácticos por grupos (`docs/plans/inc14/inc14-trabajos-practicos-plan.md`), cerrado: contexto nuevo Trabajos prácticos (`ADR-044`, `RF-27` a `RF-34`; cinco migraciones que solo agregan tablas). Suite 4256 tests, cobertura 98.49 %, 1141 de Vitest, 13 contratos de `import-linter`; UAT sin hallazgos 🔴 (`quality/reports/uat/inc14/`). **No verificado:** evaluar en un iPhone y el tiempo por grupo (`RNF-USA-3`), servidor con dominio, certificado y firewall (Issue #624; destino previsto: un servidor de la Facultad), envío real de correo, uso en una clase. Antes: `BL-024` (`v1.3.0`, última publicada), `BL-023` (`v1.2.3`), `BL-022`, `BL-021`, `BL-020` (`v1.2.0`), `BL-019` (`v1.1.0`, declarada estable).
 
-**Alcance funcional:** Incrementos 0 a 6, sus ajustes (3-ADJ a 7-ADJ) y las mejoras de `v1.2.0` y las correcciones de `v1.2.1`, `v1.2.2` y `v1.2.3`, cerrados y mergeados a `main`. RF-02 a RF-17 y RF-19 a RF-26 en **Validado** (`RF-01` retirado) (matriz en `docs/traceability/matrix.md`; `RF-07` importa desde JSON y no desde PDF, `ADR-036`). Queda en alcance v1 sin implementar **RF-18** (KPIs históricos, diferido sin incremento).
+**Alcance funcional:** Incrementos 0 a 6, sus ajustes (3-ADJ a 7-ADJ) y las mejoras de `v1.2.0` y las correcciones de `v1.2.1`, `v1.2.2` y `v1.2.3`, cerrados y mergeados a `main`. RF-02 a RF-17 y RF-19 a RF-34 en **Validado** (`RF-01` retirado) (matriz en `docs/traceability/matrix.md`; `RF-07` importa desde JSON y no desde PDF, `ADR-036`). Queda en alcance v1 sin implementar **RF-18** (KPIs históricos, diferido sin incremento).
 
 **Despliegue:** (Incremento 10, cerrado en `BL-016`) paquete de instalación por versión con `deploy/servidor/` para Linux con Docker y guía única `docs/INSTALACION.md`. Antes: primera versión instalable y operable local en la Mac de Víctor (`docs/plans/DESPLIEGUE-LOCAL.md`, `ENTORNO=local`). Despliegue de prueba en una VM `e2-micro` de GCP con la cuenta personal de Víctor (`ADR-025`, `docs/plans/DESPLIEGUE-GCP.md`, scripts en `deploy/gcp/`): verificado una vez y destruido el 2026-10-24 por costo; se retoma con `v0.9.1`. Las Iteraciones 2 y 3 del Incremento 8 (CD, staging, backup, observabilidad) siguen en standby a la espera del convenio institucional con Google; 17 Issues en el [Milestone diferido](https://github.com/vvalotto/cognion/milestone/17). Pendientes de operación: costo real de la IP pública, backup a Cloud Storage, runbook.
 
-**En curso:** nada. Lo que aparezca en `v1.3.0` se corrige en `1.3.x`.
+**En curso:** publicar `v1.4.0`. Después, un incremento propio para llevar la estética de trabajos prácticos al resto de la aplicación, con la maqueta aprobada (`docs/design/ux/wireframes-estetica-general.md`).
 
 **Reglas operativas vigentes:**
 - Los tests de integración y BDD vacían la base a la que apunte `DATABASE_URL`: usar siempre una base descartable inline (`DATABASE_URL=... pytest ...`), nunca la de desarrollo. `tests/conftest.py` corta la corrida (exit 4) si el nombre de la base no termina en `_test`. `tests/unit/` no toca la base.
@@ -75,7 +75,7 @@ Se deriva con `ls`; mapa documental en `docs/inventario/DOCUMENTATION-MAP.md`. C
 
 ## Arquitectura interna — reglas no negociables
 
-Monolito modular con **Clean Architecture** interna. Bounded Contexts: Actividad Evaluativa (Core, antes "Sesiones" — ver `ADR-015`), Banco de Preguntas, Identidad, Notificaciones, Analytics.
+Monolito modular con **Clean Architecture** interna. Bounded Contexts: Actividad Evaluativa (Core, antes "Sesiones" — ver `ADR-015`), Banco de Preguntas, Identidad, Notificaciones, Analytics y Trabajos prácticos (`ADR-044`).
 
 ```
 src/<bc>/
@@ -85,9 +85,9 @@ src/<bc>/
 └── frameworks/         → FastAPI, SQLAlchemy, WebSockets — implementa puertos
 ```
 
-**Regla de imports:** las capas internas nunca importan capas externas. Comunicación entre BCs: el BC consumidor define un puerto en su `entities/ports/` y lo implementa un adaptador en su `frameworks/adapters/`; ese adaptador es el único lugar donde se importa de otro BC, y debe hacerlo contra la interfaz del proveedor, `src/<bc>/publico.py` (`ADR-033`). Cada contexto proveedor la publica (Banco, Identidad, Actividad Evaluativa y Notificaciones) salvo la lectura de datos de Analytics, que `ADR-026` acepta. Las dependencias siguen el orden `analytics → actividad_evaluativa → banco_preguntas → identidad → notificaciones`; las tres que iban al revés (materias y evaluaciones en Identidad, comisiones en Notificaciones) las declara el consumidor en `frameworks/conexiones.py` y las registra `src/composicion/` desde `src/app.py` (`ADR-033`; un contrato impide que un contexto la importe). Fuera de `frameworks/adapters/`, nunca imports entre BCs. `shared/` es la única excepción transversal: puede tener las 4 capas (`entities/`, `use_cases/`, `interface_adapters/`, `frameworks/`) cuando el contenido es genuinamente transversal — sin lógica de negocio de un BC específico — no solo `entities/` (`ADR-017` para `shared/frameworks/db.py`, `ADR-019` para JWT/RBAC en `shared/entities/`+`frameworks/security/`+`interface_adapters/security/`). Cada BC sigue armando su propio composition root en `frameworks/dependencies.py`, importando de `shared` — nunca de otro BC.
+**Regla de imports:** las capas internas nunca importan capas externas. Comunicación entre BCs: el BC consumidor define un puerto en su `entities/ports/` y lo implementa un adaptador en su `frameworks/adapters/`; ese adaptador es el único lugar donde se importa de otro BC, y debe hacerlo contra la interfaz del proveedor, `src/<bc>/publico.py` (`ADR-033`). Cada contexto proveedor la publica (Banco, Identidad, Actividad Evaluativa, Trabajos prácticos y Notificaciones) salvo la lectura de datos de Analytics, que `ADR-026` acepta. Las dependencias siguen el orden `analytics → actividad_evaluativa | trabajos_practicos → banco_preguntas → identidad → notificaciones` (los dos del medio no se conocen); las cinco que van al revés (materias, evaluaciones y uso de la comisión en Identidad, uso de la materia en Banco, comisiones en Notificaciones) las declara el consumidor en `frameworks/conexiones.py` y las registra `src/composicion/` desde `src/app.py` (`ADR-033`; un contrato impide que un contexto la importe). Fuera de `frameworks/adapters/`, nunca imports entre BCs. `shared/` es la única excepción transversal: puede tener las 4 capas (`entities/`, `use_cases/`, `interface_adapters/`, `frameworks/`) cuando el contenido es genuinamente transversal — sin lógica de negocio de un BC específico — no solo `entities/` (`ADR-017` para `shared/frameworks/db.py`, `ADR-019` para JWT/RBAC en `shared/entities/`+`frameworks/security/`+`interface_adapters/security/`). Cada BC sigue armando su propio composition root en `frameworks/dependencies.py`, importando de `shared` — nunca de otro BC.
 
-**Estas reglas las hace cumplir `import-linter` en el CI** (`uv run lint-imports`, contratos en `[tool.importlinter]` de `pyproject.toml`): capas dentro de cada BC, solo `frameworks/adapters/` importa de otro BC, `shared` no importa de ningún BC, y solo Analytics lee los modelos ORM de otro BC (`ADR-026`; las tres excepciones que quedaban, #600 a #602, se migraron en la Iteración 4 del Incremento 9 y ya no figuran en `ignore_imports`). Todo repositorio SQL vive en `src/<bc>/frameworks/repositories/` (`US-12.2.3`): el contrato de capas ya no tiene excepciones y tres contratos más (Identidad, Banco y Actividad Evaluativa) les prohíben importar de otro contexto. Los errores de dominio heredan de una categoría de `shared/entities/errors.py` y un único manejador (`ADR-029`) los traduce a HTTP: los routers no importan errores (contrato de `import-linter`) salvo 4 traducciones locales. Los controllers presentan: devuelven un tipo de salida armado en `interface_adapters/presenters/` (`ADR-031`) y los routers no importan entidades ni puertos del dominio (otro contrato; quedan tres enums de entrada declarados). Un test fija las listas de excepciones que quedan (los `commit()`, los `raise HTTPException` de los routers y los `ignore_imports`): no pueden crecer, y las historias de la Iteración 2 las vacían (`tests/unit/inc12/test_guardas_con_excepciones.py`).
+**Estas reglas las hace cumplir `import-linter` en el CI** (`uv run lint-imports`, contratos en `[tool.importlinter]` de `pyproject.toml`): capas dentro de cada BC, solo `frameworks/adapters/` importa de otro BC, `shared` no importa de ningún BC, y solo Analytics lee los modelos ORM de otro BC (`ADR-026`; las tres excepciones que quedaban, #600 a #602, se migraron en la Iteración 4 del Incremento 9 y ya no figuran en `ignore_imports`). Todo repositorio SQL vive en `src/<bc>/frameworks/repositories/` (`US-12.2.3`): el contrato de capas ya no tiene excepciones y un contrato por contexto (Identidad, Banco, Actividad Evaluativa y Trabajos prácticos) les prohíbe importar de otro contexto. Los errores de dominio heredan de una categoría de `shared/entities/errors.py` y un único manejador (`ADR-029`) los traduce a HTTP: los routers no importan errores (contrato de `import-linter`) salvo 4 traducciones locales. Los controllers presentan: devuelven un tipo de salida armado en `interface_adapters/presenters/` (`ADR-031`) y los routers no importan entidades ni puertos del dominio (otro contrato; quedan tres enums de entrada declarados). Un test fija las listas de excepciones que quedan (los `commit()`, los `raise HTTPException` de los routers y los `ignore_imports`): no pueden crecer, y las historias de la Iteración 2 las vacían (`tests/unit/inc12/test_guardas_con_excepciones.py`).
 
 ---
 
@@ -166,22 +166,21 @@ el merge es a la rama default.
 
 **Notas operativas críticas:**
 - DesignReviewer se corre con `scripts/calidad.sh --backend`, que ya pasa la configuración del proyecto.
-- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 151, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
+- **Trinquete de advertencias de DesignReviewer** (`IQ-02`): `quality/designreviewer-limite.json` fija el tope del total y de cada tipo (hoy 161, con `max_method_lines = 40` y `max_demeter_depth = 2`); ninguno puede subir. Cuando mejora: `python scripts/trinquete_designreviewer.py --bajar` y commitear el archivo. Subir un tope se escribe a mano en ese archivo, con su motivo.
 - Umbrales de `[tool.designreviewer]` se calibran **al inicio de cada Incremento completo**, no US por US.
-- El check de tipos integrado en CodeGuard (`software_limpio`) invoca mypy sin `--cache-dir`
-  y con timeout de 10s — en corridas en frío puede superar ese tiempo y el check queda mudo
-  (ni aprueba ni reporta error real), dejando pasar errores de tipo reales sin aviso. Bug
-  reportado: `vvalotto/software_limpio#70`. Mientras se corrige ahí, el hook `mypy` dedicado
-  (arriba, sobre `src/` completo, mismo comando que CI) es la fuente de verdad local para
-  tipos — bloquea el commit si hay errores reales.
+- El hook `mypy` dedicado (sobre `src/` completo, mismo comando que el CI) es la fuente de verdad local para tipos y
+  bloquea el commit. El check de tipos de CodeGuard solo advierte; quedaba mudo por un timeout
+  (`vvalotto/software_limpio#70`), corregido en `quality-agents` 0.5.0.
+- **`quality-agents` está fijado por etiqueta** (`v0.5.1` en `pyproject.toml`): cambiar de versión puede sumar
+  analizadores y mover el tope del trinquete, así que se hace al inicio de un Incremento.
 - **`ArchitectAnalyst` se corre al cierre de cada Incremento** (decisión de Víctor, 2026-12-16; reemplaza la
   exclusión de `IQ-03`), siempre con `--config pyproject.toml` y generando `coverage.json` antes
-  (`pytest --cov=src --cov-report=json`, sobre base descartable). Parte de lo que informa es ruido conocido
-  («Zone of Pain», cohesión relacional y God Package por el bug upstream
-  [`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77)): el reporte lo separa de los
-  hallazgos reales. Detalle en `docs/specs/ajustes/US-ADJ-13.md` y `US-ADJ-19.md`. `LayerViolationsAnalyzer` no detecta
-  nada: las capas y los contextos los hace cumplir **`import-linter`** (`uv run lint-imports`, contratos en
-  `pyproject.toml`; violación sembrada por contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
+  (`pytest --cov=src --cov-report=json`, sobre base descartable). Informa, no bloquea. Hasta `BL-024` calculaba
+  `Ca = Ce = 0` ([`vvalotto/software_limpio#77`](https://github.com/vvalotto/software_limpio/issues/77)); la 0.5.1 lo
+  corrige: los valores **no se comparan** con los de baselines anteriores y los hallazgos de distancia se leen como
+  datos reales, ya no como ruido. `LayerViolationsAnalyzer` ahora detecta, pero las capas y los contextos los hace
+  cumplir en cada PR **`import-linter`** (`uv run lint-imports`, contratos en `pyproject.toml`; violación sembrada por
+  contrato en `tests/unit/inc9/test_guarda_arquitectura.py`).
 
 ---
 

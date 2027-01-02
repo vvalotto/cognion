@@ -887,6 +887,354 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grupos/{grupo_id}/cambios-de-grupo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cambiar De Grupo
+         * @description Pasa a un integrante a otro grupo de la comisión. 409 `unico_integrante` si está solo.
+         */
+        post: operations["cambiar_de_grupo_grupos__grupo_id__cambios_de_grupo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/docentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Asignar Docentes
+         * @description Dice quiénes evalúan al grupo en todas las entregas; puede quedar sin nadie.
+         */
+        put: operations["asignar_docentes_grupos__grupo_id__docentes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/cierre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar Entrega
+         * @description Cierra con la nota que se vio. 403 `falta_tu_evaluacion`; 409 `nota_cambiada`.
+         */
+        post: operations["cerrar_entrega_grupos__grupo_id__entregas__entrega_id__cierre_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/docentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Asignar Docentes En Entrega
+         * @description Cambia quiénes evalúan solo esa entrega. 409 si está anulada; 422 sin docentes.
+         */
+        put: operations["asignar_docentes_en_entrega_grupos__grupo_id__entregas__entrega_id__docentes_put"];
+        post?: never;
+        /**
+         * Quitar Cambio De Docentes
+         * @description La entrega vuelve a los docentes del grupo.
+         */
+        delete: operations["quitar_cambio_de_docentes_grupos__grupo_id__entregas__entrega_id__docentes_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Evaluacion
+         * @description La rúbrica con lo que marcó quien consulta y quiénes ya confirmaron, sin lo que pusieron.
+         */
+        get: operations["consultar_evaluacion_grupos__grupo_id__entregas__entrega_id__evaluacion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion/confirmacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar Evaluacion
+         * @description Da por terminada la evaluación de quien consulta. 422 `criterios_sin_marcar`, con cuáles.
+         */
+        post: operations["confirmar_evaluacion_grupos__grupo_id__entregas__entrega_id__evaluacion_confirmacion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion/criterios/{criterio_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar Criterio
+         * @description Marca un criterio; repetirlo no cambia nada. 409 `rubrica_cambiada` si ya no existe.
+         */
+        put: operations["marcar_criterio_grupos__grupo_id__entregas__entrega_id__evaluacion_criterios__criterio_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion/observacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Anotar Observacion
+         * @description Guarda la observación, que solo ven los docentes.
+         */
+        put: operations["anotar_observacion_grupos__grupo_id__entregas__entrega_id__evaluacion_observacion_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/reapertura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reabrir Entrega
+         * @description Reabre para corregir; el grupo deja de ver la nota. 409 si no estaba cerrada.
+         */
+        post: operations["reabrir_entrega_grupos__grupo_id__entregas__entrega_id__reapertura_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/entregas/{entrega_id}/revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Revision
+         * @description La nota y de dónde sale; hasta que se cierre, solo para quien la evalúa y ya confirmó.
+         */
+        get: operations["consultar_revision_grupos__grupo_id__entregas__entrega_id__revision_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Final
+         * @description Material, oral, qué falta y notas; las que todavía no se pueden ver no se mandan.
+         */
+        get: operations["consultar_final_grupos__grupo_id__final_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/ausencias/{estudiante_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar Ausencia
+         * @description Marca que el estudiante faltó al oral: su nota final es 4.
+         */
+        put: operations["marcar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__put"];
+        post?: never;
+        /**
+         * Quitar Ausencia
+         * @description Quita la ausencia; vuelve su cálculo.
+         */
+        delete: operations["quitar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/cierre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar Final
+         * @description Cierra con las notas que se vieron. 409 `notas_pendientes` o `nota_cambiada`.
+         */
+        post: operations["cerrar_final_grupos__grupo_id__final_cierre_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Evaluar Material
+         * @description Califica el material del grupo. 409 `nota_final_cerrada`.
+         */
+        put: operations["evaluar_material_grupos__grupo_id__final_material_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/orales/{estudiante_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Poner Oral
+         * @description Pone la nota de quien consulta. 404 si el estudiante no integra el grupo.
+         */
+        put: operations["poner_oral_grupos__grupo_id__final_orales__estudiante_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/final/reapertura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reabrir Final
+         * @description Reabre para corregir; los estudiantes dejan de ver su nota. 409 si no estaba cerrada.
+         */
+        post: operations["reabrir_final_grupos__grupo_id__final_reapertura_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grupos/{grupo_id}/integrantes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sumar Estudiantes
+         * @description Suma estudiantes sin grupo a uno ya armado, con los mismos errores que al armarlo.
+         */
+        post: operations["sumar_estudiantes_grupos__grupo_id__integrantes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1258,6 +1606,46 @@ export interface paths {
          *     materia (`US-ADJ-57`) — el Administrador ve todas, sin filtrar.
          */
         get: operations["listar_comisiones_por_materia_materias__materia_id__comisiones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mis-trabajos-practicos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Mis Trabajos
+         * @description Los de las comisiones donde tiene la inscripción activa, abiertas o cerradas.
+         */
+        get: operations["listar_mis_trabajos_mis_trabajos_practicos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mis-trabajos-practicos/{trabajo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Mi Trabajo
+         * @description Su grupo, las notas cerradas y su nota final. 404 si no lo cursa, exista o no.
+         */
+        get: operations["ver_mi_trabajo_mis_trabajos_practicos__trabajo_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1667,6 +2055,286 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trabajos-practicos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Trabajos Practicos
+         * @description El trabajo de una comisión (o lista vacía), o los de una materia.
+         *
+         *     422 si no viene uno de los dos filtros, o si vienen ambos; 403 si no le corresponde.
+         */
+        get: operations["listar_trabajos_practicos_trabajos_practicos_get"];
+        put?: never;
+        /**
+         * Definir Trabajo Practico
+         * @description Define el trabajo de una comisión, con pesos 70/20/10 y sin entregas.
+         *
+         *     409 `comision_con_trabajo` si ya tiene uno; 422 si está cerrada o deshabilitada.
+         */
+        post: operations["definir_trabajo_practico_trabajos_practicos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/comisiones/{comision_id}/pendientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Pendientes
+         * @description Qué queda sin cerrar, para avisar antes de cerrar la comisión. Vacío si no falta nada.
+         */
+        get: operations["consultar_pendientes_trabajos_practicos_comisiones__comision_id__pendientes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener Trabajo Practico
+         * @description El trabajo completo, para un docente de la materia.
+         */
+        get: operations["obtener_trabajo_practico_trabajos_practicos__trabajo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Cambiar Trabajo Practico
+         * @description Cambia el nombre, los pesos o ambos; 422 si los pesos no suman 100.
+         */
+        patch: operations["cambiar_trabajo_practico_trabajos_practicos__trabajo_id__patch"];
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/aplicaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aplicar A Comision
+         * @description Usa el mismo trabajo en otra comisión de la materia, a la que el docente está asignado.
+         *
+         *     409 `comision_con_trabajo` si ya tiene uno; 422 si es de otra materia o no está abierta.
+         */
+        post: operations["aplicar_a_comision_trabajos_practicos__trabajo_id__aplicaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/aplicaciones/{comision_id}/anulaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anular Entrega
+         * @description La entrega deja de contar en esa comisión; no se deshace. 409 si ya estaba anulada.
+         */
+        post: operations["anular_entrega_trabajos_practicos__trabajo_id__aplicaciones__comision_id__anulaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/entregas/{entrega_id}/tablero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Tablero
+         * @description Los grupos de la comisión, cuáles le tocan a quien consulta y en qué está cada uno.
+         */
+        get: operations["consultar_tablero_trabajos_practicos__trabajo_id__comisiones__comision_id__entregas__entrega_id__tablero_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/final/tablero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Tablero Final
+         * @description Cómo va la nota final de cada grupo de la comisión.
+         */
+        get: operations["consultar_tablero_final_trabajos_practicos__trabajo_id__comisiones__comision_id__final_tablero_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/grupos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Grupos
+         * @description Los grupos de la comisión y quiénes no tienen, para sus docentes.
+         */
+        get: operations["consultar_grupos_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_get"];
+        put?: never;
+        /**
+         * Armar Grupo
+         * @description Arma un grupo con estudiantes sin grupo; queda último en la lista.
+         *
+         *     409 `ya_tiene_grupo` si alguno está en otro; 409 `evaluacion_empezada` si ya hay evaluaciones.
+         */
+        post: operations["armar_grupo_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar Resumen
+         * @description Las notas de toda la comisión; las que todavía no se pueden ver no se mandan.
+         */
+        get: operations["consultar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Descargar Resumen
+         * @description Lo mismo que el resumen, en A4. El nombre del archivo viaja en `Content-Disposition`.
+         */
+        get: operations["descargar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/copias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copiar Trabajo Practico
+         * @description Crea un trabajo nuevo con las mismas entregas y rúbricas; devuelve la copia.
+         */
+        post: operations["copiar_trabajo_practico_trabajos_practicos__trabajo_id__copias_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/entregas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agregar Entrega
+         * @description Agrega una entrega al final; 422 si no tiene criterios.
+         */
+        post: operations["agregar_entrega_trabajos_practicos__trabajo_id__entregas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trabajos-practicos/{trabajo_id}/entregas/{entrega_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Cambiar Entrega
+         * @description Cambia una entrega en todas las comisiones; 409 `rubrica_fija` si ya se evaluó con ella.
+         */
+        put: operations["cambiar_entrega_trabajos_practicos__trabajo_id__entregas__entrega_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/usuarios": {
         parameters: {
             query?: never;
@@ -1954,6 +2622,34 @@ export interface components {
             comision_id: string;
         };
         /**
+         * AnularEntregaRequest
+         * @description Entrega que deja de contar en la comisión.
+         */
+        AnularEntregaRequest: {
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+        };
+        /**
+         * AplicacionResponse
+         * @description Una comisión donde se usa el trabajo.
+         */
+        AplicacionResponse: {
+            /** Abierta */
+            abierta: boolean;
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+            /** Entregas Anuladas */
+            entregas_anuladas: string[];
+            /** Horario */
+            horario: string;
+        };
+        /**
          * AsignarDocenteRequest
          * @description Body de la request de asignación de un docente a una comisión.
          */
@@ -2006,6 +2702,20 @@ export interface components {
             tipo_perfil: string;
         };
         /**
+         * CalculoFinalResponse
+         * @description Cuánto aporta cada parte y el total sin redondear a entero, como texto («7.85»).
+         */
+        CalculoFinalResponse: {
+            /** Entregas */
+            entregas: string;
+            /** Material */
+            material: string;
+            /** Oral */
+            oral: string;
+            /** Total */
+            total: string;
+        };
+        /**
          * CambiarPasswordRequest
          * @description Body de la request de cambio de la propia contraseña (`US-2.2.5`).
          */
@@ -2014,6 +2724,81 @@ export interface components {
             password_actual: string;
             /** Password Nueva */
             password_nueva: string;
+        };
+        /**
+         * CambiarTrabajoPracticoRequest
+         * @description Cambio de nombre, de pesos o de ambos; lo que no viene no cambia.
+         */
+        CambiarTrabajoPracticoRequest: {
+            /** Nombre */
+            nombre?: string | null;
+            pesos?: components["schemas"]["PesosSchema"] | null;
+        };
+        /**
+         * CambioDeEvaluacionResponse
+         * @description Un renglón del historial: qué pasó, quién, cuándo y qué nota quedó.
+         */
+        CambioDeEvaluacionResponse: {
+            /** Anterior */
+            anterior: string;
+            /** Criterio */
+            criterio: string | null;
+            /** Docente */
+            docente: string;
+            /**
+             * En
+             * Format: date-time
+             */
+            en: string;
+            /**
+             * Hecho
+             * @enum {string}
+             */
+            hecho: "evaluacion_confirmada" | "criterio_corregido" | "observacion_corregida" | "entrega_cerrada" | "entrega_reabierta";
+            /** Nota */
+            nota: string | null;
+            /** Nuevo */
+            nuevo: string;
+        };
+        /**
+         * CambioDeGrupoRequest
+         * @description Un integrante y el grupo al que pasa.
+         */
+        CambioDeGrupoRequest: {
+            /**
+             * Estudiante Id
+             * Format: uuid
+             */
+            estudiante_id: string;
+            /**
+             * Grupo Destino Id
+             * Format: uuid
+             */
+            grupo_destino_id: string;
+        };
+        /**
+         * CambioFinalResponse
+         * @description Un renglón del historial: qué pasó, quién y cuándo.
+         */
+        CambioFinalResponse: {
+            /** Anterior */
+            anterior: string;
+            /** Docente */
+            docente: string;
+            /**
+             * En
+             * Format: date-time
+             */
+            en: string;
+            /** Estudiante */
+            estudiante: string | null;
+            /**
+             * Hecho
+             * @enum {string}
+             */
+            hecho: "material_evaluado" | "oral_puesto" | "ausencia_marcada" | "ausencia_quitada" | "estudiante_recibido" | "nota_guardada" | "final_cerrada" | "final_reabierta";
+            /** Nuevo */
+            nuevo: string;
         };
         /**
          * CargarPreguntaOpcionMultipleRequest
@@ -2056,6 +2841,47 @@ export interface components {
             texto: string;
             /** Unidad Tematica */
             unidad_tematica: string;
+        };
+        /**
+         * CasilleroResponse
+         * @description Un grupo en una entrega; la nota, solo si está cerrada.
+         */
+        CasilleroResponse: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "sin_cerrar" | "en_revision" | "cerrada" | "anulada";
+            nota: components["schemas"]["NotaResponse"] | null;
+        };
+        /**
+         * CerrarEntregaRequest
+         * @description La nota que se vio en la pantalla, como la dio la API.
+         */
+        CerrarEntregaRequest: {
+            /** Nota */
+            nota: string;
+        };
+        /**
+         * CerrarFinalRequest
+         * @description Las notas finales que se vieron en la pantalla, por estudiante.
+         */
+        CerrarFinalRequest: {
+            /** Notas */
+            notas: {
+                [key: string]: number;
+            };
+        };
+        /**
+         * ComisionDestinoRequest
+         * @description Comisión a la que se aplica o se copia el trabajo.
+         */
+        ComisionDestinoRequest: {
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
         };
         /**
          * ComisionParaEstudianteResponse
@@ -2313,6 +3139,50 @@ export interface components {
             perfil: components["schemas"]["TipoPerfil"];
         };
         /**
+         * CriterioMarcadoResponse
+         * @description Un criterio y con qué lo calificó quien consulta; nulo si no lo marcó.
+         */
+        CriterioMarcadoResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Texto */
+            texto: string;
+            /** Valor */
+            valor: ("insuficiente" | "alcanzado" | "superado") | null;
+        };
+        /**
+         * CriterioResponse
+         * @description Un criterio de la rúbrica.
+         */
+        CriterioResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Texto */
+            texto: string;
+        };
+        /**
+         * CriterioRevisadoResponse
+         * @description Un criterio, su nota y lo que puso cada docente que cuenta.
+         */
+        CriterioRevisadoResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            nota: components["schemas"]["NotaResponse"];
+            /** Texto */
+            texto: string;
+            /** Valores */
+            valores: components["schemas"]["ValorDeDocenteResponse"][];
+        };
+        /**
          * CuentaDetalleResponse
          * @description Detalle completo de una cuenta puntual (`US-2.2.3`).
          */
@@ -2399,6 +3269,19 @@ export interface components {
             motivo: "cerrada" | "la_dejaste" | "de_baja";
         };
         /**
+         * DefinirTrabajoPracticoRequest
+         * @description Datos para definir el trabajo práctico de una comisión.
+         */
+        DefinirTrabajoPracticoRequest: {
+            /**
+             * Comision Id
+             * Format: uuid
+             */
+            comision_id: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
          * DesempenoComisionFilaResponse
          * @description Fila de `GET /analytics/materias/{id}/comisiones/{id}/desempeno` (`US-ADJ-44`, RF-20).
          */
@@ -2466,6 +3349,42 @@ export interface components {
          * @enum {string}
          */
         Dificultad: "alto" | "medio" | "bajo";
+        /**
+         * DocenteQueEvaluaResponse
+         * @description Un docente al que le toca el grupo, y si ya confirmó.
+         */
+        DocenteQueEvaluaResponse: {
+            /** Confirmo */
+            confirmo: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * DocentesDeEntregaResponse
+         * @description Quiénes evalúan una entrega en lugar de los docentes del grupo.
+         */
+        DocentesDeEntregaResponse: {
+            /** Docentes */
+            docentes: components["schemas"]["PersonaResponse"][];
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+        };
+        /**
+         * DocentesRequest
+         * @description Los docentes que evalúan; reemplazan a los que había.
+         */
+        DocentesRequest: {
+            /** Docentes Ids */
+            docentes_ids: string[];
+        };
         /**
          * DuplicadaResponse
          * @description Una pregunta que se omite.
@@ -2537,6 +3456,55 @@ export interface components {
             avisar_estudiantes: boolean;
         };
         /**
+         * EntregaDelResumenResponse
+         * @description Una entrega del trabajo, en orden.
+         */
+        EntregaDelResumenResponse: {
+            /** Anulada */
+            anulada: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * EntregaRequest
+         * @description Contenido de una entrega.
+         */
+        EntregaRequest: {
+            /**
+             * Consigna
+             * @default
+             */
+            consigna: string;
+            /** Criterios */
+            criterios: string[];
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * EntregaResponse
+         * @description Una entrega con su rúbrica.
+         */
+        EntregaResponse: {
+            /** Consigna */
+            consigna: string;
+            /** Criterios */
+            criterios: components["schemas"]["CriterioResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Rubrica Fija */
+            rubrica_fija: boolean;
+        };
+        /**
          * ErrorImportacionResponse
          * @description Un problema de una pregunta del archivo.
          */
@@ -2598,6 +3566,37 @@ export interface components {
             ya_respondio?: boolean | null;
         };
         /**
+         * EstudianteDelResumenResponse
+         * @description De dónde sale la nota final de un estudiante; puede cambiar mientras no esté cerrada.
+         */
+        EstudianteDelResumenResponse: {
+            /** Ausente */
+            ausente: boolean;
+            /** Cerrada */
+            cerrada: boolean;
+            /** Entregas */
+            entregas: string | null;
+            /** Grupo Nombre */
+            grupo_nombre: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Material */
+            material: ("insuficiente" | "alcanzado" | "superado") | null;
+            /** Nivel */
+            nivel: ("insuficiente" | "alcanzado" | "superado") | null;
+            /** Nombre */
+            nombre: string;
+            /** Nota */
+            nota: number | null;
+            /** Oral */
+            oral: string | null;
+            /** Oral Oculto */
+            oral_oculto: boolean;
+        };
+        /**
          * EstudianteResumenResponse
          * @description Representación mínima de un Estudiante para selectores (`US-4.2.2`).
          */
@@ -2609,6 +3608,44 @@ export interface components {
             id: string;
             /** Nombre */
             nombre: string;
+        };
+        /**
+         * EstudiantesRequest
+         * @description Estudiantes que arman un grupo o se suman a uno.
+         */
+        EstudiantesRequest: {
+            /** Estudiantes Ids */
+            estudiantes_ids: string[];
+        };
+        /**
+         * EvaluacionDeEntregaResponse
+         * @description La evaluación de quien consulta.
+         */
+        EvaluacionDeEntregaResponse: {
+            /** Confirmada */
+            confirmada: boolean;
+            /** Criterios */
+            criterios: components["schemas"]["CriterioMarcadoResponse"][];
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+            /** Entrega Nombre */
+            entrega_nombre: string;
+            /**
+             * Grupo Id
+             * Format: uuid
+             */
+            grupo_id: string;
+            /** Grupo Nombre */
+            grupo_nombre: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Observacion */
+            observacion: string;
+            /** Otros Docentes */
+            otros_docentes: components["schemas"]["DocenteQueEvaluaResponse"][];
         };
         /**
          * EvaluacionDetalleResponse
@@ -2735,6 +3772,161 @@ export interface components {
             /** Nombre */
             nombre: string;
         };
+        /**
+         * FinalDeEstudianteResponse
+         * @description Un integrante: su oral, qué le falta y, si ya se puede ver, su nota.
+         */
+        FinalDeEstudianteResponse: {
+            /** Ausente */
+            ausente: boolean;
+            /** Falta */
+            falta: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mi Oral */
+            mi_oral: number | null;
+            /** Nombre */
+            nombre: string;
+            nota: components["schemas"]["NotaFinalResponse"] | null;
+            /** Nota Oculta */
+            nota_oculta: boolean;
+            /** Otros Orales */
+            otros_orales: components["schemas"]["OralDeDocenteResponse"][];
+        };
+        /**
+         * FinalResponse
+         * @description La evaluación final de un grupo.
+         */
+        FinalResponse: {
+            /** Cerrada Por */
+            cerrada_por: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "con_pendientes" | "lista_para_cerrar" | "cerrada" | "reabierta";
+            /** Estudiantes */
+            estudiantes: components["schemas"]["FinalDeEstudianteResponse"][];
+            /**
+             * Grupo Id
+             * Format: uuid
+             */
+            grupo_id: string;
+            /** Grupo Nombre */
+            grupo_nombre: string;
+            /** Historial */
+            historial: components["schemas"]["CambioFinalResponse"][];
+            /** Material */
+            material: ("insuficiente" | "alcanzado" | "superado") | null;
+            /** Me Toca */
+            me_toca: boolean;
+        };
+        /**
+         * GrupoDelResumenResponse
+         * @description Un grupo, con un casillero por entrega en el mismo orden.
+         */
+        GrupoDelResumenResponse: {
+            /** Casilleros */
+            casilleros: components["schemas"]["CasilleroResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Promedio */
+            promedio: string | null;
+        };
+        /**
+         * GrupoDelTableroFinalResponse
+         * @description Cómo va la nota final de un grupo.
+         */
+        GrupoDelTableroFinalResponse: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "con_pendientes" | "lista_para_cerrar" | "cerrada" | "reabierta";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Me Toca */
+            me_toca: boolean;
+            /** Nombre */
+            nombre: string;
+            /** Pendientes */
+            pendientes: number;
+        };
+        /**
+         * GrupoDelTableroResponse
+         * @description Un grupo y cómo va para quien consulta; la nota, solo si su entrega está cerrada.
+         */
+        GrupoDelTableroResponse: {
+            /** Confirme */
+            confirme: boolean;
+            /** Criterios Marcados */
+            criterios_marcados: number;
+            /** Docentes */
+            docentes: components["schemas"]["DocenteQueEvaluaResponse"][];
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "sin_empezar" | "a_medias" | "falta_otro_docente" | "lista_para_cerrar" | "sin_evaluar" | "con_confirmaciones" | "cerrada" | "reabierta";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Me Toca */
+            me_toca: boolean;
+            /** Nombre */
+            nombre: string;
+            nota: components["schemas"]["NotaResponse"] | null;
+        };
+        /**
+         * GrupoResponse
+         * @description Un grupo con sus integrantes y quiénes lo evalúan.
+         */
+        GrupoResponse: {
+            /** Cambios Por Entrega */
+            cambios_por_entrega: components["schemas"]["DocentesDeEntregaResponse"][];
+            /** Docentes */
+            docentes: components["schemas"]["PersonaResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * GruposResponse
+         * @description Los grupos de una comisión, quiénes no tienen y qué docentes se pueden asignar.
+         */
+        GruposResponse: {
+            /** Docentes */
+            docentes: components["schemas"]["PersonaResponse"][];
+            /** Evaluacion Empezada */
+            evaluacion_empezada: boolean;
+            /** Grupos */
+            grupos: components["schemas"]["GrupoResponse"][];
+            /** Sin Grupo */
+            sin_grupo: components["schemas"]["PersonaResponse"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2799,6 +3991,16 @@ export interface components {
             comision_id: string;
         };
         /**
+         * IntegranteResponse
+         * @description Alguien de su grupo.
+         */
+        IntegranteResponse: {
+            /** Nombre */
+            nombre: string;
+            /** Soy Yo */
+            soy_yo: boolean;
+        };
+        /**
          * LoginRequest
          * @description Body de la request de autenticación.
          */
@@ -2826,6 +4028,17 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+        };
+        /**
+         * MarcarCriterioRequest
+         * @description Con qué se califica el criterio.
+         */
+        MarcarCriterioRequest: {
+            /**
+             * Valor
+             * @enum {string}
+             */
+            valor: "insuficiente" | "alcanzado" | "superado";
         };
         /**
          * MateriaBasicaResponse
@@ -2896,6 +4109,121 @@ export interface components {
             nombre: string;
         };
         /**
+         * MaterialRequest
+         * @description Con qué se califica el material del grupo.
+         */
+        MaterialRequest: {
+            /**
+             * Valor
+             * @enum {string}
+             */
+            valor: "insuficiente" | "alcanzado" | "superado";
+        };
+        /**
+         * MiCriterioResponse
+         * @description Un criterio de la rúbrica; con nota solo si la entrega está cerrada.
+         */
+        MiCriterioResponse: {
+            nota: components["schemas"]["NotaResponse"] | null;
+            /** Texto */
+            texto: string;
+        };
+        /**
+         * MiEntregaResponse
+         * @description Una entrega; con nota solo si está cerrada.
+         */
+        MiEntregaResponse: {
+            /** Consigna */
+            consigna: string;
+            /** Criterios */
+            criterios: components["schemas"]["MiCriterioResponse"][];
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "sin_nota" | "en_revision" | "cerrada" | "anulada";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            nota: components["schemas"]["NotaResponse"] | null;
+        };
+        /**
+         * MiGrupoResponse
+         * @description Su grupo de hoy.
+         */
+        MiGrupoResponse: {
+            /** Integrantes */
+            integrantes: components["schemas"]["IntegranteResponse"][];
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * MiNotaFinalResponse
+         * @description Su nota final; sin datos mientras no esté cerrada.
+         */
+        MiNotaFinalResponse: {
+            /** Ausente */
+            ausente: boolean;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "sin_nota" | "en_revision" | "cerrada";
+            /** Material */
+            material: ("insuficiente" | "alcanzado" | "superado") | null;
+            nota: components["schemas"]["NotaFinalResponse"] | null;
+            /** Oral */
+            oral: string | null;
+        };
+        /**
+         * MiTrabajoEnListaResponse
+         * @description Un trabajo práctico que cursa.
+         */
+        MiTrabajoEnListaResponse: {
+            /** Horario */
+            horario: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * MiTrabajoResponse
+         * @description Un trabajo práctico con sus notas; el promedio es de las entregas cerradas.
+         */
+        MiTrabajoResponse: {
+            /** Entregas */
+            entregas: components["schemas"]["MiEntregaResponse"][];
+            /** Entregas Con Nota */
+            entregas_con_nota: number;
+            /** Entregas Que Cuentan */
+            entregas_que_cuentan: number;
+            final: components["schemas"]["MiNotaFinalResponse"];
+            grupo: components["schemas"]["MiGrupoResponse"] | null;
+            /** Horario */
+            horario: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** Nombre */
+            nombre: string;
+            pesos: components["schemas"]["PesosSchema"];
+            promedio: components["schemas"]["NotaResponse"] | null;
+        };
+        /**
          * ModificarPeriodoDisponibilidadRequest
          * @description Body de la request de modificación del período de disponibilidad (US-3.3.1, RF-11b).
          */
@@ -2913,6 +4241,70 @@ export interface components {
         ModificarTituloRequest: {
             /** Nuevo Titulo */
             nuevo_titulo: string;
+        };
+        /**
+         * NotaDeDocenteResponse
+         * @description La nota de un docente que cuenta, con su observación.
+         */
+        NotaDeDocenteResponse: {
+            /**
+             * Docente Id
+             * Format: uuid
+             */
+            docente_id: string;
+            /** Nombre */
+            nombre: string;
+            nota: components["schemas"]["NotaResponse"];
+            /** Observacion */
+            observacion: string;
+        };
+        /**
+         * NotaFinalResponse
+         * @description La nota final; sin cálculo si faltó al oral.
+         */
+        NotaFinalResponse: {
+            calculo: components["schemas"]["CalculoFinalResponse"] | null;
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "insuficiente" | "alcanzado" | "superado";
+            /** Valor */
+            valor: number;
+        };
+        /**
+         * NotaResponse
+         * @description Una nota con dos decimales, como texto («7.75»), y su nivel, que sale de la nota exacta.
+         */
+        NotaResponse: {
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "insuficiente" | "alcanzado" | "superado";
+            /** Valor */
+            valor: string;
+        };
+        /**
+         * NotasDeEntregaResponse
+         * @description La nota del grupo, de dónde sale y su historial, del más viejo al más nuevo.
+         */
+        NotasDeEntregaResponse: {
+            /** Criterios */
+            criterios: components["schemas"]["CriterioRevisadoResponse"][];
+            /** Docentes */
+            docentes: components["schemas"]["NotaDeDocenteResponse"][];
+            /** Historial */
+            historial: components["schemas"]["CambioDeEvaluacionResponse"][];
+            nota: components["schemas"]["NotaResponse"];
+        };
+        /**
+         * ObservacionRequest
+         * @description La observación, que reemplaza a la anterior; vacía, la borra.
+         */
+        ObservacionRequest: {
+            /** Texto */
+            texto: string;
         };
         /**
          * OpcionDistribuidaResponse
@@ -2933,6 +4325,29 @@ export interface components {
             es_correcta: boolean;
             /** Texto */
             texto: string;
+        };
+        /**
+         * OralDeDocenteResponse
+         * @description Un docente que puso su nota; nula si quien consulta todavía no la puede ver.
+         */
+        OralDeDocenteResponse: {
+            /**
+             * Docente Id
+             * Format: uuid
+             */
+            docente_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Nota */
+            nota: number | null;
+        };
+        /**
+         * OralRequest
+         * @description La nota del oral.
+         */
+        OralRequest: {
+            /** Nota */
+            nota: number;
         };
         /**
          * ParNuevoResponse
@@ -3002,6 +4417,41 @@ export interface components {
              * Format: date-time
              */
             unido_en: string;
+        };
+        /**
+         * PendienteResponse
+         * @description Una entrega, o la nota final, y cuántos grupos tiene sin cerrar.
+         */
+        PendienteResponse: {
+            /** Grupos */
+            grupos: number;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * PersonaResponse
+         * @description Un estudiante o un docente.
+         */
+        PersonaResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * PesosSchema
+         * @description Los pesos de la nota final, en porcentaje.
+         */
+        PesosSchema: {
+            /** Entregas */
+            entregas: number;
+            /** Material */
+            material: number;
+            /** Oral */
+            oral: number;
         };
         /**
          * PreguntaActualResponse
@@ -3354,6 +4804,32 @@ export interface components {
             total_incorrectas: number;
         };
         /**
+         * ResumenResponse
+         * @description Todas las notas de la comisión.
+         */
+        ResumenResponse: {
+            /**
+             * Emitido En
+             * Format: date-time
+             */
+            emitido_en: string;
+            /** Emitido Por */
+            emitido_por: string;
+            /** Entregas */
+            entregas: components["schemas"]["EntregaDelResumenResponse"][];
+            /** Estudiantes */
+            estudiantes: components["schemas"]["EstudianteDelResumenResponse"][];
+            /** Grupos */
+            grupos: components["schemas"]["GrupoDelResumenResponse"][];
+            /** Horario */
+            horario: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            totales: components["schemas"]["TotalesResponse"];
+            /** Trabajo Nombre */
+            trabajo_nombre: string;
+        };
+        /**
          * RevisionEvaluacionResponse
          * @description Representación de una `RevisionEvaluacion` devuelta por la API (RF-13).
          */
@@ -3371,6 +4847,40 @@ export interface components {
              * Format: uuid
              */
             evaluacion_id: string;
+        };
+        /**
+         * RevisionResponse
+         * @description La entrega de un grupo; `notas` es nulo si quien consulta todavía no las puede ver.
+         */
+        RevisionResponse: {
+            /** Cerrada Por */
+            cerrada_por: string | null;
+            /** Docentes */
+            docentes: components["schemas"]["DocenteQueEvaluaResponse"][];
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+            /** Entrega Nombre */
+            entrega_nombre: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_curso" | "cerrada" | "reabierta";
+            /**
+             * Grupo Id
+             * Format: uuid
+             */
+            grupo_id: string;
+            /** Grupo Nombre */
+            grupo_nombre: string;
+            /** Integrantes */
+            integrantes: components["schemas"]["PersonaResponse"][];
+            /** Me Toca */
+            me_toca: boolean;
+            notas: components["schemas"]["NotasDeEntregaResponse"] | null;
         };
         /**
          * SesionConsideradaResponse
@@ -3509,6 +5019,19 @@ export interface components {
             mensaje: string;
         };
         /**
+         * TableroResponse
+         * @description Los grupos de la comisión en una entrega.
+         */
+        TableroResponse: {
+            /**
+             * Entrega Id
+             * Format: uuid
+             */
+            entrega_id: string;
+            /** Grupos */
+            grupos: components["schemas"]["GrupoDelTableroResponse"][];
+        };
+        /**
          * TasaErrorTemaResponse
          * @description Fila de `GET /analytics/materias/{materia_id}/tasa-error-por-tema` (RF-17).
          */
@@ -3530,6 +5053,64 @@ export interface components {
          * @enum {string}
          */
         TipoPerfil: "administrador" | "docente" | "estudiante";
+        /**
+         * TotalesResponse
+         * @description Cuánto se lleva cerrado; el promedio es de las entregas cerradas.
+         */
+        TotalesResponse: {
+            /** Entregas */
+            entregas: number;
+            /** Entregas Cerradas */
+            entregas_cerradas: number;
+            /** Finales Cerradas */
+            finales_cerradas: number;
+            /** Grupos */
+            grupos: number;
+            /** Promedio */
+            promedio: string | null;
+        };
+        /**
+         * TrabajoPracticoResponse
+         * @description El trabajo práctico completo.
+         */
+        TrabajoPracticoResponse: {
+            /** Aplicaciones */
+            aplicaciones: components["schemas"]["AplicacionResponse"][];
+            /** Entregas */
+            entregas: components["schemas"]["EntregaResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Materia Id
+             * Format: uuid
+             */
+            materia_id: string;
+            /** Materia Nombre */
+            materia_nombre: string;
+            /** Nombre */
+            nombre: string;
+            pesos: components["schemas"]["PesosSchema"];
+        };
+        /**
+         * TrabajoPracticoResumenResponse
+         * @description Un trabajo práctico del listado.
+         */
+        TrabajoPracticoResumenResponse: {
+            /** Cantidad Entregas */
+            cantidad_entregas: number;
+            /** Comisiones Ids */
+            comisiones_ids: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+        };
         /**
          * UsuarioResponse
          * @description Representación de un usuario devuelta por la API.
@@ -3558,6 +5139,22 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * ValorDeDocenteResponse
+         * @description Con qué calificó un docente un criterio.
+         */
+        ValorDeDocenteResponse: {
+            /**
+             * Docente Id
+             * Format: uuid
+             */
+            docente_id: string;
+            /**
+             * Valor
+             * @enum {string}
+             */
+            valor: "insuficiente" | "alcanzado" | "superado";
         };
         /**
          * VistaPreviaImportacionResponse
@@ -4955,6 +6552,648 @@ export interface operations {
             };
         };
     };
+    cambiar_de_grupo_grupos__grupo_id__cambios_de_grupo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeGrupoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    asignar_docentes_grupos__grupo_id__docentes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocentesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cerrar_entrega_grupos__grupo_id__entregas__entrega_id__cierre_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CerrarEntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    asignar_docentes_en_entrega_grupos__grupo_id__entregas__entrega_id__docentes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocentesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_cambio_de_docentes_grupos__grupo_id__entregas__entrega_id__docentes_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_evaluacion_grupos__grupo_id__entregas__entrega_id__evaluacion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluacionDeEntregaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmar_evaluacion_grupos__grupo_id__entregas__entrega_id__evaluacion_confirmacion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluacionDeEntregaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_criterio_grupos__grupo_id__entregas__entrega_id__evaluacion_criterios__criterio_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                criterio_id: string;
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarcarCriterioRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluacionDeEntregaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    anotar_observacion_grupos__grupo_id__entregas__entrega_id__evaluacion_observacion_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservacionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluacionDeEntregaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reabrir_entrega_grupos__grupo_id__entregas__entrega_id__reapertura_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_revision_grupos__grupo_id__entregas__entrega_id__revision_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_final_grupos__grupo_id__final_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estudiante_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estudiante_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cerrar_final_grupos__grupo_id__final_cierre_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CerrarFinalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluar_material_grupos__grupo_id__final_material_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    poner_oral_grupos__grupo_id__final_orales__estudiante_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estudiante_id: string;
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OralRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reabrir_final_grupos__grupo_id__final_reapertura_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sumar_estudiantes_grupos__grupo_id__integrantes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grupo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstudiantesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -5478,6 +7717,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComisionResumenResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_mis_trabajos_mis_trabajos_practicos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiTrabajoEnListaResponse"][];
+                };
+            };
+        };
+    };
+    ver_mi_trabajo_mis_trabajos_practicos__trabajo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiTrabajoResponse"];
                 };
             };
             /** @description Validation Error */
@@ -6113,6 +8403,542 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ParticipacionEnVivoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_trabajos_practicos_trabajos_practicos_get: {
+        parameters: {
+            query?: {
+                comision_id?: string | null;
+                materia_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResumenResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    definir_trabajo_practico_trabajos_practicos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefinirTrabajoPracticoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_pendientes_trabajos_practicos_comisiones__comision_id__pendientes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendienteResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_trabajo_practico_trabajos_practicos__trabajo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_trabajo_practico_trabajos_practicos__trabajo_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiarTrabajoPracticoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aplicar_a_comision_trabajos_practicos__trabajo_id__aplicaciones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComisionDestinoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    anular_entrega_trabajos_practicos__trabajo_id__aplicaciones__comision_id__anulaciones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnularEntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_tablero_trabajos_practicos__trabajo_id__comisiones__comision_id__entregas__entrega_id__tablero_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableroResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_tablero_final_trabajos_practicos__trabajo_id__comisiones__comision_id__final_tablero_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrupoDelTableroFinalResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_grupos_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    armar_grupo_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstudiantesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GruposResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descargar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comision_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copiar_trabajo_practico_trabajos_practicos__trabajo_id__copias_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComisionDestinoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agregar_entrega_trabajos_practicos__trabajo_id__entregas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_entrega_trabajos_practicos__trabajo_id__entregas__entrega_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entrega_id: string;
+                trabajo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntregaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrabajoPracticoResponse"];
                 };
             };
             /** @description Validation Error */

@@ -25,6 +25,7 @@ import {
 import { useConsulta } from "@/lib/use-consulta"
 import { useSenalDeEnvio } from "@/lib/use-senal-de-envio"
 
+import { AvisoDePendientes } from "./AvisoDePendientes"
 import { ParametrosDeCalculoComision } from "./ParametrosDeCalculoComision"
 import { ResultadoFinalComision } from "./ResultadoFinalComision"
 
@@ -264,6 +265,7 @@ export function ComisionDetalleDocente() {
           onConfirmar={() => void handleCambiarEstado()}
           onCancelar={() => setConfirmando(null)}
         >
+          {comisionId && <AvisoDePendientes comisionId={comisionId} />}
           <p>Al cerrarla:</p>
           <ul className="my-2 list-disc pl-5">
             <li>no se podrán crear actividades ni sesiones en vivo para ella;</li>

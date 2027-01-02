@@ -11,6 +11,7 @@ from src.identidad.entities.inscripcion import EstadoInscripcion
 from src.identidad.frameworks.db.models import (
     ComisionModel,
     InscripcionModel,
+    UsuarioModel,
     comision_docentes,
 )
 
@@ -53,3 +54,16 @@ async def comisiones_del_docente_en(
         )
     )
     return frozenset((await session.execute(consulta)).scalars().all())
+
+
+async def docentes_de(session: AsyncSession, comision_id: UUID) -> list[tuple[UUID, str]]:
+    """Docentes asignados a la comisión con la cuenta habilitada, por nombre."""
+    consulta = (
+        select(UsuarioModel.id, UsuarioModel.nombre)
+        .join(comision_docentes, comision_docentes.c.docente_id == UsuarioModel.id)
+        .where(
+            comision_docentes.c.comision_id == comision_id, UsuarioModel.deshabilitada.is_(False)
+        )
+        .order_by(UsuarioModel.nombre, UsuarioModel.id)
+    )
+    return [(docente, nombre) for docente, nombre in (await session.execute(consulta)).all()]

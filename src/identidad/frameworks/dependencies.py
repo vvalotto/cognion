@@ -9,7 +9,7 @@ from src.identidad.entities.ports.password_hasher_port import PasswordHasherPort
 from src.identidad.frameworks.adapters.canal_recuperacion_port_in_process import (
     crear_canal_de_recuperacion,
 )
-from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS
+from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_EN_TRABAJOS
 from src.identidad.frameworks.limite_de_recuperacion_en_memoria import (
     obtener_limite_de_recuperacion,
 )
@@ -153,6 +153,7 @@ def get_comisiones_controller(session: SessionDep) -> ComisionesController:
             comision_repo,
             comision_query,
             EVALUACIONES.obtener(session),
+            USO_EN_TRABAJOS.obtener(session),
         ),
         ActivarComisionUseCase(comision_repo, SQLAlchemyConflictoDeAperturaRepository(session)),
     )
@@ -220,7 +221,11 @@ def get_cuentas_controller(session: SessionDep) -> CuentasController:
         ResetearPasswordUseCase(usuario_repo, hasher),
         EditarCuentaUseCase(usuario_repo),
         EliminarCuentaUseCase(
-            usuario_repo, comision_query, evaluacion_consulta, token_recuperacion_repo
+            usuario_repo,
+            comision_query,
+            evaluacion_consulta,
+            token_recuperacion_repo,
+            USO_EN_TRABAJOS.obtener(session),
         ),
         ActivarCuentaUseCase(usuario_repo),
     )

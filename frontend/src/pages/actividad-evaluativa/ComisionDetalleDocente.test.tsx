@@ -262,8 +262,12 @@ describe("ComisionDetalleDocente", () => {
       else if (activa) vi.mocked(fetch).mockResolvedValueOnce(parametros())
     }
 
+    /** La consulta del diálogo de cierre: no hay trabajo práctico, o está todo cerrado. */
+    const nadaPendiente = () => vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, []))
+
     it("cierra con confirmación y muestra la etiqueta y quién la cerró", async () => {
       cargar(abierta)
+      nadaPendiente()
       vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, cerrada)).mockResolvedValueOnce(sinResultado())
       renderDetalle()
       await screen.findByRole("heading", { name: "Lunes 18-20hs" })
@@ -276,12 +280,13 @@ describe("ComisionDetalleDocente", () => {
       expect(await screen.findByText(/Cerrada por Víctor/)).toBeInTheDocument()
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
       expect(screen.getByRole("button", { name: "Reabrir comisión" })).toBeInTheDocument()
-      const [url] = vi.mocked(fetch).mock.calls[4]
+      const [url] = vi.mocked(fetch).mock.calls[5]
       expect(String(url)).toContain("/comisiones/c1/cerrar")
     })
 
     it("cancelar el diálogo no cierra nada", async () => {
       cargar(abierta)
+      nadaPendiente()
       renderDetalle()
       await screen.findByRole("heading", { name: "Lunes 18-20hs" })
       const user = userEvent.setup()
@@ -290,11 +295,60 @@ describe("ComisionDetalleDocente", () => {
       await user.click(await screen.findByRole("button", { name: "Cancelar" }))
 
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4)
+      const pedidos = vi.mocked(fetch).mock.calls.map(([url]) => String(url))
+      expect(pedidos.some((url) => url.endsWith("/cerrar"))).toBe(false)
+    })
+
+    it.each([
+      {
+        caso: "queda algo sin cerrar",
+        respuesta: () =>
+          jsonResponse(200, [
+            { nombre: "Planificación", grupos: 2 },
+            { nombre: "Nota final", grupos: 1 },
+          ]),
+        texto:
+          "En el trabajo práctico queda sin terminar:Planificación: 2 grupos sin cerrarNota final: 1 grupo sin cerrarPodés cerrarla igual. Después queda solo para consultar.",
+      },
+      {
+        caso: "no se pudo comprobar",
+        respuesta: () => jsonResponse(500, { detail: "x" }),
+        texto:
+          "No se pudo comprobar si queda algo sin cerrar en el trabajo práctico. Podés cerrarla igual.",
+      },
+    ])("el diálogo avisa si $caso y deja cerrar igual (US-14.3.2)", async ({ respuesta, texto }) => {
+      cargar(abierta)
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(respuesta())
+        .mockResolvedValueOnce(jsonResponse(200, cerrada))
+        .mockResolvedValueOnce(sinResultado())
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole("button", { name: "Cerrar comisión" }))
+      const dialogo = within(await screen.findByRole("dialog"))
+
+      expect((await dialogo.findByRole("status")).textContent).toBe(texto)
+      await user.click(dialogo.getByRole("button", { name: "Cerrar comisión" }))
+      expect(await screen.findByText(/Cerrada por Víctor/)).toBeInTheDocument()
+    })
+
+    it("sin nada pendiente, el diálogo queda como siempre (US-14.3.2)", async () => {
+      cargar(abierta)
+      nadaPendiente()
+      renderDetalle()
+      await screen.findByRole("heading", { name: "Lunes 18-20hs" })
+
+      await userEvent.click(screen.getByRole("button", { name: "Cerrar comisión" }))
+
+      await waitFor(() => expect(screen.queryByText(/Revisando/)).not.toBeInTheDocument())
+      expect(screen.getByRole("dialog")).not.toHaveTextContent(/trabajo práctico/)
     })
 
     it("informa cuántas evaluaciones, sesiones y actividades impiden el cierre", async () => {
       cargar(abierta)
+      nadaPendiente()
       vi.mocked(fetch).mockResolvedValueOnce(
         jsonResponse(422, {
           detail: {

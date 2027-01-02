@@ -75,6 +75,18 @@ import { NuevaSesionEnVivo } from "@/pages/actividad-evaluativa/NuevaSesionEnViv
 import { SalaEsperaDocente } from "@/pages/actividad-evaluativa/SalaEsperaDocente"
 import { CancelarSesionEnVivo } from "@/pages/actividad-evaluativa/CancelarSesionEnVivo"
 import { SesionEnVivoEstudiante } from "@/pages/actividad-evaluativa/SesionEnVivoEstudiante"
+import { EntregaTrabajoPractico } from "@/pages/trabajos-practicos/EntregaTrabajoPractico"
+import { EvaluarTrabajoPractico } from "@/pages/trabajos-practicos/EvaluarTrabajoPractico"
+import { FinalTrabajoPractico } from "@/pages/trabajos-practicos/FinalTrabajoPractico"
+import { GrupoTrabajoPractico } from "@/pages/trabajos-practicos/GrupoTrabajoPractico"
+import { GruposTrabajoPractico } from "@/pages/trabajos-practicos/GruposTrabajoPractico"
+import { ComisionesTrabajosPracticos } from "@/pages/trabajos-practicos/ComisionesTrabajosPracticos"
+import { InicioTrabajoPractico } from "@/pages/trabajos-practicos/InicioTrabajoPractico"
+import { RubricasTrabajoPractico } from "@/pages/trabajos-practicos/RubricasTrabajoPractico"
+import { MisTrabajosPracticos } from "@/pages/trabajos-practicos/MisTrabajosPracticos"
+import { ResumenTrabajoPractico } from "@/pages/trabajos-practicos/ResumenTrabajoPractico"
+import { RevisarTrabajoPractico } from "@/pages/trabajos-practicos/RevisarTrabajoPractico"
+import { PATRON_DE_EVALUAR } from "@/pages/trabajos-practicos/rutas"
 
 /**
  * Router de la aplicación (React Router v7, modo data).
@@ -252,6 +264,94 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/trabajos-practicos",
+        element: (
+          <RequireRole rol="docente">
+            <InicioTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/materias/:materiaId",
+        element: (
+          <RequireRole rol="docente">
+            <ComisionesTrabajosPracticos />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos",
+        element: (
+          <RequireRole rol="docente">
+            <GruposTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos/:grupoId",
+        element: (
+          <RequireRole rol="docente">
+            <GrupoTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: PATRON_DE_EVALUAR,
+        element: (
+          <RequireRole rol="docente">
+            <EvaluarTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos/:grupoId/entregas/:entregaId/revision",
+        element: (
+          <RequireRole rol="docente">
+            <RevisarTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/grupos/:grupoId/final",
+        element: (
+          <RequireRole rol="docente">
+            <FinalTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/resumen",
+        element: (
+          <RequireRole rol="docente">
+            <ResumenTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/rubricas",
+        element: (
+          <RequireRole rol="docente">
+            <RubricasTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/entregas/nueva",
+        element: (
+          <RequireRole rol="docente">
+            <EntregaTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/trabajos-practicos/:trabajoId/comisiones/:comisionId/entregas/:entregaId",
+        element: (
+          <RequireRole rol="docente">
+            <EntregaTrabajoPractico />
+          </RequireRole>
+        ),
+      },
+      {
         path: "/cuentas",
         element: (
           <RequireRole rol="administrador">
@@ -392,6 +492,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole rol="estudiante">
             <MisMaterias />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/mis-trabajos-practicos",
+        element: (
+          <RequireRole rol="estudiante">
+            <MisTrabajosPracticos />
           </RequireRole>
         ),
       },

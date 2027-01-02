@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "us_id": "US-14.2.1",
+    "us_title": "Evaluar una entrega desde el celular",
+    "us_points": 8,
+    "producto": "trabajos_practicos",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2027-01-01T18:29:01.042055+00:00",
+    "completed_at": "2027-01-01T19:13:51.613699+00:00",
+    "total_elapsed_seconds": 2690,
+    "effective_seconds": 2690,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 0,
+      "phase_name": "Validación de Contexto",
+      "started_at": "2027-01-01T18:29:02.007048+00:00",
+      "completed_at": "2027-01-01T18:29:02.358574+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 1,
+      "phase_name": "Generación de Escenarios BDD",
+      "started_at": "2027-01-01T18:29:02.705755+00:00",
+      "completed_at": "2027-01-01T18:29:03.056569+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 2,
+      "phase_name": "Generación del Plan de Implementación",
+      "started_at": "2027-01-01T18:29:03.408928+00:00",
+      "completed_at": "2027-01-01T18:29:03.786079+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2027-01-01T18:29:04.103119+00:00",
+      "completed_at": "2027-01-01T18:44:39.613447+00:00",
+      "elapsed_seconds": 935,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 4,
+      "phase_name": "Tests Unitarios",
+      "started_at": "2027-01-01T18:44:39.768975+00:00",
+      "completed_at": "2027-01-01T18:44:39.932178+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 5,
+      "phase_name": "Tests de Integracion",
+      "started_at": "2027-01-01T18:44:40.092183+00:00",
+      "completed_at": "2027-01-01T18:44:40.243376+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 6,
+      "phase_name": "Validacion BDD",
+      "started_at": "2027-01-01T18:44:40.401108+00:00",
+      "completed_at": "2027-01-01T18:44:40.545912+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality Gates",
+      "started_at": "2027-01-01T18:44:40.703971+00:00",
+      "completed_at": "2027-01-01T19:13:34.854675+00:00",
+      "elapsed_seconds": 1734,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentación",
+      "started_at": "2027-01-01T19:13:35.140896+00:00",
+      "completed_at": "2027-01-01T19:13:50.881755+00:00",
+      "elapsed_seconds": 15,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte",
+      "started_at": "2027-01-01T19:13:51.120155+00:00",
+      "completed_at": "2027-01-01T19:13:51.380499+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 0,
+    "completed_tasks": 0,
+    "total_phases": 10,
+    "estimated_total_minutes": 0,
+    "actual_total_minutes": 0,
+    "variance_minutes": 0,
+    "variance_percent": 0.0
+  }
+}

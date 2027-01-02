@@ -1,0 +1,39 @@
+{
+  "us_id": "US-14.3.2",
+  "fecha": "2027-01-01",
+  "componente": "src/trabajos_practicos (resumen y PDF) y frontend",
+  "metricas": {
+    "pylint": 9.82,
+    "cc_maximo": 9,
+    "mi_minimo": 44.27,
+    "coverage": 98
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "cobertura": {
+    "total": 98,
+    "capas_internas": 99,
+    "frameworks": 97,
+    "trabajos_practicos": 99
+  },
+  "codeguard": {
+    "archivos_analizados": 12,
+    "reporte": "quality/reports/inc14/US-14.3.2-codeguard.json",
+    "nota": "41 errores, ninguno del código: vulture y codespell sin instalar (24) y chequeos sin terminar en el tiempo de la herramienta (17). Un aviso de puntaje en resumen_router.py (7.37): CodeGuard usa el pylint global, que no encuentra fastapi; con el del proyecto da 10. Pylint corrido directamente sobre los 12 archivos, sin las reglas de docstrings, da 9.82."
+  },
+  "designreviewer": {
+    "advertencias": 161,
+    "tope": 161,
+    "bloqueantes": 0
+  },
+  "frontend": {
+    "vitest": "1130 tests en 136 archivos",
+    "tsc": "limpio",
+    "oxlint": "sin errores ni avisos nuevos"
+  },
+  "import_linter": "13 contratos, 0 rotos"
+}

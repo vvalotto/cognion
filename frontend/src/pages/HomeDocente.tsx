@@ -24,6 +24,12 @@ const CARDS: CardAcceso[] = [
     to: "/actividad-evaluativa/materias",
   },
   {
+    icono: "👥",
+    titulo: "Trabajos prácticos",
+    descripcion: "Armar grupos, evaluar con rúbricas y cerrar las notas",
+    to: "/trabajos-practicos",
+  },
+  {
     icono: "📊",
     titulo: "Reportes",
     descripcion: "Desempeño por comisión, por alumno, por tema y ranking de preguntas falladas",

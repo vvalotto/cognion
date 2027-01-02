@@ -4,11 +4,11 @@
 
 ## Tiempo de `implement-us`
 
-Son tiempos de reloj entre el inicio y el cierre del tracker: incluyen las esperas de tests y de aprobaciones. 4 duran más de una jornada (quedaron abiertos) e inflan la media y el total: comparar por la mediana. 26 de 208 trackers no registran todas las fases básicas; se cuentan igual.
+Son tiempos de reloj entre el inicio y el cierre del tracker: incluyen las esperas de tests y de aprobaciones. 4 duran más de una jornada (quedaron abiertos) e inflan la media y el total: comparar por la mediana. 27 de 215 trackers no registran todas las fases básicas; se cuentan igual.
 
 | Historias | Mediana (min) | Media (min) | Q1–Q3 (min) | Total (h) |
 |---|---|---|---|---|
-| 208 | 34.2 | 83.5 | 21.3–63.1 | 289.5 |
+| 215 | 34.2 | 82.0 | 21.1–59.4 | 294.0 |
 
 | Incremento | Historias medidas | Mediana (min) | Total (h) | Parciales |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ Son tiempos de reloj entre el inicio y el cierre del tracker: incluyen las esper
 | 10 | 2 | 109.2 | 3.6 | 0 |
 | 12 | 17 | 85.7 | 53.6 | 5 |
 | 13 | 10 | 49.4 | 9.5 | 1 |
+| 14 | 7 | 44.8 | 4.5 | 1 |
 | Mejoras | 6 | 117.5 | 12.6 | 0 |
 | Correctiva | 11 | 85.5 | 19.5 | 4 |
 
@@ -47,4 +48,5 @@ La causa de cada ajuste está en `docs/specs/ajustes/ajustes-por-causa.csv`. «D
 | 10 | 2 | 0 (0 %) | 0 (0 %) | 0 | 0 | 0 | 0 | 0 |
 | 12 | 17 | 1 (6 %) | 1 (6 %) | 0 | 0 | 1 | 0 | 0 |
 | 13 | 10 | 0 (0 %) | 0 (0 %) | 0 | 0 | 0 | 0 | 0 |
-| Total | 203 | 63 (31 %) | 39 (19 %) | 18 | 7 | 13 | 1 | 24 |
+| 14 | 7 | 0 (0 %) | 0 (0 %) | 0 | 0 | 0 | 0 | 0 |
+| Total | 210 | 63 (30 %) | 39 (19 %) | 18 | 7 | 13 | 1 | 24 |

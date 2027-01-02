@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -145,7 +145,7 @@ describe("MiDesempeno (US-13.2.4)", () => {
     expect(
       await screen.findByText("Estás viendo una cursada anterior. Es solo de consulta."),
     ).toBeInTheDocument()
-    expect(pedidosDeDesempeno()[0]).toContain("comision_id=c-gp")
+    await waitFor(() => expect(pedidosDeDesempeno()[0]).toContain("comision_id=c-gp"))
   })
 
   it("una cursada anterior sin nada rendido muestra el detalle vacío", async () => {
