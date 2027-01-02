@@ -284,6 +284,55 @@
     "title": "AnotarseRequest",
     "type": "object"
    },
+   "AnularEntregaRequest": {
+    "description": "Entrega que deja de contar en la comisión.",
+    "properties": {
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entrega_id"
+    ],
+    "title": "AnularEntregaRequest",
+    "type": "object"
+   },
+   "AplicacionResponse": {
+    "description": "Una comisión donde se usa el trabajo.",
+    "properties": {
+     "abierta": {
+      "title": "Abierta",
+      "type": "boolean"
+     },
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     },
+     "entregas_anuladas": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Entregas Anuladas",
+      "type": "array"
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id",
+     "horario",
+     "abierta",
+     "entregas_anuladas"
+    ],
+    "title": "AplicacionResponse",
+    "type": "object"
+   },
    "AsignarDocenteRequest": {
     "description": "Body de la request de asignación de un docente a una comisión.",
     "properties": {
@@ -387,6 +436,39 @@
     "title": "AutoregistroResponse",
     "type": "object"
    },
+   "CalculoFinalResponse": {
+    "description": "Cuánto aporta cada parte y el total sin redondear a entero, como texto («7.85»).",
+    "properties": {
+     "entregas": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Entregas",
+      "type": "string"
+     },
+     "material": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Material",
+      "type": "string"
+     },
+     "oral": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Oral",
+      "type": "string"
+     },
+     "total": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Total",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entregas",
+     "oral",
+     "material",
+     "total"
+    ],
+    "title": "CalculoFinalResponse",
+    "type": "object"
+   },
    "CambiarPasswordRequest": {
     "description": "Body de la request de cambio de la propia contraseña (`US-2.2.5`).",
     "properties": {
@@ -405,6 +487,180 @@
      "password_nueva"
     ],
     "title": "CambiarPasswordRequest",
+    "type": "object"
+   },
+   "CambiarTrabajoPracticoRequest": {
+    "description": "Cambio de nombre, de pesos o de ambos; lo que no viene no cambia.",
+    "properties": {
+     "nombre": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     },
+     "pesos": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PesosSchema"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "CambiarTrabajoPracticoRequest",
+    "type": "object"
+   },
+   "CambioDeEvaluacionResponse": {
+    "description": "Un renglón del historial: qué pasó, quién, cuándo y qué nota quedó.",
+    "properties": {
+     "anterior": {
+      "title": "Anterior",
+      "type": "string"
+     },
+     "criterio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Criterio"
+     },
+     "docente": {
+      "title": "Docente",
+      "type": "string"
+     },
+     "en": {
+      "format": "date-time",
+      "title": "En",
+      "type": "string"
+     },
+     "hecho": {
+      "enum": [
+       "evaluacion_confirmada",
+       "criterio_corregido",
+       "observacion_corregida",
+       "entrega_cerrada",
+       "entrega_reabierta"
+      ],
+      "title": "Hecho",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nota"
+     },
+     "nuevo": {
+      "title": "Nuevo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "hecho",
+     "docente",
+     "en",
+     "criterio",
+     "anterior",
+     "nuevo",
+     "nota"
+    ],
+    "title": "CambioDeEvaluacionResponse",
+    "type": "object"
+   },
+   "CambioDeGrupoRequest": {
+    "description": "Un integrante y el grupo al que pasa.",
+    "properties": {
+     "estudiante_id": {
+      "format": "uuid",
+      "title": "Estudiante Id",
+      "type": "string"
+     },
+     "grupo_destino_id": {
+      "format": "uuid",
+      "title": "Grupo Destino Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estudiante_id",
+     "grupo_destino_id"
+    ],
+    "title": "CambioDeGrupoRequest",
+    "type": "object"
+   },
+   "CambioFinalResponse": {
+    "description": "Un renglón del historial: qué pasó, quién y cuándo.",
+    "properties": {
+     "anterior": {
+      "title": "Anterior",
+      "type": "string"
+     },
+     "docente": {
+      "title": "Docente",
+      "type": "string"
+     },
+     "en": {
+      "format": "date-time",
+      "title": "En",
+      "type": "string"
+     },
+     "estudiante": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estudiante"
+     },
+     "hecho": {
+      "enum": [
+       "material_evaluado",
+       "oral_puesto",
+       "ausencia_marcada",
+       "ausencia_quitada",
+       "estudiante_recibido",
+       "nota_guardada",
+       "final_cerrada",
+       "final_reabierta"
+      ],
+      "title": "Hecho",
+      "type": "string"
+     },
+     "nuevo": {
+      "title": "Nuevo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "hecho",
+     "docente",
+     "en",
+     "estudiante",
+     "anterior",
+     "nuevo"
+    ],
+    "title": "CambioFinalResponse",
     "type": "object"
    },
    "CargarPreguntaOpcionMultipleRequest": {
@@ -506,6 +762,87 @@
      "importancia"
     ],
     "title": "CargarPreguntaVerdaderoFalsoRequest",
+    "type": "object"
+   },
+   "CasilleroResponse": {
+    "description": "Un grupo en una entrega; la nota, solo si está cerrada.",
+    "properties": {
+     "estado": {
+      "enum": [
+       "sin_cerrar",
+       "en_revision",
+       "cerrada",
+       "anulada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "estado",
+     "nota"
+    ],
+    "title": "CasilleroResponse",
+    "type": "object"
+   },
+   "CerrarEntregaRequest": {
+    "description": "La nota que se vio en la pantalla, como la dio la API.",
+    "properties": {
+     "nota": {
+      "pattern": "^\\d{1,2}\\.\\d{2}$",
+      "title": "Nota",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nota"
+    ],
+    "title": "CerrarEntregaRequest",
+    "type": "object"
+   },
+   "CerrarFinalRequest": {
+    "description": "Las notas finales que se vieron en la pantalla, por estudiante.",
+    "properties": {
+     "notas": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "format": "uuid"
+      },
+      "title": "Notas",
+      "type": "object"
+     }
+    },
+    "required": [
+     "notas"
+    ],
+    "title": "CerrarFinalRequest",
+    "type": "object"
+   },
+   "ComisionDestinoRequest": {
+    "description": "Comisión a la que se aplica o se copia el trabajo.",
+    "properties": {
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id"
+    ],
+    "title": "ComisionDestinoRequest",
     "type": "object"
    },
    "ComisionParaEstudianteResponse": {
@@ -1058,6 +1395,95 @@
     "title": "CrearUsuarioRequest",
     "type": "object"
    },
+   "CriterioMarcadoResponse": {
+    "description": "Un criterio y con qué lo calificó quien consulta; nulo si no lo marcó.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     },
+     "valor": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor"
+     }
+    },
+    "required": [
+     "id",
+     "texto",
+     "valor"
+    ],
+    "title": "CriterioMarcadoResponse",
+    "type": "object"
+   },
+   "CriterioResponse": {
+    "description": "Un criterio de la rúbrica.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "texto"
+    ],
+    "title": "CriterioResponse",
+    "type": "object"
+   },
+   "CriterioRevisadoResponse": {
+    "description": "Un criterio, su nota y lo que puso cada docente que cuenta.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nota": {
+      "$ref": "#/components/schemas/NotaResponse"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     },
+     "valores": {
+      "items": {
+       "$ref": "#/components/schemas/ValorDeDocenteResponse"
+      },
+      "title": "Valores",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "texto",
+     "nota",
+     "valores"
+    ],
+    "title": "CriterioRevisadoResponse",
+    "type": "object"
+   },
    "CuentaDetalleResponse": {
     "description": "Detalle completo de una cuenta puntual (`US-2.2.3`).",
     "properties": {
@@ -1239,6 +1665,27 @@
     "title": "CursadaAnteriorResponse",
     "type": "object"
    },
+   "DefinirTrabajoPracticoRequest": {
+    "description": "Datos para definir el trabajo práctico de una comisión.",
+    "properties": {
+     "comision_id": {
+      "format": "uuid",
+      "title": "Comision Id",
+      "type": "string"
+     },
+     "nombre": {
+      "maxLength": 200,
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comision_id",
+     "nombre"
+    ],
+    "title": "DefinirTrabajoPracticoRequest",
+    "type": "object"
+   },
    "DesempenoComisionFilaResponse": {
     "description": "Fila de `GET /analytics/materias/{id}/comisiones/{id}/desempeno` (`US-ADJ-44`, RF-20).",
     "properties": {
@@ -1390,6 +1837,73 @@
     ],
     "title": "Dificultad",
     "type": "string"
+   },
+   "DocenteQueEvaluaResponse": {
+    "description": "Un docente al que le toca el grupo, y si ya confirmó.",
+    "properties": {
+     "confirmo": {
+      "title": "Confirmo",
+      "type": "boolean"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "confirmo"
+    ],
+    "title": "DocenteQueEvaluaResponse",
+    "type": "object"
+   },
+   "DocentesDeEntregaResponse": {
+    "description": "Quiénes evalúan una entrega en lugar de los docentes del grupo.",
+    "properties": {
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entrega_id",
+     "docentes"
+    ],
+    "title": "DocentesDeEntregaResponse",
+    "type": "object"
+   },
+   "DocentesRequest": {
+    "description": "Los docentes que evalúan; reemplazan a los que había.",
+    "properties": {
+     "docentes_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Docentes Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "docentes_ids"
+    ],
+    "title": "DocentesRequest",
+    "type": "object"
    },
    "DuplicadaResponse": {
     "description": "Una pregunta que se omite.",
@@ -1550,6 +2064,100 @@
      }
     },
     "title": "EliminarActividadRequest",
+    "type": "object"
+   },
+   "EntregaDelResumenResponse": {
+    "description": "Una entrega del trabajo, en orden.",
+    "properties": {
+     "anulada": {
+      "title": "Anulada",
+      "type": "boolean"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "anulada"
+    ],
+    "title": "EntregaDelResumenResponse",
+    "type": "object"
+   },
+   "EntregaRequest": {
+    "description": "Contenido de una entrega.",
+    "properties": {
+     "consigna": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Consigna",
+      "type": "string"
+     },
+     "criterios": {
+      "items": {
+       "maxLength": 500,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Criterios",
+      "type": "array"
+     },
+     "nombre": {
+      "maxLength": 200,
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "criterios"
+    ],
+    "title": "EntregaRequest",
+    "type": "object"
+   },
+   "EntregaResponse": {
+    "description": "Una entrega con su rúbrica.",
+    "properties": {
+     "consigna": {
+      "title": "Consigna",
+      "type": "string"
+     },
+     "criterios": {
+      "items": {
+       "$ref": "#/components/schemas/CriterioResponse"
+      },
+      "title": "Criterios",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "rubrica_fija": {
+      "title": "Rubrica Fija",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "consigna",
+     "criterios",
+     "rubrica_fija"
+    ],
+    "title": "EntregaResponse",
     "type": "object"
    },
    "ErrorImportacionResponse": {
@@ -1717,6 +2325,118 @@
     "title": "EstadoSesionEnVivoResponse",
     "type": "object"
    },
+   "EstudianteDelResumenResponse": {
+    "description": "De dónde sale la nota final de un estudiante; puede cambiar mientras no esté cerrada.",
+    "properties": {
+     "ausente": {
+      "title": "Ausente",
+      "type": "boolean"
+     },
+     "cerrada": {
+      "title": "Cerrada",
+      "type": "boolean"
+     },
+     "entregas": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entregas"
+     },
+     "grupo_nombre": {
+      "title": "Grupo Nombre",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "nivel": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nivel"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nota"
+     },
+     "oral": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oral"
+     },
+     "oral_oculto": {
+      "title": "Oral Oculto",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "grupo_nombre",
+     "entregas",
+     "oral",
+     "oral_oculto",
+     "ausente",
+     "material",
+     "nota",
+     "nivel",
+     "cerrada"
+    ],
+    "title": "EstudianteDelResumenResponse",
+    "type": "object"
+   },
    "EstudianteResumenResponse": {
     "description": "Representación mínima de un Estudiante para selectores (`US-4.2.2`).",
     "properties": {
@@ -1735,6 +2455,90 @@
      "nombre"
     ],
     "title": "EstudianteResumenResponse",
+    "type": "object"
+   },
+   "EstudiantesRequest": {
+    "description": "Estudiantes que arman un grupo o se suman a uno.",
+    "properties": {
+     "estudiantes_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Estudiantes Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "estudiantes_ids"
+    ],
+    "title": "EstudiantesRequest",
+    "type": "object"
+   },
+   "EvaluacionDeEntregaResponse": {
+    "description": "La evaluación de quien consulta.",
+    "properties": {
+     "confirmada": {
+      "title": "Confirmada",
+      "type": "boolean"
+     },
+     "criterios": {
+      "items": {
+       "$ref": "#/components/schemas/CriterioMarcadoResponse"
+      },
+      "title": "Criterios",
+      "type": "array"
+     },
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     },
+     "entrega_nombre": {
+      "title": "Entrega Nombre",
+      "type": "string"
+     },
+     "grupo_id": {
+      "format": "uuid",
+      "title": "Grupo Id",
+      "type": "string"
+     },
+     "grupo_nombre": {
+      "title": "Grupo Nombre",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "observacion": {
+      "title": "Observacion",
+      "type": "string"
+     },
+     "otros_docentes": {
+      "items": {
+       "$ref": "#/components/schemas/DocenteQueEvaluaResponse"
+      },
+      "title": "Otros Docentes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "grupo_id",
+     "grupo_nombre",
+     "integrantes",
+     "entrega_id",
+     "entrega_nombre",
+     "criterios",
+     "observacion",
+     "confirmada",
+     "otros_docentes"
+    ],
+    "title": "EvaluacionDeEntregaResponse",
     "type": "object"
    },
    "EvaluacionDetalleResponse": {
@@ -1966,6 +2770,405 @@
     "title": "FilaDeResultadoResponse",
     "type": "object"
    },
+   "FinalDeEstudianteResponse": {
+    "description": "Un integrante: su oral, qué le falta y, si ya se puede ver, su nota.",
+    "properties": {
+     "ausente": {
+      "title": "Ausente",
+      "type": "boolean"
+     },
+     "falta": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Falta",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mi_oral": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mi Oral"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaFinalResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nota_oculta": {
+      "title": "Nota Oculta",
+      "type": "boolean"
+     },
+     "otros_orales": {
+      "items": {
+       "$ref": "#/components/schemas/OralDeDocenteResponse"
+      },
+      "title": "Otros Orales",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "ausente",
+     "mi_oral",
+     "otros_orales",
+     "falta",
+     "nota",
+     "nota_oculta"
+    ],
+    "title": "FinalDeEstudianteResponse",
+    "type": "object"
+   },
+   "FinalResponse": {
+    "description": "La evaluación final de un grupo.",
+    "properties": {
+     "cerrada_por": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cerrada Por"
+     },
+     "estado": {
+      "enum": [
+       "con_pendientes",
+       "lista_para_cerrar",
+       "cerrada",
+       "reabierta"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "estudiantes": {
+      "items": {
+       "$ref": "#/components/schemas/FinalDeEstudianteResponse"
+      },
+      "title": "Estudiantes",
+      "type": "array"
+     },
+     "grupo_id": {
+      "format": "uuid",
+      "title": "Grupo Id",
+      "type": "string"
+     },
+     "grupo_nombre": {
+      "title": "Grupo Nombre",
+      "type": "string"
+     },
+     "historial": {
+      "items": {
+       "$ref": "#/components/schemas/CambioFinalResponse"
+      },
+      "title": "Historial",
+      "type": "array"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "me_toca": {
+      "title": "Me Toca",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "grupo_id",
+     "grupo_nombre",
+     "estado",
+     "me_toca",
+     "material",
+     "cerrada_por",
+     "estudiantes",
+     "historial"
+    ],
+    "title": "FinalResponse",
+    "type": "object"
+   },
+   "GrupoDelResumenResponse": {
+    "description": "Un grupo, con un casillero por entrega en el mismo orden.",
+    "properties": {
+     "casilleros": {
+      "items": {
+       "$ref": "#/components/schemas/CasilleroResponse"
+      },
+      "title": "Casilleros",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "promedio": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promedio"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "casilleros",
+     "promedio"
+    ],
+    "title": "GrupoDelResumenResponse",
+    "type": "object"
+   },
+   "GrupoDelTableroFinalResponse": {
+    "description": "Cómo va la nota final de un grupo.",
+    "properties": {
+     "estado": {
+      "enum": [
+       "con_pendientes",
+       "lista_para_cerrar",
+       "cerrada",
+       "reabierta"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "me_toca": {
+      "title": "Me Toca",
+      "type": "boolean"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "pendientes": {
+      "title": "Pendientes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "integrantes",
+     "me_toca",
+     "estado",
+     "pendientes"
+    ],
+    "title": "GrupoDelTableroFinalResponse",
+    "type": "object"
+   },
+   "GrupoDelTableroResponse": {
+    "description": "Un grupo y cómo va para quien consulta; la nota, solo si su entrega está cerrada.",
+    "properties": {
+     "confirme": {
+      "title": "Confirme",
+      "type": "boolean"
+     },
+     "criterios_marcados": {
+      "title": "Criterios Marcados",
+      "type": "integer"
+     },
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/DocenteQueEvaluaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "estado": {
+      "enum": [
+       "sin_empezar",
+       "a_medias",
+       "falta_otro_docente",
+       "lista_para_cerrar",
+       "sin_evaluar",
+       "con_confirmaciones",
+       "cerrada",
+       "reabierta"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "me_toca": {
+      "title": "Me Toca",
+      "type": "boolean"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "integrantes",
+     "docentes",
+     "me_toca",
+     "estado",
+     "confirme",
+     "criterios_marcados",
+     "nota"
+    ],
+    "title": "GrupoDelTableroResponse",
+    "type": "object"
+   },
+   "GrupoResponse": {
+    "description": "Un grupo con sus integrantes y quiénes lo evalúan.",
+    "properties": {
+     "cambios_por_entrega": {
+      "items": {
+       "$ref": "#/components/schemas/DocentesDeEntregaResponse"
+      },
+      "title": "Cambios Por Entrega",
+      "type": "array"
+     },
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "integrantes",
+     "docentes",
+     "cambios_por_entrega"
+    ],
+    "title": "GrupoResponse",
+    "type": "object"
+   },
+   "GruposResponse": {
+    "description": "Los grupos de una comisión, quiénes no tienen y qué docentes se pueden asignar.",
+    "properties": {
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "evaluacion_empezada": {
+      "title": "Evaluacion Empezada",
+      "type": "boolean"
+     },
+     "grupos": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoResponse"
+      },
+      "title": "Grupos",
+      "type": "array"
+     },
+     "sin_grupo": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Sin Grupo",
+      "type": "array"
+     }
+    },
+    "required": [
+     "grupos",
+     "sin_grupo",
+     "docentes",
+     "evaluacion_empezada"
+    ],
+    "title": "GruposResponse",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -2064,6 +3267,25 @@
     "title": "InscripcionResponse",
     "type": "object"
    },
+   "IntegranteResponse": {
+    "description": "Alguien de su grupo.",
+    "properties": {
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "soy_yo": {
+      "title": "Soy Yo",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "nombre",
+     "soy_yo"
+    ],
+    "title": "IntegranteResponse",
+    "type": "object"
+   },
    "LoginRequest": {
     "description": "Body de la request de autenticación.",
     "properties": {
@@ -2113,6 +3335,25 @@
      "expira_en"
     ],
     "title": "LoginResponse",
+    "type": "object"
+   },
+   "MarcarCriterioRequest": {
+    "description": "Con qué se califica el criterio.",
+    "properties": {
+     "valor": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Valor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "valor"
+    ],
+    "title": "MarcarCriterioRequest",
     "type": "object"
    },
    "MateriaBasicaResponse": {
@@ -2222,6 +3463,300 @@
     "title": "MateriaResponse",
     "type": "object"
    },
+   "MaterialRequest": {
+    "description": "Con qué se califica el material del grupo.",
+    "properties": {
+     "valor": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Valor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "valor"
+    ],
+    "title": "MaterialRequest",
+    "type": "object"
+   },
+   "MiCriterioResponse": {
+    "description": "Un criterio de la rúbrica; con nota solo si la entrega está cerrada.",
+    "properties": {
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "texto",
+     "nota"
+    ],
+    "title": "MiCriterioResponse",
+    "type": "object"
+   },
+   "MiEntregaResponse": {
+    "description": "Una entrega; con nota solo si está cerrada.",
+    "properties": {
+     "consigna": {
+      "title": "Consigna",
+      "type": "string"
+     },
+     "criterios": {
+      "items": {
+       "$ref": "#/components/schemas/MiCriterioResponse"
+      },
+      "title": "Criterios",
+      "type": "array"
+     },
+     "estado": {
+      "enum": [
+       "sin_nota",
+       "en_revision",
+       "cerrada",
+       "anulada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "consigna",
+     "estado",
+     "nota",
+     "criterios"
+    ],
+    "title": "MiEntregaResponse",
+    "type": "object"
+   },
+   "MiGrupoResponse": {
+    "description": "Su grupo de hoy.",
+    "properties": {
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/IntegranteResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "integrantes"
+    ],
+    "title": "MiGrupoResponse",
+    "type": "object"
+   },
+   "MiNotaFinalResponse": {
+    "description": "Su nota final; sin datos mientras no esté cerrada.",
+    "properties": {
+     "ausente": {
+      "title": "Ausente",
+      "type": "boolean"
+     },
+     "estado": {
+      "enum": [
+       "sin_nota",
+       "en_revision",
+       "cerrada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "enum": [
+         "insuficiente",
+         "alcanzado",
+         "superado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaFinalResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "oral": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oral"
+     }
+    },
+    "required": [
+     "estado",
+     "nota",
+     "ausente",
+     "oral",
+     "material"
+    ],
+    "title": "MiNotaFinalResponse",
+    "type": "object"
+   },
+   "MiTrabajoEnListaResponse": {
+    "description": "Un trabajo práctico que cursa.",
+    "properties": {
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "materia_nombre",
+     "horario"
+    ],
+    "title": "MiTrabajoEnListaResponse",
+    "type": "object"
+   },
+   "MiTrabajoResponse": {
+    "description": "Un trabajo práctico con sus notas; el promedio es de las entregas cerradas.",
+    "properties": {
+     "entregas": {
+      "items": {
+       "$ref": "#/components/schemas/MiEntregaResponse"
+      },
+      "title": "Entregas",
+      "type": "array"
+     },
+     "entregas_con_nota": {
+      "title": "Entregas Con Nota",
+      "type": "integer"
+     },
+     "entregas_que_cuentan": {
+      "title": "Entregas Que Cuentan",
+      "type": "integer"
+     },
+     "final": {
+      "$ref": "#/components/schemas/MiNotaFinalResponse"
+     },
+     "grupo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MiGrupoResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "pesos": {
+      "$ref": "#/components/schemas/PesosSchema"
+     },
+     "promedio": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "materia_nombre",
+     "horario",
+     "pesos",
+     "grupo",
+     "entregas",
+     "promedio",
+     "entregas_con_nota",
+     "entregas_que_cuentan",
+     "final"
+    ],
+    "title": "MiTrabajoResponse",
+    "type": "object"
+   },
    "ModificarPeriodoDisponibilidadRequest": {
     "description": "Body de la request de modificación del período de disponibilidad (US-3.3.1, RF-11b).",
     "properties": {
@@ -2249,6 +3784,147 @@
      "nuevo_titulo"
     ],
     "title": "ModificarTituloRequest",
+    "type": "object"
+   },
+   "NotaDeDocenteResponse": {
+    "description": "La nota de un docente que cuenta, con su observación.",
+    "properties": {
+     "docente_id": {
+      "format": "uuid",
+      "title": "Docente Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "$ref": "#/components/schemas/NotaResponse"
+     },
+     "observacion": {
+      "title": "Observacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "docente_id",
+     "nombre",
+     "nota",
+     "observacion"
+    ],
+    "title": "NotaDeDocenteResponse",
+    "type": "object"
+   },
+   "NotaFinalResponse": {
+    "description": "La nota final; sin cálculo si faltó al oral.",
+    "properties": {
+     "calculo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CalculoFinalResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nivel": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Nivel",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "valor",
+     "nivel",
+     "calculo"
+    ],
+    "title": "NotaFinalResponse",
+    "type": "object"
+   },
+   "NotaResponse": {
+    "description": "Una nota con dos decimales, como texto («7.75»), y su nivel, que sale de la nota exacta.",
+    "properties": {
+     "nivel": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Nivel",
+      "type": "string"
+     },
+     "valor": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Valor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "valor",
+     "nivel"
+    ],
+    "title": "NotaResponse",
+    "type": "object"
+   },
+   "NotasDeEntregaResponse": {
+    "description": "La nota del grupo, de dónde sale y su historial, del más viejo al más nuevo.",
+    "properties": {
+     "criterios": {
+      "items": {
+       "$ref": "#/components/schemas/CriterioRevisadoResponse"
+      },
+      "title": "Criterios",
+      "type": "array"
+     },
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/NotaDeDocenteResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "historial": {
+      "items": {
+       "$ref": "#/components/schemas/CambioDeEvaluacionResponse"
+      },
+      "title": "Historial",
+      "type": "array"
+     },
+     "nota": {
+      "$ref": "#/components/schemas/NotaResponse"
+     }
+    },
+    "required": [
+     "nota",
+     "criterios",
+     "docentes",
+     "historial"
+    ],
+    "title": "NotasDeEntregaResponse",
+    "type": "object"
+   },
+   "ObservacionRequest": {
+    "description": "La observación, que reemplaza a la anterior; vacía, la borra.",
+    "properties": {
+     "texto": {
+      "maxLength": 2000,
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "texto"
+    ],
+    "title": "ObservacionRequest",
     "type": "object"
    },
    "OpcionDistribuidaResponse": {
@@ -2289,6 +3965,54 @@
      "es_correcta"
     ],
     "title": "OpcionSchema",
+    "type": "object"
+   },
+   "OralDeDocenteResponse": {
+    "description": "Un docente que puso su nota; nula si quien consulta todavía no la puede ver.",
+    "properties": {
+     "docente_id": {
+      "format": "uuid",
+      "title": "Docente Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nota"
+     }
+    },
+    "required": [
+     "docente_id",
+     "nombre",
+     "nota"
+    ],
+    "title": "OralDeDocenteResponse",
+    "type": "object"
+   },
+   "OralRequest": {
+    "description": "La nota del oral.",
+    "properties": {
+     "nota": {
+      "maximum": 10.0,
+      "minimum": 1.0,
+      "title": "Nota",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "nota"
+    ],
+    "title": "OralRequest",
     "type": "object"
    },
    "ParNuevoResponse": {
@@ -2399,6 +4123,69 @@
      "nombre"
     ],
     "title": "ParticipanteResponse",
+    "type": "object"
+   },
+   "PendienteResponse": {
+    "description": "Una entrega, o la nota final, y cuántos grupos tiene sin cerrar.",
+    "properties": {
+     "grupos": {
+      "title": "Grupos",
+      "type": "integer"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "grupos"
+    ],
+    "title": "PendienteResponse",
+    "type": "object"
+   },
+   "PersonaResponse": {
+    "description": "Un estudiante o un docente.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre"
+    ],
+    "title": "PersonaResponse",
+    "type": "object"
+   },
+   "PesosSchema": {
+    "description": "Los pesos de la nota final, en porcentaje.",
+    "properties": {
+     "entregas": {
+      "title": "Entregas",
+      "type": "integer"
+     },
+     "material": {
+      "title": "Material",
+      "type": "integer"
+     },
+     "oral": {
+      "title": "Oral",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "entregas",
+     "oral",
+     "material"
+    ],
+    "title": "PesosSchema",
     "type": "object"
    },
    "PreguntaActualResponse": {
@@ -3092,6 +4879,69 @@
     "title": "ResumenDesempenoResponse",
     "type": "object"
    },
+   "ResumenResponse": {
+    "description": "Todas las notas de la comisión.",
+    "properties": {
+     "emitido_en": {
+      "format": "date-time",
+      "title": "Emitido En",
+      "type": "string"
+     },
+     "emitido_por": {
+      "title": "Emitido Por",
+      "type": "string"
+     },
+     "entregas": {
+      "items": {
+       "$ref": "#/components/schemas/EntregaDelResumenResponse"
+      },
+      "title": "Entregas",
+      "type": "array"
+     },
+     "estudiantes": {
+      "items": {
+       "$ref": "#/components/schemas/EstudianteDelResumenResponse"
+      },
+      "title": "Estudiantes",
+      "type": "array"
+     },
+     "grupos": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoDelResumenResponse"
+      },
+      "title": "Grupos",
+      "type": "array"
+     },
+     "horario": {
+      "title": "Horario",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "totales": {
+      "$ref": "#/components/schemas/TotalesResponse"
+     },
+     "trabajo_nombre": {
+      "title": "Trabajo Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "materia_nombre",
+     "horario",
+     "trabajo_nombre",
+     "emitido_por",
+     "emitido_en",
+     "totales",
+     "entregas",
+     "grupos",
+     "estudiantes"
+    ],
+    "title": "ResumenResponse",
+    "type": "object"
+   },
    "RevisionEvaluacionResponse": {
     "description": "Representación de una `RevisionEvaluacion` devuelta por la API (RF-13).",
     "properties": {
@@ -3128,6 +4978,91 @@
      "detalle"
     ],
     "title": "RevisionEvaluacionResponse",
+    "type": "object"
+   },
+   "RevisionResponse": {
+    "description": "La entrega de un grupo; `notas` es nulo si quien consulta todavía no las puede ver.",
+    "properties": {
+     "cerrada_por": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cerrada Por"
+     },
+     "docentes": {
+      "items": {
+       "$ref": "#/components/schemas/DocenteQueEvaluaResponse"
+      },
+      "title": "Docentes",
+      "type": "array"
+     },
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     },
+     "entrega_nombre": {
+      "title": "Entrega Nombre",
+      "type": "string"
+     },
+     "estado": {
+      "enum": [
+       "en_curso",
+       "cerrada",
+       "reabierta"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "grupo_id": {
+      "format": "uuid",
+      "title": "Grupo Id",
+      "type": "string"
+     },
+     "grupo_nombre": {
+      "title": "Grupo Nombre",
+      "type": "string"
+     },
+     "integrantes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonaResponse"
+      },
+      "title": "Integrantes",
+      "type": "array"
+     },
+     "me_toca": {
+      "title": "Me Toca",
+      "type": "boolean"
+     },
+     "notas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotasDeEntregaResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "grupo_id",
+     "grupo_nombre",
+     "integrantes",
+     "entrega_id",
+     "entrega_nombre",
+     "estado",
+     "me_toca",
+     "docentes",
+     "cerrada_por",
+     "notas"
+    ],
+    "title": "RevisionResponse",
     "type": "object"
    },
    "SesionConsideradaResponse": {
@@ -3389,6 +5324,29 @@
     "title": "SolicitarRecuperacionPasswordResponse",
     "type": "object"
    },
+   "TableroResponse": {
+    "description": "Los grupos de la comisión en una entrega.",
+    "properties": {
+     "entrega_id": {
+      "format": "uuid",
+      "title": "Entrega Id",
+      "type": "string"
+     },
+     "grupos": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoDelTableroResponse"
+      },
+      "title": "Grupos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "entrega_id",
+     "grupos"
+    ],
+    "title": "TableroResponse",
+    "type": "object"
+   },
    "TasaErrorTemaResponse": {
     "description": "Fila de `GET /analytics/materias/{materia_id}/tasa-error-por-tema` (RF-17).",
     "properties": {
@@ -3432,6 +5390,133 @@
     ],
     "title": "TipoPerfil",
     "type": "string"
+   },
+   "TotalesResponse": {
+    "description": "Cuánto se lleva cerrado; el promedio es de las entregas cerradas.",
+    "properties": {
+     "entregas": {
+      "title": "Entregas",
+      "type": "integer"
+     },
+     "entregas_cerradas": {
+      "title": "Entregas Cerradas",
+      "type": "integer"
+     },
+     "finales_cerradas": {
+      "title": "Finales Cerradas",
+      "type": "integer"
+     },
+     "grupos": {
+      "title": "Grupos",
+      "type": "integer"
+     },
+     "promedio": {
+      "anyOf": [
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promedio"
+     }
+    },
+    "required": [
+     "entregas_cerradas",
+     "entregas",
+     "promedio",
+     "finales_cerradas",
+     "grupos"
+    ],
+    "title": "TotalesResponse",
+    "type": "object"
+   },
+   "TrabajoPracticoResponse": {
+    "description": "El trabajo práctico completo.",
+    "properties": {
+     "aplicaciones": {
+      "items": {
+       "$ref": "#/components/schemas/AplicacionResponse"
+      },
+      "title": "Aplicaciones",
+      "type": "array"
+     },
+     "entregas": {
+      "items": {
+       "$ref": "#/components/schemas/EntregaResponse"
+      },
+      "title": "Entregas",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "materia_id": {
+      "format": "uuid",
+      "title": "Materia Id",
+      "type": "string"
+     },
+     "materia_nombre": {
+      "title": "Materia Nombre",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "pesos": {
+      "$ref": "#/components/schemas/PesosSchema"
+     }
+    },
+    "required": [
+     "id",
+     "materia_id",
+     "materia_nombre",
+     "nombre",
+     "pesos",
+     "entregas",
+     "aplicaciones"
+    ],
+    "title": "TrabajoPracticoResponse",
+    "type": "object"
+   },
+   "TrabajoPracticoResumenResponse": {
+    "description": "Un trabajo práctico del listado.",
+    "properties": {
+     "cantidad_entregas": {
+      "title": "Cantidad Entregas",
+      "type": "integer"
+     },
+     "comisiones_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Comisiones Ids",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "cantidad_entregas",
+     "comisiones_ids"
+    ],
+    "title": "TrabajoPracticoResumenResponse",
+    "type": "object"
    },
    "UsuarioResponse": {
     "description": "Representación de un usuario devuelta por la API.",
@@ -3500,6 +5585,31 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ValorDeDocenteResponse": {
+    "description": "Con qué calificó un docente un criterio.",
+    "properties": {
+     "docente_id": {
+      "format": "uuid",
+      "title": "Docente Id",
+      "type": "string"
+     },
+     "valor": {
+      "enum": [
+       "insuficiente",
+       "alcanzado",
+       "superado"
+      ],
+      "title": "Valor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "docente_id",
+     "valor"
+    ],
+    "title": "ValorDeDocenteResponse",
     "type": "object"
    },
    "VistaPreviaImportacionResponse": {
@@ -3586,7 +5696,7 @@
  },
  "info": {
   "title": "Cognion",
-  "version": "1.3.0"
+  "version": "1.4.0"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -5941,6 +8051,1163 @@
     ]
    }
   },
+  "/grupos/{grupo_id}/cambios-de-grupo": {
+   "post": {
+    "description": "Pasa a un integrante a otro grupo de la comisión. 409 `unico_integrante` si está solo.",
+    "operationId": "cambiar_de_grupo_grupos__grupo_id__cambios_de_grupo_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioDeGrupoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar De Grupo",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/docentes": {
+   "put": {
+    "description": "Dice quiénes evalúan al grupo en todas las entregas; puede quedar sin nadie.",
+    "operationId": "asignar_docentes_grupos__grupo_id__docentes_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocentesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Asignar Docentes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/cierre": {
+   "post": {
+    "description": "Cierra con la nota que se vio. 403 `falta_tu_evaluacion`; 409 `nota_cambiada`.",
+    "operationId": "cerrar_entrega_grupos__grupo_id__entregas__entrega_id__cierre_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CerrarEntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RevisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cerrar Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/docentes": {
+   "delete": {
+    "description": "La entrega vuelve a los docentes del grupo.",
+    "operationId": "quitar_cambio_de_docentes_grupos__grupo_id__entregas__entrega_id__docentes_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Quitar Cambio De Docentes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "put": {
+    "description": "Cambia quiénes evalúan solo esa entrega. 409 si está anulada; 422 sin docentes.",
+    "operationId": "asignar_docentes_en_entrega_grupos__grupo_id__entregas__entrega_id__docentes_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocentesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Asignar Docentes En Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion": {
+   "get": {
+    "description": "La rúbrica con lo que marcó quien consulta y quiénes ya confirmaron, sin lo que pusieron.",
+    "operationId": "consultar_evaluacion_grupos__grupo_id__entregas__entrega_id__evaluacion_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvaluacionDeEntregaResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Evaluacion",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion/confirmacion": {
+   "post": {
+    "description": "Da por terminada la evaluación de quien consulta. 422 `criterios_sin_marcar`, con cuáles.",
+    "operationId": "confirmar_evaluacion_grupos__grupo_id__entregas__entrega_id__evaluacion_confirmacion_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvaluacionDeEntregaResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Confirmar Evaluacion",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion/criterios/{criterio_id}": {
+   "put": {
+    "description": "Marca un criterio; repetirlo no cambia nada. 409 `rubrica_cambiada` si ya no existe.",
+    "operationId": "marcar_criterio_grupos__grupo_id__entregas__entrega_id__evaluacion_criterios__criterio_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "criterio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Criterio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarcarCriterioRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvaluacionDeEntregaResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Marcar Criterio",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/evaluacion/observacion": {
+   "put": {
+    "description": "Guarda la observación, que solo ven los docentes.",
+    "operationId": "anotar_observacion_grupos__grupo_id__entregas__entrega_id__evaluacion_observacion_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservacionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvaluacionDeEntregaResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Anotar Observacion",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/reapertura": {
+   "post": {
+    "description": "Reabre para corregir; el grupo deja de ver la nota. 409 si no estaba cerrada.",
+    "operationId": "reabrir_entrega_grupos__grupo_id__entregas__entrega_id__reapertura_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RevisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reabrir Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/entregas/{entrega_id}/revision": {
+   "get": {
+    "description": "La nota y de dónde sale; hasta que se cierre, solo para quien la evalúa y ya confirmó.",
+    "operationId": "consultar_revision_grupos__grupo_id__entregas__entrega_id__revision_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RevisionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Revision",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final": {
+   "get": {
+    "description": "Material, oral, qué falta y notas; las que todavía no se pueden ver no se mandan.",
+    "operationId": "consultar_final_grupos__grupo_id__final_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Final",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/ausencias/{estudiante_id}": {
+   "delete": {
+    "description": "Quita la ausencia; vuelve su cálculo.",
+    "operationId": "quitar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "estudiante_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Estudiante Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Quitar Ausencia",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "put": {
+    "description": "Marca que el estudiante faltó al oral: su nota final es 4.",
+    "operationId": "marcar_ausencia_grupos__grupo_id__final_ausencias__estudiante_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "estudiante_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Estudiante Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Marcar Ausencia",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/cierre": {
+   "post": {
+    "description": "Cierra con las notas que se vieron. 409 `notas_pendientes` o `nota_cambiada`.",
+    "operationId": "cerrar_final_grupos__grupo_id__final_cierre_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CerrarFinalRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cerrar Final",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/material": {
+   "put": {
+    "description": "Califica el material del grupo. 409 `nota_final_cerrada`.",
+    "operationId": "evaluar_material_grupos__grupo_id__final_material_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Evaluar Material",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/orales/{estudiante_id}": {
+   "put": {
+    "description": "Pone la nota de quien consulta. 404 si el estudiante no integra el grupo.",
+    "operationId": "poner_oral_grupos__grupo_id__final_orales__estudiante_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "estudiante_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Estudiante Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OralRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Poner Oral",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/final/reapertura": {
+   "post": {
+    "description": "Reabre para corregir; los estudiantes dejan de ver su nota. 409 si no estaba cerrada.",
+    "operationId": "reabrir_final_grupos__grupo_id__final_reapertura_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reabrir Final",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/grupos/{grupo_id}/integrantes": {
+   "post": {
+    "description": "Suma estudiantes sin grupo a uno ya armado, con los mismos errores que al armarlo.",
+    "operationId": "sumar_estudiantes_grupos__grupo_id__integrantes_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "grupo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Grupo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstudiantesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Sumar Estudiantes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
   "/health": {
    "get": {
     "description": "Reporta que el servicio está arriba y qué versión corre (`US-10.2.1`).",
@@ -6702,6 +9969,86 @@
     "summary": "Listar Comisiones Por Materia",
     "tags": [
      "identidad"
+    ]
+   }
+  },
+  "/mis-trabajos-practicos": {
+   "get": {
+    "description": "Los de las comisiones donde tiene la inscripción activa, abiertas o cerradas.",
+    "operationId": "listar_mis_trabajos_mis_trabajos_practicos_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MiTrabajoEnListaResponse"
+         },
+         "title": "Response Listar Mis Trabajos Mis Trabajos Practicos Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Mis Trabajos",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/mis-trabajos-practicos/{trabajo_id}": {
+   "get": {
+    "description": "Su grupo, las notas cerradas y su nota final. 404 si no lo cursa, exista o no.",
+    "operationId": "ver_mi_trabajo_mis_trabajos_practicos__trabajo_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MiTrabajoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Ver Mi Trabajo",
+    "tags": [
+     "trabajos_practicos"
     ]
    }
   },
@@ -7717,6 +11064,974 @@
     "summary": "Unirse A Sesion En Vivo",
     "tags": [
      "actividad_evaluativa_en_vivo"
+    ]
+   }
+  },
+  "/trabajos-practicos": {
+   "get": {
+    "description": "El trabajo de una comisión (o lista vacía), o los de una materia.\n\n422 si no viene uno de los dos filtros, o si vienen ambos; 403 si no le corresponde.",
+    "operationId": "listar_trabajos_practicos_trabajos_practicos_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "comision_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Comision Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "materia_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Materia Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TrabajoPracticoResumenResponse"
+         },
+         "title": "Response Listar Trabajos Practicos Trabajos Practicos Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Listar Trabajos Practicos",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "post": {
+    "description": "Define el trabajo de una comisión, con pesos 70/20/10 y sin entregas.\n\n409 `comision_con_trabajo` si ya tiene uno; 422 si está cerrada o deshabilitada.",
+    "operationId": "definir_trabajo_practico_trabajos_practicos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DefinirTrabajoPracticoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Definir Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/comisiones/{comision_id}/pendientes": {
+   "get": {
+    "description": "Qué queda sin cerrar, para avisar antes de cerrar la comisión. Vacío si no falta nada.",
+    "operationId": "consultar_pendientes_trabajos_practicos_comisiones__comision_id__pendientes_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PendienteResponse"
+         },
+         "title": "Response Consultar Pendientes Trabajos Practicos Comisiones  Comision Id  Pendientes Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Pendientes",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}": {
+   "get": {
+    "description": "El trabajo completo, para un docente de la materia.",
+    "operationId": "obtener_trabajo_practico_trabajos_practicos__trabajo_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Obtener Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "patch": {
+    "description": "Cambia el nombre, los pesos o ambos; 422 si los pesos no suman 100.",
+    "operationId": "cambiar_trabajo_practico_trabajos_practicos__trabajo_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambiarTrabajoPracticoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/aplicaciones": {
+   "post": {
+    "description": "Usa el mismo trabajo en otra comisión de la materia, a la que el docente está asignado.\n\n409 `comision_con_trabajo` si ya tiene uno; 422 si es de otra materia o no está abierta.",
+    "operationId": "aplicar_a_comision_trabajos_practicos__trabajo_id__aplicaciones_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComisionDestinoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Aplicar A Comision",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/aplicaciones/{comision_id}/anulaciones": {
+   "post": {
+    "description": "La entrega deja de contar en esa comisión; no se deshace. 409 si ya estaba anulada.",
+    "operationId": "anular_entrega_trabajos_practicos__trabajo_id__aplicaciones__comision_id__anulaciones_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnularEntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Anular Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/entregas/{entrega_id}/tablero": {
+   "get": {
+    "description": "Los grupos de la comisión, cuáles le tocan a quien consulta y en qué está cada uno.",
+    "operationId": "consultar_tablero_trabajos_practicos__trabajo_id__comisiones__comision_id__entregas__entrega_id__tablero_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TableroResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Tablero",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/final/tablero": {
+   "get": {
+    "description": "Cómo va la nota final de cada grupo de la comisión.",
+    "operationId": "consultar_tablero_final_trabajos_practicos__trabajo_id__comisiones__comision_id__final_tablero_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/GrupoDelTableroFinalResponse"
+         },
+         "title": "Response Consultar Tablero Final Trabajos Practicos  Trabajo Id  Comisiones  Comision Id  Final Tablero Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Tablero Final",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/grupos": {
+   "get": {
+    "description": "Los grupos de la comisión y quiénes no tienen, para sus docentes.",
+    "operationId": "consultar_grupos_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Grupos",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   },
+   "post": {
+    "description": "Arma un grupo con estudiantes sin grupo; queda último en la lista.\n\n409 `ya_tiene_grupo` si alguno está en otro; 409 `evaluacion_empezada` si ya hay evaluaciones.",
+    "operationId": "armar_grupo_trabajos_practicos__trabajo_id__comisiones__comision_id__grupos_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstudiantesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GruposResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Armar Grupo",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen": {
+   "get": {
+    "description": "Las notas de toda la comisión; las que todavía no se pueden ver no se mandan.",
+    "operationId": "consultar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResumenResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Consultar Resumen",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/comisiones/{comision_id}/resumen.pdf": {
+   "get": {
+    "description": "Lo mismo que el resumen, en A4. El nombre del archivo viaja en `Content-Disposition`.",
+    "operationId": "descargar_resumen_trabajos_practicos__trabajo_id__comisiones__comision_id__resumen_pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "comision_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Comision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Descargar Resumen",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/copias": {
+   "post": {
+    "description": "Crea un trabajo nuevo con las mismas entregas y rúbricas; devuelve la copia.",
+    "operationId": "copiar_trabajo_practico_trabajos_practicos__trabajo_id__copias_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComisionDestinoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Copiar Trabajo Practico",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/entregas": {
+   "post": {
+    "description": "Agrega una entrega al final; 422 si no tiene criterios.",
+    "operationId": "agregar_entrega_trabajos_practicos__trabajo_id__entregas_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Agregar Entrega",
+    "tags": [
+     "trabajos_practicos"
+    ]
+   }
+  },
+  "/trabajos-practicos/{trabajo_id}/entregas/{entrega_id}": {
+   "put": {
+    "description": "Cambia una entrega en todas las comisiones; 409 `rubrica_fija` si ya se evaluó con ella.",
+    "operationId": "cambiar_entrega_trabajos_practicos__trabajo_id__entregas__entrega_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entrega_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Entrega Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "trabajo_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Trabajo Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntregaRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrabajoPracticoResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cambiar Entrega",
+    "tags": [
+     "trabajos_practicos"
     ]
    }
   },

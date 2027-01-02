@@ -61,6 +61,23 @@ from src.shared.frameworks.despachador_de_envios import obtener_despachador
 from src.shared.frameworks.logging_config import configurar_logging
 from src.shared.frameworks.salud import comprobar_base
 from src.shared.frameworks.version import obtener_version
+from src.trabajos_practicos.frameworks.api.aplicaciones_router import router as aplicaciones_router
+from src.trabajos_practicos.frameworks.api.evaluaciones_router import (
+    router as evaluaciones_de_trabajos_router,
+)
+from src.trabajos_practicos.frameworks.api.final_router import router as final_router
+from src.trabajos_practicos.frameworks.api.grupos_router import router as grupos_router
+from src.trabajos_practicos.frameworks.api.mis_trabajos_router import (
+    router as mis_trabajos_router,
+)
+from src.trabajos_practicos.frameworks.api.reparto_router import router as reparto_router
+from src.trabajos_practicos.frameworks.api.resumen_router import router as resumen_router
+from src.trabajos_practicos.frameworks.api.revision_router import (
+    router as revision_de_trabajos_router,
+)
+from src.trabajos_practicos.frameworks.api.trabajos_practicos_router import (
+    router as trabajos_practicos_router,
+)
 
 configurar_logging(settings.log_level, settings.log_format)
 conectar_contextos()
@@ -160,6 +177,15 @@ app.include_router(revision_router)
 app.include_router(constancia_router)
 app.include_router(sesiones_en_vivo_router)
 app.include_router(eliminacion_router)
+app.include_router(trabajos_practicos_router)
+app.include_router(aplicaciones_router)
+app.include_router(grupos_router)
+app.include_router(reparto_router)
+app.include_router(evaluaciones_de_trabajos_router)
+app.include_router(revision_de_trabajos_router)
+app.include_router(final_router)
+app.include_router(resumen_router)
+app.include_router(mis_trabajos_router)
 app.include_router(analytics_router)
 
 

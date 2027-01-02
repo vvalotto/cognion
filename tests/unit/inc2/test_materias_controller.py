@@ -14,10 +14,11 @@ from tests.unit.inc2._fakes import (
     FakeComisionConsultaPort,
     FakeMateriaRepository,
     FakePreguntaRepository,
+    FakeUsoDeMateria,
 )
 
 
-def _controller(materia_repo=None, banco_repo=None, pregunta_repo=None):
+def _controller(materia_repo=None, banco_repo=None, pregunta_repo=None, uso=None):
     materia_repo = materia_repo or FakeMateriaRepository()
     banco_repo = banco_repo or FakeBancoRepository()
     pregunta_repo = pregunta_repo or FakePreguntaRepository()
@@ -26,7 +27,9 @@ def _controller(materia_repo=None, banco_repo=None, pregunta_repo=None):
         CrearMateriaUseCase(materia_repo, banco_repo),
         ListarMateriasUseCase(materia_repo, banco_repo, pregunta_repo, comision_consulta),
         EditarMateriaUseCase(materia_repo),
-        EliminarMateriaUseCase(materia_repo, banco_repo, pregunta_repo, comision_consulta),
+        EliminarMateriaUseCase(
+            materia_repo, banco_repo, pregunta_repo, comision_consulta, uso or FakeUsoDeMateria()
+        ),
         ActivarMateriaUseCase(materia_repo),
     )
 

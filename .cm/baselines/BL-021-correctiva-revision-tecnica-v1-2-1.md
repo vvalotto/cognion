@@ -53,6 +53,8 @@ Sale de la revisión técnica por Bounded Context de diciembre de 2026 (`docs/re
 
 **Proceso:** `scripts/metricas_de_proceso.py` agrupa las 4 historias como «Correctiva» (media 87,1 min de reloj, con esperas de tests y aprobaciones); ningún ajuste (`US-ADJ`).
 
+> **Nota del 2026-12-25** (revisión de métricas; el resto de la baseline no cambió): los 87,1 min son la **mediana**, no la media; la media de las 4 historias es 105,1 min.
+
 ---
 
 ## UAT

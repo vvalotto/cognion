@@ -19,14 +19,18 @@ describe("AppNav", () => {
     cleanup()
   })
 
-  it("Docente ve sus 4 ítems", () => {
+  it("Docente ve sus 5 ítems", () => {
     renderAppNav("docente")
 
     expect(screen.getByText("Inicio")).toBeInTheDocument()
     expect(screen.getByText("Banco de Preguntas")).toBeInTheDocument()
     expect(screen.getByText("Actividades")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Trabajos prácticos" })).toHaveAttribute(
+      "href",
+      "/trabajos-practicos",
+    )
     expect(screen.getByText("Reportes")).toBeInTheDocument()
-    expect(screen.getAllByRole("link")).toHaveLength(4)
+    expect(screen.getAllByRole("link")).toHaveLength(5)
   })
 
   it("Estudiante ve sus 4 ítems", () => {
@@ -36,7 +40,13 @@ describe("AppNav", () => {
     expect(screen.getByRole("link", { name: "Mis materias" })).toHaveAttribute("href", "/mis-materias")
     expect(screen.getByText("Mis Actividades")).toBeInTheDocument()
     expect(screen.getByText("Mi Desempeño")).toBeInTheDocument()
-    expect(screen.getAllByRole("link")).toHaveLength(4)
+    expect(screen.getAllByRole("link").map(({ textContent }) => textContent)).toEqual([
+      "Inicio",
+      "Mis materias",
+      "Mis Actividades",
+      "Trabajos prácticos",
+      "Mi Desempeño",
+    ])
   })
 
   it("Administrador ve sus 3 ítems — las Comisiones se gestionan desde Materias", () => {
@@ -48,6 +58,18 @@ describe("AppNav", () => {
     expect(screen.queryByText("Comisiones")).not.toBeInTheDocument()
     expect(screen.getAllByRole("link")).toHaveLength(3)
   })
+
+  it.each(["docente", "estudiante", "administrador"] as const)(
+    "%s ve cada ítem con un ícono decorativo junto a su texto (US-14.1.1)",
+    (rol) => {
+      renderAppNav(rol)
+
+      for (const link of screen.getAllByRole("link")) {
+        expect(link.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+        expect(link.textContent).not.toBe("")
+      }
+    },
+  )
 
   it("en las pantallas de una Comisión el Administrador ve 'Materias' como activo", () => {
     renderAppNav("administrador", "/comisiones/c1")

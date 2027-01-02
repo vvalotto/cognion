@@ -10,10 +10,11 @@ from src.banco_preguntas.entities.ports.banco_repository_port import BancoReposi
 from src.banco_preguntas.entities.ports.comision_consulta_port import ComisionConsultaPort
 from src.banco_preguntas.entities.ports.materia_repository_port import MateriaRepositoryPort
 from src.banco_preguntas.entities.ports.pregunta_repository_port import PreguntaRepositoryPort
+from src.banco_preguntas.entities.ports.uso_de_materia_port import UsoDeMateriaPort
 
 
 class EliminarMateriaUseCase:
-    """Da de baja una materia: física si no tiene preguntas ni comisiones, lógica si tiene."""
+    """Da de baja una materia: física si nada la usa, lógica si algo la usa."""
 
     def __init__(
         self,
@@ -21,15 +22,17 @@ class EliminarMateriaUseCase:
         banco_repositorio: BancoRepositoryPort,
         pregunta_repositorio: PreguntaRepositoryPort,
         comision_consulta: ComisionConsultaPort,
+        uso_de_materia: UsoDeMateriaPort,
     ) -> None:
-        """Recibe los puertos de materia, banco, preguntas y consulta de comisiones a usar."""
+        """Recibe los repositorios y las consultas de comisiones y trabajos prácticos."""
         self._materia_repositorio = materia_repositorio
         self._banco_repositorio = banco_repositorio
         self._pregunta_repositorio = pregunta_repositorio
         self._comision_consulta = comision_consulta
+        self._uso_de_materia = uso_de_materia
 
     async def execute(self, materia_id: UUID) -> Materia | None:
-        """Elimina o deshabilita `materia_id` según tenga preguntas o comisiones asociadas.
+        """Elimina o deshabilita `materia_id` según tenga preguntas, comisiones o trabajos.
 
         Devuelve la `Materia` deshabilitada si se optó por baja lógica, o `None` si se
         eliminó físicamente. Lanza `MateriaNoExiste` si la materia (o su banco) no existe.
@@ -43,8 +46,9 @@ class EliminarMateriaUseCase:
             await self._pregunta_repositorio.existen_preguntas(banco.id)
         )
         tiene_comisiones = await self._comision_consulta.tiene_comisiones(materia_id)
+        tiene_trabajos = await self._uso_de_materia.tiene_trabajos_practicos(materia_id)
 
-        if tiene_preguntas or tiene_comisiones:
+        if tiene_preguntas or tiene_comisiones or tiene_trabajos:
             materia.deshabilitar()
             await self._materia_repositorio.actualizar(materia)
             return materia

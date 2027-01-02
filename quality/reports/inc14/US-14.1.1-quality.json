@@ -1,0 +1,39 @@
+{
+  "us_id": "US-14.1.1",
+  "fecha": "2027-01-01",
+  "componente": "src/trabajos_practicos (contexto nuevo), sus conexiones con Identidad y Banco, y frontend",
+  "metricas": {
+    "pylint": 9.81,
+    "cc_maximo": 6,
+    "mi_minimo": 42.29,
+    "coverage": 98
+  },
+  "umbrales": {
+    "pylint_min": 8.0,
+    "cc_max": 10,
+    "mi_min": 20,
+    "coverage_min": 95.0
+  },
+  "cobertura": {
+    "total": 98,
+    "capas_internas": 99,
+    "frameworks": 97,
+    "trabajos_practicos": 98
+  },
+  "codeguard": {
+    "archivos_analizados": 41,
+    "reporte": "quality/reports/inc14/US-14.1.1-codeguard.json",
+    "nota": "Ningún error es del código: vulture y codespell sin instalar (82) y pylint sin terminar en el tiempo de la herramienta (6). Pylint corrido directamente sobre todos los archivos modificados, sin las reglas de docstrings (que controla ruff), da 9.81; los tres archivos que CodeGuard puntúa bajo 8 dan 10."
+  },
+  "designreviewer": {
+    "advertencias": 161,
+    "tope": 161,
+    "bloqueantes": 0
+  },
+  "frontend": {
+    "vitest": "1055 tests en 129 archivos",
+    "tsc": "limpio",
+    "oxlint": "sin errores ni avisos nuevos"
+  },
+  "import_linter": "13 contratos, 0 rotos"
+}

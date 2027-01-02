@@ -2,7 +2,7 @@
 
 > Estado documental: vigente
 > Fuente de verdad para: jerarquía documental y autoridad por tema
-> Última actualización: 2026-12-02 (`DC-04`, `PR-03`)
+> Última actualización: 2027-01-01 (Incremento 14)
 
 ## 1. Propósito
 
@@ -42,6 +42,7 @@ duplicarla en detalle. Orden general de precedencia (ya declarado en `CLAUDE.md`
 | Plan original de incrementos | `docs/rf/PLAN_v1.md` | `docs/traceability/matrix.md` | Documento histórico de elicitación — no se reescribe retroactivamente; los ajustes de proceso viven en `WORKFLOW-DESARROLLO.md`. |
 | Requerimientos funcionales | `docs/rf/RF_v1.md` | `docs/traceability/matrix.md` | Catálogo base — histórico, no se modifica retroactivamente. |
 | Atributos de calidad / RNF | `docs/rf/RNF_v1.md` | `docs/rf/ARQ_v1.md`, quality reports | Fuente de escenarios de calidad y medidas acordadas. |
+| Atributos de calidad de trabajos prácticos (Incremento 14) | `docs/rf/inc14-trabajos-practicos-atributos-calidad.md` | `docs/rf/RNF_v1.md` | Complementa a `RNF_v1.md`: para este módulo manda en lo que cambia o agrega; en el resto rige `RNF_v1.md`. |
 | Borradores de elicitación RNF | `docs/rf/RNF_v1.md` | `docs/rf/escenarios-calidad-draft.md`, `docs/rf/sesion-rnf.md` | Documentos de trabajo previos al RNF ratificado — no se usan como fuente vigente, se conservan como evidencia del proceso de elicitación. |
 | Arquitectura de referencia (decisión inicial) | `docs/rf/ARQ_v1.md` | `docs/architecture/`, `docs/adr/` | Histórico — la arquitectura *vigente* vive en `docs/architecture/`; ARQ_v1 no se modifica. |
 | Arquitectura vigente | `docs/architecture/` (vistas C4, datos, runtime, transversal, desarrollo y despliegue; índice en su `README.md`) | `docs/adr/`, `docs/design/domain/`, `docs/rf/ARQ_v1.md` (histórico) | Vista técnica principal, contrastada con el código de la `1.0.0` (Incremento 10.1). Si contradice al código, se corrige la vista. Cada vista declara qué cambio obliga a actualizarla. |
@@ -56,6 +57,7 @@ duplicarla en detalle. Orden general de precedencia (ya declarado en `CLAUDE.md`
 | Especificaciones US-IEDD | `docs/specs/incN/` | `docs/traceability/matrix.md` | Fuente de especificación detallada; input de `/implement-us`. |
 | Especificaciones de ajuste (US-ADJ) | `docs/specs/ajustes/US-ADJ-NN.md` | `docs/aprendizajes/HITO-*.md`, `docs/plans/PLAN-CM.md` §14 | Hallazgos de UAT resueltos como US-IEDD aparte, diferidos (agrupados en un `SP-ADJ`, `PLAN-CM.md` §12) o resueltos de inmediato en la misma iteración — ver `PLAN-CM.md` §14. |
 | Causa de cada ajuste y métricas del proceso | `docs/specs/ajustes/ajustes-por-causa.csv` | `quality/reports/metricas/` (generado por `scripts/metricas_de_proceso.py`) | El CSV se edita a mano; los reportes no. |
+| Métricas de diseño por baseline | `quality/reports/metricas/diseno/BL-NNN.json` | `quality/reports/metricas/diseno.md` y `diseno.html`, con los gráficos (generados por `scripts/metricas_de_diseno.py`) | Ninguno se edita a mano. Informan; lo que bloquea son los gates. |
 | US candidatas / planes de incremento | `docs/plans/incN/` | `CLAUDE.md`, specs US-IEDD | Documento de trabajo — se marca cerrado una vez aprobadas las US. |
 | Aprendizajes metodológicos | `docs/aprendizajes/HITO-*.md` | baselines, `docs/iedd/` | Evidencia del ensayo IEDD; no se reescriben salvo corrección editorial. |
 | Reportes de cierre de US | `docs/reports/` | `docs/traceability/matrix.md` | Evidencia de cierre de `/implement-us`. |

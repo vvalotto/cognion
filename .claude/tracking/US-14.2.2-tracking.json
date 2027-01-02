@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "us_id": "US-14.2.2",
+    "us_title": "Calcular, cerrar y reabrir la nota de una entrega",
+    "us_points": 5,
+    "producto": "trabajos_practicos",
+    "tracking_version": "1.0"
+  },
+  "timeline": {
+    "started_at": "2027-01-01T19:15:07.693539+00:00",
+    "completed_at": "2027-01-01T19:46:30.488146+00:00",
+    "total_elapsed_seconds": 1882,
+    "effective_seconds": 1882,
+    "paused_seconds": 0
+  },
+  "phases": [
+    {
+      "phase_number": 3,
+      "phase_name": "Implementación",
+      "started_at": "2027-01-01T19:15:07.859746+00:00",
+      "completed_at": "2027-01-01T19:15:08.021144+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 7,
+      "phase_name": "Quality Gates",
+      "started_at": "2027-01-01T19:15:08.176141+00:00",
+      "completed_at": "2027-01-01T19:46:29.418480+00:00",
+      "elapsed_seconds": 1881,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 8,
+      "phase_name": "Documentación",
+      "started_at": "2027-01-01T19:46:29.635344+00:00",
+      "completed_at": "2027-01-01T19:46:29.811532+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    },
+    {
+      "phase_number": 9,
+      "phase_name": "Reporte",
+      "started_at": "2027-01-01T19:46:29.995142+00:00",
+      "completed_at": "2027-01-01T19:46:30.323404+00:00",
+      "elapsed_seconds": 0,
+      "status": "completed",
+      "tasks": [],
+      "auto_approved": true,
+      "user_approval_time_seconds": 0
+    }
+  ],
+  "pauses": [],
+  "summary": {
+    "total_tasks": 0,
+    "completed_tasks": 0,
+    "total_phases": 4,
+    "estimated_total_minutes": 0,
+    "actual_total_minutes": 0,
+    "variance_minutes": 0,
+    "variance_percent": 0.0
+  }
+}

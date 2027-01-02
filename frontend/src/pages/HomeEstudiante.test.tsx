@@ -20,6 +20,7 @@ function renderHomeEstudiante() {
       <Routes>
         <Route path="/" element={<HomeEstudiante />} />
         <Route path="/mis-materias" element={<p>Pantalla de Mis materias</p>} />
+        <Route path="/mis-trabajos-practicos" element={<p>Entrada a TP</p>} />
         <Route path="/mis-actividades" element={<p>Pantalla de Mis actividades</p>} />
         <Route path="/analytics/mi-desempeno" element={<p>Mi desempeño</p>} />
       </Routes>
@@ -113,11 +114,19 @@ describe("HomeEstudiante", () => {
     expect(screen.getByRole("heading", { name: "Hola, Estudiante" })).toBeInTheDocument()
   })
 
-  it("muestra las 2 cards de acceso", async () => {
+  it("muestra las 4 cards de acceso", async () => {
     renderHomeEstudiante()
 
     expect(await screen.findByText("Mis Actividades")).toBeInTheDocument()
     expect(screen.getByText("Mi Desempeño")).toBeInTheDocument()
+  })
+
+  it("navega a /mis-trabajos-practicos al hacer clic en Trabajos prácticos", async () => {
+    renderHomeEstudiante()
+
+    await userEvent.setup().click(await screen.findByText("Trabajos prácticos"))
+
+    expect(await screen.findByText("Entrada a TP")).toBeInTheDocument()
   })
 
   it("navega a /mis-actividades al hacer clic en Mis Actividades", async () => {

@@ -22,7 +22,14 @@ RAIZ = Path(__file__).resolve().parent.parent
 SRC = RAIZ / "src"
 SALIDA = RAIZ / "docs" / "architecture" / "bc"
 
-ORDEN = ["actividad_evaluativa", "identidad", "banco_preguntas", "analytics", "notificaciones"]
+ORDEN = [
+    "actividad_evaluativa",
+    "trabajos_practicos",
+    "identidad",
+    "banco_preguntas",
+    "analytics",
+    "notificaciones",
+]
 
 # Reglas de agrupación: (rótulo del grupo, regex sobre el nombre del módulo). Gana la primera.
 Reglas = list[tuple[str, str]]
@@ -56,6 +63,22 @@ PATRONES: dict[str, dict[str, object]] = {
             ("Consultas (CQRS)", r"_query_port$"),
             ("Hacia otros BC", r"."),
         ],
+    },
+    "trabajos_practicos": {
+        "nombre": "Trabajos Prácticos",
+        "tipo": "Supporting",
+        "patron": "Estado + repositorios",
+        "adr": f"{_ADR_BASE} · ADR-028 · ADR-030 · ADR-044",
+        "vista_doc": "15-componentes-trabajos-practicos.md",
+        "resumen": "Trabajos prácticos por comisión: entregas, rúbricas y pesos de la nota.",
+        "uc": [
+            ("Consultas", r"^consultar"),
+            ("Autorización", r"^permisos$"),
+            ("Soporte compartido", r"^(pedidos|detalle_de_trabajo)$"),
+            ("Comandos", r"."),
+        ],
+        "dominio": [("Errores", r"^errors$"), ("Agregado", r".")],
+        "puertos": [("Repositorios", r"_repository_port$"), ("Hacia otros BC", r".")],
     },
     "identidad": {
         "nombre": "Identidad",
@@ -180,6 +203,26 @@ ARQUITECTURA: dict[str, dict[str, object]] = {
                 ("CanalTiempoRealPort", "ent"),
                 ("WebSocket", "fw"),
                 ("Navegadores", "ext"),
+            ),
+        ],
+    },
+    "trabajos_practicos": {
+        "identificada": "Clean Architecture",
+        "veredictos": [
+            ("Sí", "Cuatro capas completas; el repositorio y los otros BC, detrás de puertos."),
+            _NO_CAPAS,
+            ("No", "Guarda el estado en tablas y no emite eventos (ADR-044)."),
+        ],
+        "cadenas": [
+            _cadena(
+                "Pedido",
+                _ROUTER,
+                _CONTROLLER,
+                ("Caso de uso", "uc"),
+                ("Agregado", "ent"),
+                ("Puerto", "ent"),
+                ("Repositorio", "fw"),
+                ("Tablas", "ext"),
             ),
         ],
     },
@@ -773,6 +816,16 @@ RELACIONES: dict[tuple[str, str], tuple[str, str, str]] = {
         "Notificaciones ofrece los avisos que este BC necesita; cruzan los datos del aviso "
         "(ADR-006).",
     ),
+    ("trabajos_practicos", "identidad"): (
+        "Customer-Supplier",
+        _CS,
+        "Pregunta por el estado y los docentes de una comisión: cruzan ids, horarios y booleanos.",
+    ),
+    ("trabajos_practicos", "banco_preguntas"): (
+        "Customer-Supplier",
+        _CS,
+        "Pide el nombre de la materia.",
+    ),
     ("analytics", "identidad"): (
         "Customer-Supplier",
         _CS,
@@ -871,6 +924,7 @@ def _pagina_contexto() -> str:
 # Insignia de persistencia de cada BC en el mapa de dependencias.
 PERSISTENCIA = {
     "actividad_evaluativa": ("ES", "Event Sourcing"),
+    "trabajos_practicos": ("CRUD", "Estado en tablas"),
     "identidad": ("CRUD", "Estado en tablas"),
     "banco_preguntas": ("CRUD", "Estado en tablas"),
     "analytics": ("LECT", "Solo lectura"),

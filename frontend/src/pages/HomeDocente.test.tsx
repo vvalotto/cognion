@@ -12,6 +12,7 @@ function renderHomeDocente() {
         <Route path="/" element={<HomeDocente />} />
         <Route path="/materias" element={<p>Materias</p>} />
         <Route path="/actividad-evaluativa/materias" element={<p>Mis materias</p>} />
+        <Route path="/trabajos-practicos" element={<p>Entrada a TP</p>} />
         <Route path="/analytics" element={<p>Reportes</p>} />
       </Routes>
     </MemoryRouter>,
@@ -42,11 +43,12 @@ describe("HomeDocente", () => {
     expect(screen.getByRole("heading", { name: "Hola, Docente" })).toBeInTheDocument()
   })
 
-  it("muestra las 3 cards de acceso", () => {
+  it("muestra las 4 cards de acceso", () => {
     renderHomeDocente()
 
     expect(screen.getByText("Banco de Preguntas")).toBeInTheDocument()
     expect(screen.getByText("Actividades")).toBeInTheDocument()
+    expect(screen.getByText("Trabajos prácticos")).toBeInTheDocument()
     expect(screen.getByText("Reportes")).toBeInTheDocument()
   })
 
@@ -66,6 +68,14 @@ describe("HomeDocente", () => {
     await user.click(screen.getByText("Actividades"))
 
     expect(await screen.findByText("Mis materias")).toBeInTheDocument()
+  })
+
+  it("navega a /trabajos-practicos al hacer clic en Trabajos prácticos", async () => {
+    renderHomeDocente()
+
+    await userEvent.setup().click(screen.getByText("Trabajos prácticos"))
+
+    expect(await screen.findByText("Entrada a TP")).toBeInTheDocument()
   })
 
   it("navega con Enter cuando la card tiene foco", async () => {

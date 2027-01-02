@@ -1,9 +1,9 @@
 # 20 Mapa de contexto — integraciones entre Bounded Contexts
 
-> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`). Plantilla: `_plantilla-vista.md`. Reemplaza a la v0 del 2026-09-29. Columna «Patrón» revisada el 2026-11-30 contra los adaptadores.
+> Vista contrastada con el código de la versión `1.2.0` (revisión técnica, 2026-12-08, commit `78b9179`) y ampliada con Trabajos Prácticos (`US-14.1.1` y `US-14.1.2`, 2027-01-01). Plantilla: `_plantilla-vista.md`. Reemplaza a la v0 del 2026-09-29. Columna «Patrón» revisada el 2026-11-30 contra los adaptadores.
 
 ## Propósito
-Documentar cómo colaboran los cinco BC en tiempo de ejecución: quién depende de quién, por qué puerto y con qué patrón de *context mapping* de DDD.
+Documentar cómo colaboran los seis BC en tiempo de ejecución: quién depende de quién, por qué puerto y con qué patrón de *context mapping* de DDD.
 
 ## Interesados
 **Mantenedor** (antes de agregar un cruce entre BC) y **materia** (ejemplo real de context map con reglas verificadas por herramienta).
@@ -12,7 +12,7 @@ Documentar cómo colaboran los cinco BC en tiempo de ejecución: quién depende 
 Todo cruce entre BC vive en un **adaptador** de `src/<bc_consumidor>/frameworks/adapters/`. Es lo único que `import-linter` permite importar de otro BC. Cada fila de la tabla es un adaptador real; la columna "Cómo lee" dice si usa un caso de uso, un gateway (repositorio) del proveedor o, solo en Analytics, el modelo ORM.
 
 ## Alcance
-Relaciones entre BC. La estructura interna de cada uno está en `10` a `14-componentes-*.md`.
+Relaciones entre BC. La estructura interna de cada uno está en `10` a `15-componentes-*.md`.
 
 ## Fuentes
 `src/*/frameworks/adapters/`, `pyproject.toml` (`[tool.importlinter]`), `ADR-002`, `006`, `012`, `019`, `026`, `027`.
@@ -30,6 +30,8 @@ flowchart LR
     (Supporting)"]
     notif["Notificaciones
     (Generic)"]
+    tp["Trabajos Prácticos
+    (Supporting)"]
     shared["shared/
     JWT · RBAC · SMTP · DB"]
 
@@ -61,11 +63,17 @@ flowchart LR
 
     notif -->|"ComisionConsultaPort"| identidad
 
+    tp -->|"ComisionesPort"| identidad
+    tp -->|"MateriasPort"| banco
+    identidad -->|"UsoEnTrabajosPort"| tp
+    banco -->|"UsoDeMateriaPort"| tp
+
     identidad -.-> shared
     actividad -.-> shared
     banco -.-> shared
     analytics -.-> shared
     notif -.-> shared
+    tp -.-> shared
 ```
 Línea punteada con texto: lectura de un modelo ORM ajeno (solo Analytics) o de `shared/`.
 
@@ -85,6 +93,12 @@ Línea punteada con texto: lectura de un modelo ORM ajeno (solo Analytics) o de 
 | Analytics | Banco | `MateriaConsultaPort` | **Interfaz pública** `banco_preguntas.publico` | Customer-Supplier | `analytics/…/materia_consulta_…` |
 | Analytics | Banco | `PreguntaMetadatoConsultaPort` | **Modelo ORM** `PreguntaPlantillaModel` | Conformist, por datos (`ADR-026`) | `analytics/…/pregunta_metadato_…` |
 | Notificaciones | Identidad | `ComisionConsultaPort` | **Interfaz pública** `identidad.publico`, conectada desde `src/composicion/` (`US-12.4.3`) | Customer-Supplier | `composicion/adaptadores.py` (`ComisionesDesdeIdentidad`) |
+| Trabajos Prácticos | Identidad | `ComisionesPort` | **Interfaz pública** `identidad.publico` | Customer-Supplier | `trabajos_practicos/…/comisiones_port_in_process.py` |
+| Trabajos Prácticos | Identidad | `ParticipantesPort` | **Interfaz pública** `identidad.publico` | Customer-Supplier | `trabajos_practicos/…/participantes_port_in_process.py` |
+| Trabajos Prácticos | Identidad | `InscripcionesPort` | **Interfaz pública** `identidad.publico` (`US-14.3.3`) | Customer-Supplier | `trabajos_practicos/…/inscripciones_port_in_process.py` |
+| Trabajos Prácticos | Banco | `MateriasPort` | **Interfaz pública** `banco_preguntas.publico` | Customer-Supplier | `trabajos_practicos/…/materias_port_in_process.py` |
+| Identidad | Trabajos Prácticos | `UsoEnTrabajosPort` | **Interfaz pública** `trabajos_practicos.publico`, conectada desde `src/composicion/` (`US-14.1.1`; cuentas, `US-14.1.2`) | Customer-Supplier | `composicion/adaptadores.py` (`UsoDesdeTrabajos`) |
+| Banco | Trabajos Prácticos | `UsoDeMateriaPort` | **Interfaz pública** `trabajos_practicos.publico`, conectada desde `src/composicion/` (`US-14.1.1`) | Customer-Supplier | `composicion/adaptadores.py` (`UsoDeMateriaDesdeTrabajos`) |
 
 ### Cómo se asigna el patrón
 
@@ -94,9 +108,9 @@ Todos los cruces usan un puerto del consumidor y un adaptador. Eso es inversión
 |---|---|---|
 | **ACL** (Anticorruption Layer) | El adaptador traduce conceptos de otro modelo para que no entren en el del consumidor | 1: Actividad Evaluativa → Banco, en las preguntas (corrección, contenido, niveles y errores propios). Es además Customer-Supplier |
 | **Conformist** | El consumidor depende del modelo del proveedor tal como es | 2: Analytics → Actividad Evaluativa (tablas, formato de eventos y agregados) y Analytics → Banco (modelo ORM) |
-| **Customer-Supplier** | El proveedor atiende lo que el consumidor necesita y cruzan datos simples | 10: las nueve restantes y la del ACL |
+| **Customer-Supplier** | El proveedor atiende lo que el consumidor necesita y cruzan datos simples | 14: las trece restantes y la del ACL |
 
-Cada contexto publica una interfaz (`publico.py`, `ADR-033`) y los demás solo usan eso; la excepción es la lectura de datos de Analytics (`ADR-026`). Las dependencias siguen un orden: `analytics → actividad_evaluativa → banco_preguntas → identidad → notificaciones`. Las tres que iban al revés (Identidad → Banco, Identidad → Actividad Evaluativa y Notificaciones → Identidad) las declara el consumidor en `frameworks/conexiones.py` y las registra `src/composicion/` al armar la aplicación (`src/app.py`): para saber quién contesta un puerto invertido hay que mirar ahí. `shared/` es el Shared Kernel.
+Cada contexto publica una interfaz (`publico.py`, `ADR-033`) y los demás solo usan eso; la excepción es la lectura de datos de Analytics (`ADR-026`). Las dependencias siguen un orden: `analytics → actividad_evaluativa | trabajos_practicos → banco_preguntas → identidad → notificaciones` (los dos del medio, sin conocerse). Las cinco que van al revés (Identidad → Banco, Identidad → Actividad Evaluativa, Notificaciones → Identidad, y las de Identidad y Banco hacia Trabajos Prácticos) las declara el consumidor en `frameworks/conexiones.py` y las registra `src/composicion/` al armar la aplicación (`src/app.py`): para saber quién contesta un puerto invertido hay que mirar ahí. `shared/` es el Shared Kernel.
 
 **Transversal (`shared/`, `ADR-019`):** la validación del JWT y los roles, el acceso a base y el envío SMTP viven en `src/shared/` y no son una relación entre BC. Identidad emite el token; el resto solo lo verifica con `shared`.
 
@@ -105,8 +119,8 @@ Sin servicio externo aparte del SMTP, que usa Notificaciones a través de `share
 **Referencias entre contextos.** No hay claves foráneas entre contextos: una actividad guarda los identificadores de materia, comisiones y preguntas. Que no queden apuntando a algo borrado depende de que el proveedor pregunte antes de borrar, y hoy no siempre pregunta (`APP-DI-01` y `02`, `ACT-DI-03`).
 
 ## Qué impone el CI
-`import-linter` (`uv run lint-imports`, 12 contratos en `pyproject.toml`; los principales):
-1. **Capas dentro de cada BC:** `frameworks → interface_adapters → use_cases → entities`. Sin excepciones desde `US-12.2.3`: los repositorios SQL viven en `frameworks/repositories/` (`ADR-030`) y un contrato por contexto (Identidad, Banco y Actividad Evaluativa) les prohíbe importar de otro.
+`import-linter` (`uv run lint-imports`, 13 contratos en `pyproject.toml`; los principales):
+1. **Capas dentro de cada BC:** `frameworks → interface_adapters → use_cases → entities`. Sin excepciones desde `US-12.2.3`: los repositorios SQL viven en `frameworks/repositories/` (`ADR-030`) y un contrato por contexto (Identidad, Banco, Actividad Evaluativa y Trabajos Prácticos) les prohíbe importar de otro.
 2. **Aislamiento entre BC:** solo `frameworks/adapters/` puede importar de otro BC (`ADR-006`).
 3. **`shared` no importa de ningún BC.**
 4. **`ADR-026`:** ningún BC salvo Analytics importa los modelos ORM de otro. Desde el Incremento 9 (`BL-015`) no queda ninguna excepción puntual.

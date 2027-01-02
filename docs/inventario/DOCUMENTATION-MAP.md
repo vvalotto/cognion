@@ -2,7 +2,7 @@
 
 > Estado documental: vigente
 > Fuente de verdad para: navegación documental y jerarquía de lectura
-> Última actualización: 2026-12-14 (tercera iteración correctiva)
+> Última actualización: 2027-01-02 (cierre del Incremento 14)
 
 ## 1. Propósito
 
@@ -63,6 +63,7 @@ Código y tests › baselines (`.cm/baselines/`) › ADRs (`docs/adr/`) › matr
 | Iteraciones correctivas de la revisión técnica | `docs/plans/correctiva-rt/`, `docs/plans/correctiva-rt-2/`, `docs/plans/correctiva-rt-3/`, `docs/specs/correctiva-rt/`, `docs/reports/correctiva-rt/` | Planes, especificaciones y reportes de `US-RT-01` a `US-RT-11`. Cerradas en `BL-021`, `BL-022` y `BL-023`. |
 | Plan de la iteración correctiva 2 | `docs/plans/correctiva-rt-2/` | Alcance, orden y criterio de cierre de `US-RT-05` a `US-RT-07`, que salen en `v1.2.2`. |
 | Plan de la iteración correctiva 3 | `docs/plans/correctiva-rt-3/` | Alcance, orden y criterio de cierre de `US-RT-08`, `US-RT-10` y `US-RT-11`, que salen en `v1.2.3`. |
+| Incremento 14 — Evaluación de trabajos prácticos | `docs/plans/inc14/inc14-trabajos-practicos-plan.md` | Plan; enlaza el descubrimiento (`docs/requirements/`) y la elicitación y los atributos de calidad (`docs/rf/`). Cerrado en `BL-025`. |
 | Plan vigente | `docs/rf/PLAN_v2.md` | Versiones `1.x` y lo que sigue. |
 | Plan original | `docs/rf/PLAN_v1.md` | Los 7 incrementos y su orden por riesgo (histórico). |
 | Material didáctico | `docs/didactica/` | Material de clase armado a partir del proyecto. |
@@ -113,7 +114,7 @@ Los documentos de §7 (definición original) son históricos y no se modifican.
 |---|---|
 | `.cm/baselines/` | Cierre formal de baselines. |
 | `docs/aprendizajes/HITO-*.md` | Aprendizajes y decisiones emergentes del ensayo IEDD. |
-| `quality/reports/` | Reportes de CodeGuard, DesignReviewer y ArchitectAnalyst. |
+| `quality/reports/` | Reportes de CodeGuard, DesignReviewer y ArchitectAnalyst. La evolución del diseño y la del proceso, consolidadas, en `quality/reports/metricas/`. |
 | `docs/reports/` | Reportes de cierre de `/implement-us` por US. |
 | `tests/` | Evidencia ejecutable de validación técnica. |
 

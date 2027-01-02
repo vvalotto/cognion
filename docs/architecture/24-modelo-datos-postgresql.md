@@ -7,7 +7,8 @@ existen, cómo se relacionan y — sobre todo — cómo se sostiene el aislamien
 Contexts (BC) cuando la base de datos física **no** impone esa frontera.
 
 No repite el detalle de entidades por BC — eso vive en `24a-modelo-datos-identidad.md`,
-`24b-modelo-datos-banco-preguntas.md` y `24c-modelo-datos-actividad-evaluativa.md`. Tampoco
+`24b-modelo-datos-banco-preguntas.md`, `24c-modelo-datos-actividad-evaluativa.md` y
+`24d-modelo-datos-trabajos-practicos.md`. Tampoco
 repite el modelado de dominio (agregados, invariantes, eventos) — eso vive en
 `docs/design/domain/BC-<nombre>-modelo.md`. Este documento es la vista de *persistencia*.
 
@@ -35,6 +36,7 @@ de otro BC.
 | Identidad | Relacional clásico | `24a-modelo-datos-identidad.md` |
 | Banco de Preguntas | Relacional clásico | `24b-modelo-datos-banco-preguntas.md` |
 | Actividad Evaluativa | Event Sourcing + CQRS (`ADR-002`) | `24c-modelo-datos-actividad-evaluativa.md` |
+| Trabajos Prácticos | Relacional clásico (`ADR-044`) | `24d-modelo-datos-trabajos-practicos.md` |
 | Notificaciones | Sin persistencia propia — BC reactivo puro | — |
 | Analytics | Calcula al consultar a partir de `events`, los read models de Actividad Evaluativa y los metadatos del Banco (`ADR-026`); guarda una sola tabla de fotos inmutables (`ADR-038`) | Abajo |
 
@@ -44,20 +46,22 @@ relacional tradicional. Actividad Evaluativa es distinto: no tiene una tabla por
 append-only, donde cada fila es un evento de dominio ya ocurrido. El aggregate se reconstruye
 en memoria haciendo replay del stream (`aggregate_type` + `aggregate_id`), no se lee como fila.
 
-## Propiedad de las tablas (15)
+## Propiedad de las tablas (26)
 
 | Tabla | BC dueño | Quién escribe | Quién la lee de otro BC |
 |---|---|---|---|
 | `usuario`, `administrador`, `docente`, `estudiante` | Identidad | Identidad | Los demás BC, por los gateways de Identidad |
 | `comision`, `comision_docentes` | Identidad | Identidad | Banco, Actividad Evaluativa, Analytics y Notificaciones, por gateways |
+| `inscripcion` | Identidad | Identidad (`ADR-042`) | Por la interfaz pública de Identidad |
 | `token_recuperacion_password` | Identidad | Identidad | — |
 | `materia`, `banco`, `pregunta_plantilla` | Banco de Preguntas | Banco | Identidad y Actividad Evaluativa (casos de uso y gateways); Analytics lee `pregunta_plantilla` por su modelo ORM (`ADR-026`) |
 | `events` | Actividad Evaluativa | Solo `SQLAlchemyEventStore` (se agrega, nunca se modifica ni se borra) | Analytics (modelo ORM, `ADR-026`) |
 | `ranking_por_sesion`, `distribucion_por_pregunta` | Actividad Evaluativa | Los casos de uso del modo en vivo, en la misma transacción que el evento | Analytics (`ranking_por_sesion`) |
 | `resultado_de_cierre` | Analytics | Solo se inserta, una fila por `(comision_id, cerrada_en)`; el detalle va en JSONB, sin FK a otros BC | — |
 | `parametros_de_calculo` | Analytics | Una fila por comisión, que se reemplaza al guardar; sin FK a otros BC | — |
+| `trabajo_practico` y sus dieciocho tablas (`_entrega`, `_criterio`, `_aplicacion`, `_anulacion`, `_grupo`, `_integrante`, `_grupo_docente`, `_entrega_docente`, `_historial`, `_evaluacion`, `_evaluacion_docente`, `_evaluacion_valor`, `_evaluacion_integrante`, `_evaluacion_historial`, `_final`, `_final_estudiante`, `_final_oral`, `_final_historial`) | Trabajos Prácticos | Trabajos Prácticos; sin FK a otros BC | — |
 
-Notificaciones no tiene tablas. Hay 23 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
+Notificaciones no tiene tablas. Hay 29 migraciones en `migrations/versions/`; `alembic downgrade base` funciona y hay una guarda que impide que vuelva a romperse (`US-8.3.4`).
 
 
 ## Cómo se sostiene el aislamiento entre BC sin frontera física
@@ -74,17 +78,13 @@ Notificaciones no tiene tablas. Hay 23 migraciones en `migrations/versions/`; `a
 3. **Cada BC arma su propio composition root.** `frameworks/dependencies.py` de cada BC
    importa de `shared/`, nunca de otro BC directamente.
 
-## Por qué `ArchitectAnalyst` no ve esto como un problema (ni lo detectaría bien si lo fuera)
+## Qué dice `ArchitectAnalyst` de este modelo
 
-La "Zone of Pain" que reporta `ArchitectAnalyst` en cada cierre de baseline (un CRITICAL por
-paquete raíz de BC) es un **falso positivo aceptado permanentemente**, con causa raíz
-documentada en `US-ADJ-13` y corregida en `US-ADJ-19`: un bug de `DependencyGraphBuilder`
-(`vvalotto/software_limpio#77`) deja `Ca=Ce=0` para *todos* los módulos del proyecto, no solo
-entre BC, porque no normaliza el prefijo `src.` de los imports reales (`from src.<bc>...`).
-Con eso, la métrica de distancia colapsa y marca CRITICAL en cualquier paquete de baja
-abstracción — sin relación real con el acoplamiento de este modelo de datos. El detalle
-completo vive en `CLAUDE.md` §Quality gates y en `docs/specs/ajustes/US-ADJ-13.md` /
-`US-ADJ-19.md`. Mismo bug explica por qué `LayerViolationsAnalyzer` nunca reporta nada: por eso la regla de capas y el aislamiento entre BC los hace cumplir **`import-linter`** en el CI (`uv run lint-imports`, Incremento 9), no ese chequeo.
+`ArchitectAnalyst` mide dependencias entre paquetes de Python, no entre tablas: no ve el acoplamiento que describe este
+documento. Hasta `BL-024`, además, un bug (`vvalotto/software_limpio#77`) dejaba `Ca=Ce=0` en todos los módulos, y la
+"Zone of Pain" que marcaba en cada cierre era un falso positivo (`US-ADJ-13`, `US-ADJ-19`). `quality-agents` 0.5.1 lo
+corrige: desde `BL-025` los valores son reales y no se comparan con los anteriores. La regla de capas y el aislamiento
+entre BC los hace cumplir **`import-linter`** en el CI (`uv run lint-imports`, Incremento 9).
 
 ## Fuente de verdad
 

@@ -21,6 +21,7 @@ PROHIBIDOS = ("comision_vigente", "comision_del_estudiante")
         "analytics",
         "banco_preguntas",
         "notificaciones",
+        "trabajos_practicos",
         "composicion",
         "shared",
     ],

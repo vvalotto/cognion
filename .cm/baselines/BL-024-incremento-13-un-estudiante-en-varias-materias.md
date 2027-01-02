@@ -6,9 +6,9 @@
 | Fecha apertura | 2026-12-16 |
 | Fecha cierre | 2026-12-21 |
 | Git tag inicial | `v1.2.3` (`BL-023`) |
-| Git tag cierre | **sin tag todavía**: `v1.3.0` se publica al empaquetar, con la autorización de Víctor |
+| Git tag cierre | `v1.3.0` (2026-12-21) |
 | Milestone | [Incremento 13](https://github.com/vvalotto/cognion/milestone/25) (10 Issues cerrados, 0 abiertos) |
-| Estado | ✅ Completado, con los límites de *No verificado*; sin publicar |
+| Estado | ✅ Completado, con los límites de *No verificado* |
 | DoD | [Plan](../../docs/plans/inc13/plan.md): tres iteraciones mergeadas; suite, contratos y guardas en verde; UAT sin hallazgos 🔴; documentación viva al día |
 
 ---
@@ -53,16 +53,22 @@ Con una sola cuenta, un estudiante cursa varias materias a la vez y puede recurs
 
 **Migraciones de esquema:** dos nuevas (27 en total).
 
+> **Nota del 2026-12-25** (revisión de métricas; el resto de la baseline no cambió): faltaba la métrica de proceso. Las 10 historias del Incremento 13 tienen una mediana de 49,4 min de `implement-us` (`US-RT-09`, que salió en esta versión, 297,5 min); tiempo de reloj, con esperas de tests y aprobaciones; ningún ajuste (`US-ADJ`). También faltaba `quality/reports/designreviewer/BL-024-designreviewer.json`: se generó en esta fecha sobre el mismo `src/` de `v1.3.0` y da las 151 advertencias informadas.
+
 ---
 
 ## UAT
 
 Capa 1 (CI), Capa 2 (HTTP, 34/34) sobre una copia migrada de una base de `v1.2.3`, y navegador real, en `quality/reports/uat/inc13/report.md`: un hallazgo 🟡 (rótulo de comisión deshabilitada), corregido; sin hallazgos 🔴.
 
+## Revisión funcional (2026-12-22)
+
+Víctor la hizo sobre `v1.3.0` en una instalación local desde cero (base `cognion_validacion`, código de `develop`, igual al del tag salvo documentación), con iPhone e iPad: **sin hallazgos**. Los registros del servidor no tienen errores. En ellos **no aparecen**: reabrir una comisión cuando eso dejaría a un inscripto en dos, la baja de un inscripto por el docente, inscribir o cambiar de comisión desde el administrador, el rechazo de un correo ya registrado y la recuperación de contraseña; los cubren los tests y el UAT, no esta revisión.
+
 ## No verificado
 
-La **revisión funcional de Víctor**: queda para el período de pruebas con la versión empaquetada (decisión del 2026-12-21). Tampoco: celular real; uso en una clase real; migración sobre una base con datos reales; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
+Uso en una clase real; migración sobre una base con datos reales; instalar desde la release descargada; servidor con dominio, certificado y firewall (Issue #624); envío real de correo; instalar la imagen publicada en un servidor.
 
-## Pendiente para publicar `v1.3.0`
+## Publicación (2026-12-21)
 
-`VERSION` en `1.3.0`, sección `[1.3.0]` en el CHANGELOG, `docs/INSTALACION.md` §9 (todavía dice «versión 1.2»), merge a `main`, tag y release.
+Preparación en el PR [#836](https://github.com/vvalotto/cognion/pull/836); PR [#837](https://github.com/vvalotto/cognion/pull/837) a `main` (`192631b0`), mergeado sin esperar su CI porque `main` quedó con el mismo contenido que `develop`, donde la suite ya había pasado. Tag `v1.3.0`. CD del tag en verde: imagen `ghcr.io/vvalotto/cognion:v1.3.0` y [release](https://github.com/vvalotto/cognion/releases/tag/v1.3.0) con `cognion-1.3.0-instalacion.tar.gz`. La imagen publicada no se instaló en ningún servidor.

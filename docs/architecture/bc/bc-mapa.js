@@ -11,6 +11,7 @@
     banco_preguntas: { x: 230, y: 330, r: 100, arriba: true },
     analytics: { x: 230, y: 750, r: 96, insigniaIzq: true },
     notificaciones: { x: 1370, y: 330, r: 96 },
+    trabajos_practicos: { x: 455, y: 830, r: 70 },
   };
   const SK = { x: 90, y: 985, w: 1420, h: 66 };
   const PAT = {
@@ -127,9 +128,9 @@
     const A = POS[e.a];
     if (e.b === "shared") {
       // Bajan por un costado para no cruzar los BC que tienen debajo.
-      const x = { identidad: 560, banco_preguntas: 120, analytics: 230, actividad_evaluativa: 800, notificaciones: 1370 }[e.a];
-      const y0 = e.a === "identidad" ? A.y + A.r * 0.6 : e.a === "banco_preguntas" ? A.y : A.y + A.r + 80;
-      const x0 = e.a === "identidad" ? A.x - A.r * 0.85 : e.a === "banco_preguntas" ? A.x - A.r - 12 : A.x;
+      const x = { identidad: 560, banco_preguntas: 120, analytics: 230, actividad_evaluativa: 800, notificaciones: 1370, trabajos_practicos: 345 }[e.a];
+      const y0 = e.a === "identidad" ? A.y + A.r * 0.6 : ["banco_preguntas", "trabajos_practicos"].includes(e.a) ? A.y : A.y + A.r + 80;
+      const x0 = e.a === "identidad" ? A.x - A.r * 0.85 : ["banco_preguntas", "trabajos_practicos"].includes(e.a) ? A.x - A.r - 12 : A.x;
       const d = x === x0 ? `M${x0},${y0} L${x},${SK.y - 4}` : `M${x0},${y0} C${x},${y0} ${x},${y0 + 90} ${x},${SK.y - 4}`;
       return { d, mx: x, my: 925 };
     }

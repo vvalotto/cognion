@@ -3,19 +3,22 @@
 from __future__ import annotations
 
 from src.actividad_evaluativa.publico import EvaluacionesDeActividad, UsoDePreguntas
-from src.banco_preguntas.frameworks.conexiones import USO_DE_PREGUNTAS
+from src.banco_preguntas.frameworks.conexiones import USO_DE_MATERIA, USO_DE_PREGUNTAS
 from src.banco_preguntas.publico import MateriasDeBanco
 from src.composicion.adaptadores import (
     ComisionesDesdeIdentidad,
     CuentaActivaDesdeIdentidad,
     EvaluacionesDesdeActividad,
     MateriasDesdeBanco,
+    UsoDeMateriaDesdeTrabajos,
     UsoDePreguntasDesdeActividad,
+    UsoDesdeTrabajos,
 )
-from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS
+from src.identidad.frameworks.conexiones import EVALUACIONES, MATERIAS, USO_EN_TRABAJOS
 from src.identidad.publico import ComisionesDeIdentidad, CuentasDeIdentidad
 from src.notificaciones.frameworks.conexiones import COMISIONES
 from src.shared.frameworks.cuenta_activa import CUENTA_ACTIVA
+from src.trabajos_practicos.publico import UsoDeTrabajosPracticos
 
 
 def conectar_contextos() -> None:
@@ -27,5 +30,9 @@ def conectar_contextos() -> None:
     COMISIONES.registrar(lambda session: ComisionesDesdeIdentidad(ComisionesDeIdentidad(session)))
     USO_DE_PREGUNTAS.registrar(
         lambda session: UsoDePreguntasDesdeActividad(UsoDePreguntas(session))
+    )
+    USO_EN_TRABAJOS.registrar(lambda session: UsoDesdeTrabajos(UsoDeTrabajosPracticos(session)))
+    USO_DE_MATERIA.registrar(
+        lambda session: UsoDeMateriaDesdeTrabajos(UsoDeTrabajosPracticos(session))
     )
     CUENTA_ACTIVA.registrar(lambda session: CuentaActivaDesdeIdentidad(CuentasDeIdentidad(session)))
