@@ -46,7 +46,7 @@ export function GruposTrabajoPractico() {
       <Breadcrumb
         grande
         items={[
-          { label: "Trabajos prácticos", to: `/trabajos-practicos?comision=${comisionId}` },
+          { label: "Comisión", to: `/trabajos-practicos?comision=${comisionId}` },
           { label: "Grupos" },
         ]}
       />

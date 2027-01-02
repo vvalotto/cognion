@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select } from "@/components/ui/select"
 import type { GrupoDelTablero } from "@/lib/evaluaciones-api"
 import { obtenerTableroFinal } from "@/lib/final-api"
 import {
@@ -36,6 +35,7 @@ import {
   type EntregaElegida,
 } from "./entregas-por-evaluar"
 import { ListaDeGrupos } from "./ListaDeGrupos"
+import { MateriasTrabajosPracticos } from "./MateriasTrabajosPracticos"
 import {
   Aviso,
   AvisoDeError,
@@ -50,6 +50,7 @@ import {
   rutaDeFinal,
   rutaDeGrupos,
   rutaDeInicio,
+  rutaDeMateria,
   rutaDeRevisar,
   rutaDeRubricas,
 } from "./rutas"
@@ -58,56 +59,54 @@ import { escribirNota } from "./valores"
 const ENLACE = "font-semibold text-primary underline underline-offset-2"
 
 /**
- * Entrada a los trabajos prácticos del Docente: elige la comisión y, según tenga o no un trabajo, muestra lo
- * que hay para evaluar o deja definir o copiar uno.
+ * Los trabajos prácticos del Docente: sin comisión elegida muestra sus materias; con una, lo que hay para
+ * evaluar o, si no tiene trabajo, deja definir o copiar uno.
  */
 export function InicioTrabajoPractico() {
-  const [parametros, setParametros] = useSearchParams()
-  const { datos: comisiones, error } = useConsulta(listarComisionesDelDocente)
-  const comision =
-    comisiones?.find((una) => una.id === parametros.get("comision")) ?? comisiones?.[0] ?? null
+  const [parametros] = useSearchParams()
+  const comisionId = parametros.get("comision")
+  return comisionId ? (
+    <ComisionElegida
+      key={comisionId}
+      comisionId={comisionId}
+      entregaPedida={parametros.get("entrega")}
+    />
+  ) : (
+    <MateriasTrabajosPracticos />
+  )
+}
 
-  if (comision)
-    return (
-      <InicioDeLaComision comision={comision} entregaPedida={parametros.get("entrega")}>
-        <Select
-          aria-label="Comisión"
-          className={CAMPO}
-          value={comision.id}
-          onChange={(e) => setParametros({ comision: e.target.value }, { replace: true })}
-        >
-          {comisiones?.map((una) => (
-            <option key={una.id} value={una.id}>
-              {una.materiaNombre} · {una.horario}
-              {una.cerrada ? " (cerrada)" : ""}
-            </option>
-          ))}
-        </Select>
-      </InicioDeLaComision>
-    )
+function ComisionElegida({
+  comisionId,
+  entregaPedida,
+}: {
+  comisionId: string
+  entregaPedida: string | null
+}) {
+  const { datos: comisiones, error } = useConsulta(listarComisionesDelDocente)
+  const comision = comisiones?.find(({ id }) => id === comisionId)
+  if (comision) return <InicioDeLaComision comision={comision} entregaPedida={entregaPedida} />
   return (
     <div>
-      <Breadcrumb grande items={[{ label: "Trabajos prácticos" }]} />
-      {error !== null && <AvisoDeError mensaje="No se pudieron cargar tus comisiones." />}
+      <Breadcrumb
+        grande
+        items={[{ label: "Trabajos prácticos", to: "/trabajos-practicos" }, { label: "Comisión" }]}
+      />
+      {error !== null && <AvisoDeError mensaje="No se pudo cargar la comisión." />}
       {comisiones === null && error === null && (
         <p className="text-sm text-muted-foreground">Cargando…</p>
       )}
-      {comisiones?.length === 0 && (
-        <Aviso tono="gris">Todavía no tenés comisiones asignadas. Las asigna el administrador.</Aviso>
-      )}
+      {comisiones && <Aviso tono="gris">No tenés asignada esa comisión.</Aviso>}
     </div>
   )
 }
 
-/** `children` es el selector de comisión, que va entre la ruta y el menú. */
 function InicioDeLaComision({
   comision,
   entregaPedida,
-  children,
 }: {
   comision: ComisionDelDocente
   entregaPedida: string | null
-  children: ReactNode
 }) {
   const aviso = (useLocation().state as { aviso?: string } | null)?.aviso
   const { datos, error } = useConsulta(
@@ -131,22 +130,17 @@ function InicioDeLaComision({
     ),
   )
   const fallo = error !== null || errorDelTablero !== null
-  const titulo = enFinal && trabajo ? "Entrega final" : vista?.entrega.nombre
 
   return (
     <div>
       <Breadcrumb
         grande
-        items={
-          titulo
-            ? [
-                { label: "Trabajos prácticos", to: rutaDeInicio(comision.id) },
-                { label: titulo },
-              ]
-            : [{ label: "Trabajos prácticos" }]
-        }
+        items={[
+          { label: "Trabajos prácticos", to: "/trabajos-practicos" },
+          { label: comision.materiaNombre, to: rutaDeMateria(comision.materiaId) },
+          { label: comision.horario },
+        ]}
       />
-      {children}
       {trabajo && (
         <MenuDelTrabajo trabajoId={trabajo.id} comisionId={comision.id} actual="evaluar" />
       )}

@@ -81,7 +81,7 @@ function Evaluar({
       <Breadcrumb
         grande
         items={[
-          { label: "Trabajos prácticos", to: rutaDeInicio(comisionId) },
+          { label: "Comisión", to: rutaDeInicio(comisionId) },
           { label: evaluacion?.entrega_nombre ?? "Entrega", to: inicio },
           { label: evaluacion?.grupo_nombre ?? "Grupo" },
         ]}

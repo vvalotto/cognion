@@ -24,9 +24,14 @@
 Ítem nuevo de menú, **«Trabajos prácticos»**, para el Docente (entre «Actividades» y «Reportes») y para el Estudiante
 (entre «Mis Actividades» y «Mi Desempeño»).
 
+**Se entra por la materia** (pedido de Víctor, 2027-01-02; reemplaza al selector de comisión del prototipo): «Mis materias» →
+comisiones de la materia, con el trabajo práctico de cada una → inicio de la comisión. Es el mismo camino que Banco de Preguntas y
+Actividades. El Estudiante ve sus trabajos agrupados por materia y abre uno. También hay una tarjeta «Trabajos prácticos» en los dos
+inicios.
+
 **Breadcrumb** en todas las pantallas, con el componente `Breadcrumb` de Cognión y enlaces de 44 px de alto:
-«Trabajos prácticos › {entrega} › {grupo}», «Trabajos prácticos › Grupos › {grupo}», «Trabajos prácticos › Rúbricas ›
-{entrega}». En el Estudiante, «Inicio › Trabajos prácticos». Reemplaza a los enlaces de «volver».
+«Trabajos prácticos › {materia} › {comisión}» hasta el inicio de la comisión y, desde ahí, «Comisión › {entrega} › {grupo}»,
+«Comisión › Grupos › {grupo}», «Comisión › Rúbricas › {entrega}». En el Estudiante, «Inicio › Trabajos prácticos › {trabajo}». Reemplaza a los enlaces de «volver».
 
 **Menú del trabajo práctico** (Docente): Evaluar, Grupos, Rúbricas y Resumen, con ícono y palabra. Está en todas las
 pantallas salvo Evaluar un grupo, que deja el lugar a los criterios, y la pantalla actual de la comisión.

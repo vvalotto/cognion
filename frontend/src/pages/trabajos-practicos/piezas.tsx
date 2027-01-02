@@ -1,4 +1,4 @@
-import { ClipboardCheck, ListChecks, Table2, Users, type LucideIcon } from "lucide-react"
+import { ChevronRight, ClipboardCheck, ListChecks, Table2, Users, type LucideIcon } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "react-router"
 
@@ -125,6 +125,39 @@ export function Pila({ personas }: { personas: { id: string; nombre: string }[] 
         <Iniciales key={id} nombre={nombre} />
       ))}
     </span>
+  )
+}
+
+/** Una fila que se toca entera: ícono, título y detalle. Va dentro de una lista. */
+export function FilaDeAcceso({
+  icono: Icono,
+  tono = "azul",
+  titulo,
+  detalle,
+  to,
+}: {
+  icono: LucideIcon
+  tono?: Tono
+  titulo: string
+  detalle: string
+  to: string
+}) {
+  return (
+    <li>
+      <Link
+        to={to}
+        className="flex min-h-[68px] items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-sm hover:border-primary"
+      >
+        <Redondel tono={tono}>
+          <Icono />
+        </Redondel>
+        <span className="min-w-0 flex-1">
+          <b className="block text-[15px]">{titulo}</b>
+          <span className="block text-[13px] text-muted-foreground">{detalle}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-5 flex-none text-muted-foreground" />
+      </Link>
+    </li>
   )
 }
 

@@ -1,6 +1,9 @@
 const base = (trabajoId: string, comisionId: string) =>
   `/trabajos-practicos/${trabajoId}/comisiones/${comisionId}`
 
+/** Las comisiones del docente en una materia, con el trabajo práctico de cada una. */
+export const rutaDeMateria = (materiaId: string) => `/trabajos-practicos/materias/${materiaId}`
+
 /** Inicio de la comisión: lo que hay para evaluar, en una entrega o en la que siga. */
 export function rutaDeInicio(comisionId: string, entregaId?: string) {
   const comision = `/trabajos-practicos?comision=${comisionId}`

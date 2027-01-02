@@ -68,7 +68,7 @@ function Revisar(parametros: Parametros) {
       <Breadcrumb
         grande
         items={[
-          { label: "Trabajos prácticos", to: rutaDeInicio(comisionId) },
+          { label: "Comisión", to: rutaDeInicio(comisionId) },
           { label: revision?.entrega_nombre ?? "Entrega", to: rutaDeInicio(comisionId, entregaId) },
           { label: revision?.grupo_nombre ?? "Grupo" },
         ]}

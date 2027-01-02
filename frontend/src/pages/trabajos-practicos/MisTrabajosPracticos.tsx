@@ -1,10 +1,9 @@
-import { Ban, Check, Circle, Clock, GraduationCap, Mic, Package, RotateCcw } from "lucide-react"
+import { Ban, Check, Circle, ClipboardCheck, Clock, GraduationCap, Mic, Package, RotateCcw } from "lucide-react"
 import { useCallback, type ReactNode } from "react"
 import { useSearchParams } from "react-router"
 
 import { Breadcrumb } from "@/components/Breadcrumb"
 import { Card } from "@/components/ui/card"
-import { Select } from "@/components/ui/select"
 import {
   listarMisTrabajos,
   obtenerMiTrabajo,
@@ -17,47 +16,48 @@ import { cn } from "@/lib/utils"
 import { CalculoDeLaNota } from "./CalculoDeLaNota"
 import { enLista } from "./nombres"
 import { Escala, Nivel } from "./notas"
-import { Aviso, AvisoDeError, CAMPO, Pila, Redondel, Titulo } from "./piezas"
+import { Aviso, AvisoDeError, FilaDeAcceso, Pila, Redondel, Titulo } from "./piezas"
 import { escribirNota, VALORES } from "./valores"
 
 const GRIS = "text-[13px] text-muted-foreground"
 
-/** «Trabajos prácticos» del estudiante: su grupo, las notas cerradas y su nota final (`RF-34`). */
-export function MisTrabajosPracticos() {
-  const [parametros, setParametros] = useSearchParams()
-  const { datos: trabajos, error } = useConsulta(listarMisTrabajos)
-  const elegido =
-    trabajos?.find(({ id }) => id === parametros.get("trabajo")) ?? trabajos?.[0] ?? null
+const LISTA = "/mis-trabajos-practicos"
 
+/** «Trabajos prácticos» del estudiante: parte de sus materias y abre el que elija (`RF-34`). */
+export function MisTrabajosPracticos() {
+  const [parametros] = useSearchParams()
+  const trabajoId = parametros.get("trabajo")
+  return trabajoId ? <UnTrabajo key={trabajoId} trabajoId={trabajoId} /> : <PorMateria />
+}
+
+function PorMateria() {
+  const { datos: trabajos, error } = useConsulta(listarMisTrabajos)
+  const materias = [...new Set(trabajos?.map(({ materia_nombre }) => materia_nombre))]
   return (
     <div>
-      <Breadcrumb
-        grande
-        items={[{ label: "Inicio", to: "/" }, { label: "Trabajos prácticos" }]}
-      />
+      <Breadcrumb grande items={[{ label: "Inicio", to: "/" }, { label: "Trabajos prácticos" }]} />
+      <h1 className="text-[21px] font-semibold">Trabajos prácticos</h1>
       {error !== null && <AvisoDeError mensaje="No se pudieron cargar tus trabajos prácticos." />}
       {trabajos === null && error === null && <p className={GRIS}>Cargando…</p>}
-      {trabajos?.length === 0 && (
-        <>
-          <h1 className="text-[21px] font-semibold">Trabajos prácticos</h1>
-          <Aviso tono="gris">No tenés trabajos prácticos.</Aviso>
-        </>
-      )}
-      {trabajos && trabajos.length > 1 && elegido && (
-        <Select
-          aria-label="Trabajo práctico"
-          className={cn(CAMPO, "mb-3")}
-          value={elegido.id}
-          onChange={(e) => setParametros({ trabajo: e.target.value }, { replace: true })}
-        >
-          {trabajos.map(({ id, nombre, materia_nombre, horario }) => (
-            <option key={id} value={id}>
-              {materia_nombre} · {horario} · {nombre}
-            </option>
-          ))}
-        </Select>
-      )}
-      {elegido && <UnTrabajo key={elegido.id} trabajoId={elegido.id} />}
+      {trabajos?.length === 0 && <Aviso tono="gris">No tenés trabajos prácticos.</Aviso>}
+      {materias.map((materia) => (
+        <section key={materia} aria-label={materia}>
+          <Titulo>{materia}</Titulo>
+          <ul className="flex flex-col gap-2.5">
+            {trabajos
+              ?.filter(({ materia_nombre }) => materia_nombre === materia)
+              .map(({ id, nombre, horario }) => (
+                <FilaDeAcceso
+                  key={id}
+                  icono={ClipboardCheck}
+                  titulo={nombre}
+                  detalle={horario}
+                  to={`${LISTA}?trabajo=${id}`}
+                />
+              ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }
@@ -66,8 +66,24 @@ function UnTrabajo({ trabajoId }: { trabajoId: string }) {
   const { datos: trabajo, error } = useConsulta(
     useCallback((signal: AbortSignal) => obtenerMiTrabajo(trabajoId, signal), [trabajoId]),
   )
-  if (error !== null) return <AvisoDeError mensaje="No se pudieron cargar tus notas." />
-  if (trabajo === null) return <p className={GRIS}>Cargando…</p>
+  return (
+    <div>
+      <Breadcrumb
+        grande
+        items={[
+          { label: "Inicio", to: "/" },
+          { label: "Trabajos prácticos", to: LISTA },
+          { label: trabajo?.nombre ?? "Trabajo práctico" },
+        ]}
+      />
+      {error !== null && <AvisoDeError mensaje="No se pudieron cargar tus notas." />}
+      {trabajo === null && error === null && <p className={GRIS}>Cargando…</p>}
+      {trabajo && <MisNotas trabajo={trabajo} />}
+    </div>
+  )
+}
+
+function MisNotas({ trabajo }: { trabajo: MiTrabajo }) {
   return (
     <>
       <h1 className="text-[21px] font-semibold">{trabajo.nombre}</h1>

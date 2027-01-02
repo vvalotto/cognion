@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 
+import { ComisionesTrabajosPracticos } from "./ComisionesTrabajosPracticos"
 import { EntregaTrabajoPractico } from "./EntregaTrabajoPractico"
 import { EvaluarTrabajoPractico } from "./EvaluarTrabajoPractico"
 import { FinalTrabajoPractico } from "./FinalTrabajoPractico"
@@ -18,6 +19,7 @@ export function montarEn(ruta: string) {
   const router = createMemoryRouter(
     [
       { path: "/trabajos-practicos", element: <InicioTrabajoPractico /> },
+      { path: "/trabajos-practicos/materias/:materiaId", element: <ComisionesTrabajosPracticos /> },
       { path: `${base}/grupos`, element: <GruposTrabajoPractico /> },
       { path: `${base}/grupos/:grupoId`, element: <GrupoTrabajoPractico /> },
       { path: `${base}/grupos/:grupoId/final`, element: <FinalTrabajoPractico /> },

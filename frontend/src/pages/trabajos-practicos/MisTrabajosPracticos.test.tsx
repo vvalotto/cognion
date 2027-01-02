@@ -49,7 +49,8 @@ function montar(cambios: Partial<MiTrabajo> = {}) {
   servidorDePrueba({ [LISTA]: [ENCABEZADO], [`${LISTA}/t1`]: trabajo(cambios) })
   return mostrar()
 }
-const mostrar = (ruta = "/mis-trabajos-practicos") =>
+const UNO = "/mis-trabajos-practicos?trabajo=t1"
+const mostrar = (ruta = UNO) =>
   render(
     <MemoryRouter initialEntries={[ruta]}>
       <MisTrabajosPracticos />
@@ -151,34 +152,36 @@ describe("MisTrabajosPracticos", () => {
     cleanup()
 
     servidorDePrueba({ [LISTA]: [] })
-    mostrar()
+    mostrar("/mis-trabajos-practicos")
     expect(await screen.findByText("No tenés trabajos prácticos.")).toBeInTheDocument()
   })
 
-  it("con más de un trabajo deja elegir cuál ver", async () => {
+  it("parte de las materias y abre el trabajo elegido", async () => {
     const otro = { ...ENCABEZADO, id: "t2", nombre: "TP de diseño", materia_nombre: "Ingeniería" }
-    servidorDePrueba({
-      [LISTA]: [ENCABEZADO, otro],
-      [`${LISTA}/t1`]: trabajo(),
-      [`${LISTA}/t2`]: trabajo(otro),
-    })
-    mostrar()
-    await screen.findByRole("heading", { name: "TP integrador" })
+    servidorDePrueba({ [LISTA]: [ENCABEZADO, otro], [`${LISTA}/t2`]: trabajo(otro) })
+    mostrar("/mis-trabajos-practicos")
 
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Trabajo práctico" }), "t2")
+    const ingenieria = within(await screen.findByRole("region", { name: "Ingeniería" }))
+    expect(screen.getByRole("region", { name: "Gestión de Proyectos" })).toHaveTextContent(
+      "TP integradorJueves 16:00",
+    )
+    await userEvent.click(ingenieria.getByRole("link", { name: /TP de diseño/ }))
 
     expect(await screen.findByRole("heading", { name: "TP de diseño" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Trabajos prácticos" })).toHaveAttribute(
+      "href",
+      "/mis-trabajos-practicos",
+    )
   })
 
   it("dice si no se pudo cargar", async () => {
-    servidorDePrueba({ [LISTA]: error(500, "x") })
-    mostrar()
+    servidorDePrueba({ [LISTA]: error(500, "x"), [`${LISTA}/t1`]: error(500, "x") })
+    mostrar("/mis-trabajos-practicos")
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "No se pudieron cargar tus trabajos prácticos.",
     )
     cleanup()
 
-    servidorDePrueba({ [LISTA]: [ENCABEZADO], [`${LISTA}/t1`]: error(500, "x") })
     mostrar()
     expect(await screen.findByRole("alert")).toHaveTextContent("No se pudieron cargar tus notas.")
   })

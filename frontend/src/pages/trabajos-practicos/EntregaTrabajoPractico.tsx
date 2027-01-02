@@ -54,7 +54,7 @@ export function EntregaTrabajoPractico() {
       <Breadcrumb
         grande
         items={[
-          { label: "Trabajos prácticos", to: `/trabajos-practicos?comision=${comisionId}` },
+          { label: "Comisión", to: `/trabajos-practicos?comision=${comisionId}` },
           { label: "Rúbricas", to: rutaDeRubricas(trabajoId, comisionId) },
           { label: titulo },
         ]}

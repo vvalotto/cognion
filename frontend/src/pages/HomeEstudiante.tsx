@@ -27,6 +27,12 @@ const CARDS: CardAcceso[] = [
     to: "/mis-actividades",
   },
   {
+    icono: "👥",
+    titulo: "Trabajos prácticos",
+    descripcion: "Ver mi grupo y las notas de cada entrega",
+    to: "/mis-trabajos-practicos",
+  },
+  {
     icono: "📊",
     titulo: "Mi Desempeño",
     descripcion: "Ver el resultado acumulado de mis evaluaciones",
@@ -92,7 +98,7 @@ function Accesos() {
           : "Accesos directos a tus áreas."}
       </p>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {CARDS.map((card) => (
           <Card
             key={card.to}

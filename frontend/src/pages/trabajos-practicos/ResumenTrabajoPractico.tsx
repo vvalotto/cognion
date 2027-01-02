@@ -41,7 +41,7 @@ export function ResumenTrabajoPractico() {
       <Breadcrumb
         grande
         items={[
-          { label: "Trabajos prácticos", to: rutaDeInicio(comisionId) },
+          { label: "Comisión", to: rutaDeInicio(comisionId) },
           { label: "Resumen" },
         ]}
       />

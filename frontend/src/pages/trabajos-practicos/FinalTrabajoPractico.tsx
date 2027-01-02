@@ -89,7 +89,7 @@ function EntregaFinal({ trabajoId, comisionId, grupoId }: Parametros) {
       <Breadcrumb
         grande
         items={[
-          { label: "Trabajos prácticos", to: rutaDeInicio(comisionId) },
+          { label: "Comisión", to: rutaDeInicio(comisionId) },
           { label: "Entrega final", to: rutaDeInicio(comisionId, ENTREGA_FINAL) },
           { label: final?.grupo_nombre ?? "Grupo" },
         ]}

@@ -1,7 +1,7 @@
 # Reporte UAT — Incremento 14 / `v1.4.0`, evaluación de trabajos prácticos (2027-01-02)
 
 **Versión probada:** `feature/inc-14-trabajos-practicos` en `8ef42d9a` (informa `1.3.0`: `VERSION` se sube con el cierre). Diseño: [`design.md`](design.md).
-**Resultado:** ✅ **Sin hallazgos 🔴.** Dos observaciones 🟡 y una ⚪, las tres de `frontend/`, sin corregir: las decide Víctor en su revisión.
+**Resultado:** ✅ **Sin hallazgos 🔴.** Dos observaciones 🟡 y una ⚪, las tres de `frontend/`. Las dos 🟡 se corrigieron en la revisión de Víctor (2027-01-02); queda la ⚪.
 
 ## Resultados
 
@@ -29,8 +29,10 @@
 
 1. 🟡 **El inicio no lleva a «Trabajos prácticos»**, ni para el docente ni para el estudiante: las tarjetas llevan a las demás
    secciones. Se llega solo por el menú. El diseño aprobado no lo previó.
+   **Corregido:** tarjeta en los dos inicios.
 2. 🟡 **En el celular no se distingue la comisión elegida** si el nombre de la materia es largo: el selector muestra «Materia · Horario» y
    corta el horario. Al desplegarlo se ve completo.
+   **Corregido:** se entra por la materia y después se elige la comisión en una lista; ya no hay selector.
 3. ⚪ Con seis estudiantes sin grupo se ven cinco círculos con iniciales, sin indicar que falta uno. Los nombres y el número están al lado.
 
 ## No verificado
