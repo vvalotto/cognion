@@ -1,0 +1,488 @@
+[
+ {
+  "id": "H1",
+  "descripcion": "las 4 comisiones listan a sus estudiantes",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H1",
+  "descripcion": "la migración no inventa trabajos prácticos",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "define el trabajo práctico",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "los pesos arrancan en 70/20/10",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "una comisión tiene un solo trabajo práctico",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "agrega la entrega «Propuesta»",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "agrega la entrega «Diseño»",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "agrega la entrega «Implementación»",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "una entrega sin criterios se rechaza",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "los pesos que no suman 100 se rechazan",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "aplica el mismo trabajo a otra comisión",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "lo copia a una tercera",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "la copia es otro trabajo",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "anula una entrega en una sola comisión",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H2",
+  "descripcion": "en la otra sigue",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "arma el grupo 1",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "arma el grupo 2",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "nadie queda en dos grupos",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "cambia a un estudiante de grupo",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "los grupos quedan de 3 y 2",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "asigna dos docentes al g1",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "asigna dos docentes al g2",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "un docente de otra comisión no se asigna",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H3",
+  "descripcion": "cambia los docentes de una sola entrega",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "marca dos de tres criterios",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "no confirma con uno sin marcar",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "guarda una observación",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "confirma",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "ve que el otro ya confirmó",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "su propia evaluación sigue sin marcas",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "los valores ajenos no salen en ninguna de las 16 consultas",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "la misma búsqueda sí los encuentra como su autor",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "no cierra quien no confirmó la suya",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "el segundo docente confirma",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "después de confirmar ve lo del otro",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H4",
+  "descripcion": "no evalúa una entrega que le toca a otro",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "la nota es 7,50, «Alcanzado»",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "no cierra con una nota vieja a la vista",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "dos docentes cierran a la vez: vale uno",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "cerrada no se modifica",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "la reabre",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "reabierta, el estudiante ve «En revisión», sin nota",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "corregida da 8,50, «Superado»",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "la vuelve a cerrar",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "el historial reconstruye los seis pasos con su nota",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "la corrección dice quién, qué criterio, qué había y qué quedó",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H5",
+  "descripcion": "todos los pasos tienen autor y fecha",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "no cierra la final con pendientes",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "cierra la otra entrega con 8,50",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "pone un oral",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "el otro docente no ve ese oral hasta poner el suyo",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "las notas finales son 8, 4 (ausente) y 9",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "muestra el cálculo; 8,45 es «Alcanzado» aunque redondee a 8",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "no cierra con notas que cambiaron",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "cierra la nota final",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "con la final cerrada no se reabre una entrega",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H6",
+  "descripcion": "ni se cambian los pesos",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H7",
+  "descripcion": "abre el resumen",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H7",
+  "descripcion": "trae las mismas notas finales",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H7",
+  "descripcion": "descarga el PDF",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H7",
+  "descripcion": "avisa lo que le falta al otro grupo, sin contar la entrega anulada",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H8",
+  "descripcion": "el módulo publica 37 operaciones",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H8",
+  "descripcion": "sin sesión, todas responden 401",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H8",
+  "descripcion": "un estudiante no usa ninguna ruta de docente",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H8",
+  "descripcion": "un docente no usa las rutas del estudiante",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H8",
+  "descripcion": "un docente de otra materia recibe 403 en todas",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "el estudiante abre sus notas",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "ve su entrega, su oral y su nota final",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "sin observaciones, autores, historial ni otro grupo",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "su compañero ve su propio oral, no el ajeno",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "quien faltó ve 4 y «ausente»",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "el otro grupo no ve ninguna nota",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H9",
+  "descripcion": "un trabajo que no cursa no existe para él",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H10",
+  "descripcion": "dos docentes marcan a la vez, 20 vueltas, sin perder nada",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H11",
+  "descripcion": "tres cortes de golpe tras guardar: no se pierde nada",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H12",
+  "descripcion": "el docente cierra la comisión",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H12",
+  "descripcion": "ya no se evalúa",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H12",
+  "descripcion": "ni se reabre una nota final",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H12",
+  "descripcion": "todas las consultas del docente siguen",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H12",
+  "descripcion": "el estudiante sigue viendo sus notas",
+  "ok": true,
+  "detalle": ""
+ },
+ {
+  "id": "H12",
+  "descripcion": "sin errores 500 ni trazas en 435 pedidos",
+  "ok": true,
+  "detalle": ""
+ }
+]
